@@ -923,7 +923,34 @@ textarea.imp {
 .sp-days .d span { font-size: 9px; color: var(--dim3); }
 .sp-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
-/* ══════════ 学过（一天一组，词是可点的） ══════════ */
+/* ══════════ 记录（log：四个模块各自的子页） ══════════ */
+.log-head { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 8px; }
+.log-title { font-size: 15px; font-weight: 700; letter-spacing: .3px; }
+.log-head .hint { font-size: 11.5px; color: var(--dim2); }
+/* 记录页的四个 tab —— 故意不叫 .chips：.app.solo 会把 .chips 整排藏掉（那是背单词的筛选条） */
+.logtabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; }
+.logtabs::-webkit-scrollbar { display: none; }
+.logtabs .chip { flex: 0 0 auto; }
+/* 每个内容页顶上那条：一句说明 +「📋 学习记录」 */
+.mod-bar { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; }
+.mod-bar .hint { font-size: 11.5px; color: var(--dim2); }
+.mod-bar .mini { margin-left: auto; flex: 0 0 auto; }
+/* 记录里的一段：章名 + 第 N 段 */
+.lday-body.lbody { flex-direction: column; align-items: stretch; gap: 5px; }
+.litem {
+  display: flex; align-items: baseline; gap: 8px; width: 100%;
+  padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px;
+  background: var(--toolbg); color: var(--txt); font: inherit; font-size: 12px;
+  cursor: pointer; text-align: left;
+}
+.litem .ln { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.litem .lx { flex: 0 0 auto; font-size: 11px; color: var(--dim2); }
+.litem:active { border-color: rgba(53, 224, 201, .5); }
+/* 「复习这天」小按钮 */
+.lw-rev {
+  margin-top: 2px; padding: 6px 10px; border: 1px dashed rgba(53, 224, 201, .45); border-radius: 9px;
+  background: transparent; color: var(--acc); font: inherit; font-size: 11.5px; cursor: pointer;
+}
 .learn-wrap { padding: 2px 0 84px; }
 .learn-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
 .learn-big { flex: 1; font-size: 26px; font-weight: 720; color: var(--acc); font-variant-numeric: tabular-nums; }
@@ -1250,6 +1277,7 @@ body.wp-on .mt-list { padding-bottom: 120px; }
       <h1><span class="dot"></span>轮机背词</h1>
       <div class="sub">大连海事大学出版社 · 二三管轮适任词汇</div>
     </div>
+    <button class="icon-btn" id="logTop" title="学习记录">📋</button>
     <button class="icon-btn" id="addTop" title="拍照 / 选图加词">📷</button>
     <button class="icon-btn" id="themeBtn" title="白天 / 夜间">☾</button>
     <button class="icon-btn" id="openSet" title="设置">⚙</button>
@@ -6132,9 +6160,21 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.9.6";
+  const APP_VERSION = "2.9.7";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.9.7", d: "2026-11-29",
+      add: [
+        "复习词库：第一排多了「复习」（在错词前面），点它就是所有学过的词排一队，专挑生疏的回头过；记录页里还有「复习这天」和「复习学过的词（N）」两个按钮",
+        "卡片左右滑翻页现在也算「学过」了：滑到过的词会记进当天的词表（只是滑、没判定，所以今日进度和掌握度都不动）",
+        "朗读 / 听力 / 对话 各有自己的学习记录：哪天念了哪几段、播了几次、跟读 / 作答几次；点一段直接跳回去",
+        "「记录」不再跟四个模块并排：背单词的记录入口是顶栏 🕘，朗读 / 听力 / 对话 在各自页面顶上有「📋 学习记录」；记录页顶上一排四个 tab 能互相切"
+      ],
+      fix: [
+        "「学过」那页的组头写清「次数 · 词表几个」——词表里既有判定过的，也有滑到过的，两个数不一样是正常的"
+      ]
+    },
     {
       v: "2.9.6", d: "2026-11-29",
       add: [
@@ -6723,6 +6763,8 @@ window.TALK = {
     today: { d: todayStr(), n: 0 },
     streak: { n: 0, last: null },
     hist: {},
+    /* 朗读 / 听力 / 对话 各自的记录（v2.9.7）：{ read:{ 日期:{v:[条目], play:n, act:n} }, … } */
+    mod: { read: {}, audio: {}, talk: {} },
     noticeSeen: "",
     updateUrl: UPD_DEFAULT
   });
@@ -6741,15 +6783,24 @@ window.TALK = {
   if (["none", "first", "length"].indexOf(st.spellHint) < 0) st.spellHint = "first";
   if (["auto", "sun", "light", "dark"].indexOf(st.theme) < 0) st.theme = "auto";
   if (typeof st.splashOn !== "boolean") st.splashOn = true;
-  /* 学习记录的两个上限：写在 normalizeHist() 调用之前（const 有 TDZ，放后面就是坑 26） */
+  /* 学习记录的几个上限：写在 normalizeHist() / normalizeMod() 调用之前（const 有 TDZ，放后面就是坑 26） */
   const HIST_W_MAX = 400;      // 一天最多记 400 个词（再多也没人翻）
   const HIST_W_DAYS = 120;     // 词表只留最近 120 天，更早的只留个数
+  const MOD_KEYS = ["read", "audio", "talk"];                        // 朗读 / 听力 / 对话
+  const MOD_LABEL = { word: "背单词", read: "朗读", audio: "听力", talk: "对话" };
+  const MOD_V_MAX = 200;       // 一天最多记 200 段
   if (!st.hist || typeof st.hist !== "object" || Array.isArray(st.hist)) st.hist = {};
   normalizeHist();
+  if (!st.mod || typeof st.mod !== "object" || Array.isArray(st.mod)) st.mod = { read: {}, audio: {}, talk: {} };
+  normalizeMod();
   if (typeof st.noticeSeen !== "string") st.noticeSeen = "";
   if (!st.today || st.today.d !== todayStr()) st.today = { d: todayStr(), n: 0 };
 
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  let learnSetCache = null;      // 「复习」筛选用：历史里出现过的词（save() 之后失效重算）
+  function save() {
+    learnSetCache = null;
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+  }
 
   /* ══════════ 学习记录（「学过」那一页的数据） ══════════
      st.hist 一天一条：{ n: 判定数, ok: 答对, no: 答错, w: [那天判定过的词] }。
@@ -6800,16 +6851,85 @@ window.TALK = {
     if (ok) v.ok = (v.ok || 0) + 1;
     else v.no = (v.no || 0) + 1;
   }
-  /* 当天判定过哪些词（同一个词一天只记一次 —— 反复背同一个是「几次」，不是「几个词」） */
+  /* 当天判定过哪些词（同一个词一天只记一次 —— 反复背同一个是「几次」，不是「几个词」）
+     返回是不是新加进去的：调用方据此决定要不要 save() */
   function histAddWord(d, en) {
-    if (!en) return;
+    if (!en) return false;
     const v = histDay(d);
     if (!Array.isArray(v.w)) v.w = [];
-    if (v.w.indexOf(en) < 0 && v.w.length < HIST_W_MAX) v.w.push(en);
+    if (v.w.indexOf(en) >= 0) return false;
+    if (v.w.length >= HIST_W_MAX) return false;
+    v.w.push(en);
+    return true;
   }
   function histWords(d) { const v = st.hist[d]; return v && Array.isArray(v.w) ? v.w : []; }
+
+  /* 历史里出现过的全部词 —— 「复习」筛选（@learned）就是它 */
+  function learnedSet() {
+    if (learnSetCache) return learnSetCache;
+    const s = {};
+    Object.keys(st.hist).forEach(function (k) {
+      histWords(k).forEach(function (en) { s[en] = 1; });
+    });
+    learnSetCache = s;
+    return s;
+  }
+
+  /* ══════════ 朗读 / 听力 / 对话 各自的记录（v2.9.7） ══════════
+     st.mod.read/audio/talk = { 日期: { v:[章名#段号], play: 播了几次, act: 跟读/作答几次 } }
+     条目键用「章名#段号」，点它能跳回那一段（logJump）。 */
+  function normalizeMod() {
+    if (!st.mod || typeof st.mod !== "object" || Array.isArray(st.mod)) st.mod = {};
+    MOD_KEYS.forEach(function (k) {
+      const box = st.mod[k];
+      if (!box || typeof box !== "object" || Array.isArray(box)) { st.mod[k] = {}; return; }
+      Object.keys(box).forEach(function (d) {
+        const v = box[d];
+        if (!v || typeof v !== "object" || Array.isArray(v)) { delete box[d]; return; }
+        if (Array.isArray(v.v)) {
+          const seen = {};
+          v.v = v.v.filter(function (x) {
+            if (typeof x !== "string" || !x || seen[x]) return false;
+            seen[x] = 1;
+            return true;
+          }).slice(0, MOD_V_MAX);
+          if (!v.v.length) delete v.v;
+        } else {
+          delete v.v;
+        }
+        if (typeof v.play !== "number" || !(v.play >= 0)) delete v.play;
+        if (typeof v.act !== "number" || !(v.act >= 0)) delete v.act;
+        if (!v.v && !v.play && !v.act) delete box[d];
+      });
+    });
+  }
+  function modDay(k, d) {
+    if (!st.mod || typeof st.mod !== "object") st.mod = {};
+    if (!st.mod[k] || typeof st.mod[k] !== "object" || Array.isArray(st.mod[k])) st.mod[k] = {};
+    let v = st.mod[k][d];
+    if (!v || typeof v !== "object" || Array.isArray(v)) { v = {}; st.mod[k][d] = v; }
+    return v;
+  }
+  /* 记一笔：看了/听了哪一条（key），播了一次（field=play）或动手一次（field=act） */
+  function modMark(k, key, field) {
+    const v = modDay(k, todayStr());
+    if (key) {
+      if (!Array.isArray(v.v)) v.v = [];
+      if (v.v.indexOf(key) < 0 && v.v.length < MOD_V_MAX) v.v.push(key);
+    }
+    if (field === "play") v.play = (v.play || 0) + 1;
+    if (field === "act") v.act = (v.act || 0) + 1;
+    save();
+  }
+  function modDays(k) {
+    const box = (st.mod && st.mod[k]) || {};
+    return Object.keys(box).filter(function (d) {
+      const v = box[d];
+      return v && ((v.v && v.v.length) || v.play || v.act);
+    }).sort().reverse();
+  }
   /* 有没有真的背过：清零今天的会把这个删掉，跟「今日 0」对上 */
-  function histClear(d) { delete st.hist[d]; }
+  function histClear(d) { delete st.hist[d]; learnSetCache = null; }
   function histSummary() {
     const keys = Object.keys(st.hist).filter(function (k) { return histN(k) > 0; }).sort();
     let total = 0, best = 0, bestD = "";
@@ -7516,6 +7636,7 @@ window.TALK = {
     const c = card(w.en);
     if (filter === "@lib") return !!(pickMap && pickMap[w.en]);
     if (filter === "@due") return c.box > 0 && c.box < 5 && c.due <= now();
+    if (filter === "@learned") return !!learnedSet()[w.en];     // 复习：历史里学过的词
     if (c.skip) return false;                 // 移出背词范围的词，任何筛选里都不出现
     if (filter === "all") return true;
     if (filter === "新词") return c.box === 0;
@@ -7609,6 +7730,8 @@ window.TALK = {
     finished = false;
     cardFlipped = false;
     rememberPos();
+    /* 滑到这个词也算「学过」—— 只是没判定，掌握度和今日计数都不动 */
+    if (cur() && histAddWord(todayStr(), cur().en)) save();
     render();
     if (st.autoSpeak) autoSpeakCurrent();
     return true;
@@ -7640,14 +7763,14 @@ window.TALK = {
 
   /* ══════════ 渲染 ══════════ */
   /* ══════════ 内容分区 ══════════
-     上面这排是主入口：背单词 / 朗读 / 听力 / 对话 / 学过。
-     「学过」是查账用的（哪天背了哪些词），所以给它自己的入口，不藏在统计面板里。 */
+     上面这排是并列的学习模块：背单词 / 朗读 / 听力 / 对话。
+     「记录」不跟它们并列，是每个模块自己的子页（area = "log"，顶上是模块 tab）：
+     背单词的记录入口在顶栏 🕘，朗读 / 听力 / 对话 在各自页面顶上的「📋 学习记录」。 */
   const AREAS = [
     { id: "word", label: "背单词" },
     { id: "read", label: "朗读" },
     { id: "audio", label: "听力" },
-    { id: "talk", label: "对话" },
-    { id: "learned", label: "学过" }
+    { id: "talk", label: "对话" }
   ];
   /* 词库是工具，不常驻：收进右边「⋯」 */
   const MORE_AREAS = [
@@ -8086,6 +8209,8 @@ window.TALK = {
     return '<div class="read-wrap">'
       + '<div class="lib-intro">教材里的朗读段落：点一个单词看它的音标和中文（还能加进单词表），点句尾的 🔊 念整句；「跟读」录一段回放。'
       + " 共 " + books.length + " 章 / " + books.reduce(function (a, c) { return a + c.items.length; }, 0) + " 段。</div>"
+      + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="read">📋 学习记录</button>'
+      + '<span class="hint">哪天念了哪几段、跟读几次</span></div>'
       + '<div class="chips" id="readChips">' + chips + "</div>"
       + '<div class="mt-list">' + items + "</div></div>";
   }
@@ -8263,8 +8388,13 @@ window.TALK = {
     const i = Number(btn.dataset.i);
     const it = ch.items[i];
     if (!it) return;
-    if (btn.dataset.act === "mt-play") { speak(it.en); buzz("tap"); return; }
+    const key = ch.name + "#" + (it.n || (i + 1));
+    if (btn.dataset.act === "mt-play") {
+      modMark("read", key, "play");
+      speak(it.en); buzz("tap"); return;
+    }
     if (btn.dataset.act === "mt-read") {
+      modMark("read", key, "act");
       openReadPanel({ en: it.en, zh: it.zh, ipa: "", pos: "" });
       return;
     }
@@ -8338,6 +8468,8 @@ window.TALK = {
     return '<div class="read-wrap">'
       + '<div class="lib-intro">两个人说两句，然后一道理解题。先听：点句尾的 🔊 念那一句、点单词看意思；'
       + "然后自己用英文答一句（打字或 🎤），提交后逐词给你标对错，最后再看参考答案。</div>"
+      + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="audio">📋 学习记录</button>'
+      + '<span class="hint">哪天听了哪几段、答了几题</span></div>'
       + '<div class="chips" id="hearChips">' + chips + "</div>"
       + '<div class="mt-list">' + items + "</div></div>";
   }
@@ -8486,6 +8618,7 @@ window.TALK = {
     if (!user) { toast("先写点什么，或者点 🎤 说出来"); return; }
     qaDraft[key] = user;
     paintQaResult("qaRes-" + i, it, user, compareAnswer(it.a || "", user));
+    modMark("talk", ch.name + "#" + (it.n || (i + 1)), "act");
   }
 
   function talkBooks() {
@@ -8554,6 +8687,8 @@ window.TALK = {
         ? "口述题：先照着念顺，再自己讲一遍。🔊 听一遍，🎤 录一段对照。"
         : "问答题：先自己答，再点「参考答案」看怎么说；🔊 是念问题。")
       + "</div>"
+      + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="talk">📋 学习记录</button>'
+      + '<span class="hint">哪天过了哪几段、答了几题</span></div>'
       + '<div class="chips" id="talkChips">' + chips + "</div>"
       + '<div class="mt-list">' + items + "</div></div>";
   }
@@ -8569,6 +8704,7 @@ window.TALK = {
     const it = ch.items[i];
     if (!it) return;
     const a = btn.dataset.act;
+    const key = ch.name + "#" + (it.n || (i + 1));
 
     /* 理解题作答：打字 / 说出来 → 提交 → 按实词覆盖率给分（跟对话的问答题同一套） */
     if (a === "hqa-submit" || a === "hqa-clear" || a === "hqa-mic") {
@@ -8580,6 +8716,7 @@ window.TALK = {
         if (!user) { toast("先写点什么，或者点 🎤 说出来"); return; }
         qaDraft[key] = user;
         paintQaResult("hqaRes-" + i, it, user, compareAnswer(it.a || "", user));
+        modMark("audio", key, "act");
         return;
       }
       if (a === "hqa-clear") {
@@ -8601,6 +8738,7 @@ window.TALK = {
     }
 
     if (a === "ls-play") {
+      modMark("audio", key, "play");
       // 壳里能串着念：S1 用细一点的音高、S2 用沉的，中间不换人声的毛病
       if (window.AndroidTTS && typeof window.AndroidTTS.seq === "function") {
         const parts = [];
@@ -8618,6 +8756,7 @@ window.TALK = {
     }
     if (a === "ls-say") {
       const who = btn.dataset.who === "S2" ? "S2" : "S1";
+      modMark("audio", key, "play");
       speak(who === "S1" ? it.s1 : it.s2, who === "S1" ? HEAR_P1 : HEAR_P2);
       buzz("tap");
       return;
@@ -8649,8 +8788,15 @@ window.TALK = {
     const i = Number(btn.dataset.i);
     const it = ch.items[i];
     if (!it) return;
-    if (a === "talk-play") { speak(talkTab === "speech" ? it.en : it.q); buzz("tap"); return; }
-    if (a === "talk-read") { openReadPanel({ en: it.en, zh: it.zh, ipa: "", pos: "" }); return; }
+    const tKey = ch.name + "#" + (it.n || (i + 1));
+    if (a === "talk-play") {
+      modMark("talk", tKey, "play");
+      speak(talkTab === "speech" ? it.en : it.q); buzz("tap"); return;
+    }
+    if (a === "talk-read") {
+      modMark("talk", tKey, "act");
+      openReadPanel({ en: it.en, zh: it.zh, ipa: "", pos: "" }); return;
+    }
     if (a === "qa-submit") { qaSubmit(i); return; }
     if (a === "qa-clear") {
       const key = talkTab + "#" + ch.name + "#" + i;
@@ -8814,23 +8960,127 @@ window.TALK = {
       + '<div class="sp-btns">'
       + '<button class="mini" data-sp="goal" data-d="-5">目标 −5</button>'
       + '<button class="mini" data-sp="goal" data-d="5">目标 +5</button>'
-      + '<button class="mini" data-sp="learned">学过的词 →</button>'
+      + '<button class="mini" data-sp="learned">学习记录 →</button>'
       + '<button class="mini" data-sp="today-reset" data-armed="">清零今天的</button>'
       + '<button class="mini primary" data-sp="close">关掉</button></div>';
   }
 
-  /* ══════════ 学过（独立入口，不再是统计里的小面板） ══════════
-     一天一组：那天判定过哪些词、对几个错几个。词从 st.hist[d].w 来（v2.9.6 起存词表，
-     更早的日子只有个数）。点词直接弹查词条，跟朗读 / 听力里点词是同一套。 */
-  let learnAll = false;          // 默认只看最近 30 天
+  /* ══════════ 记录（四个模块各自的子页） ══════════
+     area = "log"，顶上一排 tab：背单词 / 朗读 / 听力 / 对话。
+     背单词那页按天列「判定 / 翻到过哪些词」，另外三个按天列「看过哪几段、播了几次、动手几次」。
+     入口：背单词顶栏 🕘、朗读 / 听力 / 对话 页面顶上的「📋 学习记录」，都能到这一页并停在对应 tab。 */
+  let logTab = "word";
+  let logAll = false;
+  const LOG_DAYS = 30;
+  let learnAll = false;          // 背单词那页：默认只看最近 30 天
   const LEARN_DAYS = 30;
-  let learnOpen = {};            // { 日期: 开/关 }，没记过的默认前两组展开
+  let learnOpen = {};            // { key: 开/关 }，没记过的默认前两组展开
 
+  function openLog(k) {
+    logTab = MOD_KEYS.indexOf(k) >= 0 ? k : "word";
+    logAll = false;
+    area = "log";
+    render();
+    buzz("tap");
+  }
+
+  function renderLog() {
+    /* 顶上不用第二排「模块 tab」的样式 —— 那样会跟主入口那排长得一样，看着像两个导航。
+       这里用 chips 的样子，再配一行标题，一眼就知道是「记录」里的四个账本。 */
+    const head = '<div class="log-head"><span class="log-title">学习记录</span>'
+      + '<span class="hint">背单词 / 朗读 / 听力 / 对话 各一份</span></div>';
+    const tabs = '<div class="logtabs">'
+      + ["word"].concat(MOD_KEYS).map(function (k) {
+        return '<button class="chip sm' + (logTab === k ? " on" : "") + '" data-log-tab="' + k + '">'
+          + MOD_LABEL[k] + "</button>";
+      }).join("")
+      + "</div>";
+    return '<div class="log-wrap">' + head + tabs
+      + (logTab === "word" ? renderLearned() : renderModLog(logTab)) + "</div>";
+  }
+
+  /* 条目键「章名#段号」拆开：名字里带 # 也不怕，只按最后一个 # 切 */
+  function modKeyParts(key) {
+    const p = String(key || "").split("#");
+    const n = p.pop();
+    return { name: p.join("#"), n: n };
+  }
+
+  function renderModLog(k) {
+    const days = modDays(k);
+    const show = logAll ? days : days.slice(0, LOG_DAYS);
+    let totalV = 0, totalPlay = 0, totalAct = 0;
+    days.forEach(function (d) {
+      const v = st.mod[k][d] || {};
+      totalV += (v.v || []).length;
+      totalPlay += v.play || 0;
+      totalAct += v.act || 0;
+    });
+    const actWord = k === "read" ? "跟读" : "作答";
+    const groups = show.map(function (d, i) {
+      const v = st.mod[k][d] || {};
+      const keys = v.v || [];
+      const open = learnIsOpen(k + "|" + d, i);
+      const meta = "播放 " + (v.play || 0) + " · " + actWord + " " + (v.act || 0);
+      const rows = keys.map(function (key) {
+        const p = modKeyParts(key);
+        return '<button class="litem" data-logjump="' + esc(k) + "|" + esc(key) + '">'
+          + '<span class="ln">' + esc(p.name) + "</span>"
+          + '<span class="lx">第 ' + esc(p.n) + ' 段</span></button>';
+      }).join("");
+      return '<section class="lday' + (d === todayStr() ? " now" : "") + (open ? " open" : "") + '">'
+        + '<button class="lday-head" data-log-day="' + esc(k) + "|" + esc(d) + '">'
+        + '<span class="ldate">' + esc(dayLabel(d)) + "</span>"
+        + '<span class="lnum">' + keys.length + "<small>段</small></span>"
+        + '<span class="lmeta">' + meta + "</span>"
+        + '<span class="lcar">▾</span></button>'
+        + '<div class="lday-body lbody">'
+        + (rows || '<span class="lempty">这一天只记了次数，没记具体哪一段（那时候还没存条目）。</span>')
+        + "</div></section>";
+    }).join("");
+
+    return '<div class="learn-wrap">'
+      + '<div class="learn-head"><div class="learn-big">' + totalV
+      + '<span>段 · 播放 ' + totalPlay + " · " + actWord + " " + totalAct + "</span></div></div>"
+      + '<div class="learn-note">' + (days.length
+        ? "一天一组：那天在「" + MOD_LABEL[k] + "」里看过哪几段、播了几次、" + actWord + "了几次。点一段就跳回去。"
+        : "还没有记录。去「" + MOD_LABEL[k] + "」念一段、听一段、答一题，这里就会一天一天记下来。") + "</div>"
+      + '<div class="learn-days">' + groups + "</div>"
+      + (days.length > LOG_DAYS
+        ? '<div class="learn-more"><button class="mini" data-log-all="1">'
+          + (logAll ? "只看最近 " + LOG_DAYS + " 天" : "看全部（" + days.length + " 天）") + "</button></div>"
+        : "")
+      + "</div>";
+  }
+
+  /* 点记录里的一段：跳回那个模块的那一章（段号用 toast 报一句） */
+  function logJump(v) {
+    const parts = String(v || "").split("|");
+    const k = parts[0];
+    const key = parts.slice(1).join("|");
+    const p = modKeyParts(key);
+    const books = k === "read" ? readBooks() : k === "audio" ? hearBooks() : talkBooks();
+    const i = books.findIndex(function (c) { return String(c.name) === p.name; });
+    if (i < 0) { toast("这一段找不到了"); return; }
+    if (k === "read") { readCh = i; area = "read"; }
+    else if (k === "audio") { hearCh = i; area = "audio"; }
+    else { talkCh = i; area = "talk"; }
+    render();
+    toast("跳到「" + p.name + "」第 " + p.n + " 段");
+    buzz("tap");
+  }
+
+  /* ══════════ 背单词的记录（一天一组，词是可点的） ══════════
+     词表 st.hist[d].w 里既有判定过的，也有左右滑到过的（滑动不判定，所以今日计数不涨）。 */
   function learnedKeys() {
-    return Object.keys(st.hist).filter(function (k) { return histN(k) > 0; }).sort().reverse();
+    return Object.keys(st.hist).filter(function (k) { return histN(k) > 0 || histWords(k).length; }).sort().reverse();
   }
   function learnIsOpen(k, i) {
     return learnOpen[k] === undefined ? i < 2 : !!learnOpen[k];
+  }
+  function liveLearned() {
+    const s = learnedSet();
+    return WORDS.filter(function (w) { return s[w.en] && !card(w.en).skip; });
   }
 
   function renderLearned() {
@@ -8838,6 +9088,7 @@ window.TALK = {
     const keys = learnedKeys();
     const today = todayStr();
     const show = learnAll ? keys : keys.slice(0, LEARN_DAYS);
+    const allLearned = liveLearned().length;
     const groups = show.map(function (k, i) {
       const v = st.hist[k] || {};
       const n = histN(k);
@@ -8847,7 +9098,8 @@ window.TALK = {
       const known = okN !== null && noN !== null ? okN + noN : 0;
       const rate = known ? Math.round((okN / known) * 100) : null;
       const open = learnIsOpen(k, i);
-      const meta = rate === null ? "旧数据 · 只记了总数" : "对 " + okN + " · 错 " + noN + " · " + rate + "%";
+      const meta = (rate === null ? "旧数据" : "对 " + okN + " · 错 " + noN + " · " + rate + "%")
+        + " · 词表 " + ws.length;
       const chips = ws.map(function (en) {
         const w = WORDS.find(function (x) { return x.en === en; }) || { en: en, zh: "" };
         return '<button class="lw" data-learn-word="' + esc(en) + '"><b>' + esc(w.en) + "</b>"
@@ -8856,22 +9108,25 @@ window.TALK = {
       return '<section class="lday' + (k === today ? " now" : "") + (open ? " open" : "") + '">'
         + '<button class="lday-head" data-learn="toggle" data-day="' + esc(k) + '">'
         + '<span class="ldate">' + esc(dayLabel(k)) + "</span>"
-        + '<span class="lnum">' + n + "<small>个</small></span>"
+        + '<span class="lnum">' + n + "<small>次</small></span>"
         + '<span class="lmeta">' + meta + "</span>"
         + '<span class="lcar">▾</span></button>'
         + '<div class="lday-body">'
-        + (chips || '<span class="lempty">' + (n ? "这一天只记了总数，没存背过哪些词（v2.9.6 以前的记录）。" : "没判定过词。") + "</span>")
+        + (chips || '<span class="lempty">' + (n ? "这一天只记了次数，没记背过哪些词（那时候还没存词表）。" : "") + "</span>")
+        + (ws.length ? '<button class="lw-rev" data-learn="day" data-day="' + esc(k) + '">复习这天（' + ws.length + "）</button>" : "")
         + "</div></section>";
     }).join("");
 
     return '<div class="learn-wrap">'
       + '<div class="learn-head">'
-      + '<div class="learn-big">' + s.total + '<span>个 · 背了 ' + s.days + " 天</span></div>"
+      + '<div class="learn-big">' + s.total + '<span>次 · 背了 ' + s.days + " 天</span></div>"
       + (keys.length ? '<button class="mini" data-learn="csv">导出 CSV</button>' : "")
       + "</div>"
       + '<div class="learn-note">' + (s.days
-        ? "一天一组。词是那天判定过的（同一个词一天只出现一次），点词看音标和中文。只记在这台手机上。"
-        : "还没背过词。背几个，这里就会一天一天记下来。") + "</div>"
+        ? "一天一组：判定过哪些词、左右滑到过哪些词（滑的不算判定）。点词看音标和中文，点「复习」就只背这一批。"
+        : "还没背过词。背几个、滑几个，这里就会一天一天记下来。") + "</div>"
+      + (allLearned ? '<div class="learn-more"><button class="mini primary" data-learn="review">'
+        + "复习学过的词（" + allLearned + "）</button></div>" : "")
       + '<div class="learn-days">' + groups + "</div>"
       + (keys.length > LEARN_DAYS
         ? '<div class="learn-more"><button class="mini" data-learn="all">'
@@ -8879,6 +9134,27 @@ window.TALK = {
         : "")
       + '<textarea class="imp learn-csv" id="learnCsv" readonly style="display:none"></textarea>'
       + "</div>";
+  }
+
+  /* 复习：全部学过的（走 @learned 筛选，chip 会亮）／某一天那批（走词库选集） */
+  function startReviewAll() {
+    const list = liveLearned();
+    if (!list.length) { toast("还没有学过的词，先背几个"); return; }
+    filter = "@learned";
+    area = "word";
+    mode = "card";
+    posByFilter["@learned"] = 0;
+    catOpen = false;
+    buildQueue();
+    render();
+    toast("复习这 " + list.length + " 个学过的词");
+    buzz("done");
+  }
+  function startReviewDay(d) {
+    const keys = histWords(d);
+    const list = WORDS.filter(function (w) { return keys.indexOf(w.en) >= 0; });
+    if (!list.length) { toast("这一天没记下词"); return; }
+    studyPicked(list);
   }
 
   function handleLearnAct(btn) {
@@ -8891,6 +9167,8 @@ window.TALK = {
       return;
     }
     if (a === "all") { learnAll = !learnAll; render(); return; }
+    if (a === "review") { startReviewAll(); return; }
+    if (a === "day") { startReviewDay(btn.dataset.day); return; }
     if (a === "csv") {
       const box = document.getElementById("learnCsv");
       if (!box) return;
@@ -8943,7 +9221,7 @@ window.TALK = {
       + '<div class="sp-note">连着背了多少天。断一天就从头算，今天背过就算续上。</div>'
       + '<div class="sp-note">最近 14 天一共背了 ' + total + " 个。</div>"
       + '<div class="sp-days">' + bars + "</div>"
-      + '<div class="sp-btns"><button class="mini" data-sp="learned">学过的词 →</button>'
+      + '<div class="sp-btns"><button class="mini" data-sp="learned">学习记录 →</button>'
       + '<button class="mini primary" data-sp="close">关掉</button></div>';
   }
 
@@ -8962,15 +9240,19 @@ window.TALK = {
     const newN = live.filter((w) => card(w.en).box === 0).length;
     const wrongN = live.filter((w) => card(w.en).wrong > 0 && card(w.en).box < 4).length;
     const favN = live.filter((w) => card(w.en).fav).length;
+    const learnSet = learnedSet();
+    const learnN = live.filter((w) => !!learnSet[w.en]).length;
 
-    /* 第一排固定四个：错词 / 收藏 在前，然后全部、新词；后面挂一个「分类 ▾」。 */
+    /* 第一排：复习 / 错词 / 收藏 / 全部 / 新词；后面挂一个「分类 ▾」。
+       「复习」= 学过的词（判定过或滑到过），专门回头再过一遍用的。 */
     const pin = [
+      { f: "@learned", n: learnN, label: "复习" },
       { f: "错词", n: wrongN },
       { f: "收藏", n: favN },
       { f: "all", n: total, label: "全部" },
       { f: "新词", n: newN }
     ];
-    const PIN_F = { all: 1, "错词": 1, "收藏": 1, "新词": 1 };
+    const PIN_F = { "@learned": 1, all: 1, "错词": 1, "收藏": 1, "新词": 1 };
     let catNow = "";
     if (filter === "@due") catNow = "待复习";
     else if (!PIN_F[filter] && filter !== "@lib") catNow = String(filter || "");
@@ -9026,7 +9308,7 @@ window.TALK = {
     if (area === "read") { el.innerHTML = renderRead(); return; }
     if (area === "audio") { el.innerHTML = renderHear(); return; }
     if (area === "talk") { el.innerHTML = renderTalk(); return; }
-    if (area === "learned") { el.innerHTML = renderLearned(); return; }
+    if (area === "log") { el.innerHTML = renderLog(); return; }
     if (area !== "word") { el.innerHTML = renderSoon(); return; }
     if (mode === "list") { el.innerHTML = renderList(); return; }
     if (finished || !cur()) { el.innerHTML = doneBlock(); return; }
@@ -9489,6 +9771,26 @@ window.TALK = {
     const lAct = t.closest("[data-learn]");
     if (lAct) { handleLearnAct(lAct); return; }
 
+    /* 记录（log）：换 tab / 折那一天 / 展开全部 / 点一段跳回去 */
+    const ltab = t.closest("[data-log-tab]");
+    if (ltab) { logTab = ltab.dataset.logTab || "word"; logAll = false; render(); return; }
+    const lday = t.closest("[data-log-day]");
+    if (lday) {
+      const p = String(lday.dataset.logDay || "").split("|");
+      const kk = p[0] + "|" + p.slice(1).join("|");
+      learnOpen[kk] = !learnIsOpen(kk, modDays(p[0]).indexOf(p.slice(1).join("|")));
+      render();
+      return;
+    }
+    const lall = t.closest("[data-log-all]");
+    if (lall) { logAll = !logAll; render(); return; }
+    const lj = t.closest("[data-logjump]");
+    if (lj) { logJump(lj.dataset.logjump || ""); return; }
+
+    if (t.closest("#logTop")) { openLog("word"); return; }
+    const oplog = t.closest("[data-act='open-log']");
+    if (oplog) { openLog(oplog.dataset.mod || "word"); return; }
+
     /* 朗读材料：换章 / 点一句念一句 */
     /* 听力 / 对话：换章、展开答案、念一句 */
     const hch = t.closest("[data-hch]");
@@ -9518,6 +9820,7 @@ window.TALK = {
       const list = it ? splitSent(it.en) : [];
       const s = list[Number(parts[1])];
       if (s) speak(s);
+      if (it) modMark("read", ch.name + "#" + (it.n || (Number(parts[0]) + 1)), "play");
       buzz("tap");
       return;
     }
@@ -9599,7 +9902,7 @@ window.TALK = {
     if (sp) {
       const a = sp.dataset.sp;
       if (a === "close") { closeStat(); return; }
-      if (a === "learned") { closeStat(); area = "learned"; render(); return; }
+      if (a === "learned") { closeStat(); openLog("word"); return; }
       if (a === "reset") {
         const c = card(sp.dataset.en);
         c.box = 0; c.due = 0; c.wrong = 0;
@@ -11382,7 +11685,8 @@ window.TALK = {
     get area() { return area; }, setArea: function (a) { area = a || "word"; render(); },
     splashOpen: function () { return !!splashEl; }, showSplash: showSplash, closeSplash: closeSplash,
     get hist() { return st.hist; }, histCsv: histCsv, histWords: histWords,
-    openLearned: function () { area = "learned"; render(); },
+    get mod() { return st.mod; }, learnedSet: learnedSet,
+    openLog: openLog, get logTab() { return logTab; },
     back: goBack,
     cur: function () { return cur(); },
     first: function () { if (queue.length) { qpos = 0; cardFlipped = false; render(); } },
