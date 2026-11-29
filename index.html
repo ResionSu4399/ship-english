@@ -1786,6 +1786,40 @@ body { padding: calc(2px + env(safe-area-inset-top, 0px)) 10px calc(2px + env(sa
 .gone-row { opacity: .85; }
 .gone-row .en { text-decoration: line-through; text-decoration-color: var(--dim3); }
 
+/* ══════════ v2.34.0 手感：按钮都震、判定更重 ══════════
+   震动在 app.js 的 buzz() 里分级：tap 9ms / ok·no 两下 / judgeOk·judgeNo（判定两个大按钮）
+   / done 一轮走完 / warn 危险操作第一次 / danger 真删掉。这里是「按下去有反应」的视觉一半。 */
+button, .chip, .tab, .area, .stat, .switch, .ml-sug, .lib-row {
+  transition: transform .12s ease, background-color .16s, border-color .16s, color .16s;
+}
+button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:active, .ml-sug:active {
+  transform: scale(.965);
+}
+
+/* 认识 / 不认识：整页最常按的两个，给足分量 */
+.stage .actions { gap: 12px; margin-top: 16px; }
+.stage .actions .btn {
+  padding: 17px 18px; font-size: 15.5px; font-weight: 640; border-radius: 16px;
+  letter-spacing: .3px;
+}
+.stage .actions .btn.bad {
+  background: rgba(255, 107, 107, .09); border-color: rgba(255, 107, 107, .42); color: var(--bad);
+}
+.stage .actions .btn.ok {
+  background: rgba(56, 214, 127, .10); border-color: rgba(56, 214, 127, .45); color: var(--ok);
+}
+.stage .actions .btn:active { transform: scale(.955); }
+.stage .actions .btn.bad:active { background: rgba(255, 107, 107, .2); }
+.stage .actions .btn.ok:active { background: rgba(56, 214, 127, .22); }
+.stage .actions .btn .kbd { opacity: .55; }
+
+/* 删词那一下：按下去整块变红，跟普通按钮区分开 */
+.card-tools .del-btn.armed { animation: delPulse .9s ease-in-out infinite; }
+@keyframes delPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 91, 91, .0); }
+  50% { box-shadow: 0 0 0 4px rgba(224, 91, 91, .18); }
+}
+
   </style>
 </head>
 <body>
@@ -6698,9 +6732,21 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.33.0";
+  const APP_VERSION = "2.34.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.34.0", d: "2026-11-29",
+      brief: "手感重做：震动分五档，音效只在该响的时候响",
+      add: [
+        "任何按钮点一下都有一下很轻的「按到了」（6ms）；判定那两个大按钮是另一套：认识一短一轻、不认识两沉一顿，闭着眼也能分出对错",
+        "完成一整轮、删掉一个词各有自己的震动和声音 —— 删词那下是最长的，确认前还会先给一次警告震动，不容易手滑",
+        "认识 / 不认识两个按钮重新配了色和按下反馈：一个偏绿、一个偏红，按下去整块缩一下，命中感更明确"
+      ],
+      fix: [
+        "音效重做：判对是两音上扬、判错是一个低音下滑、一轮走完三连音、删词两声闷响；切换筛选 / 翻页 / 开面板一律不响，只震"
+      ]
+    },
     {
       v: "2.33.0", d: "2026-11-29",
       brief: "加词不用打竖线了 · 有预选 · 任何词都能删",
@@ -8456,19 +8502,43 @@ window.TALK = {
 
   /* ══════════ 声音 ══════════ */
   let actx = null;
-  function beep(ok) {
+  /* ══════════ 音效（v2.34.0 重做） ══════════
+     只在「这一下有意义」的时候响，别把答题变成电子琴：
+       ok   判对 —— 两个音往上走（784 → 1046），55ms + 30ms 空 + 45ms
+       no   判错 —— 一个低音往下滑（230 → 180），120ms
+       done 一轮 / 一批走完 —— 523 → 659 → 784 三连
+       del  删掉一个词 —— 两声闷响（170 / 110）
+     音量都压在 0.05~0.07，短包络（10ms 起、指数收）不炸耳；
+     切换筛选、翻页、开面板这些**不响**，只有震动。 */
+  function beep(kind) {
     if (!st.sound) return;
+    if (kind === true) kind = "ok";
+    if (kind === false) kind = "no";
+    const plan = {
+      ok: [{ f: 784, t: .055, g: .06 }, { f: 1046, t: .05, g: .055, at: .085 }],
+      no: [{ f: 230, t: .12, g: .07, to: 180 }],
+      done: [{ f: 523, t: .06, g: .06 }, { f: 659, t: .06, g: .06, at: .1 }, { f: 784, t: .1, g: .06, at: .2 }],
+      del: [{ f: 170, t: .09, g: .07 }, { f: 110, t: .13, g: .06, at: .12 }]
+    }[kind];
+    if (!plan) return;
+    lastBeepKind = kind;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.connect(g); g.connect(actx.destination);
-      o.type = "sine";
-      o.frequency.value = ok ? 660 : 200;
-      g.gain.setValueAtTime(0.0001, actx.currentTime);
-      g.gain.exponentialRampToValueAtTime(ok ? 0.09 : 0.07, actx.currentTime + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.18);
-      o.start(); o.stop(actx.currentTime + 0.2);
-    } catch (e) {}
+      if (actx.state === "suspended" && actx.resume) actx.resume();
+      const base = actx.currentTime;
+      plan.forEach(function (n) {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.connect(g); g.connect(actx.destination);
+        o.type = "sine";
+        const at = base + (n.at || 0);
+        o.frequency.setValueAtTime(n.f, at);
+        if (n.to) o.frequency.exponentialRampToValueAtTime(n.to, at + n.t);
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(n.g, at + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + n.t);
+        o.start(at); o.stop(at + n.t + 0.02);
+      });
+    } catch (e) { /* 没有 WebAudio 就安静 */ }
   }
   let voices = [];
   function loadVoices() { try { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; } catch (e) { voices = []; } }
@@ -8717,14 +8787,30 @@ window.TALK = {
      安卓壳子里走 AndroidHaptic（系统 Vibrator），浏览器里退到 navigator.vibrate。
      只在「手上能感觉到的地方」震：判定对错、选项对错、收藏、翻面、一轮走完、更新成功。
      打字、翻页面、开关设置都不震 —— 那些震了只会烦。 */
+  var buzzAt = 0;   /* 上一次震动的时间：给「所有按钮都震一下」那条兜底用的，避免一次点击震两下 */
+  var lastBuzzKind = "", lastBeepKind = "";
   function buzz(kind) {
     if (!st.haptic) return;
+    /* 震动分级（v2.34.0 重做）。原则：**手上有感觉，但不至于烦** ——
+       tick  6ms   任何按钮的兜底轻点（几乎只是「按到了」的确认）
+       tap   12ms  常规动作：开面板、收藏、翻面、换模式
+       judgeOk / judgeNo  判定那两个大按钮：一短一长，闭着眼也能分出对错
+       done  完成一轮 / 一批随机学完
+       warn  危险操作的第一下（删词变「删?」）
+       danger 真删掉了（最长、最顿） */
     const pattern = {
-      tap: [0, 8],
-      ok: [0, 16],
-      no: [0, 26, 60, 26],
-      done: [0, 30, 80, 30, 80, 70]
+      tick: [0, 6],
+      tap: [0, 12],
+      ok: [0, 14, 34, 18],
+      no: [0, 26, 52, 26],
+      judgeOk: [0, 14, 34, 30],
+      judgeNo: [0, 30, 55, 30, 55, 30],
+      done: [0, 26, 70, 26, 70, 60],
+      warn: [0, 40, 60, 40],
+      danger: [0, 55, 70, 55, 70, 55, 60, 90]
     }[kind] || [0, 10];
+    buzzAt = now();
+    lastBuzzKind = kind || "tap";
     try {
       if (window.AndroidHaptic && typeof window.AndroidHaptic.pattern === "function") {
         window.AndroidHaptic.pattern(pattern.join(","));
@@ -8739,6 +8825,23 @@ window.TALK = {
     d.textContent = msg;
     document.body.appendChild(d);
     setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 320); }, 1500);
+  }
+
+  /* 兜底：任何按钮 / chip / 开关点一下都给一个很轻的「按到了」（6ms，几乎只是一下手感）。
+     原则是**别吵**：输入框、文本、滚动不震；具体动作自己震过的（判定/收藏/翻面/删词…）这里跳过，
+     免得一次点击震两下。 */
+  function armGenericHaptic() {
+    document.addEventListener("click", function (e) {
+      window.setTimeout(function () {
+        if (now() - buzzAt < 70) return;
+        const t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest("input, textarea, select")) return;
+        const hit = t.closest("button, .chip, .tab, .area, .stat, .switch, [data-act], [data-area], [data-scope], [data-libcat], [data-learn], [data-log-tab]");
+        if (!hit || hit.disabled) return;
+        buzz("tick");
+      }, 0);
+    }, false);
   }
 
   /* ══════════ 在线更新 ══════════
@@ -9730,8 +9833,9 @@ window.TALK = {
       st.streak.n = st.streak.last === y ? (st.streak.n || 1) + 1 : 1;
       st.streak.last = t;
     }
-    beep(ok);
-    buzz(ok ? "ok" : "no");
+    beep(ok ? "ok" : "no");
+    /* 判定这一步是整页最重的动作，震感也给足（v2.34.0） */
+    buzz(ok ? "judgeOk" : "judgeNo");
     save();
   }
 
@@ -9748,10 +9852,11 @@ window.TALK = {
         qpos = 0;
         finished = true;
         buzz("done");
+        beep("done");
         toast("这一批学完了，点 ⟳ 再抽一组");
       }
     }
-    if (qpos >= queue.length) { finished = true; buzz("done"); }
+    if (qpos >= queue.length && !finished) { finished = true; buzz("done"); beep("done"); }
     rememberPos();
     render();
     if (!finished && mode === "card") autoSpeakCurrent();
@@ -12735,12 +12840,14 @@ window.TALK = {
           act.textContent = "🗑";
           deleteWord(name);
           toast("删了「" + name + "」 · 词库页「已删除」里能恢复");
-          buzz("no");
+          buzz("danger");
+          beep("del");
           return;
         }
         act.dataset.armed = "1";
         act.classList.add("armed");
         act.textContent = "删?";
+        buzz("warn");
         window.setTimeout(function () {
           if (act.isConnected) {
             act.dataset.armed = "";
@@ -14506,6 +14613,7 @@ window.TALK = {
     return;
   }
   initSettings();
+  armGenericHaptic();      // v2.34.0：所有按钮点一下都震（具体动作自己震过的会跳过）
   applyTheme();
   applyRate();
   /* v2.29.0：热更新刚重开的话，把「刚才背到哪个词」接回来，不弹开屏页、不重排队列顺序 */
@@ -14621,6 +14729,8 @@ window.TALK = {
       barOpen: function () { return !!document.querySelector("#stage .rand-bar"); }
     },
     baseWordOf,
+    /* 手感 / 音效（v2.34.0）：测试里看这一下震了什么、响的是什么 */
+    fx: { buzz: buzz, beep: beep, last: function () { return { haptic: lastBuzzKind, sound: lastBeepKind, at: buzzAt }; } },
     /* v2.34.0：任何词都能删（教材那条只是记进 st.gone，原数据不动），词库页能恢复 */
     gone: { has: isGone, count: goneCount, list: goneRows, del: deleteWord, back: restoreWord },
     resetToNew: resetToNew,
