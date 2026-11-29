@@ -6538,9 +6538,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.25.0";
+  const APP_VERSION = "2.26.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.26.0", d: "2026-11-29",
+      brief: "切回来就自检：不用再清后台才更新",
+      add: [
+        "更新自检不再只在开 App 那一下：从别的 App 切回来会查、停在页面上每 30 分钟查、断网重连也会查 —— 三条路共用 15 分钟节流，后台时不查不费电",
+        "查到只是换内容的版本，还是自己装好（背到一半不抢屏，会提示背完这一轮再换）；要换外壳的版本仍旧需要点一下"
+      ],
+      fix: []
+    },
     {
       v: "2.25.0", d: "2026-11-29",
       brief: "外观瘦身：顶栏收进 ⋯，筛合并成一行",
@@ -8481,10 +8490,35 @@ window.TALK = {
       return;
     }
     updAuto = !!auto;
+    updLastAt = now();          // 手动点也算一次，免得紧接着又自动查一遍
     if (!updAuto) { toast("正在检查…"); refreshUpdLabels(); }
     try { window.AndroidUpdate.check(updBase()); } catch (e) { toast("调不动更新接口"); }
   }
 
+  /* ══════════ 实时自检更新（v2.26.0） ══════════
+     以前只有「页面加载时」查一次 —— 所以只有清后台重进才像是会更新。
+     现在三条路都会查：回到前台、停留在页面上每 30 分钟、网络恢复；共用 15 分钟节流，
+     后台时不查（省电）。查到只是「换内容」的话，2.11.0 那套会自动装好；
+     背到一半不抢屏（gradedThis），换壳的版本仍旧要人点一下。 */
+  const UPD_MIN_GAP = 15 * 60 * 1000;
+  const UPD_TICK = 30 * 60 * 1000;
+  let updLastAt = 0;
+
+  function autoUpdCheck() {
+    if (!updHasApp()) return;
+    if (document.hidden) return;
+    if (updLastAt && now() - updLastAt < UPD_MIN_GAP) return;
+    updLastAt = now();
+    try { checkUpdate(true); } catch (e) { /* 查不到就算了，别打扰 */ }
+  }
+
+  function armUpdWatch() {
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) autoUpdCheck();
+    });
+    try { window.addEventListener("online", function () { autoUpdCheck(); }); } catch (e) { /* ignore */ }
+    setInterval(autoUpdCheck, UPD_TICK);
+  }
   /* 安装包下载：一条线被掐断就换下一条。
      手机上 github.io 拉大文件经常半路 Connection reset，多备一条路能救回来。 */
   let apkQueue = [];
@@ -13565,7 +13599,8 @@ window.TALK = {
 
   /* 安卓壳子里：安静地看一眼有没有新版内容，有就提示一句，不自动换 */
   if (updHasApp()) {
-    setTimeout(function () { refreshUpdLabels(); checkUpdate(true); }, 2200);
+    setTimeout(function () { refreshUpdLabels(); autoUpdCheck(); }, 2200);
+  armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会自检（v2.26.0）
     // 通知：把更新地址交给壳、排上闹钟、顺手要一次通知权限（Android 13+）
     try {
       if (window.AndroidNotify) {
@@ -13620,6 +13655,8 @@ window.TALK = {
     openLog: openLog, get logTab() { return logTab; },
     recycle: function () { const n = recycleStale(); buildQueue(); render(); return n; },
     /* 「随机 N」那一批（v2.16.0）：剩下几个、名单、重抽、换掉当前这一个 */
+    /* 实时自检（v2.26.0）：测试里手动戳一下、看看有没有被节流 */
+    upd: { poke: autoUpdCheck, last: function () { return updLastAt; }, reset: function () { updLastAt = 0; } },
     rand: {
       left: randLeft,
       list: function () { return randOrder.slice(); },
