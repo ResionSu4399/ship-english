@@ -1522,6 +1522,36 @@ body {
 }
 .wd.plain { cursor: inherit; }
 .wd.plain:hover { color: inherit; }
+/* ══════════ 顶栏的语速入口 + 小弹层（v2.23.0） ══════════
+   以前只有 ⚙ → 发声速度 一处，调一次要点三层；现在顶栏直接点。 */
+.hd .rate-btn {
+  width: auto; min-width: 44px; padding: 0 8px;
+  font-size: 11.5px; font-variant-numeric: tabular-nums; letter-spacing: -0.2px;
+  color: var(--acc); border-color: rgba(53, 224, 201, .38); background: rgba(53, 224, 201, .07);
+}
+.rate-pop {
+  position: fixed; z-index: 63;
+  width: 232px; padding: 12px;
+  border-radius: 16px; background: var(--sheet-bg); border: 1px solid var(--line);
+  box-shadow: 0 18px 40px var(--shadowdeep);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.rate-pop .rp-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.rate-pop .rp-line b { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--acc); }
+.rate-pop input[type=range] { width: 100%; }
+.rate-pop .rp-quick { display: flex; gap: 6px; }
+.rate-pop .rp-quick button {
+  flex: 1 1 0; padding: 6px 0; border-radius: 9px; font-size: 11.5px;
+  border: 1px solid var(--line); background: var(--card); color: var(--txt);
+}
+.rate-pop .rp-quick button:active { transform: scale(0.96); }
+.rate-pop .mini { align-self: flex-start; }
+/* 横幅里那行小字（离线语音差多少条） */
+.bn-sub { display: block; font-size: 10.5px; color: var(--dim2); margin-top: 2px; }
+/* 顶栏挤了五个入口：品牌那列允许收缩，副标题用省略号，别把按钮顶出去 */
+.hd .brand { min-width: 0; }
+.hd .brand .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
   </style>
 </head>
 <body>
@@ -1534,6 +1564,7 @@ body {
     </div>
     <button class="icon-btn" id="logTop" title="学习记录">📋</button>
     <button class="icon-btn" id="addTop" title="拍照 / 选图加词">📷</button>
+    <button class="icon-btn rate-btn" id="rateBtn" title="语速（点一下调，快放不变调）">1.0×</button>
     <button class="icon-btn" id="themeBtn" title="白天 / 夜间">☾</button>
     <button class="icon-btn" id="openSet" title="设置">⚙</button>
   </header>
@@ -6418,9 +6449,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.22.0";
+  const APP_VERSION = "2.23.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.23.0", d: "2026-11-29",
+      brief: "语速挪到顶栏一点就调 · 离线语音没下完常驻提醒",
+      add: [
+        "顶栏多了一个「1.0×」：点开就是滑条 + 0.7/0.85/1.0/1.15 四个常用档 + 试听，不用再进 ⚙ → 发声速度（设置里那份也还在，两边同步）",
+        "离线语音没下完（或者换过音频版本要重下）时，顶部会常驻一条「离线语音还差 N / 4440 条」+「去下载」；等全都齐了就不再占地方，只在开 App 时飘一句「已就绪」"
+      ],
+      fix: []
+    },
     {
       v: "2.22.0", d: "2026-11-29",
       brief: "语速滑条对音轨也生效了（快放不变调）",
@@ -7767,7 +7807,7 @@ window.TALK = {
     return out;
   }
 
-  const audPack = { running: false, done: 0, total: 0, failed: 0, label: "", have: 0, allTotal: 0, bytes: 0 };
+  const audPack = { running: false, done: 0, total: 0, failed: 0, label: "", have: 0, allTotal: 0, bytes: 0, wantBanner: false };
   let packQueue = [];
 
   /* 壳 2.6.0 起：每 5 条回一次（整章预热也走这个回调，那时候 running=false 就不显示） */
@@ -7783,6 +7823,17 @@ window.TALK = {
     audPack.allTotal = total || 0;
     audPack.bytes = bytes || 0;
     refreshPackUI();
+    if (!audPack.wantBanner) return;      // 只有开 App 那次点名要提醒
+    audPack.wantBanner = false;
+    if (total > 0 && have < total) {
+      showPackBanner(have, total);
+    } else if (total > 0) {
+      if (st.audReadyVer !== AUDIO_VER) {
+        st.audReadyVer = AUDIO_VER;
+        save();
+        toast("离线语音已就绪：" + total + " 条，断网也能听");   // 一飘而过
+      }
+    }
   };
 
   function refreshPackUI() {
@@ -8483,6 +8534,87 @@ window.TALK = {
     if (x) x.addEventListener("click", function () { el.classList.remove("show"); });
   }
 
+  /* ══════════ 语速快捷入口（v2.23.0） ══════════
+     以前只有 ⚙ → 发声速度 一处，调一次要点三层。顶栏放个「1.0×」，
+     点开就是滑条 + 几个常用档 + 试听，随手能调。 */
+  let ratePopEl = null;
+  function closeRatePop() {
+    if (ratePopEl && ratePopEl.parentNode) ratePopEl.parentNode.removeChild(ratePopEl);
+    ratePopEl = null;
+  }
+  function setRateVal(v) {
+    let n = Number(v);
+    if (!(n > 0)) n = 1;
+    st.ttsRate = Math.round(Math.max(0.6, Math.min(1.2, n)) * 100) / 100;
+    save();
+    applyRate();
+    refreshRateLabels();
+    const old = document.querySelector("#setRate");
+    if (old) old.value = st.ttsRate;
+  }
+  function refreshRateLabels() {
+    const t = Number(st.ttsRate).toFixed(2) + "×";
+    const btn = document.getElementById("rateBtn");
+    if (btn) btn.textContent = t;
+    const rv = document.getElementById("rateVal");
+    if (rv) rv.textContent = t;
+    const pv = document.getElementById("rpVal");
+    if (pv) pv.textContent = t;
+    const rr = document.getElementById("rpRange");
+    if (rr) rr.value = st.ttsRate;
+  }
+  function toggleRatePop(anchor) {
+    if (ratePopEl) { closeRatePop(); return; }
+    const box = document.createElement("div");
+    box.id = "ratePop";
+    box.className = "rate-pop";
+    box.innerHTML = '<div class="rp-line"><b id="rpVal">' + Number(st.ttsRate).toFixed(2) + "×</b>"
+      + '<span class="hint">快放不变调</span></div>'
+      + '<input type="range" id="rpRange" min="0.6" max="1.2" step="0.04" value="' + st.ttsRate + '">'
+      + '<div class="rp-quick">'
+      + '<button data-r="0.7">0.7×</button><button data-r="0.85">0.85×</button>'
+      + '<button data-r="1">1.0×</button><button data-r="1.15">1.15×</button></div>'
+      + '<button class="mini" id="rpTest">试听一句</button>';
+    document.body.appendChild(box);
+    const r = anchor.getBoundingClientRect();
+    const w = box.offsetWidth || 220;
+    box.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left - 150)) + "px";
+    box.style.top = (r.bottom + 8) + "px";
+    ratePopEl = box;
+    buzz("tap");
+  }
+  /* ══════════ 离线语音包提醒（v2.23.0） ══════════
+     没下完（或者音频版本变了要重下）就在顶部常驻一条，点一下直接开下；
+     全都齐了就只在开 App 时"一飘而过"一次，别占地方。 */
+  function showPackBanner(have, total) {
+    const el = document.getElementById("banner");
+    if (!el) return;
+    const left = Math.max(0, total - have);
+    el.innerHTML = '<span class="bn-txt">离线语音还差 <b>' + left + "</b> / " + total + " 条"
+      + '<span class="bn-sub">断网时这些会退回手机自带朗读</span></span>'
+      + '<button class="bn-go" id="bnGo">去下载</button>'
+      + '<button class="bn-x" id="bnClose" title="先不提醒">✕</button>';
+    el.classList.add("show");
+    const go = document.getElementById("bnGo");
+    const x = document.getElementById("bnClose");
+    if (go) {
+      go.addEventListener("click", function () {
+        startPackDownload();
+        el.classList.remove("show");
+        toast("后台在下，进度去 ⚙ → 离线语音包看");
+      });
+    }
+    if (x) x.addEventListener("click", function () { el.classList.remove("show"); });
+  }
+
+  let packChecked = false;
+  function checkAudioPack() {
+    if (packChecked) return;
+    if (!window.AndroidAudio || typeof window.AndroidAudio.stats !== "function") return;
+    packChecked = true;
+    audPack.wantBanner = true;
+    packStat();
+  }
   /* ══════════ 通知被系统关了 ══════════
      不是设置里那个开关，是系统「轮机背词 → 通知」那一层 —— 代码既不能替用户打开，
      也不能把自己的渠道设成必开。能做的是把那个页面直接摆到他面前。 */
@@ -10865,6 +10997,7 @@ window.TALK = {
     bindLibRows();
     renderBackCard();
     applyFontScale();
+    refreshRateLabels();
     $("#foot").innerHTML = WORDS.length + " 个词 · 进度存在本机"
       + ' · <span class="ver">v' + APP_VERSION + "</span>"
       + (hotUpdated() ? '<span class="hot">热更</span>' : "");
@@ -11064,6 +11197,7 @@ window.TALK = {
   });
 
   document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "rpRange") { setRateVal(e.target.value); return; }
     const t = e.target;
     if (!t) return;
     if (t.id === "listSearch") {
@@ -11231,6 +11365,17 @@ window.TALK = {
     if (t.closest("[data-act='open-add']")) { openAddPanel(); buzz("tap"); return; }
     if (t.closest("[data-act^='bank-']")) { handleBankAct(t.closest("[data-act^='bank-']")); return; }
     if (t.closest("[data-act^='lib-']")) { handleLibAct(t.closest("[data-act^='lib-']")); return; }
+
+    /* 语速快捷入口（v2.23.0）：点顶栏那个 1.0× 打开小弹层 */
+    if (t.closest("#rateBtn")) { toggleRatePop(t.closest("#rateBtn")); return; }
+    const rq = t.closest("[data-r]");
+    if (rq) { setRateVal(rq.dataset.r); buzz("tap"); return; }
+    if (t.closest("#rpTest")) {
+      const w0 = (typeof cur === "function" && cur && cur()) ? cur() : null;
+      if (w0) sayWord(w0.en); else speak("The main engine is running smoothly.");
+      return;
+    }
+    if (ratePopEl && !(t.closest && t.closest("#ratePop"))) closeRatePop();
 
     const lc = t.closest("[data-libcat]");
     if (lc) { libCat = lc.dataset.libcat || "all"; render(); return; }
@@ -13145,6 +13290,10 @@ window.TALK = {
   rebuildWordlist();
   normalizeRand();          // 「随机 N」那一批（v2.16.0）：关掉再开还在
   loadExtraWords();         // 词库外那批词的音轨清单（v2.21.0）
+  /* 离线语音包提醒（v2.23.0）：等清单拉回来再数，免得把扩展词漏掉 */
+  if (!window.__noPackCheck) {
+    setTimeout(function () { try { checkAudioPack(); } catch (e) { /* ignore */ } }, 2500);
+  }
   /* 音轨版本对一次：壳 2.7.0 起会清掉旧版本的缓存文件，免得放的还是老音频 */
   try {
     if (window.AndroidAudio && typeof window.AndroidAudio.setAudioVersion === "function") {
@@ -13260,7 +13409,7 @@ window.TALK = {
       warmReset: function () { for (const k in warmedOnce) delete warmedOnce[k]; },
       inv: audioInventory,
       hl: { set: function (f, w) { hlCache[f] = w; }, start: startHighlight, stop: stopHighlight, tick: highlightTick, now: function () { return hl.at; } },
-      pack: { start: startPackDownload, state: function () { return { running: audPack.running, done: audPack.done, total: audPack.total, have: audPack.have }; } },
+      pack: { start: startPackDownload, check: checkAudioPack, banner: showPackBanner, state: function () { return { running: audPack.running, done: audPack.done, total: audPack.total, have: audPack.have }; } },
       reset: function () { auCount = 0; }
     },
     cur: function () { return cur(); },
