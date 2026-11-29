@@ -6171,9 +6171,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.9.9";
+  const APP_VERSION = "2.10.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.10.0", d: "2026-11-29",
+      brief: "真·有新版本才提醒 · 通知能直接点着更新",
+      add: [
+        "系统通知改成「真落后才弹」：壳里每 6 小时拿 update.json 跟手机上的版本比，有新版才提醒，已经是最新就把通知撤掉，不再拿人工文案硬弹",
+        "通知能点了：标题是「有新版本 vX」，带「立即更新」和「稍后」两个按钮 —— 点通知或点「立即更新」直接进 App 并开始下载（要换壳就装壳），点「稍后」收起来",
+        "开 App 时顺手把页面版本报给壳，壳才知道自己落后没有（第一次装完打开一次就有了）"
+      ],
+      fix: []
+    },
     {
       v: "2.9.9", d: "2026-11-29",
       brief: "开屏页补了一句正式版权声明",
@@ -10239,7 +10249,7 @@ window.TALK = {
       if (tip && window.AndroidNotify && typeof window.AndroidNotify.canPost === "function") {
         try {
           tip.textContent = window.AndroidNotify.canPost()
-            ? "每 6 小时自己查一次更新，有新的就弹一条系统通知"
+            ? "每 6 小时自己看一眼有没有新版：真有才弹一条，点了能直接更新；已经是新版就不吵"
             : "系统里把通知关了 —— 这里点开关没用，得去系统那边打开";
         } catch (e) { /* ignore */ }
       }
@@ -11700,12 +11710,23 @@ window.TALK = {
     }, storageOK ? 3600 : 5000);
   }
 
+  /* 点系统通知「有新版本」进来的（壳带 autoUpdate extra）：直接开始更新，不再问 */
+  window.__autoUpdate = function () {
+    toast("从通知进来的，正在拿新版…");
+    checkUpdate(false);
+  };
+
   /* 安卓壳子里：安静地看一眼有没有新版内容，有就提示一句，不自动换 */
   if (updHasApp()) {
     setTimeout(function () { refreshUpdLabels(); checkUpdate(true); }, 2200);
     // 通知：把更新地址交给壳、排上闹钟、顺手要一次通知权限（Android 13+）
     try {
       if (window.AndroidNotify) {
+        /* 先把页面版本报给壳：它每 6 小时拿 update.json 跟这个版本比，
+           比出来"真落后"才弹通知（壳 2.4.0 起有这个方法，老壳没有就跳过） */
+        if (typeof window.AndroidNotify.setVersion === "function") {
+          window.AndroidNotify.setVersion(APP_VERSION);
+        }
         window.AndroidNotify.schedule(updBase());
         window.AndroidNotify.askPermission();
       }
