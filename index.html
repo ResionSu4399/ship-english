@@ -6418,9 +6418,17 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.21.0";
+  const APP_VERSION = "2.22.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.22.0", d: "2026-11-29",
+      brief: "语速滑条对音轨也生效了（快放不变调）",
+      add: [
+        "以前设置里的「发音速度」只管兜底的系统朗读，音轨是死速度；现在滑条一动，正在放的那条也跟着变，音高不变（MediaPlayer 的 PlaybackParams 只改时间）。Android 6.0 以下没有这个接口，只能按原速"
+      ],
+      fix: []
+    },
     {
       v: "2.21.0", d: "2026-11-29",
       brief: "读到哪个词就亮哪个词 · 词库外的词也有正经音色",
@@ -7971,6 +7979,11 @@ window.TALK = {
     if (window.AndroidTTS && typeof window.AndroidTTS.setRate === "function") {
       try { window.AndroidTTS.setRate(st.ttsRate); } catch (e) {}
     }
+    /* 音轨也按这个速度放（v2.22.0）：以前滑条只管兜底的系统朗读，音轨是死速度 */
+    if (window.AndroidAudio && typeof window.AndroidAudio.setSpeed === "function") {
+      try { window.AndroidAudio.setSpeed(Number(st.ttsRate) || 1); } catch (e) {}
+    }
+    try { if (auEl) auEl.playbackRate = Math.max(0.5, Math.min(1.6, Number(st.ttsRate) || 1)); } catch (e) {}
   }
 
   /* ══════════ 预生成音色（v2.15.0） ══════════
@@ -8029,6 +8042,7 @@ window.TALK = {
     if (!window.__noMedia) {
       try {
         if (!auEl) { auEl = new Audio(); auEl.preload = "auto"; }
+        try { auEl.playbackRate = Math.max(0.5, Math.min(1.6, Number(st.ttsRate) || 1)); } catch (e) { /* ignore */ }
         const my = ++auTick;
         auEl.onerror = function () { if (my === auTick) fb(); };
         auEl.src = auUrl(file);
@@ -11534,7 +11548,7 @@ window.TALK = {
       + '<div class="set-row"><div class="lab">发音速度<small id="rateVal">0.88×</small></div>'
       + '<input type="range" id="setRate" min="0.6" max="1.2" step="0.04"></div>'
       + '<div class="set-row" style="display:block"><div class="lab">音频来源<small id="audioSrc">音轨</small></div>'
-      + '<span class="hint" id="audioHint">单词和每句话都是提前合成好的音轨（听力里 S1 / S2 是两个人的真嗓子）；放不出来才退回手机自带的朗读引擎。音轨是固定语速，上面那个滑条只管兜底的引擎。</span></div>'
+      + '<span class="hint" id="audioHint">单词和每句话都是提前合成好的音轨（听力里 S1 / S2 是两个人的真嗓子）；放不出来才退回手机自带的朗读引擎。音轨也按上面那个滑条放（快放不变调；6.0 以下的老系统只能按原速）。</span></div>'
       + '<div class="set-row"><div class="lab">显示中文谐音<small>不想被谐音带偏就关掉，只留音标</small></div>'
       + '<div class="switch" id="setHom"></div></div>'
       + '<div class="set-row"><div class="lab">答对答错提示音<small>很轻的一声，听久了可以关</small></div>'
