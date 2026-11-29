@@ -9164,9 +9164,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.41.1";
+  const APP_VERSION = "2.42.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.42.0", d: "2026-11-29",
+      brief: "跟读打分放宽：机舱里、手机上念也算数",
+      fix: [
+        "以前一个 hatch 只给 0.34 秒的「标准时长」，人从点开始到点停的这点反应时间都被算成拖太长，1.2 秒就判 24 分",
+        "现在单音节至少给 0.85 秒、每个音节再加 0.32 秒；慢到 2.2 倍以上、快到 0.45 倍以下才扣分，中间一律满分",
+        "音量门槛砍半（手机放桌上、机舱有底噪也能过）；只要出了声就保底 45 分 —— 这条分本来就是看「有没有开口、节奏对不对」，不是发音考试"
+      ]
+    },
     {
       v: "2.41.1", d: "2026-11-29",
       brief: "切回背单词时不再自动念词",
@@ -17717,23 +17726,40 @@ window.TALK = {
     } catch (e) { toast("放不出来"); }
   }
 
+  /* 跟读打分（v2.42.0 重做）——
+     以前按 0.34×音节算「该念多久」：一个 hatch 只给 0.34 秒，人从点开始到点停中间还有反应时间，
+     结果 1.2 秒就判「拖太长 24 分」。船员是在机舱里、手机上念，这条线得放宽：
+       · 目标时长：单音节至少 0.85 秒，每多一个音节 +0.32 秒（点开始/点停那点时间也算进去）
+       · 慢到 2.2 倍以上才扣分，快到 0.45 倍以下才扣分，中间一律满分（节奏本来就因人而异）
+       · 音量门槛砍半（手机放桌上、有底噪也能过）
+       · 只要出了声就保底 45 分 —— 这是「有没有开口 / 节奏对不对」，不是发音考试 */
+  function readScoreCalc(dur, avg, peak, en) {
+    const syl = syllables(en || "");
+    const target = Math.max(0.85, 0.32 * syl + 0.5);
+    const ratio = dur / Math.max(0.1, target);
+    let timeScore = 1;
+    if (ratio > 2.2) timeScore = Math.max(0.3, 1 - (ratio - 2.2) / 4);
+    else if (ratio < 0.45) timeScore = Math.max(0.3, ratio / 0.45);
+    const voice = Math.min(1, (avg / 7) * 0.6 + (peak / 70) * 0.4);
+    let score = Math.round(100 * (0.5 * voice + 0.5 * timeScore));
+    if (peak < 3) score = Math.min(score, 30);
+    else score = Math.max(score, 45);
+
+    const tips = [];
+    if (peak < 3) tips.push("几乎没听见 —— 手机离嘴近一点再念");
+    else if (voice < 0.3) tips.push("声音小了点，靠近点或者大点声");
+    if (ratio > 2.2) tips.push("比平常慢了不少 —— 正常语速就行，不用拖");
+    else if (ratio < 0.45) tips.push("有点快，一个词一个词念清楚");
+    if (!tips.length) tips.push("可以了 —— 这条看的是有没有开口、节奏对不对，不是发音考试");
+    return { score: score, tips: tips, target: target, ratio: ratio, voice: voice, timeScore: timeScore };
+  }
+
   function scoreRead(dur) {
     const avg = rd.n ? (rd.sum / rd.n) : 0;
     const peak = rd.peak;
-    const syl = syllables(readWord ? readWord.en : "");
-    const target = 0.34 * syl;
-    const ratio = dur / target;
-    const timeScore = Math.max(0, 1 - Math.min(1, Math.abs(Math.log(ratio)) / Math.log(2.4)));
-    const voice = Math.min(1, (avg / 11) * 0.65 + (peak / 85) * 0.35);
-    let score = Math.round(100 * (0.42 * voice + 0.58 * timeScore));
-    if (peak < 6) score = Math.min(score, 15);
-
-    const tips = [];
-    if (peak < 6) tips.push("几乎没出声，对着手机大声点");
-    else if (voice < 0.35) tips.push("声音偏小");
-    if (ratio < 0.5) tips.push("太快了，把音节拉开");
-    else if (ratio > 1.9) tips.push("拖太长，按正常语速");
-    if (!tips.length) tips.push("节奏和音量都还行，点「听回放」自己再对一遍");
+    const r = readScoreCalc(dur, avg, peak, readWord ? readWord.en : "");
+    const score = r.score;
+    const tips = r.tips;
 
     if (rd.inline) {
       const box = document.getElementById("cardRecScore");
@@ -17944,7 +17970,7 @@ window.TALK = {
     wordMenu: { open: openWordMenu, close: closeWordMenu, edit: openWordEdit, own: adoptWord, skip: toggleSkipWord },
     /* 共享词包（v2.37.0）：自加的词压成一段码；有壳还能同一 Wi-Fi 直传 */
     share: { make: makeShareCode, parse: parseShareCode, preview: sharePreview, merge: mergeShare, open: openSharePanel, close: closeSharePanel, got: shareOpenWith, link: shareLink },
-    read: { panel: openReadPanel, close: closeReadPanel, card: startCardRead, stop: stopRead, play: playRead, state: function () { return { inline: rd.inline, rec: rd.rec }; } },
+    read: { panel: openReadPanel, close: closeReadPanel, card: startCardRead, stop: stopRead, play: playRead, calc: readScoreCalc, state: function () { return { inline: rd.inline, rec: rd.rec }; } },
     baseWordOf,
     /* 手感 / 音效（v2.34.0）：测试里看这一下震了什么、响的是什么 */
     fx: { buzz: buzz, beep: beep, last: function () { return { haptic: lastBuzzKind, sound: lastBeepKind, at: buzzAt }; } },
