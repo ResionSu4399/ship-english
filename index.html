@@ -1931,6 +1931,12 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
   background: #fff; border-radius: 10px; padding: 7px; }
 .sh-qr-tip { text-align: center; font-size: 11.5px; color: var(--dim2); margin-top: 6px; }
 
+/* ══════════ v2.39.1 竖滑交给 JS，别被原生滚动吃掉 ══════════
+   真机上 stage 是 overflow-y:auto，手指一竖着动，浏览器就把手势接管了、
+   发 pointercancel，于是「只有动效没有功能」。卡片模式下把竖向交给 JS。 */
+.stage:has(> .card-wrap) { overscroll-behavior: contain; }
+.stage:has(> .card-wrap) .card { touch-action: pan-x; }
+
   </style>
 </head>
 <body>
@@ -9143,9 +9149,17 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.39.0";
+  const APP_VERSION = "2.39.1";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.39.1", d: "2026-11-29",
+      brief: "竖滑真能翻了 · 下滑那套撤掉",
+      fix: [
+        "上滑翻面以前在真机上只晃一下不生效：卡片区可以竖向滚动，浏览器把手势抢走了（相当于自己取消了）。现在卡片模式把竖向手势交给页面自己处理，上滑就是翻面",
+        "下滑撤销撤掉了 —— 不再有「撤销上一次判定」，判错了去记录里找回来"
+      ]
+    },
     {
       v: "2.39.0", d: "2026-11-29",
       brief: "卡片上滑翻面、下滑撤销",
@@ -12311,44 +12325,11 @@ window.TALK = {
 
   /* ══════════ 评分 ══════════ */
   let gradedThis = false;      // 这一轮页面会话里有没有真的判定过词（有就不再自动热更，别抢屏）
-  /* 下滑撤销（v2.39.0）：判定前先把这一条拍个快照，撤销时原样还回去 */
-  let lastGrade = null;
-  function snapshotGrade(en) {
-    const t = todayStr();
-    lastGrade = {
-      en: en,
-      words: JSON.parse(JSON.stringify(st.words[en] || {})),
-      today: JSON.parse(JSON.stringify(st.today)),
-      hist: st.hist[t] ? JSON.parse(JSON.stringify(st.hist[t])) : null,
-      streak: JSON.parse(JSON.stringify(st.streak)),
-      at: now()
-    };
-  }
-  function undoLastGrade() {
-    if (!lastGrade) { toast("还没有判定可以撤 —— 先判一个"); return; }
-    const g = lastGrade;
-    lastGrade = null;
-    const t = todayStr();
-    st.words[g.en] = g.words;
-    st.today = g.today;
-    if (g.hist) st.hist[t] = g.hist; else delete st.hist[t];
-    st.streak = g.streak;
-    lastSeenCache = null;
-    save();
-    buildQueue();
-    const i = queue.findIndex(function (x) { return x.en === g.en; });
-    qpos = i >= 0 ? i : 0;
-    finished = false;
-    cardFlipped = false;
-    render();
-    buzz("warn");
-    toast("撤销了 · 回到「" + g.en + "」");
-  }
+  /* 下滑撤销那套在 v2.39.1 摘掉了（用户要关掉；将来真要做得先想清楚重做/连撤） */
   function grade(ok) {
     const w = cur();
     if (!w) return;
     gradedThis = true;
-    snapshotGrade(w.en);
     const c = card(w.en);
     if (ok) {
       c.right++;
@@ -15374,20 +15355,25 @@ window.TALK = {
       fling(dx > 0 ? 1 : -1, dx > 0 ? -1 : 1);
       return;
     }
-    if (moved && axis === "y" && Math.abs(dy) >= 45) {
-      const up = dy < 0;
+    if (moved && axis === "y") {
       resetDrag();
-      suppressClick = now() + 300;
-      buzz("tap");
-      if (up) toggleCard();            // 上滑 = 翻面
-      else undoLastGrade();            // 下滑 = 撤销上一次判定
+      suppressClick = now() + 260;
+      /* 上滑 = 翻面（v2.39.0）；下滑先不做（v2.39.1 关掉了撤销，等想清楚再说） */
+      if (dy <= -45) { buzz("tap"); toggleCard(); }
       return;
     }
     if (moved) { resetDrag(); suppressClick = now() + 120; return; }
     drag = null;
   });
 
-  document.addEventListener("pointercancel", function () { if (drag) resetDrag(); });
+  /* 有些 WebView 竖向一动手势就被系统收走（pointercancel）——
+     这时候如果已经滑够了，也当成一次上滑，别让人白滑 */
+  document.addEventListener("pointercancel", function () {
+    if (!drag) return;
+    const wasUp = drag.axis === "y" && drag.dy <= -45;
+    resetDrag();
+    if (wasUp) { suppressClick = now() + 260; buzz("tap"); toggleCard(); }
+  });
 
   /* 长按卡片（v2.35.0）：360ms、手指挪超过 8px 就取消 —— 别跟「拖动翻词」抢。
      触发后把接下来那一下 click 压掉，免得松手又念一遍单词。 */
