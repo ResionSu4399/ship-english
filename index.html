@@ -9164,9 +9164,25 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.40.0";
+  const APP_VERSION = "2.40.2";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.40.2", d: "2026-11-29",
+      brief: "「不认识」换成两声低沉的咚·咚",
+      fix: [
+        "判错那个音太难听：440 起步的锯齿波又刺又吵。换成两声低沉的「咚 · 咚」（正弦 175 → 92 往下滑），前面垫一点点起音让手机外放推得动"
+      ]
+    },
+    {
+      v: "2.40.1", d: "2026-11-29",
+      brief: "拍照加词：真能拍了，少一个按钮",
+      add: [
+        "拍照加词页只留「📷 拍一张」和「从相册选」，识别改成拍完 / 选完自动跑 —— 不用再点「识别印刷体」",
+        "「拍一张」改成走原生相机（壳 2.13.0）：拍完直接进来，不再依赖 WebView 的文件选择器（有的 ROM 会把手势吞掉，点了没反应）"
+      ],
+      fix: []
+    },
     {
       v: "2.40.0", d: "2026-11-29",
       brief: "翻面 / 跟读搬到拇指区，按钮变大",
@@ -11051,12 +11067,13 @@ window.TALK = {
     const plan = {
       /* 判对：两个清亮的高音往上走（988 → 1319），像「叮·叮」 */
       ok: [{ f: 988, t: .06, g: .07, ty: "sine" }, { f: 1319, t: .08, g: .062, at: .08, ty: "sine" }],
-      /* 判错：三声往下走（440 → 349 → 262），锯齿波。手机外放根本听不见 150Hz 那种低频，
-         所以频点抬到 300~450 这一段、再加两次叠音，音量也给到 0.2（v2.36.1） */
+      /* 判错：两声低沉的「咚 · 咚」（v2.40.2）——
+         锯齿波那种 440 起步太刺耳；换成正弦往下滑（175 → 92），
+         前面再垫一个很轻的 320→150 起音，让手机外放推得动、又不吵。 */
       no: [
-        { f: 440, t: .09, g: .2, ty: "sawtooth" },
-        { f: 349, t: .09, g: .2, at: .13, ty: "sawtooth" },
-        { f: 262, t: .2, g: .18, at: .26, ty: "sawtooth" }
+        { f: 320, to: 150, t: .07, g: .06, ty: "sine" },
+        { f: 175, to: 92, t: .17, g: .26, ty: "sine" },
+        { f: 175, to: 92, t: .2, g: .22, at: .21, ty: "sine" }
       ],
       done: [{ f: 523, t: .06, g: .06 }, { f: 659, t: .06, g: .06, at: .1 }, { f: 784, t: .1, g: .06, at: .2 }],
       del: [{ f: 170, t: .09, g: .07 }, { f: 110, t: .13, g: .06, at: .12 }]
@@ -16819,6 +16836,18 @@ window.TALK = {
     });
   }
 
+  /* 原生相机拍完（壳 2.13.0） */
+  window.__snapDone = function (url) {
+    if (!url) { addStatus("这张没拍上，再来一次"); return; }
+    addShots.push({ url: url, done: false });
+    addCur = addShots.length - 1;
+    if (!addRows.length) addRows.push({ en: "", zh: "" });
+    renderAdd();
+    addStatus("拍好了 —— 正在认…（手写的认不出来，照着改就行）");
+    ocrAll();
+  };
+  window.__snapFail = function (msg) { toast(msg || "没拍成"); };
+
   function addFiles(list) {
     const arr = Array.prototype.slice.call(list || []);
     if (!arr.length) return;
@@ -16832,8 +16861,9 @@ window.TALK = {
     });
     // 给了照片就顺手开一行空的，照着打不用再点「+ 加一行」
     if (!addRows.length) addRows.push({ en: "", zh: "" });
-    addStatus("加了 " + arr.length + " 张 · 点图能放大看；手写的直接照着打，印刷的可以试「识别印刷体」");
+    addStatus("加了 " + arr.length + " 张 —— 正在认…（手写的认不出来，照着改就行）");
     renderAdd();
+    window.setTimeout(function () { if (addShots.some(function (s) { return !s.done; })) ocrAll(); }, 260);
   }
 
   /* 手机拍出来常常是横着的：转正再识别，准确率差一大截 */
@@ -17105,8 +17135,9 @@ window.TALK = {
       + '<button class="x" id="addClose">✕</button></div>'
       + '<div class="add-actions">'
       + '<button class="mini primary" id="pickCam">📷 拍一张</button>'
-      + '<button class="mini" id="pickGal">从相册选（可多张）</button>'
-      + '<button class="mini" id="ocrAll">识别</button>'
+      + '<button class="mini" id="pickGal">从相册选</button>'
+      /* 识别改成加完照片自动跑，界面上不再单放一个按钮（v2.40.1） */
+      + '<button class="mini" id="ocrAll" hidden>识别印刷体</button>'
       + "</div>"
       + '<div class="add-status hint" id="addStatus"></div>'
       + '<div class="add-tip">📷 只能识别<b>印刷版</b>（打印出来的字）：拍正、拍清楚就能认。'
@@ -17195,7 +17226,15 @@ window.TALK = {
         return;
       }
 
-      if (t.closest("#pickCam")) { const i = document.getElementById("pickCamIn"); if (i) i.click(); return; }
+      if (t.closest("#pickCam")) {
+        /* 原生相机优先：WebView 里对 hidden 的 file input 调 click() 有的 ROM 会吞掉（v2.40.1） */
+        if (window.AndroidSnap && typeof window.AndroidSnap.snap === "function") {
+          try { window.AndroidSnap.snap(); return; } catch (e) { /* 掉下去用 input */ }
+        }
+        const i = document.getElementById("pickCamIn");
+        if (i) i.click();
+        return;
+      }
       if (t.closest("#pickGal")) { const i = document.getElementById("pickGalIn"); if (i) i.click(); return; }
       if (t.closest("#ocrAll")) { ocrAll(); return; }
       if (t.closest("#addRowBtn")) { addRows.push({ en: "", zh: "" }); renderAdd(); return; }
