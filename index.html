@@ -9143,9 +9143,17 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.38.0";
+  const APP_VERSION = "2.38.1";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.38.1", d: "2026-11-29",
+      brief: "安装包断流：自己会重试、还能接着下",
+      fix: [
+        "装新壳时如果网络断了（Connection reset），会自己再试一次，不用手点",
+        "壳里下载改成带断点续传（Range）：断了从断的地方接着下，不从头再来，4G 下成功率高很多"
+      ]
+    },
     {
       v: "2.38.0", d: "2026-11-29",
       brief: "生成二维码 + App 里直接扫",
@@ -11654,6 +11662,7 @@ window.TALK = {
     window.setTimeout(relaunch, 700);
   };
 
+  let apkAutoRetry = 0;      // 安装包自动重试次数（v2.38.1：4G 下 github.io 偶尔断，自己再试一次）
   window.__updApk = function (ok, msg) {
     if (!ok) {
       if (apkQueue.length) {
@@ -11661,9 +11670,16 @@ window.TALK = {
         startApkDownload();
         return;
       }
+      if (apkAutoRetry < 1) {
+        apkAutoRetry++;
+        toast("这次没下成（" + (msg || "网络断了") + "），2 秒后自己再试一次…");
+        window.setTimeout(function () { apkQueue = []; startApkDownload(); }, 2000);
+        return;
+      }
       toast("安装包没下成：" + (msg || "未知原因") + " —— 过一会儿再点「更新」");
       return;
     }
+    apkAutoRetry = 0;
     apkQueue = [];
     buzz("done");
     toast("下好了，点「安装」覆盖旧版 —— 背词进度不动");
