@@ -1676,6 +1676,65 @@ body {
   overflow: hidden; text-overflow: ellipsis;
 }
 #updStrip.show { transform: translate(-50%, 0); opacity: 1; }
+/* ══════════ v2.31.0 主页重排 ══════════
+   按「一天点几次」排的，不是一味往菜单里塞：
+     每天都点 → 留在外面：模块四个入口、学新词/复习、错词/全部/收藏/自加、判定按钮
+     一天几次 → 一次点击可达：模式（卡片 ▾ 在顶栏）、随机、加词、分类 ▾
+     很久一次 → 收起来不占地方：离线语音包横幅 → 顶栏下面一条细 chip；页脚版权行
+   省下来的高度全给卡片区（原来模式条一整行 + 横幅一整行 + 页脚一行）。 */
+
+/* 1) 模式条收进顶栏「卡片 ▾」—— 原来那五个 tab 留在 DOM 里当状态容器（renderTabs / 测试还在用），不可见 */
+#tabs { display: none !important; }
+
+.hd .mode-btn {
+  display: inline-flex; align-items: center; gap: 3px; width: auto; min-width: 0;
+  padding: 0 9px; height: 30px; border-radius: 10px;
+  background: var(--panel); border: 1px solid var(--line); color: var(--txt);
+  font-size: 12.5px; font-weight: 600; letter-spacing: .2px;
+}
+.hd .mode-btn b { font-weight: 600; }
+.hd .mode-btn i { font-style: normal; font-size: 9px; color: var(--dim2); }
+.hd .mode-btn:hover { border-color: var(--acc); color: var(--acc); }
+
+.mode-pop {
+  position: absolute; right: 6px; top: calc(100% + 8px); z-index: 40;
+  display: none; flex-direction: column; gap: 2px; padding: 6px;
+  min-width: 132px; border-radius: 14px;
+  background: var(--panel); border: 1px solid var(--line);
+  box-shadow: 0 14px 34px -16px var(--shadowdeep);
+}
+.mode-pop.show { display: flex; }
+.mode-pop .tab {
+  text-align: left; padding: 9px 12px; border-radius: 9px;
+  font-size: 13px; color: var(--txt); background: transparent;
+}
+.mode-pop .tab.on { background: var(--acc-soft); color: var(--acc); font-weight: 600; }
+
+/* 2) 横幅收成一条细 chip（离线语音 / 更新提示都走这里），点「去下载」照旧 */
+.banner.show {
+  display: flex; align-items: center; gap: 8px;
+  margin: 6px 2px 0; padding: 6px 10px; border-radius: 10px;
+  background: var(--panel); border: 1px solid var(--line2);
+}
+.banner .bn-txt { flex: 1; min-width: 0; font-size: 12px; color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.banner .bn-txt b { color: var(--acc); font-weight: 650; }
+.banner .bn-txt .bn-sub { display: none; }        /* 副行不占地方，要说明去设置里看 */
+.banner .bn-go { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+.banner .bn-x { width: 22px; height: 22px; font-size: 13px; }
+
+/* 3) 统计四格压成一行细字：还在原位、还能点开明细，只是不再抢眼 */
+.stats { padding: 2px 0 0; }
+.stat { padding: 2px 0; }
+.stat .k { font-size: 10px; letter-spacing: .2px; }
+.stat .v { font-size: 13.5px; }
+.stat .v small { font-size: 10px; }
+
+/* 4) 页脚那行（字数 / 存在本机 / 版本号）只在设置「关于」里看，主页不留 */
+#foot { display: none; }
+
+/* 5) 卡片里那行提示只留「掌握度条 + 学过几次」，操作说明挪到卡片下面那一行（那儿本来就有） */
+.card .hint { font-size: 11px; }
+
   </style>
 </head>
 <body>
@@ -1684,8 +1743,11 @@ body {
   <header class="hd">
     <div class="brand">
       <h1><span class="dot"></span>轮机背词</h1>
-      <div class="sub">大连海事大学出版社 · 二三管轮适任词汇</div>
     </div>
+    <!-- v2.31：模式（卡片 / 选择 / 拼写 / 听音 / 列表）从一整行收进这里 -->
+    <button class="icon-btn mode-btn" id="modeBtn" title="换模式">
+      <b id="modeName">卡片</b><i>▾</i>
+    </button>
     <button class="icon-btn rate-btn" id="rateBtn" title="语速（点一下调，快放不变调）">0.88×</button>
     <button class="icon-btn" id="hdMore" title="更多">⋯</button>
     <!-- 四个入口收进这个浮层：id 不变，原来的点击逻辑照旧 -->
@@ -1694,6 +1756,13 @@ body {
       <button class="icon-btn" id="addTop" title="拍照 / 选图加词">📷</button>
       <button class="icon-btn" id="themeBtn" title="白天 / 夜间">☾</button>
       <button class="icon-btn" id="openSet" title="设置">⚙</button>
+    </div>
+    <div class="mode-pop" id="modePop">
+      <button class="tab on" data-m="card">卡片</button>
+      <button class="tab" data-m="quiz">选择</button>
+      <button class="tab" data-m="spell">拼写</button>
+      <button class="tab" data-m="listen">听音</button>
+      <button class="tab" data-m="list">列表</button>
     </div>
   </header>
 
@@ -6578,9 +6647,21 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.30.0";
+  const APP_VERSION = "2.31.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.31.0", d: "2026-11-29",
+      brief: "主页照「一天点几次」重排：卡片区大了一整块",
+      add: [
+        "模式（卡片 / 选择 / 拼写 / 听音 / 列表）不再占一整行：顶栏那个「卡片 ▾」点开就是这五个，选完自己收起；按钮上的字跟着当前模式变",
+        "卡片区比原来高出一整块 —— 原来模式条一行、离线语音横幅一行、页脚一行都吃掉了卡片的高度",
+        "卡片里那行说明只留「掌握度 + 学过几次」；怎么操作看卡片下面那行就够了（点词朗读 / 空格翻面 / 1·2 判定）"
+      ],
+      fix: [
+        "离线语音包 / 更新提示的横幅改成顶栏下面一条细条（还差多少条 · 去下载），不再占一整行"
+      ]
+    },
     {
       v: "2.30.0", d: "2026-11-29",
       brief: "自己加的词自动补音标 · 层和筛选分开了",
@@ -7846,6 +7927,7 @@ window.TALK = {
   /* ══════════ 状态 ══════════ */
   let area = "word";           // word | read | audio | talk（后三个是给以后留的入口）
   let mode = "card";           // card | quiz | spell | listen | list
+  const MODE_LABEL = { card: "卡片", quiz: "选择", spell: "拼写", listen: "听音", list: "列表" };
   let filter = "all";          // all | 错词 | 收藏 | 分类名（外加临时 @lib / @due）
   /* 背单词上面那一层（v2.11.0）：
      scope = new 只看没学过的（学新词）／old 只看学过的（复习）。
@@ -11339,6 +11421,9 @@ window.TALK = {
 
   function renderTabs() {
     document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
+    /* 顶栏那个「卡片 ▾」跟着变（v2.31：模式条收成了这个按钮） */
+    const nm = document.getElementById("modeName");
+    if (nm) nm.textContent = MODE_LABEL[mode] || "卡片";
   }
 
   function doneBlock() {
@@ -11429,11 +11514,9 @@ window.TALK = {
       + '<div class="word' + (isPhrase ? " is-phrase" : "") + '">'
       + (isPhrase ? wordsHtml(w.en) : esc(w.en)) + "</div>"
       + meta + hom
-      + '<div class="hint">' + levelBar(c.box) + "&nbsp; "
-      + (isPhrase ? "点其中任何一个词看意思，点空白处念整串" : "点单词念一遍")
-      + "，点右上角「中」看中文"
+      + '<div class="hint">' + levelBar(c.box)
       /* 学过几次：判定过才有（v2.13.0） */
-      + ((c.right || 0) + (c.wrong || 0) > 0 ? " · 学过 " + ((c.right || 0) + (c.wrong || 0)) + " 次" : "")
+      + ((c.right || 0) + (c.wrong || 0) > 0 ? "&nbsp; 学过 " + ((c.right || 0) + (c.wrong || 0)) + " 次" : "")
       + "</div>"
       + "</div>"
       + '<div class="face back">'
@@ -11918,6 +12001,19 @@ window.TALK = {
       }
       if (hdMenuEl.classList.contains("show")) hdMenuEl.classList.remove("show");
     }
+    /* 模式浮层（v2.31）：点别处收起；点里面的模式由下面 .tab 那一段接手 */
+    const modePopEl = document.getElementById("modePop");
+    if (modePopEl && modePopEl.classList.contains("show")
+      && !(t.closest && t.closest("#modePop")) && !(t.closest && t.closest("#modeBtn"))) {
+      modePopEl.classList.remove("show");
+    }
+    if (t.closest && t.closest("#modeBtn")) {
+      if (modePopEl) {
+        modePopEl.classList.toggle("show");
+        if (hdMenuEl) hdMenuEl.classList.remove("show");
+      }
+      return;
+    }
     /* 有遮罩（设置 / 拍照加词 / 加自己的词 / 学习记录面板…）打开时，只处理遮罩里面的东西。
        以前点遮罩里的输入框，事件会顺着 document 冒泡一路走到卡片上，把卡片单词念一遍 —— 就是这个。 */
     const maskOpen = document.querySelector(".mask.show, .viewer.show, #statPanel.show");
@@ -12147,6 +12243,8 @@ window.TALK = {
     const tab = t.closest(".tab");
     if (tab) {
       mode = tab.dataset.m;
+      const mp = document.getElementById("modePop");
+      if (mp) mp.classList.remove("show");     // 选完就把浮层收起来（v2.31）
       rebuildKeep();          // 换模式也停在这个词上
       render();
       if (mode === "card") autoSpeakCurrent();
