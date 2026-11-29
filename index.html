@@ -180,6 +180,12 @@ body {
 }
 .icon-btn:hover { color: var(--acc); border-color: #2f4756; transform: translateY(-1px); }
 
+/* ══════════ 字号（v2.14.0） ══════════
+   界面字号 = html 的 zoom；学习区字号 = .stage 的 zoom。
+   两个旋钮各自独立，乘在一起生效；纯 CSS，不用把每个 px 改成 rem。 */
+html { zoom: var(--fs-global, 1); }
+.stage { zoom: var(--fs-study, 1); }
+
 /* ══════════ 一次一条：悬浮导航 + 拖动翻条（v2.13.0，四个模块统一） ══════════ */
 .mod-nav {
   position: fixed; left: 0; right: 0; z-index: 40;
@@ -6258,9 +6264,17 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.13.0";
+  const APP_VERSION = "2.14.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.14.0", d: "2026-11-29",
+      brief: "字号能调了：界面一个旋钮、学习区一个旋钮",
+      add: [
+        "设置 → 外观 多了两组字号：界面字号（整个 App 一起缩放）和学习区字号（只放大卡片、朗读 / 听力 / 对话的正文和选项）。各四档：小 / 标准 / 大 / 特大，两个可以叠着用"
+      ],
+      fix: []
+    },
     {
       v: "2.13.0", d: "2026-11-29",
       brief: "学新词改随机抽 · 判定口径统一 · 悬浮导航 + 拖卡片",
@@ -6943,6 +6957,7 @@ window.TALK = {
     perDay: 20, autoSpeak: false, sound: true, showHom: true, spellHint: "first", ttsRate: 0.88, haptic: true,
     randSize: 0,             // 「随机 N」抽多少个（0 = 跟每日目标走）
     theme: "auto",          // 开屏页没有开关了（v2.10.1 起固定每次打开都出，splashOn 这个字段退休）
+    fsGlobal: 1, fsStudy: 1,   // 字号两个旋钮（v2.14.0）：界面 / 学习区
     words: {}, custom: [], banks: [],
     today: { d: todayStr(), n: 0 },
     streak: { n: 0, last: null },
@@ -6967,6 +6982,8 @@ window.TALK = {
   if (typeof st.ttsRate !== "number" || !(st.ttsRate > 0)) st.ttsRate = 0.88;
   if (["none", "first", "length"].indexOf(st.spellHint) < 0) st.spellHint = "first";
   if (["auto", "sun", "light", "dark"].indexOf(st.theme) < 0) st.theme = "auto";
+  st.fsGlobal = (typeof st.fsGlobal === "number" && st.fsGlobal > 0) ? Math.max(0.8, Math.min(1.4, st.fsGlobal)) : 1;
+  st.fsStudy = (typeof st.fsStudy === "number" && st.fsStudy > 0) ? Math.max(0.8, Math.min(1.4, st.fsStudy)) : 1;
   /* 学习记录的几个上限：写在 normalizeHist() / normalizeMod() 调用之前（const 有 TDZ，放后面就是坑 26） */
   const HIST_W_MAX = 400;      // 一天最多记 400 个词（再多也没人翻）
   const HIST_W_DAYS = 120;     // 词表只留最近 120 天，更早的只留个数
@@ -7233,6 +7250,34 @@ window.TALK = {
       tip.textContent = "日出 " + hm(s.rise) + " · 日落 " + hm(s.set) + "（按大连算，本地时钟）";
     }
   }
+  /* ══════════ 字号（v2.14.0） ══════════
+     两个旋钮：界面字号（整个 App）和学习区字号（卡片 / 正文 / 选项那一块）。
+     实现就是 CSS 变量 + zoom：html 用 --fs-global、.stage 用 --fs-study，
+     两个乘起来生效，纯 CSS 不用改一堆 px。 */
+  const FS_STEPS = [0.9, 1, 1.12, 1.26];
+  function fsClamp(v) {
+    const n = Number(v);
+    if (!(n > 0)) return 1;
+    return Math.max(0.8, Math.min(1.4, n));
+  }
+  function applyFontScale() {
+    try {
+      const root = document.documentElement;
+      root.style.setProperty("--fs-global", String(fsClamp(st.fsGlobal)));
+      root.style.setProperty("--fs-study", String(fsClamp(st.fsStudy)));
+    } catch (e) { /* ignore */ }
+  }
+  function refreshFsSegs(mask) {
+    const g = mask.querySelector("#setFsGlobal");
+    const s = mask.querySelector("#setFsStudy");
+    if (g) Array.prototype.forEach.call(g.querySelectorAll("button[data-v]"), function (b) {
+      b.classList.toggle("on", Number(b.dataset.v) === fsClamp(st.fsGlobal));
+    });
+    if (s) Array.prototype.forEach.call(s.querySelectorAll("button[data-v]"), function (b) {
+      b.classList.toggle("on", Number(b.dataset.v) === fsClamp(st.fsStudy));
+    });
+  }
+
   function setTheme(m) {
     st.theme = THEMES.indexOf(m) >= 0 ? m : "auto";
     save();
@@ -10057,6 +10102,7 @@ window.TALK = {
     renderStats(); renderScopes(); renderChips(); renderTabs(); renderStage();
     bindLibRows();
     renderBackCard();
+    applyFontScale();
     $("#foot").innerHTML = WORDS.length + " 个词 · 进度存在本机"
       + ' · <span class="ver">v' + APP_VERSION + "</span>"
       + (hotUpdated() ? '<span class="hot">热更</span>' : "");
@@ -10676,6 +10722,14 @@ window.TALK = {
       + '<div class="seg" id="setTheme" style="margin-top:9px">'
       + '<button data-v="auto">跟随系统</button><button data-v="sun">日出日落</button>'
       + '<button data-v="light">白天</button><button data-v="dark">夜间</button></div></div>'
+      + '<div class="set-row" style="display:block"><div class="lab">界面字号<small>整个 App 的字和按钮一起缩放</small></div>'
+      + '<div class="seg" id="setFsGlobal" style="margin-top:9px">'
+      + '<button data-v="0.9">小</button><button data-v="1">标准</button>'
+      + '<button data-v="1.12">大</button><button data-v="1.26">特大</button></div></div>'
+      + '<div class="set-row" style="display:block"><div class="lab">学习区字号<small>卡片、朗读、听力、对话里的正文（不影响按钮和菜单）</small></div>'
+      + '<div class="seg" id="setFsStudy" style="margin-top:9px">'
+      + '<button data-v="0.9">小</button><button data-v="1">标准</button>'
+      + '<button data-v="1.12">大</button><button data-v="1.26">特大</button></div></div>'
       + '<div class="set-row"><div class="lab">开屏页<small>每次打开都先出「今天简报」，不给关（这一项是固定开的）</small></div>'
       + '<span class="hint">固定开</span></div>'
 
@@ -10836,7 +10890,7 @@ window.TALK = {
       save(); render();
     });
 
-    /* 外观：主题四档（开屏页是固定的，没有开关可绑） */
+    /* 外观：主题四档 + 字号两组（开屏页是固定的，没有开关可绑） */
     const thSeg = mask.querySelector("#setTheme");
     if (thSeg) {
       thSeg.addEventListener("click", (e) => {
@@ -10845,6 +10899,25 @@ window.TALK = {
         setTheme(b.dataset.v);
       });
     }
+    const fsG = mask.querySelector("#setFsGlobal");
+    if (fsG) {
+      fsG.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-v]");
+        if (!b) return;
+        st.fsGlobal = Number(b.dataset.v) || 1;
+        save(); applyFontScale(); refreshFsSegs(mask); buzz("tap");
+      });
+    }
+    const fsS = mask.querySelector("#setFsStudy");
+    if (fsS) {
+      fsS.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-v]");
+        if (!b) return;
+        st.fsStudy = Number(b.dataset.v) || 1;
+        save(); applyFontScale(); refreshFsSegs(mask); buzz("tap");
+      });
+    }
+    refreshFsSegs(mask);
     applyTheme();
 
     refreshTts = function () {
