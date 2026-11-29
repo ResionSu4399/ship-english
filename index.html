@@ -1887,6 +1887,32 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
   background: transparent; color: var(--acc); font-size: 12px; font-family: inherit;
 }
 
+/* ══════════ v2.36.1 跟读条放进卡片里 ══════════
+   上一版把 #cardRec 挂在卡片外面，stage 是 justify-content:center + 定高，
+   多出来这一条就被裁掉半行（用户截图：分数第一行被卡片边缘切了）。
+   现在它是 .face.front 里的最后一行，跟着卡片的排版走，两行结构：
+     第 1 行：红点 + 「在录…/念完了 · 1.2 秒」+ 电平条 + 听回放
+     第 2 行：分数 + 一句话建议（录完才出现） */
+.card-rec {
+  display: flex; flex-direction: column; gap: 5px;
+  width: 100%; margin: 14px auto 0; padding: 9px 12px;
+  border-radius: 12px; background: var(--panel); border: 1px solid var(--line2);
+}
+.card-rec[hidden] { display: none; }
+.card-rec .cr-line { display: flex; align-items: center; gap: 8px; }
+.card-rec .cr-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff6b6b; flex: 0 0 auto; }
+.card-rec .cr-hint { font-size: 12.5px; color: var(--txt); white-space: nowrap; }
+.card-rec .cr-lvl { flex: 1 1 auto; min-width: 40px; height: 4px; border-radius: 3px; background: var(--barbg); overflow: hidden; }
+.card-rec .cr-lvl i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--acc); transition: width .1s; }
+.card-rec .cr-play {
+  flex: 0 0 auto; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--acc); font-size: 12px; font-family: inherit;
+}
+.card-rec .cr-score { font-size: 12px; color: var(--acc); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.card-rec .cr-score[hidden] { display: none; }
+.card-rec .cr-score b { font-size: 15px; font-weight: 660; }
+.card-rec .cr-score small { color: var(--dim2); margin-right: 4px; }
+
   </style>
 </head>
 <body>
@@ -6799,9 +6825,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.36.0";
+  const APP_VERSION = "2.36.1";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.36.1", d: "2026-11-29",
+      brief: "跟读条收进卡片里 · 「不认识」的音终于听得见了",
+      add: [],
+      fix: [
+        "跟读那条原来挂在卡片外面，被卡片的定高裁掉半行（分数第一行看不见）—— 现在它是卡片里的一行：上面是「在录…/念完了」+ 电平 + 听回放，下面才是分数和一句话建议",
+        "「不认识」的音重做：150Hz 那种低频手机外放基本听不见，改成 440 → 349 → 262 三声往下走、锯齿波、音量提到 0.2 —— 跟「认识」的两声清脆高音彻底分得开",
+        "面板和提示里的「听我念的」统一叫「听回放」"
+      ]
+    },
     {
       v: "2.36.0", d: "2026-11-29",
       brief: "卡片上直接录跟读 · 对错两个音更好分 · 右上角收成三个",
@@ -8606,8 +8642,13 @@ window.TALK = {
     const plan = {
       /* 判对：两个清亮的高音往上走（988 → 1319），像「叮·叮」 */
       ok: [{ f: 988, t: .06, g: .07, ty: "sine" }, { f: 1319, t: .08, g: .062, at: .08, ty: "sine" }],
-      /* 判错：两个低音往下砸（196 → 147），三角波在手机外放上更「闷」得出来，音量也给大一点 */
-      no: [{ f: 196, t: .1, g: .12, ty: "triangle" }, { f: 147, t: .16, g: .11, at: .12, ty: "triangle" }],
+      /* 判错：三声往下走（440 → 349 → 262），锯齿波。手机外放根本听不见 150Hz 那种低频，
+         所以频点抬到 300~450 这一段、再加两次叠音，音量也给到 0.2（v2.36.1） */
+      no: [
+        { f: 440, t: .09, g: .2, ty: "sawtooth" },
+        { f: 349, t: .09, g: .2, at: .13, ty: "sawtooth" },
+        { f: 262, t: .2, g: .18, at: .26, ty: "sawtooth" }
+      ],
       done: [{ f: 523, t: .06, g: .06 }, { f: 659, t: .06, g: .06, at: .1 }, { f: 784, t: .1, g: .06, at: .2 }],
       del: [{ f: 170, t: .09, g: .07 }, { f: 110, t: .13, g: .06, at: .12 }]
     }[kind];
@@ -12112,6 +12153,16 @@ window.TALK = {
       /* 学过几次：判定过才有（v2.13.0） */
       + ((c.right || 0) + (c.wrong || 0) > 0 ? "&nbsp; 学过 " + ((c.right || 0) + (c.wrong || 0)) + " 次" : "")
       + "</div>"
+      /* 跟读就地在卡片上录（v2.36.0）：放在正面里面，跟着卡片的排版走，
+         别甩到卡片外面去 —— 那样会被 stage 裁掉半行（v2.36.1 修的） */
+      + '<div class="card-rec" id="cardRec" hidden>'
+      + '<div class="cr-line">'
+      + '<span class="cr-dot"></span><span class="cr-hint" id="cardRecHint">在录…</span>'
+      + '<span class="cr-lvl"><i id="cardRecBar"></i></span>'
+      + '<button class="cr-play" data-act="card-read-play" hidden>听回放</button>'
+      + "</div>"
+      + '<div class="cr-score" id="cardRecScore" hidden></div>'
+      + "</div>"
       + "</div>"
       + '<div class="face back">'
       + tools
@@ -12121,13 +12172,6 @@ window.TALK = {
       + (w.ipa ? '<div class="back-word">' + esc(w.ipa) + "</div>" : "")
       + (w.hom && st.showHom ? '<div class="hom small"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>" : "")
       + "</div></div></div>"
-      /* 跟读就地在卡片上录：这条只在录的时候出现（v2.36.0） */
-      + '<div class="card-rec" id="cardRec" hidden>'
-      + '<span class="cr-dot"></span><span class="cr-hint" id="cardRecHint">在录…</span>'
-      + '<span class="cr-lvl"><i id="cardRecBar"></i></span>'
-      + '<span class="cr-score" id="cardRecScore"></span>'
-      + '<button class="cr-play" data-act="card-read-play" hidden>听回放</button>'
-      + "</div>"
       + '<div class="actions">'
       + '<button class="btn bad" data-act="no">不认识 <span class="kbd">1</span></button>'
       + '<button class="btn ok" data-act="yes">认识 <span class="kbd">2</span></button>'
@@ -14496,7 +14540,7 @@ window.TALK = {
     readWord = w;
     cardRecShow("要一下麦克风权限…");
     const score = document.getElementById("cardRecScore");
-    if (score) score.innerHTML = "";
+    if (score) { score.innerHTML = ""; score.hidden = true; }
     const play = document.querySelector('[data-act="card-read-play"]');
     if (play) play.hidden = true;
     ensureMic().then(function () {
@@ -14527,7 +14571,7 @@ window.TALK = {
       + '<div class="read-btns">'
       + '<button class="btn primary" id="readStart">开始念</button>'
       + '<button class="btn" id="readStop" style="display:none">停</button>'
-      + '<button class="btn" id="readPlay" disabled>听我念的</button>'
+      + '<button class="btn" id="readPlay" disabled>听回放</button>'
       + '<button class="btn" id="readAgain" style="display:none">再念一遍</button>'
       + "</div>"
       + '<button class="btn" id="readPerm" style="display:none">去系统设置开麦克风</button>'
@@ -14876,11 +14920,11 @@ window.TALK = {
     else if (voice < 0.35) tips.push("声音偏小");
     if (ratio < 0.5) tips.push("太快了，把音节拉开");
     else if (ratio > 1.9) tips.push("拖太长，按正常语速");
-    if (!tips.length) tips.push("节奏和音量都还行，点「听我念的」自己再对一遍");
+    if (!tips.length) tips.push("节奏和音量都还行，点「听回放」自己再对一遍");
 
     if (rd.inline) {
       const box = document.getElementById("cardRecScore");
-      if (box) box.innerHTML = "<b>" + score + "</b><small>/100</small> " + esc(tips[0] || "");
+      if (box) { box.hidden = false; box.innerHTML = "<b>" + score + "</b><small>/100</small> " + esc(tips[0] || ""); }
       cardRecShow("念完了 · " + dur.toFixed(1) + " 秒");
       const playBtn = document.querySelector('[data-act="card-read-play"]');
       if (playBtn) playBtn.hidden = !rd.url;
