@@ -6458,9 +6458,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.24.0";
+  const APP_VERSION = "2.24.1";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.24.1", d: "2026-11-29",
+      brief: "修：点加词面板里的输入框会误触背后的东西",
+      add: [],
+      fix: [
+        "加词那两行的输入框带 data-r，正好撞上「语速快捷档」的 data-r —— 点一下输入框被当成点了 0.7/1.0 那排，语速会被改成 1.00×。现在语速档只认弹层里的 [data-r]"
+        ,"拍照加词 / 加自己的词 这两层的点击不再冒到 document（设置面板只拦输入框、按钮照旧），背后卡片收不到这一下"
+      ]
+    },
     {
       v: "2.24.0", d: "2026-11-29",
       brief: "背单词里能直接加自己的词，也能只背这些",
@@ -8622,7 +8631,10 @@ window.TALK = {
     try { ta.focus(); } catch (e) { /* ignore */ }
     el.querySelector("#mineClose").addEventListener("click", closeMinePanel);
     el.querySelector("#mineCancel").addEventListener("click", closeMinePanel);
-    el.addEventListener("click", function (e) { if (e.target === el) closeMinePanel(); });
+    el.addEventListener("click", function (e) {
+      e.stopPropagation();      // 同上：面板里的任何一下都不许冒到 document
+      if (e.target === el) closeMinePanel();
+    });
     el.querySelector("#mineSave").addEventListener("click", function () { saveMineRows(ta.value, false); closeMinePanel(); });
     el.querySelector("#mineSaveGo").addEventListener("click", function () {
       if (saveMineRows(ta.value, true) >= 0) closeMinePanel();
@@ -11480,7 +11492,7 @@ window.TALK = {
     if (t.closest("#mineAdd")) { openMinePanel(); buzz("tap"); return; }   // 加自己的词（v2.24.0）
     /* 语速快捷入口（v2.23.0）：点顶栏那个 1.0× 打开小弹层 */
     if (t.closest("#rateBtn")) { toggleRatePop(t.closest("#rateBtn")); return; }
-    const rq = t.closest("[data-r]");
+    const rq = t.closest("#ratePop [data-r]");   // 只认语速弹层里的，别跟加词行的 data-r 撞车
     if (rq) { setRateVal(rq.dataset.r); buzz("tap"); return; }
     if (t.closest("#rpTest")) {
       const w0 = (typeof cur === "function" && cur && cur()) ? cur() : null;
@@ -12154,6 +12166,12 @@ window.TALK = {
     if (openAddBtn) openAddBtn.addEventListener("click", openAddPanel);
 
     /* 离线语音包：全部下载 / 按模块 / 停下（v2.18.0） */
+    /* 设置面板：只有落在输入框 / 下拉框上的点击不许冒泡（按钮还得靠 document 那套统一处理，
+       整层拦会顺手把 ✕ 也拦住 —— 面板就关不掉了） */
+    mask.addEventListener("click", function (e) {
+      const t = e.target;
+      if (t && t.closest && t.closest("input, textarea, select")) e.stopPropagation();
+    });
     const packAllBtn = mask.querySelector("#packAll");
     if (packAllBtn) {
       packAllBtn.addEventListener("click", function () { startPackDownload(); buzz("tap"); });
@@ -12864,6 +12882,7 @@ window.TALK = {
     document.body.appendChild(el);
 
     el.addEventListener("click", function (e) {
+      e.stopPropagation();      // 别让这一下继续冒泡到 document（会把背后卡片的单词念出来）
       const t = e.target;
       if (t === el) { closeAddPanel(); return; }
       if (t.closest("#addClose")) { closeAddPanel(); return; }
