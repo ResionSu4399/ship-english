@@ -1820,6 +1820,36 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
   50% { box-shadow: 0 0 0 4px rgba(224, 91, 91, .18); }
 }
 
+/* ══════════ v2.35.0 长按卡片：这个词 ══════════
+   四行：编辑 / 收进自加 / 移出背词范围 / 删除。单击仍然是朗读，长按才管这个词。 */
+.wm-sheet { padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
+.wm-head { display: flex; flex-direction: column; gap: 4px; padding: 2px 2px 12px; border-bottom: 1px solid var(--line2); }
+.wm-head b { font-size: 19px; font-weight: 660; letter-spacing: .2px; }
+.wm-head span { font-size: 12px; color: var(--dim2); line-height: 1.5; }
+.wm-row {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  width: 100%; text-align: left; padding: 12px 10px; margin-top: 4px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--txt);
+  font-size: 14px; font-family: inherit;
+}
+.wm-row small { font-size: 11px; color: var(--dim2); }
+.wm-row:active { background: var(--panel); }
+.wm-row.danger { color: #e05b5b; }
+.wm-row.danger small { color: rgba(224, 91, 91, .7); }
+.wm-cancel {
+  width: 100%; margin-top: 10px; padding: 13px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--dim2);
+  font-size: 14px; font-family: inherit;
+}
+.we-row { display: flex; align-items: center; gap: 10px; padding: 7px 2px; }
+.we-row span { width: 44px; flex: 0 0 auto; font-size: 12.5px; color: var(--dim2); }
+.we-row input {
+  flex: 1; min-width: 0; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--input-bg); color: var(--txt);
+  font-size: 13.5px; font-family: inherit; outline: none;
+}
+.we-row input:focus { border-color: rgba(53, 224, 201, .5); }
+
   </style>
 </head>
 <body>
@@ -6732,9 +6762,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.34.0";
+  const APP_VERSION = "2.35.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.35.0", d: "2026-11-29",
+      brief: "长按卡片：编辑 / 收进自加 / 移出 / 删除",
+      add: [
+        "卡片上长按（约 0.4 秒）弹出「这个词」：编辑它、收进「自加」、移出背词范围、删掉它 —— 原来散在词库页和加词面板里的四件事，现在就在这个词上",
+        "「编辑」能改中文 / 分类 / 音标 / 谐音：改的是你自己那一份，教材原词条不动，改完卡片立刻变；改完还停在原来那个词上，不会被踹回第 1 个",
+        "长按要按住不动：手指一挪（超过 8px）就当滑动翻词，不会误触"
+      ],
+      fix: []
+    },
     {
       v: "2.34.0", d: "2026-11-29",
       brief: "手感重做：震动分五档，音效只在该响的时候响",
@@ -12278,6 +12318,164 @@ window.TALK = {
     }
   }
 
+  /* ══════════ 长按卡片：这个词的四个动作（v2.35.0） ══════════
+     单击还是朗读（高频），长按才管「管理这个词」——
+     编辑 / 收进自加 / 移出背词范围 / 删除，原来散在词库页和加词面板里。 */
+  let wordMenuEl = null;
+  function findCustomWord(en) {
+    const k = String(en || "").toLowerCase();
+    return (st.custom || []).filter(function (w) { return w && String(w.en).toLowerCase() === k; })[0] || null;
+  }
+  function closeWordMenu() {
+    if (wordMenuEl && wordMenuEl.parentNode) wordMenuEl.parentNode.removeChild(wordMenuEl);
+    wordMenuEl = null;
+  }
+  function openWordMenu(w) {
+    if (!w) return;
+    closeWordMenu();
+    const en = w.en;
+    const own = findCustomWord(en);
+    const off = !!card(en).skip;
+    const el = document.createElement("div");
+    el.className = "mask";
+    el.id = "wordMenu";
+    el.innerHTML = '<div class="sheet wm-sheet">'
+      + '<div class="wm-head"><b>' + esc(en) + "</b><span>" + esc(w.zh || w.ipa || "") + "</span></div>"
+      + '<button class="wm-row" data-wm="edit">✎ 编辑这个词<small>中文 / 分类 / 音标 / 谐音</small></button>'
+      + (own ? "" : '<button class="wm-row" data-wm="own">＋ 收进「自加」<small>存一份你自己的，教材那条不动</small></button>')
+      + '<button class="wm-row" data-wm="skip">' + (off ? "↩ 放回背词范围" : "⏸ 移出背词范围")
+      + "<small>" + (off ? "重新进队列" : "不背它，词条还在词库里") + "</small></button>"
+      + '<button class="wm-row danger" data-wm="del">🗑 删掉这个词<small>词库页「已删除」里能恢复</small></button>'
+      + '<button class="wm-cancel" id="wmCancel">取消</button>'
+      + "</div>";
+    document.body.appendChild(el);
+    window.setTimeout(function () { el.classList.add("show"); }, 10);
+    wordMenuEl = el;
+    el.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const row = e.target.closest ? e.target.closest("[data-wm]") : null;
+      if (!row) {
+        if (e.target === el || (e.target.closest && e.target.closest("#wmCancel"))) closeWordMenu();
+        return;
+      }
+      const what = row.dataset.wm;
+      closeWordMenu();
+      if (what === "edit") { openWordEdit(en); return; }
+      if (what === "own") { adoptWord(en); return; }
+      if (what === "skip") { toggleSkipWord(en); return; }
+      if (what === "del") { deleteWordFx(en); return; }
+    });
+  }
+
+  /* 改完 / 收进自加之后重建队列，但**停在这个词上**（不然人会被踹回第 1 个） */
+  function rebuildKeepAt(en) {
+    const at = qpos;
+    buildQueue();
+    const i = en ? queue.findIndex(function (x) { return x.en === en; }) : -1;
+    qpos = i >= 0 ? i : Math.min(at, Math.max(0, queue.length - 1));
+    finished = queue.length === 0;
+  }
+
+  /* 收进自加：拿现在这一条复制一份，标 shadow（教材有同名就顶掉显示，原数据不动） */
+  function adoptWord(en) {
+    if (findCustomWord(en)) { toast("已经在「自加」里了"); return; }
+    const live = WORDS.filter(function (w) { return w && w.en === en; })[0] || {};
+    const base = baseWordOf(en);
+    const w = {
+      en: en, pos: live.pos || (base && base.pos) || "n.",
+      zh: live.zh || (base && base.zh) || en,
+      phrase: live.phrase || (base && base.phrase) || "",
+      cat: live.cat && live.cat !== "自加" && !base ? live.cat : "自加",
+      ipa: live.ipa || (base && base.ipa) || "",
+      hom: live.hom || (base && base.hom) || ""
+    };
+    if (base) w.shadow = 1;
+    st.custom.push(w);
+    save(); rebuildWordlist(); rebuildKeepAt(en); render();
+    buzz("done");
+    toast("收进「自加」了 · 点筛选里的「自加」就只看这些");
+  }
+  function toggleSkipWord(en) {
+    const c = card(en);
+    c.skip = !c.skip;
+    save();
+    const at = qpos;
+    buildQueue();
+    if (queue.length) qpos = Math.min(at, queue.length - 1);
+    render();
+    buzz("tap");
+    toast(c.skip ? "移出背词范围了（词库页能加回）" : "放回背词范围了");
+  }
+  function deleteWordFx(en) {
+    const name = en;
+    deleteWord(name);
+    toast("删了「" + name + "」 · 词库页「已删除」里能恢复");
+    buzz("danger");
+    beep("del");
+  }
+
+  /* 编辑这一个词：中文 / 分类 / 音标 / 谐音。改的是你自己那份（没有就建一份 shadow）。 */
+  let wordEditEl = null;
+  function closeWordEdit() {
+    if (wordEditEl && wordEditEl.parentNode) wordEditEl.parentNode.removeChild(wordEditEl);
+    wordEditEl = null;
+  }
+  function openWordEdit(en) {
+    closeWordEdit();
+    const live = WORDS.filter(function (w) { return w && w.en === en; })[0] || {};
+    const own = findCustomWord(en);
+    const cur0 = own || live;
+    const el = document.createElement("div");
+    el.className = "mask";
+    el.id = "wordEdit";
+    el.innerHTML = '<div class="sheet wm-sheet">'
+      + '<div class="wm-head"><b>' + esc(en) + "</b><span>改完只有你看得到；教材原词条不动</span></div>"
+      + '<label class="we-row"><span>中文</span><input id="weZh" value="' + esc(cur0.zh || "") + '" autocomplete="off"></label>'
+      + '<label class="we-row"><span>分类</span><input id="weCat" value="' + esc(cur0.cat || "") + '" autocomplete="off" placeholder="自加"></label>'
+      + '<label class="we-row"><span>音标</span><input id="weIpa" value="' + esc(cur0.ipa || "") + '" autocomplete="off" placeholder="/…/"></label>'
+      + '<label class="we-row"><span>谐音</span><input id="weHom" value="' + esc(cur0.hom || "") + '" autocomplete="off"></label>'
+      + '<div class="mini-btns" style="margin-top:12px">'
+      + '<button class="mini primary" id="weSave">保存</button>'
+      + '<button class="mini" id="weCancel">取消</button>'
+      + "</div></div>";
+    document.body.appendChild(el);
+    window.setTimeout(function () { el.classList.add("show"); }, 10);
+    wordEditEl = el;
+    const read = function (id) { const n = el.querySelector(id); return n ? String(n.value || "").trim() : ""; };
+    el.addEventListener("click", function (e) { e.stopPropagation(); if (e.target === el) closeWordEdit(); });
+    el.querySelector("#weCancel").addEventListener("click", closeWordEdit);
+    el.querySelector("#weSave").addEventListener("click", function () {
+      saveWordEdit(en, { zh: read("#weZh"), cat: read("#weCat"), ipa: read("#weIpa"), hom: read("#weHom") });
+      closeWordEdit();
+    });
+  }
+  function saveWordEdit(en, f) {
+    let own = findCustomWord(en);
+    const base = baseWordOf(en);
+    const live = WORDS.filter(function (w) { return w && w.en === en; })[0] || {};
+    if (!own) {
+      own = {
+        en: en,
+        pos: live.pos || (base && base.pos) || "n.",
+        zh: String(f.zh || live.zh || "").trim() || en,
+        phrase: live.phrase || "",
+        cat: String(f.cat || "").trim() || "自加",
+        ipa: String(f.ipa || "").trim(),
+        hom: String(f.hom || "").trim()
+      };
+      if (base) own.shadow = 1;
+      st.custom.push(own);
+    } else {
+      if (f.zh) own.zh = f.zh;
+      own.cat = String(f.cat || "").trim() || own.cat || "自加";
+      own.ipa = String(f.ipa || "").trim();
+      own.hom = String(f.hom || "").trim();
+    }
+    save(); rebuildWordlist(); rebuildKeepAt(en); render();
+    buzz("done");
+    toast("改好了");
+  }
+
   /* ══════════ 卡片左右滑 ══════════ */
   let drag = null;
   let suppressClick = 0;
@@ -12348,6 +12546,37 @@ window.TALK = {
   });
 
   document.addEventListener("pointercancel", function () { if (drag) resetDrag(); });
+
+  /* 长按卡片（v2.35.0）：360ms、手指挪超过 8px 就取消 —— 别跟「拖动翻词」抢。
+     触发后把接下来那一下 click 压掉，免得松手又念一遍单词。 */
+  let pressTimer = 0, pressAt = null;
+  function cancelPress() {
+    window.clearTimeout(pressTimer);
+    pressTimer = 0;
+    pressAt = null;
+  }
+  document.addEventListener("pointerdown", function (e) {
+    if (area !== "word" || mode !== "card" || finished || !cur()) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (!t.closest(".card")) return;
+    if (t.closest("button, a, input, textarea")) { pressAt = null; return; }
+    pressAt = { x: e.clientX, y: e.clientY };
+    window.clearTimeout(pressTimer);
+    pressTimer = window.setTimeout(function () {
+      if (!pressAt) return;
+      pressAt = null;
+      suppressClick = now() + 700;
+      buzz("warn");
+      openWordMenu(cur());
+    }, 360);
+  });
+  document.addEventListener("pointerup", cancelPress);
+  document.addEventListener("pointercancel", cancelPress);
+  document.addEventListener("pointermove", function (e) {
+    if (!pressAt) return;
+    if (Math.abs(e.clientX - pressAt.x) > 8 || Math.abs(e.clientY - pressAt.y) > 8) cancelPress();
+  }, { passive: true });
 
   /* 朗读 / 听力 / 对话：**直接拖卡片**翻上一条 / 下一条（跟手，松手过半就翻） */
   let modSwipe = null;
@@ -14566,6 +14795,8 @@ window.TALK = {
       return 1;
     }
     if (shown("mineMask")) { closeMinePanel(); return 1; }
+    if (shown("wordEdit")) { closeWordEdit(); return 1; }      // 长按 → 编辑（v2.35.0）
+    if (shown("wordMenu")) { closeWordMenu(); return 1; }
     if (shown("addPanel")) { closeAddPanel(); return 1; }
     if (shown("readPanel")) { closeReadPanel(); return 1; }
     if (shown("mask")) { document.getElementById("mask").classList.remove("show"); return 1; }
@@ -14728,6 +14959,8 @@ window.TALK = {
       barText: function () { const b = document.querySelector("#stage .rand-bar"); return b ? b.textContent : ""; },
       barOpen: function () { return !!document.querySelector("#stage .rand-bar"); }
     },
+    /* 长按卡片那个「这个词」的小卡片（v2.35.0） */
+    wordMenu: { open: openWordMenu, close: closeWordMenu, edit: openWordEdit, own: adoptWord, skip: toggleSkipWord },
     baseWordOf,
     /* 手感 / 音效（v2.34.0）：测试里看这一下震了什么、响的是什么 */
     fx: { buzz: buzz, beep: beep, last: function () { return { haptic: lastBuzzKind, sound: lastBeepKind, at: buzzAt }; } },
