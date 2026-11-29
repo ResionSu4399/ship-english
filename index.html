@@ -1850,6 +1850,43 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 }
 .we-row input:focus { border-color: rgba(53, 224, 201, .5); }
 
+/* ══════════ v2.36.0 卡片跟读就地录 + 右上角三个按钮 ══════════ */
+.card-tools { gap: 14px; }
+.card-tools .tool-btn { width: 40px; height: 40px; font-size: 17px; }
+.card-tools .rec-btn { color: var(--dim2); }
+.card-tools .rec-btn.rec {
+  color: #ff6b6b; border-color: rgba(255, 107, 107, .6); background: rgba(255, 107, 107, .12);
+  animation: recPulse 1.1s ease-in-out infinite;
+}
+@keyframes recPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, .0); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 107, 107, .16); }
+}
+
+/* 录的时候卡片底部这一条：红点 + 提示 + 电平 + 分数 + 听回放 */
+.card-rec {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; justify-content: center;
+  margin: 10px auto 0; padding: 7px 12px; max-width: 92%;
+  border-radius: 12px; background: var(--panel); border: 1px solid var(--line2);
+  font-size: 12px; color: var(--dim2);
+}
+.card-rec[hidden] { display: none; }
+.card-rec .cr-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #ff6b6b; flex: 0 0 auto;
+}
+.card-rec .cr-hint { color: var(--txt); font-size: 12.5px; }
+.card-rec .cr-lvl {
+  flex: 1 1 60px; min-width: 50px; height: 4px; border-radius: 3px; background: var(--barbg); overflow: hidden;
+}
+.card-rec .cr-lvl i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--acc); transition: width .1s; }
+.card-rec .cr-score { font-size: 12.5px; color: var(--acc); font-variant-numeric: tabular-nums; }
+.card-rec .cr-score b { font-size: 15px; font-weight: 660; }
+.card-rec .cr-score small { color: var(--dim2); }
+.card-rec .cr-play {
+  padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--acc); font-size: 12px; font-family: inherit;
+}
+
   </style>
 </head>
 <body>
@@ -6762,9 +6799,21 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.35.0";
+  const APP_VERSION = "2.36.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.36.0", d: "2026-11-29",
+      brief: "卡片上直接录跟读 · 对错两个音更好分 · 右上角收成三个",
+      add: [
+        "跟读不用再弹面板：点卡片右上角的 🎤 立刻开始录，按钮变红闪、卡片底部出一条红点 + 电平；再点一下停，直接在那个位置给分（节奏·音量，不是发音）和「听回放」",
+        "卡片换词时自动把没停的录音收掉，不会录到下一个词"
+      ],
+      fix: [
+        "判对是两声音高的「叮·叮」（988 → 1319，亮），判错是两个低音的「咚·咚」（196 → 147，闷、更长）—— 手机外放上也分得开",
+        "右上角从四个按钮收成三个：收藏 / 跟读 / 翻面，按钮放大到 40px；删除挪进长按菜单（那儿本来就有）"
+      ]
+    },
     {
       v: "2.35.0", d: "2026-11-29",
       brief: "长按卡片：编辑 / 收进自加 / 移出 / 删除",
@@ -8555,8 +8604,10 @@ window.TALK = {
     if (kind === true) kind = "ok";
     if (kind === false) kind = "no";
     const plan = {
-      ok: [{ f: 784, t: .055, g: .06 }, { f: 1046, t: .05, g: .055, at: .085 }],
-      no: [{ f: 230, t: .12, g: .07, to: 180 }],
+      /* 判对：两个清亮的高音往上走（988 → 1319），像「叮·叮」 */
+      ok: [{ f: 988, t: .06, g: .07, ty: "sine" }, { f: 1319, t: .08, g: .062, at: .08, ty: "sine" }],
+      /* 判错：两个低音往下砸（196 → 147），三角波在手机外放上更「闷」得出来，音量也给大一点 */
+      no: [{ f: 196, t: .1, g: .12, ty: "triangle" }, { f: 147, t: .16, g: .11, at: .12, ty: "triangle" }],
       done: [{ f: 523, t: .06, g: .06 }, { f: 659, t: .06, g: .06, at: .1 }, { f: 784, t: .1, g: .06, at: .2 }],
       del: [{ f: 170, t: .09, g: .07 }, { f: 110, t: .13, g: .06, at: .12 }]
     }[kind];
@@ -8569,7 +8620,7 @@ window.TALK = {
       plan.forEach(function (n) {
         const o = actx.createOscillator(), g = actx.createGain();
         o.connect(g); g.connect(actx.destination);
-        o.type = "sine";
+        o.type = n.ty || "sine";
         const at = base + (n.at || 0);
         o.frequency.setValueAtTime(n.f, at);
         if (n.to) o.frequency.exponentialRampToValueAtTime(n.to, at + n.t);
@@ -9880,6 +9931,9 @@ window.TALK = {
   }
 
   function advance() {
+    /* 换词了就把卡片上还没停的跟读收掉（v2.36.0） */
+    if (rd.inline && rd.rec) { try { stopRead(); } catch (e) { } }
+    if (rd.inline) { rd.inline = false; cardRecShow(false); }
     qpos++;
     cardFlipped = false; quiz = null; spellState = null; listenState = null;
     /* 随机那一批：刚判定过的词已经「学过」了，从队列里摘掉 —— 尾巴上的数跟着减 */
@@ -12039,10 +12093,11 @@ window.TALK = {
     const hom = (w.hom && st.showHom)
       ? '<div class="hom"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>"
       : "";
+    /* 右上角只留三个（v2.36.0）：收藏 / 跟读（就地录，不开面板）/ 翻面。
+       删除挪进长按那张卡片 —— 一天删不了几个词，没必要常驻占位置。 */
     const tools = '<div class="card-tools">'
       + '<button class="tool-btn' + (c.fav ? " on" : "") + '" data-act="fav" title="收藏 / 取消收藏">' + (c.fav ? "★" : "☆") + "</button>"
-      + '<button class="tool-btn" data-act="read" title="跟读：录一段、听回放">🎤</button>'
-      + '<button class="tool-btn del-btn" data-act="del" title="删掉这个词（词库页能恢复）">🗑</button>'
+      + '<button class="tool-btn rec-btn" data-act="card-read" title="跟读：点一下就开始录，再点一下停">🎤</button>'
       + '<button class="tool-btn flip-btn" data-act="flip" title="翻面：中文 / 英文">' + (cardFlipped ? "EN" : "中") + "</button>"
       + "</div>";
     el.innerHTML =
@@ -12066,6 +12121,13 @@ window.TALK = {
       + (w.ipa ? '<div class="back-word">' + esc(w.ipa) + "</div>" : "")
       + (w.hom && st.showHom ? '<div class="hom small"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>" : "")
       + "</div></div></div>"
+      /* 跟读就地在卡片上录：这条只在录的时候出现（v2.36.0） */
+      + '<div class="card-rec" id="cardRec" hidden>'
+      + '<span class="cr-dot"></span><span class="cr-hint" id="cardRecHint">在录…</span>'
+      + '<span class="cr-lvl"><i id="cardRecBar"></i></span>'
+      + '<span class="cr-score" id="cardRecScore"></span>'
+      + '<button class="cr-play" data-act="card-read-play" hidden>听回放</button>'
+      + "</div>"
       + '<div class="actions">'
       + '<button class="btn bad" data-act="no">不认识 <span class="kbd">1</span></button>'
       + '<button class="btn ok" data-act="yes">认识 <span class="kbd">2</span></button>'
@@ -13088,6 +13150,9 @@ window.TALK = {
       }
       if (a === "flip") { toggleCard(); return; }
       if (a === "read") { const w = cur(); if (w) openReadPanel(w); return; }
+      /* 卡片上的跟读：点一下开录、再点一下停（v2.36.0，不弹面板） */
+      if (a === "card-read") { startCardRead(); return; }
+      if (a === "card-read-play") { playRead(); return; }
       if (a === "speak") { const w = cur(); if (w) sayWord(w.en); return; }
       if (a === "yes") { grade(true); advance(); return; }
       if (a === "no") { grade(false); advance(); return; }
@@ -14407,7 +14472,42 @@ window.TALK = {
      分只算节奏和音量（有没有开口、长短对不对），不是发音准不准 —— 准不准得自己听回放。
      录音只在这台手机上，不上传。 */
   let readWord = null;
-  const rd = { stream: null, mr: null, chunks: [], url: "", t0: 0, timer: 0, peak: 0, sum: 0, n: 0, actx: null, native: false, busy: false, closing: false };
+  const rd = { stream: null, mr: null, chunks: [], url: "", t0: 0, timer: 0, peak: 0, sum: 0, n: 0, actx: null, native: false, busy: false, closing: false, inline: false, rec: false };
+
+  /* 跟读就地在卡片上做（v2.36.0）：录音这一套还是原来那套（系统录音 / MediaRecorder 兜底），
+     只是把「提示 / 电平 / 分数」都画到卡片里，不再弹面板。 */
+  function cardRecShow(msg) {
+    const el = document.getElementById("cardRec");
+    if (!el) return;
+    if (msg === false) { el.hidden = true; return; }
+    el.hidden = false;
+    const h = document.getElementById("cardRecHint");
+    if (h && typeof msg === "string") h.textContent = msg;
+  }
+  function cardRecBtn() {
+    return document.querySelector('.card-tools [data-act="card-read"]');
+  }
+  function startCardRead() {
+    const w = cur();
+    if (!w || mode !== "card") return;
+    if (rd.rec) { stopRead(); return; }        // 再点一下 = 停
+    rd.inline = true;
+    rd.closing = false;
+    readWord = w;
+    cardRecShow("要一下麦克风权限…");
+    const score = document.getElementById("cardRecScore");
+    if (score) score.innerHTML = "";
+    const play = document.querySelector('[data-act="card-read-play"]');
+    if (play) play.hidden = true;
+    ensureMic().then(function () {
+      startNativeOrWeb();
+    }).catch(function (e) {
+      rd.inline = false;
+      cardRecShow(false);
+      if (e && e.code === "nobridge") toast("这个打开方式不能录音，装一次 App 再跟读");
+      else toast("麦克风没权限 —— 去系统设置开一下");
+    });
+  }
 
   function initReadPanel() {
     if (document.getElementById("readPanel")) return;
@@ -14467,6 +14567,7 @@ window.TALK = {
 
   function closeReadPanel() {
     rd.closing = true;
+    rd.inline = false;
     stopRead();
     if (rd.url) { try { URL.revokeObjectURL(rd.url); } catch (e) {} rd.url = ""; }
     const el = document.getElementById("readPanel");
@@ -14478,12 +14579,22 @@ window.TALK = {
   /* ---------- 跟读：按钮与提示 ---------- */
 
   function rdHint(t) {
+    if (rd.inline) {
+      const c = document.getElementById("cardRecHint");
+      if (c) c.textContent = t;
+      return;
+    }
     const h = document.getElementById("readHint");
     if (h) h.textContent = t;
   }
 
   /* idle = 等开录 · rec = 正在录 · done = 录完了 · denied = 没权限 */
   function setReadBtns(mode) {
+    if (rd.inline) {
+      const b = cardRecBtn();
+      if (b) b.classList.toggle("rec", mode === "rec");
+      return;
+    }
     const start = document.getElementById("readStart");
     const stop = document.getElementById("readStop");
     const again = document.getElementById("readAgain");
@@ -14585,6 +14696,7 @@ window.TALK = {
       window.__recStarted = null;
       if (!ok) { startWebRead(); return; }
       rd.native = true;
+      rd.rec = true;
       rd.closing = false;
       rd.t0 = now();
       rd.peak = 0; rd.sum = 0; rd.n = 0;
@@ -14616,6 +14728,7 @@ window.TALK = {
         rd.mr = mr;
         rd.chunks = [];
         rd.native = false;
+        rd.rec = true;
         rd.peak = 0; rd.sum = 0; rd.n = 0;
         mr.ondataavailable = function (e) { if (e.data && e.data.size) rd.chunks.push(e.data); };
         mr.onstop = function () { finishWebRead(); };
@@ -14663,13 +14776,14 @@ window.TALK = {
         const rms = sum / buf.length;
         rd.sum += rms; rd.n++;
         if (peak > rd.peak) rd.peak = peak;
-        const lv = document.getElementById("readLevel");
+        const lv = document.getElementById("readLevel") || document.getElementById("cardRecBar");
         if (lv) lv.style.width = Math.min(100, rms * 3.2) + "%";
       }, 60);
     } catch (e) { /* 没电平也能录 */ }
   }
 
   function stopRead() {
+    rd.rec = false;
     if (rd.timer) { window.clearInterval(rd.timer); rd.timer = 0; }
     const lv = document.getElementById("readLevel");
     if (lv) lv.style.width = "0%";
@@ -14764,6 +14878,16 @@ window.TALK = {
     else if (ratio > 1.9) tips.push("拖太长，按正常语速");
     if (!tips.length) tips.push("节奏和音量都还行，点「听我念的」自己再对一遍");
 
+    if (rd.inline) {
+      const box = document.getElementById("cardRecScore");
+      if (box) box.innerHTML = "<b>" + score + "</b><small>/100</small> " + esc(tips[0] || "");
+      cardRecShow("念完了 · " + dur.toFixed(1) + " 秒");
+      const playBtn = document.querySelector('[data-act="card-read-play"]');
+      if (playBtn) playBtn.hidden = !rd.url;
+      const b = cardRecBtn();
+      if (b) b.classList.remove("rec");
+      return;
+    }
     const el = document.getElementById("readScore");
     if (el) {
       el.innerHTML =
@@ -14961,6 +15085,8 @@ window.TALK = {
     },
     /* 长按卡片那个「这个词」的小卡片（v2.35.0） */
     wordMenu: { open: openWordMenu, close: closeWordMenu, edit: openWordEdit, own: adoptWord, skip: toggleSkipWord },
+    /* 跟读（v2.36.0）：卡片上就地录；面板那条路留给朗读模块 */
+    read: { panel: openReadPanel, close: closeReadPanel, card: startCardRead, stop: stopRead, play: playRead, state: function () { return { inline: rd.inline, rec: rd.rec }; } },
     baseWordOf,
     /* 手感 / 音效（v2.34.0）：测试里看这一下震了什么、响的是什么 */
     fx: { buzz: buzz, beep: beep, last: function () { return { haptic: lastBuzzKind, sound: lastBeepKind, at: buzzAt }; } },
