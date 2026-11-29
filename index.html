@@ -9164,9 +9164,16 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.42.1";
+  const APP_VERSION = "2.43.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.43.0", d: "2026-11-29",
+      brief: "离线语音包改成「整包下载」，几十秒的事",
+      fix: [
+        "以前 4400 个音轨一条条下，每个都要一次握手，50 MB 磨十几分钟；现在按模块下一个 zip（单词 17MB / 朗读 16 / 听力 11 / 口述 7 / 问答 3），下完自动解压，进度按 MB 走（壳 2.16.0）"
+      ]
+    },
     {
       v: "2.42.1", d: "2026-11-29",
       brief: "离线语音包下得快多了（6 路并行）",
@@ -10910,7 +10917,7 @@ window.TALK = {
     return out;
   }
 
-  const audPack = { running: false, base: 0, baseFail: 0, done: 0, total: 0, failed: 0, eatEnd: false, label: "", have: 0, allTotal: 0, bytes: 0, wantBanner: false };
+  const audPack = { running: false, base: 0, baseFail: 0, done: 0, total: 0, failed: 0, eatEnd: false, label: "", have: 0, allTotal: 0, bytes: 0, wantBanner: false, zipMod: "", zipGot: 0, zipTotal: 0, zipLeft: [] };
   let packQueue = [];
 
   /* 壳 2.6.0 起：每 5 条回一次（整章预热也走这个回调，那时候 running=false 就不显示）。
@@ -10956,8 +10963,15 @@ window.TALK = {
     const info = document.getElementById("packInfo");
     if (!info) return;
     if (audPack.running) {
-      info.textContent = "正在下" + audPack.label + "：" + audPack.done + " / " + audPack.total + " 条"
-        + (audPack.failed ? "（失败 " + audPack.failed + "）" : "");
+      if (audPack.zipMod) {
+        const g = audPack.zipGot / 1048576, t = audPack.zipTotal / 1048576;
+        info.textContent = "正在下" + (AUD_LABEL[audPack.zipMod] || audPack.zipMod) + "："
+          + g.toFixed(1) + (t > 0 ? " / " + t.toFixed(1) : "") + " MB"
+          + (audPack.zipLeft.length ? "（还有 " + audPack.zipLeft.length + " 个模块）" : "");
+      } else {
+        info.textContent = "正在下" + audPack.label + "：" + audPack.done + " / " + audPack.total + " 条"
+          + (audPack.failed ? "（失败 " + audPack.failed + "）" : "");
+      }
     } else if (audPack.allTotal) {
       info.textContent = "已缓存 " + audPack.have + " / " + audPack.allTotal + " 条 · "
         + (audPack.bytes / 1048576).toFixed(1) + " MB";
@@ -11039,9 +11053,56 @@ window.TALK = {
     packSendChunk(packQueue.shift());
   }
 
+  /* 整包下载（v2.16.0）：4400 个小文件一条条下要被 TLS 握手拖死，
+     改成按模块下一个 zip（单词 17MB / 朗读 16 / 听力 11 / 口述 7 / 问答 3），壳下完自己解压。 */
+  const ZIP_BASE = "https://github.com/ResionSu4399/ship-english/releases/download/audio-v3/";
+  function zipNext() {
+    if (!audPack.running) return;
+    if (!audPack.zipLeft.length) {
+      audPack.running = false;
+      audPack.zipMod = "";
+      refreshPackUI();
+      packStat();
+      buzz("done"); beep("done");
+      toast("离线语音下完了");
+      return;
+    }
+    const m = audPack.zipLeft.shift();
+    audPack.zipMod = m;
+    audPack.zipGot = 0;
+    audPack.zipTotal = 0;
+    refreshPackUI();
+    try { window.AndroidAudio.fetchZip(ZIP_BASE + m + ".zip"); }
+    catch (e) { zipNext(); }
+  }
+  window.__zipProgress = function (mod, got, total) {
+    if (!audPack.running) return;
+    audPack.zipGot = got || 0;
+    audPack.zipTotal = total || 0;
+    refreshPackUI();
+  };
+  window.__zipDone = function (mod, ok, okN, failN) {
+    if (!audPack.running) return;
+    if (!ok) toast((AUD_LABEL[mod] || mod) + " 这个包没下成，跳过");
+    packStat();
+    zipNext();
+  };
+
   function startPackDownload(groups) {
     if (!window.AndroidAudio || typeof window.AndroidAudio.prefetch !== "function") {
       toast("当前外壳不支持整批下载，去 ⚙ → 更新 装一次新的");
+      return;
+    }
+    if (typeof window.AndroidAudio.fetchZip === "function") {
+      try { window.AndroidAudio.stopPrefetch(); } catch (e) { }
+      audPack.running = true;
+      audPack.done = 0; audPack.failed = 0; audPack.total = 0;
+      audPack.zipGot = 0; audPack.zipTotal = 0; audPack.zipMod = "";
+      audPack.zipLeft = (groups && groups.length ? groups : ["w", "l", "t", "q", "r"]).slice();
+      audPack.label = (groups && groups.length && groups.length < 5)
+        ? groups.map(function (g) { return AUD_LABEL[g]; }).join("+") : "全部";
+      refreshPackUI();
+      zipNext();
       return;
     }
     const keys = audioAllKeys(groups);
