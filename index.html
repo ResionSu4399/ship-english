@@ -9164,9 +9164,25 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.40.2";
+  const APP_VERSION = "2.41.1";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.41.1", d: "2026-11-29",
+      brief: "切回背单词时不再自动念词",
+      fix: [
+        "从朗读 / 听力 / 对话 点回「背单词」的那一下不再自动念当前单词 —— 只有真的翻到新词（或自己点单词）才出声"
+      ]
+    },
+    {
+      v: "2.41.0", d: "2026-11-29",
+      brief: "自己加的词也能用上好音色",
+      add: [
+        "自加的单词以前只能用手机自带朗读（音色各机不同），现在点一下会先让壳去拉一次在线发音，拉到的存进缓存，之后离线也能听 —— 跟预生成音轨一样是真人味（壳 2.14.0）",
+        "拉不到（没网 / 被拦）仍然退回手机自带朗读，不会哑"
+      ],
+      fix: []
+    },
     {
       v: "2.40.2", d: "2026-11-29",
       brief: "「不认识」换成两声低沉的咚·咚",
@@ -11228,7 +11244,19 @@ window.TALK = {
     fb();
   }
 
-  function sayWord(en) { sayAudio(auWord(en), function () { speak(en); }); }
+  /* 自加的词没有预生成音轨 —— 先让壳拉一次在线音色（壳 2.14.0），不行再退系统 TTS */
+  function sayNeural(text) {
+    if (!text) return false;
+    if (!(window.AndroidAudio && typeof window.AndroidAudio.playTts === "function")) return false;
+    try { window.AndroidAudio.playTts(String(text)); return true; } catch (e) { return false; }
+  }
+  window.__ttsFail = function (text) { speak(text || ""); };
+  function sayWord(en) {
+    sayAudio(auWord(en), function () {
+      if (sayNeural(en)) return;
+      speak(en);
+    });
+  }
   function sayReadPara(ci, ii, text, anchor) { sayAudio(auRead(ci, ii), function () { speak(text); }, anchor); }
   function sayReadSent(ci, ii, si, text, anchor) { sayAudio(auReadSent(ci, ii, si), function () { speak(text); }, anchor); }
   function sayHearQ(ci, ii, text, anchor) { sayAudio(auHearQ(ci, ii), function () { speak(text); }, anchor); }
@@ -15643,7 +15671,8 @@ window.TALK = {
         markModSeen(mod);
       }
       render();
-      if (area === "word" && mode === "card") autoSpeakCurrent();
+      /* v2.41.1：从朗读 / 听力 / 对话 切回背单词时**不要**自动念当前词 ——
+         那是「换页面」，不是「翻到了新词」，突然出声很吓人 */
       return;
     }
 
@@ -17942,6 +17971,7 @@ window.TALK = {
       base: auBase, word: auWord, read: auRead, readSent: auReadSent,
       hear: auHear, hearLine: auHearLine, hearQ: auHearQ, talk: auTalk, slug: wordSlug, sents: sentsHtml, url: auUrl,
       say: sayAudio,
+      neural: sayNeural,
       played: function () { return auCount; },
       warmReset: function () { for (const k in warmedOnce) delete warmedOnce[k]; },
       inv: audioInventory,
