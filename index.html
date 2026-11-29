@@ -644,6 +644,12 @@ textarea.imp {
 .sp-news h4 { margin: 0 0 8px; font-size: 11.5px; letter-spacing: 1.1px; color: var(--acc); font-weight: 650; }
 .sp-news ul { margin: 0; padding-left: 16px; color: var(--dim); font-size: 12.5px; line-height: 1.85; }
 .sp-copy { font-size: 11px; color: var(--dim3); line-height: 1.85; }
+/* 开屏页底部的「这版改了什么」：一行，虚线小框，不抢眼但看得见 */
+.sp-whats {
+  max-width: 88%; margin-top: 12px; padding: 6px 11px;
+  border: 1px dashed var(--line); border-radius: 10px; background: var(--acc-soft);
+  font-size: 11.5px; color: var(--dim); line-height: 1.7; text-align: center;
+}
 .sp-hint { font-size: 11px; color: var(--dim2); letter-spacing: .8px; animation: spPulse 2.2s ease-in-out infinite; }
 @keyframes spPulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 .sp-go { margin-top: 2px; }
@@ -6160,11 +6166,21 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.9.7";
+  const APP_VERSION = "2.9.8";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
     {
+      v: "2.9.8", d: "2026-11-29",
+      brief: "开屏页加了一行更新通报（以后每版都写一句）",
+      add: [
+        "开屏页底部加一行「这版改了什么」：一句话通报最近这次更新（比如「复习词库 · 滑动也算学过 · 朗读 / 听力 / 对话各有记录」），看完就点「接着背」",
+        "每版都在更新日志里写一句 brief，开屏页直接读它，不用再翻 ⚙ → 更新日志"
+      ],
+      fix: []
+    },
+    {
       v: "2.9.7", d: "2026-11-29",
+      brief: "复习词库 · 滑动也算学过 · 朗读/听力/对话各有记录",
       add: [
         "复习词库：第一排多了「复习」（在错词前面），点它就是所有学过的词排一队，专挑生疏的回头过；记录页里还有「复习这天」和「复习学过的词（N）」两个按钮",
         "卡片左右滑翻页现在也算「学过」了：滑到过的词会记进当天的词表（只是滑、没判定，所以今日进度和掌握度都不动）",
@@ -7548,6 +7564,13 @@ window.TALK = {
     return "今天的量够了";
   }
 
+  /* 开屏页底部那一行：这一版改了什么（取更新日志最新一条的 brief，一句话） */
+  function latestBrief() {
+    const top = CHANGELOG[0] || null;
+    if (!top || !top.brief) return "";
+    return "v" + top.v + " · " + top.brief;
+  }
+
   function showSplash() {
     if (st.splashOn === false) return;
     if (document.getElementById("splash")) return;
@@ -7574,6 +7597,7 @@ window.TALK = {
       + '<button class="btn" id="spList">看列表</button>'
       + "</div>"
       + '<div class="sp-upd" id="spUpd" style="display:none"></div>'
+      + (latestBrief() ? '<div class="sp-whats" id="spWhats">' + esc(latestBrief()) + "</div>" : "")
       + '<div class="sp-copy">v' + esc(APP_VERSION) + " · © 2026 轮机背词 · 词条取自《轮机英语》</div>"
       + '<div class="sp-hint" id="spHint">点空白处或 ✕ 关掉</div>'
       + "</div>";
