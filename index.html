@@ -398,6 +398,10 @@ body {
   padding: 22px 6px 6px; letter-spacing: -.3px;
 }
 .q-sub { font-size: 13px; color: var(--dim2); padding: 0 6px 16px; }
+/* 选择题题干下面的音标 + 谐音（v2.10.2） */
+.q-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 2px 6px 0; }
+.q-meta .ipa { font-size: 13px; color: var(--dim2); letter-spacing: .2px; }
+.q-meta .hom { font-size: 12px; color: var(--acc); opacity: .85; }
 .opts { display: grid; gap: 9px; }
 .opt {
   display: flex; align-items: center; gap: 11px; padding: 14px 15px; border-radius: 14px;
@@ -1063,6 +1067,8 @@ body.wp-on .mt-list { padding-bottom: 120px; }
 .word-pop .wp-main { display: flex; align-items: baseline; gap: 8px; font-size: 16px; color: var(--txt); }
 .word-pop .wp-main b { font-size: 17px; }
 .word-pop .wp-ipa { color: var(--dim2); font-size: 12px; }
+.word-pop .wp-met { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 2px 0 4px; }
+.word-pop .wp-hom { color: var(--acc); font-size: 12px; opacity: .85; }
 .word-pop .wp-zh { font-size: 13px; color: var(--dim); line-height: 1.6; }
 .word-pop .wp-zh.dim { color: var(--dim3); }
 .word-pop .wp-ph { font-size: 11.5px; color: var(--dim3); }
@@ -6171,9 +6177,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.10.1";
+  const APP_VERSION = "2.10.2";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.10.2", d: "2026-11-29",
+      brief: "选择模式题干、点词查词条都带音标和谐音了",
+      add: [
+        "「选择」模式的题干下面多了音标和谐音（题干是英文时才有；反过来问中文时不加，免得把读音送出去）",
+        "朗读 / 听力 / 对话里点单个词弹出的词条：音标旁边多一行谐音，跟卡片上看到的同一个"
+      ],
+      fix: []
+    },
     {
       v: "2.10.1", d: "2026-11-29",
       brief: "开屏页和新版通知固定开，设置里没开关了",
@@ -8368,10 +8383,13 @@ window.TALK = {
   function paintWordPop(raw, exp, pending) {
     const hit = lookupWord(raw);
     const show = function (s) { return esc(s); };
-    let html = '<div class="wp-main"><b>' + show(hit ? hit.en : raw) + "</b>";
-    if (hit && hit.ipa) html += '<span class="wp-ipa">' + show(hit.ipa) + "</span>";
-    html += "</div>";
+    let html = '<div class="wp-main"><b>' + show(hit ? hit.en : raw) + "</b></div>";
     if (hit) {
+      /* 音标后面再跟一行谐音（v2.10.2）：朗读 / 听力 / 对话 里点词都走这里，一改全都有 */
+      html += '<div class="wp-met">'
+        + (hit.ipa ? '<span class="wp-ipa">' + show(hit.ipa) + "</span>" : "")
+        + (hit.hom ? '<span class="wp-hom">谐音 ' + show(hit.hom) + "</span>" : "")
+        + "</div>";
       html += '<div class="wp-zh">' + show(hit.zh || "") + "</div>";
       if (hit.phrase) html += '<div class="wp-ph">' + show(hit.phrase) + "</div>";
     } else if (pending) {
@@ -9456,6 +9474,14 @@ window.TALK = {
     const w = cur(); const q = quiz;
     const prompt = q.dir === "en2zh" ? w.en : w.zh;
     const sub = q.dir === "en2zh" ? "选出它的中文意思" : "选出对应的英文";
+    /* 题干是英文单词时，音标 + 谐音跟着一起显示（v2.10.2）；
+       反过来（题干是中文）就不显示 —— 那等于把答案的读音送出去 */
+    const meta = q.dir === "en2zh" && (w.ipa || w.hom)
+      ? '<div class="q-meta">'
+        + (w.ipa ? '<span class="ipa">' + esc(w.ipa) + "</span>" : "")
+        + (w.hom ? '<span class="hom">谐音 ' + esc(w.hom) + "</span>" : "")
+        + "</div>"
+      : "";
     let opts = q.opts.map((o, i) => {
       let cls = "opt";
       if (q.answered) {
@@ -9469,6 +9495,7 @@ window.TALK = {
       '<div class="q-head"><span class="cat-tag">' + esc(w.cat || "") + '</span>'
       + '<span class="hint">' + (qpos + 1) + " / " + queue.length + '</span></div>'
       + '<div class="q-prompt">' + esc(prompt) + "</div>"
+      + meta
       + '<div class="q-sub">' + sub + (q.dir === "en2zh" && q.answered ? " · " + esc(w.phrase || "") : "") + "</div>"
       + '<div class="opts">' + opts + "</div>"
       + (q.answered
@@ -11736,6 +11763,7 @@ window.TALK = {
     version: APP_VERSION,
     theme: themeNow, setTheme: setTheme, sunTimes: sunTimes,
     get area() { return area; }, setArea: function (a) { area = a || "word"; render(); },
+    get quiz() { return quiz; }, rebuildQuiz: buildQuiz,
     splashOpen: function () { return !!splashEl; }, showSplash: showSplash, closeSplash: closeSplash,
     get hist() { return st.hist; }, histCsv: histCsv, histWords: histWords,
     get mod() { return st.mod; }, learnedSet: learnedSet,
