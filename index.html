@@ -1735,6 +1735,23 @@ body {
 /* 5) 卡片里那行提示只留「掌握度条 + 学过几次」，操作说明挪到卡片下面那一行（那儿本来就有） */
 .card .hint { font-size: 11px; }
 
+/* ══════════ v2.32.0 上边、下边那两条空带不要了 ══════════
+   原来 body 是 padding 10px（上）/ 6px（下），再加上标题行和进度条自己的行高留白，
+   手机上就是「状态栏下面一条空带」+「进度条下面一条空带」（用户截图问能不能用）。
+   现在顶到安全区为止：手机上只留 2px，刘海 / 手势条靠 env(safe-area-inset-*) 自动补回来；
+   标题和按钮行也收一档。省下的 20 来 px 全进卡片区。 */
+body { padding: calc(2px + env(safe-area-inset-top, 0px)) 10px calc(2px + env(safe-area-inset-bottom, 0px)); }
+.hd { padding: 0 2px; }
+.hd .brand h1 { font-size: 16px; line-height: 1.1; }
+.hd .icon-btn, .hd .mode-btn { height: 28px; }
+.hd .icon-btn { width: 30px; }
+.progress { padding: 0 2px; }
+/* 卡片区把那点高度吃掉，别让它变成新的空白 */
+.stage:has(> .card-wrap) .card { min-height: clamp(300px, 44dvh, 500px); }
+/* 收窄顶栏时别把「卡片 ▾」一起套进去（它的宽度得跟着字走，套成 30px 会「卡/片」两行） */
+.hd > .icon-btn:not(.mode-btn) { width: 30px; height: 28px; }
+.hd > .mode-btn { width: auto; height: 28px; white-space: nowrap; }
+
   </style>
 </head>
 <body>
@@ -6647,9 +6664,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.31.0";
+  const APP_VERSION = "2.32.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.32.0", d: "2026-11-29",
+      brief: "上边、下边两条空带收掉，高度都给卡片",
+      add: [
+        "标题那排顶到状态栏下面 2px，进度条贴到底 2px（有刘海 / 手势条的手机按安全区自动让回来）—— 省下来的二十来像素全进了卡片区"
+      ],
+      fix: [
+        "收窄顶栏时「卡片 ▾」被一起套成了 30px，字会折成两行；现在它只跟着内容走"
+      ]
+    },
     {
       v: "2.31.0", d: "2026-11-29",
       brief: "主页照「一天点几次」重排：卡片区大了一整块",
