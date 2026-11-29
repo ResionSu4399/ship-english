@@ -1913,6 +1913,18 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 .card-rec .cr-score b { font-size: 15px; font-weight: 660; }
 .card-rec .cr-score small { color: var(--dim2); margin-right: 4px; }
 
+/* ══════════ v2.37.0 共享词包 / 隔壁设备 ══════════ */
+.sh-sec { font-size: 11px; color: var(--dim3); letter-spacing: .4px; margin: 14px 0 6px; }
+.sh-select {
+  width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--input-bg); color: var(--txt); font-size: 13px; font-family: inherit; outline: none;
+}
+.sh-info { font-size: 12px; color: var(--dim2); line-height: 1.6; margin-top: 8px; }
+.sh-info b { color: var(--acc); }
+.sh-info .bad { color: #e05b5b; }
+.sh-ow { display: block; margin-top: 6px; font-size: 12px; color: var(--dim2); }
+.sh-ow input { margin-right: 6px; vertical-align: -1px; }
+
   </style>
 </head>
 <body>
@@ -6825,9 +6837,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.36.1";
+  const APP_VERSION = "2.37.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.37.0", d: "2026-11-29",
+      brief: "跨设备共享词：同一 Wi-Fi 一点就传，或发一段码",
+      add: [
+        "设置 → 数据 → 共享词包：两台手机连同一个 Wi-Fi（或一台开热点），这边点「接收」、那边点「发送上面这段」，1 秒就到对面，收到先看「共 N 个 · 能加 X 个」再决定并入",
+        "不方便同一个网就发一段码：生成 → 复制 → 微信发过去 → 那边粘进框里并过来。不需要账号、不过公网",
+        "可以只带某一分类的词；导入时同名默认不覆盖，勾上「同名覆盖」才替换你这边改过的中文/分类"
+      ],
+      fix: []
+    },
     {
       v: "2.36.1", d: "2026-11-29",
       brief: "跟读条收进卡片里 · 「不认识」的音终于听得见了",
@@ -12482,6 +12504,254 @@ window.TALK = {
     finished = queue.length === 0;
   }
 
+  /* ══════════ 共享词包（v2.37.0） ══════════
+     没账号、没服务器：把「自加」里的词压成一段码，发到另一台设备粘进去就并过来。
+     码 = `LJ1|<base64([[en,zh,cat,ipa,hom],…])>`。只带词，不带进度 —— 进度是按设备算的。 */
+  const SHARE_TAG = "LJ1";
+  function b64enc(s) { try { return btoa(unescape(encodeURIComponent(s))); } catch (e) { return ""; } }
+  function b64dec(s) { try { return decodeURIComponent(escape(atob(s))); } catch (e) { return ""; } }
+
+  function shareList(scopeKey) {
+    const list = (st.custom || []).filter(function (w) { return w && w.en; });
+    if (!scopeKey || scopeKey === "own") return list;
+    return list.filter(function (w) { return (w.cat || "自加") === scopeKey; });
+  }
+  function makeShareCode(scopeKey) {
+    const rows = shareList(scopeKey).map(function (w) {
+      return [w.en, w.zh || "", w.cat || "", w.ipa || "", w.hom || ""];
+    });
+    if (!rows.length) return "";
+    return SHARE_TAG + "|" + b64enc(JSON.stringify(rows));
+  }
+  function parseShareCode(raw) {
+    const t = String(raw || "").trim().replace(/\s+/g, "");
+    if (!t) return null;
+    const body = t.indexOf(SHARE_TAG + "|") === 0 ? t.slice(SHARE_TAG.length + 1) : t;
+    const json = b64dec(body);
+    let rows = null;
+    try { rows = JSON.parse(json); } catch (e) { rows = null; }
+    if (!Array.isArray(rows)) return null;
+    const out = [];
+    rows.forEach(function (r) {
+      if (!Array.isArray(r) || !r[0]) return;
+      const en = String(r[0]).trim();
+      if (!/[A-Za-z]/.test(en)) return;
+      out.push({
+        en: en,
+        zh: String(r[1] || "").trim() || en,
+        cat: String(r[2] || "自加").trim() || "自加",
+        ipa: String(r[3] || "").trim(),
+        hom: String(r[4] || "").trim()
+      });
+    });
+    return out.length ? out : null;
+  }
+  function sharePreview(list) {
+    const add = [], dup = [];
+    (list || []).forEach(function (w) { if (findCustomWord(w.en)) dup.push(w); else add.push(w); });
+    return { add: add, dup: dup };
+  }
+  function mergeShare(list, overwrite) {
+    let added = 0, replaced = 0;
+    (list || []).forEach(function (w) {
+      const own = findCustomWord(w.en);
+      if (own) {
+        if (!overwrite) return;
+        own.zh = w.zh || own.zh;
+        own.cat = w.cat || own.cat;
+        if (w.ipa) own.ipa = w.ipa;
+        if (w.hom) own.hom = w.hom;
+        replaced++;
+        return;
+      }
+      const base = baseWordOf(w.en);
+      const item = {
+        en: base ? base.en : w.en, pos: (base && base.pos) || "n.",
+        zh: w.zh || w.en, phrase: "", cat: w.cat || "自加",
+        ipa: w.ipa || (base && base.ipa) || "", hom: w.hom || (base && base.hom) || ""
+      };
+      if (base) item.shadow = 1;
+      st.custom.push(item);
+      added++;
+    });
+    if (added || replaced) { save(); rebuildWordlist(); buildQueue(); render(); }
+    return { added: added, replaced: replaced };
+  }
+
+  let shareEl = null;
+  /* 对面发过来了（壳里的 ShareListen 收到 POST 后调这个） */
+  function shareOpenWith(code) {
+    openSharePanel();
+    const ta = document.getElementById("shareIn");
+    if (!ta) return;
+    ta.value = code;
+    const peek = document.getElementById("sharePeek");
+    if (peek) peek.click();
+  }
+  window.__shareGot = function (code) {
+    try { if (window.AndroidShare) window.AndroidShare.stop(); } catch (e) { }
+    if (!code) return;
+    shareOpenWith(code);
+    buzz("done"); beep("done");
+    toast("收到词包了 · 看一眼再并入");
+  };
+  window.__shareSent = function (ok, detail) {
+    const live = document.getElementById("shareLive");
+    if (live) live.textContent = detail || (ok ? "发出去了" : "没发出去");
+    toast(detail || (ok ? "发出去了" : "没发出去"));
+  };
+
+  function closeSharePanel() {
+    if (shareEl && shareEl.parentNode) shareEl.parentNode.removeChild(shareEl);
+    shareEl = null;
+  }
+  function copyFrom(id, okMsg) {
+    const box = document.getElementById(id);
+    if (!box || !box.value) { toast("先点「生成词包」"); return; }
+    if (window.AndroidTTS && typeof window.AndroidTTS.copy === "function") {
+      try { window.AndroidTTS.copy(box.value); toast(okMsg || "复制好了"); return; } catch (e) { }
+    }
+    box.focus();
+    box.setSelectionRange(0, box.value.length);
+    let done = false;
+    try { done = document.execCommand("copy"); } catch (e) { done = false; }
+    if (done) { toast(okMsg || "复制好了"); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(function () { toast(okMsg || "复制好了"); }, function () { toast("复制不了，长按文本框全选"); });
+      return;
+    }
+    toast("复制不了，长按文本框全选");
+  }
+  function openSharePanel() {
+    closeSharePanel();
+    const ownN = (st.custom || []).filter(function (w) { return w && w.en; }).length;
+    const catN = {};
+    (st.custom || []).forEach(function (w) { const k = (w && w.cat) || "自加"; catN[k] = (catN[k] || 0) + 1; });
+    const scopeOpts = ['<option value="own">自加全部（' + ownN + " 个）</option>"]
+      .concat(Object.keys(catN).filter(function (k) { return k !== "自加"; }).map(function (k) {
+        return '<option value="' + esc(k) + '">' + esc(k) + "（" + catN[k] + " 个）</option>";
+      })).join("");
+    const el = document.createElement("div");
+    el.className = "mask";
+    el.id = "shareMask";
+    el.innerHTML = '<div class="sheet wm-sheet">'
+      + '<h3>共享词包 <button class="x" id="shareClose">✕</button></h3>'
+      + '<div class="hint" style="margin:0 0 8px">没有账号也能共享：这边生成一段码，发到另一台设备（微信 / 短信都行），那边粘进下面的框里并过来。只带词，不带进度。</div>'
+      + '<div class="sh-sec">① 同一 Wi-Fi 直接碰（不用联网）</div>'
+      + (window.AndroidShare
+        ? '<div class="mini-btns">'
+          + '<button class="mini primary" id="shareRecv">接收</button>'
+          + '<button class="mini" id="shareGive">发送上面这段</button>'
+          + "</div>"
+          + '<div class="sh-info" id="shareLive">两台连同一个 Wi-Fi（或一台开热点）：这边点「接收」，那边点「发送」，1 秒就到。</div>'
+        : '<div class="sh-info">这个打开方式没有直传能力 —— 用下面的词包码，或者装一次 App。</div>')
+      + '<div class="sh-sec">② 这边带出去（词包码 · 任何情况都能用）</div>'
+      + '<select class="sh-select" id="shareScope">' + scopeOpts + "</select>"
+      + '<div class="mini-btns" style="margin-top:8px">'
+      + '<button class="mini primary" id="shareMake">生成词包</button>'
+      + '<button class="mini" id="shareCopy">复制</button>'
+      + "</div>"
+      + '<textarea class="imp" id="shareOut" placeholder="点「生成词包」，这段码就是你的词"></textarea>'
+      + '<div class="sh-sec">③ 那边并进来</div>'
+      + '<textarea class="imp" id="shareIn" placeholder="把另一台设备发来的码粘到这里"></textarea>'
+      + '<div class="mini-btns" style="margin-top:8px">'
+      + '<button class="mini" id="sharePeek">看看是什么</button>'
+      + '<button class="mini primary" id="shareGo" disabled>并入自加</button>'
+      + "</div>"
+      + '<div class="sh-info" id="shareInfo"></div>'
+      + "</div>";
+    document.body.appendChild(el);
+    window.setTimeout(function () { el.classList.add("show"); }, 10);
+    shareEl = el;
+    let pending = null;
+    el.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (e.target === el || (e.target.closest && e.target.closest("#shareClose"))) closeSharePanel();
+    });
+    el.querySelector("#shareMake").addEventListener("click", function () {
+      const code = makeShareCode(el.querySelector("#shareScope").value);
+      const out = el.querySelector("#shareOut");
+      if (!code) { out.value = ""; toast("「自加」里还没有词"); return; }
+      out.value = code;
+      out.focus();
+      out.setSelectionRange(0, code.length);
+      const n = shareList(el.querySelector("#shareScope").value).length;
+      toast("生成了，共 " + n + " 个词 · 点「复制」带走");
+      buzz("done"); beep("done");
+    });
+    el.querySelector("#shareCopy").addEventListener("click", function () { copyFrom("shareOut"); });
+    /* 隔壁设备：接收 / 发送（v2.11.0 壳才有 AndroidShare，没有就只留词包码） */
+    const recvBtn = el.querySelector("#shareRecv");
+    if (recvBtn) {
+      let listening = false;
+      recvBtn.addEventListener("click", function () {
+        const live = el.querySelector("#shareLive");
+        if (listening) {
+          try { window.AndroidShare.stop(); } catch (e) { }
+          listening = false;
+          recvBtn.textContent = "接收";
+          if (live) live.textContent = "停了。";
+          return;
+        }
+        let ok = false;
+        try { ok = window.AndroidShare.start(); } catch (e) { ok = false; }
+        listening = !!ok;
+        if (ok) {
+          recvBtn.textContent = "停下";
+          if (live) live.textContent = "在等对面…（这一页先别关，两台连同一个 Wi-Fi）";
+        } else if (live) {
+          live.textContent = "起不来 —— 换词包码试试。";
+        }
+      });
+    }
+    const giveBtn = el.querySelector("#shareGive");
+    if (giveBtn) {
+      giveBtn.addEventListener("click", function () {
+        const out = el.querySelector("#shareOut");
+        const live = el.querySelector("#shareLive");
+        let code = out ? out.value.trim() : "";
+        if (!code) {
+          code = makeShareCode(el.querySelector("#shareScope").value);
+          if (out) out.value = code;
+        }
+        if (!code) { toast("「自加」里还没有词"); return; }
+        if (live) live.textContent = "在找设备…（对面要先点「接收」）";
+        let ok = false;
+        try { ok = window.AndroidShare.send(code); } catch (e) { ok = false; }
+        if (!ok && live) live.textContent = "发不出去 —— 换词包码试试。";
+      });
+    }
+    el.querySelector("#sharePeek").addEventListener("click", function () {
+      const list = parseShareCode(el.querySelector("#shareIn").value);
+      const info = el.querySelector("#shareInfo");
+      const go = el.querySelector("#shareGo");
+      if (!list) {
+        pending = null;
+        info.innerHTML = '<span class="bad">这段看着不像词包 —— 是不是复制漏了？</span>';
+        go.disabled = true;
+        return;
+      }
+      const pv = sharePreview(list);
+      pending = list;
+      info.innerHTML = "共 <b>" + list.length + "</b> 个词 · 能加 <b>" + pv.add.length + "</b> 个"
+        + (pv.dup.length ? " · 已经有 " + pv.dup.length + " 个（默认不覆盖，勾下面可以覆盖）" : "")
+        + '<label class="sh-ow"><input type="checkbox" id="shareOverwrite"> 同名覆盖我这边的中文 / 分类</label>';
+      go.disabled = false;
+      go.textContent = "并入自加（" + pv.add.length + "）";
+      buzz("tap");
+    });
+    el.querySelector("#shareGo").addEventListener("click", function () {
+      if (!pending) { toast("先点「看看是什么」"); return; }
+      const ow = el.querySelector("#shareOverwrite");
+      armConfirm(this, "并入自加（" + pending.length + "）", function () {
+        const r = mergeShare(pending, !!(ow && ow.checked));
+        closeSharePanel();
+        toast("并进来了：新增 " + r.added + (r.replaced ? " · 覆盖 " + r.replaced : ""));
+        buzz("done"); beep("done");
+      });
+    });
+  }
+
   /* 收进自加：拿现在这一条复制一份，标 shadow（教材有同名就顶掉显示，原数据不动） */
   function adoptWord(en) {
     if (findCustomWord(en)) { toast("已经在「自加」里了"); return; }
@@ -13367,6 +13637,8 @@ window.TALK = {
       + '<div class="hint" id="packState" style="margin:0 0 8px">第一次点「识别」会自动下（约 8 MB，只下一次）</div>'
       + '<textarea class="imp" id="imp" placeholder="rudder | 舵 | rudder angle indicator&#10;anchor windlass | 锚机"></textarea>'
       + '<div class="mini-btns"><button class="mini" id="doImport">导入上面的字</button></div></div>'
+      + '<div class="set-row" style="display:block"><div class="lab">共享词包<small>把「自加」里的词生成一段码，发到另一台设备粘进去就并过来</small></div>'
+      + '<div class="mini-btns"><button class="mini primary" id="shareBtn">生成 / 导入词包</button></div></div>'
       + '<div class="set-row" style="display:block"><div class="lab">备份<small>换手机：点导出 → 复制 → 到新设备点恢复</small></div>'
       + '<textarea class="imp" id="backupText" placeholder="点「导出」会在这里生成一段文字，复制走；恢复时粘贴回来再点「恢复」"></textarea>'
       + '<div class="mini-btns">'
@@ -13719,6 +13991,10 @@ window.TALK = {
         });
       });
     }
+
+    /* 共享词包（v2.37.0）：自加的词压成一段码，跨设备搬 */
+    const shareBtn = mask.querySelector("#shareBtn");
+    if (shareBtn) shareBtn.addEventListener("click", function () { openSharePanel(); buzz("tap"); });
 
     mask.querySelector("#exportProg").addEventListener("click", () => {
       const bk = mask.querySelector("#backupText");
@@ -15129,7 +15405,8 @@ window.TALK = {
     },
     /* 长按卡片那个「这个词」的小卡片（v2.35.0） */
     wordMenu: { open: openWordMenu, close: closeWordMenu, edit: openWordEdit, own: adoptWord, skip: toggleSkipWord },
-    /* 跟读（v2.36.0）：卡片上就地录；面板那条路留给朗读模块 */
+    /* 共享词包（v2.37.0）：自加的词压成一段码；有壳还能同一 Wi-Fi 直传 */
+    share: { make: makeShareCode, parse: parseShareCode, preview: sharePreview, merge: mergeShare, open: openSharePanel, close: closeSharePanel, got: shareOpenWith },
     read: { panel: openReadPanel, close: closeReadPanel, card: startCardRead, stop: stopRead, play: playRead, state: function () { return { inline: rd.inline, rec: rd.rec }; } },
     baseWordOf,
     /* 手感 / 音效（v2.34.0）：测试里看这一下震了什么、响的是什么 */
