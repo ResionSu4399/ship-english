@@ -1752,6 +1752,40 @@ body { padding: calc(2px + env(safe-area-inset-top, 0px)) 10px calc(2px + env(sa
 .hd > .icon-btn:not(.mode-btn) { width: 30px; height: 28px; }
 .hd > .mode-btn { width: auto; height: 28px; white-space: nowrap; }
 
+/* ══════════ v2.33.0 加词面板：预选 + 提示 ══════════
+   打英文的时候下面实时给候选（本地词库 + 在线词典），点一下连中文一起填；
+   词库里已经有的词会在上面点一句「已经有了，保存会收进自加」。
+   这里只做样式，别写死颜色。 */
+.mine-live { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.mine-live:empty { display: none; }
+.ml-head { font-size: 10.5px; color: var(--dim3); letter-spacing: .5px; margin-top: 2px; }
+.ml-note { font-size: 11.5px; color: var(--dim2); line-height: 1.6; }
+.ml-note.known { color: var(--acc); background: var(--acc-soft); border-radius: 8px; padding: 6px 8px; }
+.ml-note.dup { color: #e0a04a; }
+.ml-sugs { display: flex; flex-wrap: wrap; gap: 6px; }
+.ml-sug {
+  display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%;
+  padding: 6px 10px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel); color: var(--txt);
+  font-size: 12.5px;
+}
+.ml-sug b { font-weight: 600; }
+.ml-sug span { color: var(--dim2); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.ml-sug:hover { border-color: var(--acc); }
+
+/* ══════════ v2.34.0 卡片上的删词按钮 + 词库「已删除」 ══════════
+   卡片右上角第四个圆按钮 🗑：第一次点变「删?」并变红，两秒内再点才真删
+   （WebView 里 confirm 是哑的，别用）。删掉的教材词只是记进 st.gone，词库页能恢复。 */
+.card-tools { gap: 12px; }
+.card-tools .tool-btn { font-size: 15px; }
+.card-tools .del-btn { color: var(--dim2); }
+.card-tools .del-btn.armed {
+  color: #e05b5b; border-color: #e05b5b; background: rgba(224, 91, 91, .12);
+  font-size: 11px; font-weight: 700; letter-spacing: -.2px;
+}
+.gone-row { opacity: .85; }
+.gone-row .en { text-decoration: line-through; text-decoration-color: var(--dim3); }
+
   </style>
 </head>
 <body>
@@ -6664,9 +6698,22 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.32.0";
+  const APP_VERSION = "2.33.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.33.0", d: "2026-11-29",
+      brief: "加词不用打竖线了 · 有预选 · 任何词都能删",
+      add: [
+        "加自己的词：分隔符随便写 —— 「marine boiler 船用锅炉」「marine boiler, 船用锅炉」「marine boiler - 船用锅炉」都认，老写法「|」照旧；分类省了就是「自加」",
+        "打英文的时候下面实时给预选：先是词库里有的（带中文），再是在线词典查到的；点一下连中文一起填好，下一个自动换行",
+        "词库里已经有的词，上面会点一句「已经有了」；再加也不拦着 —— 收进「自加」库，你自己的中文/分类盖在上面，教材那条一个字节不动",
+        "卡片右上角多了 🗑：点一下变「删?」、两秒内再点才真删（防手滑）；教材的词只是记进删除名单，词库页「已删除」里能一条条恢复，自己加的连数据一起删"
+      ],
+      fix: [
+        "以前加词时只要词库里已有就被跳过，想给自己的版本换个中文/分类都做不到"
+      ]
+    },
     {
       v: "2.32.0", d: "2026-11-29",
       brief: "上边、下边两条空带收掉，高度都给卡片",
@@ -7586,7 +7633,7 @@ window.TALK = {
     rand: null,              // 当前这一批随机词（v2.16.0）：{ size, list:[en…] }，学完一个少一个，不会被点一下打散
     theme: "auto",          // 开屏页没有开关了（v2.10.1 起固定每次打开都出，splashOn 这个字段退休）
     fsGlobal: 1, fsStudy: 1,   // 字号两个旋钮（v2.14.0）：界面 / 学习区
-    words: {}, custom: [], banks: [],
+    words: {}, custom: [], banks: [], gone: {},
     today: { d: todayStr(), n: 0 },
     streak: { n: 0, last: null },
     hist: {},
@@ -7606,6 +7653,8 @@ window.TALK = {
   if (!Array.isArray(st.custom)) st.custom = [];
   if (!Array.isArray(st.banks)) st.banks = [];
   st.banks = st.banks.filter(function (b) { return b && b.id && Array.isArray(b.words); });
+  /* v2.34.0：被删掉的词（教材的词也能删，只是记在这份名单里；自加的连数据一起没了） */
+  if (!st.gone || typeof st.gone !== "object" || Array.isArray(st.gone)) st.gone = {};
   if (typeof st.showHom !== "boolean") st.showHom = true;
   if (typeof st.ttsRate !== "number" || !(st.ttsRate > 0)) st.ttsRate = 0.88;
   if (["none", "first", "length"].indexOf(st.spellHint) < 0) st.spellHint = "first";
@@ -7933,10 +7982,88 @@ window.TALK = {
     if (!document.hidden) applyTheme();
   });
 
+  /* ══════════ 删词（v2.34.0） ══════════
+     任何词都能删：教材里的、自己加的，卡片右上角那个 🗑 就是。
+     教材那份数据不改（words.js 不动），删掉的记在 st.gone 里，词库页「已删除」能一个个恢复；
+     自己加的连数据一起从 st.custom 里拿掉。 */
+  function isGone(en) {
+    const k = String(en || "").toLowerCase();
+    return !!(k && st.gone && st.gone[k]);
+  }
+  function goneCount() { return Object.keys(st.gone || {}).length; }
+  function goneRows() {
+    return Object.keys(st.gone || {}).map(function (k) { return st.gone[k]; })
+      .filter(function (g) { return g && g.en; })
+      .sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+  }
+  function deleteWord(en) {
+    const k = String(en || "").toLowerCase();
+    if (!k) return false;
+    const live = WORDS.filter(function (w) { return w && String(w.en).toLowerCase() === k; })[0] || null;
+    const base = baseWordOf(k);
+    const own = (st.custom || []).filter(function (w) { return w && String(w.en).toLowerCase() === k; })[0] || null;
+    const src = live || own || base;
+    st.gone[k] = {
+      en: (src && src.en) || en,
+      zh: (src && src.zh) || "",
+      cat: (src && src.cat) || "",
+      own: !!own,
+      at: Date.now()
+    };
+    if (own) {
+      const i = st.custom.indexOf(own);
+      if (i >= 0) st.custom.splice(i, 1);
+    }
+    const keepAt = qpos;
+    save();
+    rebuildWordlist();
+    buildQueue();
+    /* 删完停在原地：下一个词顶上来，不要把人踹回第 1 个 */
+    if (queue.length) qpos = Math.min(keepAt, queue.length - 1);
+    render();
+    return true;
+  }
+  function restoreWord(en) {
+    const k = String(en || "").toLowerCase();
+    if (!st.gone || !st.gone[k]) return false;
+    const g = st.gone[k];
+    delete st.gone[k];
+    /* 自己加的词恢复时把手写那份放回去（教材的本来就没删，恢复就是把它从名单里拿掉） */
+    if (g && g.own) {
+      const back = { en: g.en, pos: "n.", zh: g.zh || g.en, phrase: "", cat: g.cat || "自加", ipa: "", hom: "" };
+      if (baseWordOf(g.en)) back.shadow = 1;
+      if (!(st.custom || []).some(function (w) { return w && String(w.en).toLowerCase() === k; })) st.custom.push(back);
+    }
+    save();
+    rebuildWordlist();
+    buildQueue();
+    render();
+    return true;
+  }
+
   function rebuildWordlist() {
-    WORDS = BASE.concat(st.custom);
+    /* v2.33.0：他自己加的词可以跟教材里同名的词条并存 —— 显示用他那一版（自己的中文 / 分类），
+       教材那份（BASE）一个字节都不改；自加库里查重只管 st.custom 内部。 */
+    const own = {};
+    (st.custom || []).forEach(function (w) { if (w && w.en) own[String(w.en).toLowerCase()] = w; });
+    const gone = st.gone || {};
     const seen = new Set();
-    WORDS = WORDS.filter((w) => { if (!w || !w.en || seen.has(w.en)) return false; seen.add(w.en); return true; });
+    const out = [];
+    BASE.forEach(function (w) {
+      if (!w || !w.en) return;
+      const k = String(w.en).toLowerCase();
+      if (seen.has(k) || gone[k]) return;
+      seen.add(k);
+      out.push(own[k] || w);
+    });
+    (st.custom || []).forEach(function (w) {
+      if (!w || !w.en) return;
+      const k = String(w.en).toLowerCase();
+      if (seen.has(k) || gone[k]) return;
+      seen.add(k);
+      out.push(w);
+    });
+    WORDS = out;
     scheduleIpaFill();   // 自加词没音标就顺手补一下（v2.30.0，异步，不挡渲染）
   }
   function card(en) {
@@ -9000,29 +9127,107 @@ window.TALK = {
     const el = document.getElementById("mineMask");
     if (el && el.parentNode) el.parentNode.removeChild(el);
   }
+  /* ══════════ 一行字怎么拆（v2.33.0） ══════════
+     手机键盘上 `|` 要翻两页才找得到，所以这里认一堆写法：
+       marine boiler 船用锅炉            （英文 + 空格 + 中文，最常见）
+       marine boiler, 船用锅炉           （逗号，中英文标点都认）
+       marine boiler - 船用锅炉          （破折号 / 短横）
+       marine boiler | 船用锅炉 | 电气防污（老写法照旧）
+       船用锅炉 = marine boiler          （反过来也认）
+     都不像的时候按「第一个汉字之前算英文」切一刀。分类省略就写「自加」。 */
+  function splitFirst(t, seps) {
+    for (let i = 0; i < seps.length; i++) {
+      const s = seps[i];
+      const at = t.indexOf(s);
+      if (at > 0) return [t.slice(0, at).trim(), t.slice(at + s.length).trim()];
+    }
+    return null;
+  }
+  function parseMineLine(line) {
+    let t = String(line || "").trim();
+    if (!t) return null;
+    /* 全角统一半角，制表符当空格 */
+    t = t.replace(/[｜]/g, "|").replace(/[，]/g, ",").replace(/[；]/g, ";")
+      .replace(/[：]/g, ":").replace(/[—–]/g, "-").replace(/\t/g, " ").trim();
+    let p = null;
+    /* ① 明确的分隔符 */
+    p = splitFirst(t, ["|", "=", ";", ","]);
+    /* ② 两个以上空格 */
+    if (!p) {
+      const m = /^(\S.*?)\s{2,}(\S.*)$/.exec(t);
+      if (m) p = [m[1].trim(), m[2].trim()];
+    }
+    /* ③ 带空格的短横（" - "）：得排在「按第一个汉字切」前面，
+       否则 "fuel setting - 燃油调整" 会被切成 en="fuel setting -" */
+    if (!p) p = splitFirst(t, [" - "]);
+    /* ④ 第一个汉字前面那截当英文 */
+    if (!p) {
+      const m = /^([A-Za-z][A-Za-z' .()\/-]*?)\s*([\u4e00-\u9fa5].*)$/.exec(t);
+      if (m) p = [m[1].trim(), m[2].trim()];
+    }
+    /* ⑤ 没空格的短横（two-stroke 这种留在英文里，只有前后都是字母才敢切） */
+    if (!p) p = splitFirst(t, ["-"]);
+    /* ⑥ 中文在前、英文在后 */
+    if (!p) {
+      const m = /^([\u4e00-\u9fa5][^A-Za-z]*?)\s+([A-Za-z].*)$/.exec(t);
+      if (m) p = [m[2].trim(), m[1].trim()];
+    }
+    if (!p) p = [t, ""];
+    let en = p[0].trim().replace(/[-–—]\s*$/, "").trim();
+    let rest = (p[1] || "").trim();
+    /* 英文里如果粘了中文（"boiler船用锅炉"），在这儿切 */
+    const glue = /^([A-Za-z][A-Za-z' .()\/-]*?)([\u4e00-\u9fa5].*)$/.exec(en);
+    if (glue) { rest = glue[2] + (rest ? " " + rest : ""); en = glue[1].trim(); }
+    /* 剩下那截可能还带分类：中文,分类 / 中文|分类 / 中文 分类（末词正好是已有分类时才算） */
+    let zh = rest, cat = "";
+    const q = splitFirst(rest, ["|", ",", ";", " / "]);
+    if (q && /[\u4e00-\u9fa5]/.test(q[0])) { zh = q[0].trim(); cat = q[1].trim(); }
+    if (!cat && zh.indexOf(" ") > 0) {
+      const parts = zh.split(/\s+/);
+      const last = parts[parts.length - 1];
+      if (Object.prototype.hasOwnProperty.call(cats(), last)) { cat = last; zh = parts.slice(0, -1).join(" "); }
+    }
+    return { en: en, zh: zh, cat: cat };
+  }
+
+  /* 词库里已有这个英文吗（教材那份，不是他自己加的） */
+  function baseWordOf(en) {
+    const k = String(en || "").toLowerCase().trim();
+    if (!k) return null;
+    for (let i = 0; i < BASE.length; i++) {
+      if (String(BASE[i].en).toLowerCase() === k) return BASE[i];
+    }
+    return null;
+  }
+
   function saveMineRows(text, alsoFilter) {
     const lines = String(text || "").split(/\r?\n/);
     let added = 0;
     let dup = 0;
+    let known = 0;      // 其中几条是「词库里本来就有」的
+    let bare = 0;       // 只写了英文、又查不到中文的那几行
     lines.forEach(function (line) {
-      const t = line.trim();
-      if (!t) return;
-      const p = t.split(/[|｜]/).map(function (x) { return x.trim(); });
-      const en = p[0];
-      const zh = p[1] || "";
-      if (!en) return;
-      if (!zh) return;                       // 只有英文那就是没填完，跳过
-      const exists = WORDS.some(function (w) { return String(w.en).toLowerCase() === en.toLowerCase(); });
-      if (exists) { dup++; return; }
-      st.custom.push({
-        en: en,
-        pos: "n.",
+      const row = parseMineLine(line);
+      if (!row || !row.en) return;
+      if (!/[A-Za-z]/.test(row.en)) return;                 // 英文栏里一个字母都没有，跳过
+      const k = row.en.toLowerCase();
+      /* 只在「自己加的那些」里查重 —— 词库里本来有的词**允许**再加一份进自加库（v2.33.0） */
+      if ((st.custom || []).some(function (w) { return w && String(w.en).toLowerCase() === k; })) { dup++; return; }
+      const base = baseWordOf(row.en);
+      let zh = row.zh;
+      if (!zh && base) zh = base.zh || "";                  // 只写了英文：词库里有的直接借中文
+      if (!zh) { bare++; return; }
+      const w = {
+        en: base ? base.en : row.en,                        // 大小写跟词库对齐，免得同一个词认成两个
+        pos: (base && base.pos) || "n.",
         zh: zh,
-        phrase: "",
-        cat: p[2] || "自加",
-        ipa: "",
-        hom: ""
-      });
+        phrase: (base && base.phrase) || "",
+        cat: row.cat || "自加",
+        ipa: (base && base.ipa) || "",
+        hom: (base && base.hom) || ""
+      };
+      if (base) { w.shadow = 1; known++; }                  // 只是顶掉显示，教材那份一个字节都不动
+      st.custom.push(w);
       added++;
     });
     if (added) {
@@ -9033,13 +9238,102 @@ window.TALK = {
     render();
     if (alsoFilter) { filter = "@mine"; buildQueue(); render(); }
     if (added) {
-      toast("加了 " + added + " 个词" + (dup ? "（" + dup + " 个已存在，跳过）" : "") + "，已经混进「学新词」");
+      toast("加了 " + added + " 个词"
+        + (known ? "（" + known + " 个词库里本来就有，收进自加、原词条不动）" : "")
+        + (dup ? "，" + dup + " 个已经在自加里" : "")
+        + (bare ? "，" + bare + " 行只有英文没中文" : ""));
       buzz("done");
+    } else if (dup) {
+      toast("这些已经在「自加」里了");
+    } else if (bare) {
+      toast("只写了英文的 " + bare + " 行没加 —— 补个中文，或点下面的预选词");
     } else {
-      toast(dup ? "这些词词库里都有了" : "一行一个：英文 | 中文");
+      toast("没认出能加的词，一行一个：英文 中文 就行");
     }
     return added;
   }
+  /* 光标在哪一行（加词面板的预选只认这一行） */
+  function mineLineRange(ta) {
+    const v = String(ta.value || "");
+    const pos = (typeof ta.selectionStart === "number") ? ta.selectionStart : v.length;
+    const s = v.lastIndexOf("\n", Math.max(0, pos - 1)) + 1;
+    let e = v.indexOf("\n", pos);
+    if (e < 0) e = v.length;
+    return { s: s, e: e, text: v.slice(s, e) };
+  }
+  function mineHas(en) {
+    const k = String(en || "").toLowerCase().trim();
+    return (st.custom || []).some(function (w) { return w && String(w.en).toLowerCase() === k; });
+  }
+  /* 预选：先本地（教材 + 自加），再让壳去问在线词典；都只认「当前这一行」 */
+  let mineSugTimer = 0;
+  let mineSugQ = "";
+  function refreshMineLive(ta) {
+    const box = document.getElementById("mineLive");
+    if (!box) return;
+    const ln = mineLineRange(ta);
+    const row = parseMineLine(ln.text);
+    const q = (row && row.en ? row.en : "").trim();
+    let html = "";
+    const base = q ? baseWordOf(q) : null;
+    if (base) {
+      html += '<div class="ml-note known">「' + esc(base.en) + "」词库里已经有了（" + esc(base.zh || "") + "）"
+        + " —— 保存会收进「自加」，教材那条一个字节不动</div>";
+    }
+    if (q && mineHas(q)) html += '<div class="ml-note dup">这一条已经在「自加」里了</div>';
+    const low = q.toLowerCase();
+    const local = q
+      ? WORDS.filter(function (w) {
+        return w.en && w.en.toLowerCase().indexOf(low) === 0 && !(row && row.zh && w.en.toLowerCase() === low);
+      }).slice(0, 6)
+      : [];
+    if (local.length) {
+      html += '<div class="ml-head">词库里就有</div><div class="ml-sugs">'
+        + local.map(function (w) {
+          return '<button class="ml-sug" data-mine-sug="' + esc(w.en) + '" data-mine-zh="' + esc(w.zh || "") + '">'
+            + '<b>' + esc(w.en) + "</b><span>" + esc(w.zh || "") + "</span></button>";
+        }).join("") + "</div>";
+    }
+    if (!html) html = '<div class="ml-note">打英文就行 —— 分隔符随便，中文也可以先空着，从下面的预选里点。</div>';
+    box.innerHTML = html;
+    /* 再问一次在线（同一个词只问一次） */
+    if (q.length >= 2 && /[A-Za-z]/.test(q) && q !== mineSugQ) {
+      mineSugQ = q;
+      window.clearTimeout(mineSugTimer);
+      mineSugTimer = window.setTimeout(function () { askSuggest(q, function (list) { drawMineOnline(q, list); }); }, 350);
+    } else if (q.length < 2) {
+      mineSugQ = "";
+    }
+  }
+  function drawMineOnline(q, list) {
+    const box = document.getElementById("mineLive");
+    if (!box || mineSugQ !== q) return;
+    const low = q.toLowerCase();
+    const items = (list || []).filter(function (x) {
+      return x && x.en && x.en.toLowerCase().indexOf(low) === 0 && !mineHas(x.en) && !baseWordOf(x.en);
+    }).slice(0, 6);
+    if (!items.length) return;
+    box.insertAdjacentHTML("beforeend", '<div class="ml-head">在线词典</div><div class="ml-sugs">'
+      + items.map(function (x) {
+        return '<button class="ml-sug" data-mine-sug="' + esc(x.en) + '" data-mine-zh="' + esc(x.zh) + '">'
+          + "<b>" + esc(x.en) + "</b><span>" + esc(x.zh) + "</span></button>";
+      }).join("") + "</div>");
+  }
+  /* 点预选：把光标那一行换成「英文 | 中文」，然后接着打下一个 */
+  function applyMineSug(ta, en, zh) {
+    const ln = mineLineRange(ta);
+    const v = String(ta.value || "");
+    const line = en + (zh ? " | " + zh : " ");
+    const head = v.slice(0, ln.s);
+    const tail = v.slice(ln.e);
+    const before = head && !/\n$/.test(head) ? "\n" : "";
+    ta.value = head + before + line + "\n" + tail.replace(/^\n/, "");
+    const at = head.length + before.length + line.length + 1;
+    try { ta.setSelectionRange(at, at); ta.focus(); } catch (e) { /* ignore */ }
+    mineSugQ = "";
+    refreshMineLive(ta);
+  }
+
   function openMinePanel() {
     closeMinePanel();
     const el = document.createElement("div");
@@ -9047,10 +9341,11 @@ window.TALK = {
     el.id = "mineMask";
     el.innerHTML = '<div class="sheet mine-sheet">'
       + '<h3>加自己的词 <button class="x" id="mineClose">✕</button></h3>'
-      + '<div class="hint" style="margin:0 0 8px">一行一个：<b>英文 | 中文 | 分类</b>（分类可省）。'
-      + "加完会混进「学新词」；点筛选里的「自加」就只背这些。</div>"
-      + '<textarea id="mineIn" rows="4" spellcheck="false" autocomplete="off"'
-      + ' placeholder="marine boiler | 船用锅炉&#10;emergency generator | 应急发电机 | 电气防污"></textarea>'
+      + '<div class="hint" style="margin:0 0 8px">一行一个，<b>分隔符随便</b>：空格 / 逗号 / 竖线 / 短横都认，分类可省。'
+      + "打英文的时候下面会给预选，点一下连中文一起填好。</div>"
+      + '<textarea id="mineIn" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"'
+      + ' placeholder="marine boiler 船用锅炉&#10;emergency generator, 应急发电机, 电气防污"></textarea>'
+      + '<div class="mine-live" id="mineLive"></div>'
       + '<div class="mini-btns" style="margin-top:10px">'
       + '<button class="mini primary" id="mineSave">保存</button>'
       + '<button class="mini" id="mineSaveGo">保存并只背自加</button>'
@@ -9060,6 +9355,23 @@ window.TALK = {
     setTimeout(function () { el.classList.add("show"); }, 10);
     const ta = el.querySelector("#mineIn");
     try { ta.focus(); } catch (e) { /* ignore */ }
+    let typing = 0;
+    const live = function () {
+      window.clearTimeout(typing);
+      typing = window.setTimeout(function () { refreshMineLive(ta); }, 220);
+    };
+    ta.addEventListener("input", live);
+    ta.addEventListener("click", live);
+    ta.addEventListener("keyup", function (e) {
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].indexOf(e.key) >= 0) live();
+    });
+    el.querySelector("#mineLive").addEventListener("click", function (ev) {
+      const b = ev.target.closest ? ev.target.closest("[data-mine-sug]") : null;
+      if (!b) return;
+      ev.preventDefault();
+      applyMineSug(ta, b.dataset.mineSug || b.getAttribute("data-mine-sug"), b.dataset.mineZh || b.getAttribute("data-mine-zh") || "");
+    });
+    refreshMineLive(ta);
     el.querySelector("#mineClose").addEventListener("click", closeMinePanel);
     el.querySelector("#mineCancel").addEventListener("click", closeMinePanel);
     el.addEventListener("click", function (e) {
@@ -9627,6 +9939,9 @@ window.TALK = {
   }
 
   function libFilterRows() {
+    if (libCat === "__gone") {
+      return goneRows().map(function (g) { return { __gone: 1, en: g.en, zh: g.zh, cat: g.cat, own: g.own }; });
+    }
     const q = libQ.trim().toLowerCase();
     return WORDS.filter(function (w) {
       if (libCat !== "all" && (w.cat || "未分类") !== libCat) return false;
@@ -9638,6 +9953,14 @@ window.TALK = {
   }
 
   function libRowHtml(w) {
+    if (w && w.__gone) {
+      /* 已删除的：一条一个「恢复」（v2.34.0） */
+      return '<div class="lib-row off gone-row">'
+        + '<div class="grow"><div><span class="en">' + esc(w.en) + "</span></div>"
+        + '<div class="zh">' + esc(w.zh || "") + (w.cat ? " · " + esc(w.cat) : "") + (w.own ? " · 自加" : " · 教材") + "</div></div>"
+        + '<button class="mini" data-act="lib-restore" data-en="' + esc(w.en) + '">恢复</button>'
+        + "</div>";
+    }
     const c = card(w.en);
     const off = !!c.skip;
     const on = !!(libSel && libSel.has(w.en));
@@ -9660,6 +9983,9 @@ window.TALK = {
     const cm = cats();
     const chips = '<div class="chips" id="libCats">'
       + '<button class="chip' + (libCat === "all" ? " on" : "") + '" data-libcat="all">全部<span class="n">' + all + "</span></button>"
+      + (goneCount()
+        ? '<button class="chip' + (libCat === "__gone" ? " on" : "") + '" data-libcat="__gone">已删除<span class="n">' + goneCount() + "</span></button>"
+        : "")
       + Object.keys(cm).map(function (k) {
         return '<button class="chip' + (libCat === k ? " on" : "") + '" data-libcat="' + esc(k) + '">'
           + esc(k) + '<span class="n">' + cm[k] + "</span></button>";
@@ -9721,6 +10047,14 @@ window.TALK = {
   function handleLibAct(btn) {
     const a = btn.dataset.act;
     if (a === "bank-tab" || a === "lib-tab") { bankTab = btn.dataset.tab || "lib"; libSel = null; render(); return; }
+    /* 恢复一个被删掉的词（v2.34.0） */
+    if (a === "lib-restore") {
+      const name = btn.dataset.en || "";
+      restoreWord(name);
+      toast("「" + name + "」回来了");
+      buzz("done");
+      return;
+    }
     if (a === "lib-toggle") {
       const c = card(btn.dataset.en);
       c.skip = !c.skip;
@@ -10136,8 +10470,39 @@ window.TALK = {
     }, 9000);
   }
 
+  /* 在线预选（v2.33.0）：加词面板里打英文时给一串候选（entry + explain）。
+     跟查词共用同一个壳接口，靠 num=8 区分 —— 查词那条还是 num=1。 */
+  let sugWaiting = null;
+  function suggestUrl(w) {
+    return "https://dict.youdao.com/suggest?num=8&ver=3.0&doctype=json&cache=false&le=en&q="
+      + encodeURIComponent(w);
+  }
+  function parseSuggest(text) {
+    try {
+      const o = JSON.parse(text || "");
+      const list = (o && o.data && o.data.entries) || [];
+      return list.filter(function (e) { return e && e.entry; }).map(function (e) {
+        return { en: String(e.entry), zh: String(e.explain || "") };
+      });
+    } catch (e) { return []; }
+  }
+  function askSuggest(q, cb) {
+    if (!(window.AndroidNet && typeof window.AndroidNet.get === "function")) { cb([]); return; }
+    sugWaiting = { q: q, cb: cb };
+    try { window.AndroidNet.get(suggestUrl(q)); } catch (e) { sugWaiting = null; cb([]); return; }
+    window.setTimeout(function () {
+      if (sugWaiting && sugWaiting.q === q) { const w = sugWaiting; sugWaiting = null; w.cb([]); }
+    }, 8000);
+  }
+
   window.__netOk = function (url, text) {
     const u = String(url || "");
+    /* 加词面板的在线预选 */
+    if (sugWaiting && /num=8/.test(u)) {
+      const w = sugWaiting; sugWaiting = null;
+      w.cb(parseSuggest(text));
+      return;
+    }
     /* 音标包整个文件回来（64 KB 一坨 JSON） */
     if (ipaPackWaiting && /\/ipa\/pack\.json/.test(u)) {
       const w = ipaPackWaiting; ipaPackWaiting = null;
@@ -10158,6 +10523,7 @@ window.TALK = {
     w.cb(exp);
   };
   window.__netErr = function () {
+    if (sugWaiting) { const w = sugWaiting; sugWaiting = null; w.cb([]); }
     if (ipaPackWaiting) { const w = ipaPackWaiting; ipaPackWaiting = null; w.cb(""); }
     if (ipaWaiting) { const w = ipaWaiting; ipaWaiting = null; w.cb(null); }
     if (!dictWaiting) return;
@@ -11531,6 +11897,7 @@ window.TALK = {
     const tools = '<div class="card-tools">'
       + '<button class="tool-btn' + (c.fav ? " on" : "") + '" data-act="fav" title="收藏 / 取消收藏">' + (c.fav ? "★" : "☆") + "</button>"
       + '<button class="tool-btn" data-act="read" title="跟读：录一段、听回放">🎤</button>'
+      + '<button class="tool-btn del-btn" data-act="del" title="删掉这个词（词库页能恢复）">🗑</button>'
       + '<button class="tool-btn flip-btn" data-act="flip" title="翻面：中文 / 英文">' + (cardFlipped ? "EN" : "中") + "</button>"
       + "</div>";
     el.innerHTML =
@@ -12357,6 +12724,32 @@ window.TALK = {
         return;
       }
       if (a === "reset-new") { resetCurToNew(); return; }
+      /* 删词（v2.34.0）：图标按钮，先点一下变「删?」，两秒内再点才真删 —— WebView 里 confirm 是哑的 */
+      if (a === "del") {
+        const w = cur();
+        if (!w) return;
+        if (act.dataset.armed === "1") {
+          const name = w.en;
+          act.dataset.armed = "";
+          act.classList.remove("armed");
+          act.textContent = "🗑";
+          deleteWord(name);
+          toast("删了「" + name + "」 · 词库页「已删除」里能恢复");
+          buzz("no");
+          return;
+        }
+        act.dataset.armed = "1";
+        act.classList.add("armed");
+        act.textContent = "删?";
+        window.setTimeout(function () {
+          if (act.isConnected) {
+            act.dataset.armed = "";
+            act.classList.remove("armed");
+            act.textContent = "🗑";
+          }
+        }, 2400);
+        return;
+      }
       if (a === "flip") { toggleCard(); return; }
       if (a === "read") { const w = cur(); if (w) openReadPanel(w); return; }
       if (a === "speak") { const w = cur(); if (w) sayWord(w.en); return; }
@@ -14227,8 +14620,13 @@ window.TALK = {
       barText: function () { const b = document.querySelector("#stage .rand-bar"); return b ? b.textContent : ""; },
       barOpen: function () { return !!document.querySelector("#stage .rand-bar"); }
     },
+    baseWordOf,
+    /* v2.34.0：任何词都能删（教材那条只是记进 st.gone，原数据不动），词库页能恢复 */
+    gone: { has: isGone, count: goneCount, list: goneRows, del: deleteWord, back: restoreWord },
     resetToNew: resetToNew,
     back: goBack,
+    /* 加自己的词（v2.33.0）：一行怎么拆、面板、保存 —— 测试口子 */
+    mine: { parse: parseMineLine, open: openMinePanel, close: closeMinePanel, save: saveMineRows, live: refreshMineLive, has: mineHas },
     /* 自加词的音标 / 谐音（v2.30.0）：测试里能直接喂音标、看规则排出来的谐音 */
     ipa: {
       hom: homFromIpa, fill: fillIpa, auto: autoFillCustomIpa, pack: loadIpaPack,
