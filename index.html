@@ -590,8 +590,14 @@ html { zoom: var(--fs-global, 1); }
   border-bottom: 1px solid var(--line2);
 }
 .set-row:last-of-type { border-bottom: 0; }
-.set-row .lab { flex: 1; font-size: 14px; }
+.set-row .lab { flex: 1; min-width: 0; font-size: 14px; }
 .set-row .lab small { display: block; color: var(--dim2); font-size: 11.5px; margin-top: 3px; }
+/* 「固定开」这类小标签：跟在标题后面，别再单独占右边一列（会跟说明文字挤成一坨） */
+.hint.tag {
+  display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel); font-size: 10.5px;
+  line-height: 1.5; vertical-align: 1px;
+}
 .set-row input[type="number"] {
   width: 78px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
   background: var(--input-bg); color: var(--txt); font-size: 14px; font-family: inherit; text-align: center;
@@ -6554,9 +6560,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.29.1";
+  const APP_VERSION = "2.29.2";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.29.2", d: "2026-11-29",
+      brief: "修离线语音包进度数字翻倍、设置里挤成一坨",
+      add: [],
+      fix: [
+        "离线语音包下载时的进度不再乱涨：外壳回的是「这一批走到第几条」（累计值），页面以前当成增量一路加，4441 条能显示成 12191 条；现在按批算，最大就是总数，停下后「已缓存 N / 总数」也对得上",
+        "外壳在每一批末尾会回两次同一个进度，以前会被当成走了两批，偶尔跳过一整批没下 —— 现在同一批只接一次，接着推下一批",
+        "设置里「开屏页」「有新版本时通知我」那两行：右边那个「固定开」不再单独占一列把说明文字挤成两行，改成标题后面的小标签"
+      ]
+    },
     {
       v: "2.29.1", d: "2026-11-29",
       brief: "更新现场测试版（没功能变化，用来验不打断）",
@@ -7988,16 +8004,29 @@ window.TALK = {
     return out;
   }
 
-  const audPack = { running: false, done: 0, total: 0, failed: 0, label: "", have: 0, allTotal: 0, bytes: 0, wantBanner: false };
+  const audPack = { running: false, base: 0, baseFail: 0, done: 0, total: 0, failed: 0, eatEnd: false, label: "", have: 0, allTotal: 0, bytes: 0, wantBanner: false };
   let packQueue = [];
 
-  /* 壳 2.6.0 起：每 5 条回一次（整章预热也走这个回调，那时候 running=false 就不显示） */
+  /* 壳 2.6.0 起：每 5 条回一次（整章预热也走这个回调，那时候 running=false 就不显示）。
+     壳在批尾会回两次同一个 (done==total)：循环里那次 + 收尾那次 —— 紧跟批尾来的第二条批尾吞掉，
+     否则会被当成「又下完一批」，白白跳过一整批。 */
   window.__audPack = function (done, total, failed) {
     if (!audPack.running) return;
-    audPack.done += done || 0;
-    audPack.failed += failed || 0;
+    const t = total || 0;
+    const d = t > 0 ? Math.min(done || 0, t) : (done || 0);
+    const f = Math.min(failed || 0, d);
+    const isEnd = t > 0 && d >= t;
+    if (isEnd && audPack.eatEnd) { audPack.eatEnd = false; return; }
+    if (!isEnd) audPack.eatEnd = false;
+    audPack.done = Math.min(audPack.total, audPack.base + d);
+    audPack.failed = Math.min(audPack.total, audPack.baseFail + f);
     refreshPackUI();
-    if (done >= total) packNextChunk();
+    if (isEnd) {
+      audPack.base += t;
+      audPack.baseFail += f;
+      audPack.eatEnd = true;
+      packNextChunk();
+    }
   };
   window.__audStat = function (have, total, bytes) {
     audPack.have = have || 0;
@@ -8111,9 +8140,13 @@ window.TALK = {
     }
     const keys = audioAllKeys(groups);
     if (!keys.length) return;
+    try { if (typeof window.AndroidAudio.stopPrefetch === "function") window.AndroidAudio.stopPrefetch(); } catch (e) { }
     audPack.running = true;
+    audPack.base = 0;
+    audPack.baseFail = 0;
     audPack.done = 0;
     audPack.failed = 0;
+    audPack.eatEnd = false;
     audPack.total = keys.length;
     audPack.label = (groups && groups.length && groups.length < 5)
       ? groups.map(function (g) { return AUD_LABEL[g]; }).join("+") : "全部";
@@ -12048,8 +12081,7 @@ window.TALK = {
       + '<div class="seg" id="setFsStudy" style="margin-top:9px">'
       + '<button data-v="0.9">小</button><button data-v="1">标准</button>'
       + '<button data-v="1.12">大</button><button data-v="1.26">特大</button></div></div>'
-      + '<div class="set-row"><div class="lab">开屏页<small>每次打开都先出「今天简报」，不给关（这一项是固定开的）</small></div>'
-      + '<span class="hint">固定开</span></div>'
+      + '<div class="set-row" style="display:block"><div class="lab">开屏页 <span class="hint tag">固定开</span><small>每次打开都先出「今天简报」，不给关（这一项是固定开的）</small></div></div>'
 
       // ── 学习
       + '<div class="set-sec">学习</div>'
@@ -12083,8 +12115,8 @@ window.TALK = {
 
       // ── 通知（固定开，没有开关；没装壳的网页版整组不显示）
       + '<div class="set-sec" id="notifySec">通知</div>'
-      + '<div class="set-row" id="notifyRow"><div class="lab">有新版本时通知我<small id="notifyTip">这一项固定开着：每 6 小时自己看一眼，真有新版才弹</small></div>'
-      + '<div class="mini-btns"><button class="mini" id="notifyOpen" style="display:none">去打开</button><span class="hint">固定开</span></div></div>'
+      + '<div class="set-row" id="notifyRow"><div class="lab">有新版本时通知我 <span class="hint tag">固定开</span><small id="notifyTip">每 6 小时自己看一眼，真有新版才弹；已经是最新就不吵</small></div>'
+      + '<div class="mini-btns"><button class="mini" id="notifyOpen" style="display:none">去打开</button></div></div>'
 
       // ── 离线语音包（v2.18.0）
       + '<div class="set-sec">离线语音包</div>'
@@ -12211,7 +12243,7 @@ window.TALK = {
       if (tip && window.AndroidNotify && typeof window.AndroidNotify.canPost === "function") {
         try {
           tip.textContent = window.AndroidNotify.canPost()
-            ? "固定开着：每 6 小时看一眼，真有新版才弹；已经是新版就不吵"
+            ? "每 6 小时自己看一眼，真有新版才弹；已经是最新就不吵"
             : "系统里把通知关了 —— 点右边「去打开」把它打开（App 里关不掉）";
         } catch (e) { /* ignore */ }
       }
