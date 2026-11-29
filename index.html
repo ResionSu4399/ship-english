@@ -1561,6 +1561,81 @@ body {
 .mine-sheet { max-width: 460px; }
 .mine-sheet textarea { width: 100%; }
 .mine-sheet h3 { margin-bottom: 6px; }
+/* ══════════════════════════════════════════════════════════
+   v3 外观（2026-11-29，从预览版搬回正式版）
+   · 顶栏只留「标题 / 语速 / ⋯」，四个入口收进浮层
+   · 学新词·复习 和 筛选 合并成一行横滑
+   · 统计条 / 模式条 / 筛选去掉描边，卡片成为唯一有边界的东西
+   · 判定按钮钉在卡片区底部
+   逻辑一行没改，只改了结构位置和样式。
+   ══════════════════════════════════════════════════════════ */
+
+/* ── 顶栏 ── */
+.hd { gap: 6px; padding: 2px 2px 0; position: relative; }
+.hd .brand { min-width: 0; }
+.hd .brand h1 { font-size: 17px; letter-spacing: -0.2px; }
+.hd .brand .sub { font-size: 10px; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hd .icon-btn { width: 32px; height: 32px; font-size: 14px; border-radius: 10px; background: transparent; border-color: transparent; }
+.hd .icon-btn:hover { background: var(--panel); border-color: var(--line); }
+.hd .rate-btn {
+  width: auto; min-width: 42px; padding: 0 7px; font-size: 11px;
+  color: var(--acc); background: var(--acc-soft); border-color: transparent;
+}
+/* 四个入口的浮层 */
+.hd-menu {
+  position: absolute; right: 0; top: 38px; z-index: 46;
+  display: none; gap: 6px; padding: 8px;
+  border-radius: 14px; background: var(--sheet-bg);
+  border: 1px solid var(--line); box-shadow: 0 14px 34px var(--shadowdeep);
+}
+.hd-menu.show { display: flex; }
+.hd-menu .icon-btn { width: 38px; height: 38px; font-size: 16px; background: var(--card); border-color: var(--line); }
+
+/* ── 统计条：不要边框，做成四段纯数字 ── */
+.stats { background: transparent; border: 0; border-radius: 0; gap: 0; padding: 2px 0 0; }
+.stat { padding: 4px 2px; }
+.stat + .stat::before { top: 4px; bottom: 4px; opacity: .55; }
+.stat .k { font-size: 10px; color: var(--dim2); }
+.stat .v { font-size: 15px; }
+
+/* ── 学新词 / 复习 + 筛选：并成一行横滑 ── */
+.filters { position: relative; margin: -2px 0 0; }
+.filters-row { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.filters-row::-webkit-scrollbar { display: none; }
+.filters .scopes { margin: 0; flex: 0 0 auto; display: flex; gap: 6px; }
+.filters .scopes button { white-space: nowrap; padding: 6px 12px; border-radius: 11px; border-color: transparent; background: var(--panel); }
+.filters .scopes button.on { background: var(--acc-soft); color: var(--acc); box-shadow: none; }
+.filters-row > .chips { flex: 0 0 auto; display: flex; gap: 6px; overflow: visible; padding: 0; }
+.filters .chip { border-color: transparent; background: var(--panel); padding: 5px 10px; }
+.filters .chip.on { background: var(--acc-soft); color: var(--acc); border-color: transparent; }
+/* 分类浮层相对 .filters 定位（它被移出了横滑容器） */
+.filters .chips.cats { left: 0; right: auto; min-width: 260px; }
+
+/* ── 模式条：不要外框，选中的那个自己带底 ── */
+.tabs { background: transparent; border: 0; padding: 0; gap: 6px; }
+.tab { padding: 7px 4px; border-radius: 10px; font-size: 12px; color: var(--dim2); }
+.tab.on { background: var(--panel); color: var(--acc); box-shadow: none; }
+.tab:not(.on):hover { background: var(--panel); }
+
+/* ── 卡片：一屏里唯一有边界的东西 ── */
+.stage > .card-wrap .face {
+  border-radius: 22px;
+  border-color: transparent;
+  box-shadow: 0 24px 60px -28px var(--shadowdeep), inset 0 1px 0 var(--inset);
+}
+.stage > .card-wrap .word { font-size: clamp(30px, 7vw, 44px); }
+
+/* ── 判定按钮：钉在卡片区底部 ── */
+.stage > .actions {
+  position: sticky; bottom: 0; z-index: 5;
+  margin: 8px 0 0; padding: 10px 0 6px;
+  background: linear-gradient(to bottom, transparent, var(--bg) 38%);
+}
+.stage > .actions .btn { padding: 15px 16px; border-radius: 16px; }
+
+/* ── 页脚 / 进度：更淡 ── */
+.progress { opacity: .8; }
+.foot { opacity: .55; }
   </style>
 </head>
 <body>
@@ -1571,11 +1646,15 @@ body {
       <h1><span class="dot"></span>轮机背词</h1>
       <div class="sub">大连海事大学出版社 · 二三管轮适任词汇</div>
     </div>
-    <button class="icon-btn" id="logTop" title="学习记录">📋</button>
-    <button class="icon-btn" id="addTop" title="拍照 / 选图加词">📷</button>
-    <button class="icon-btn rate-btn" id="rateBtn" title="语速（点一下调，快放不变调）">1.0×</button>
-    <button class="icon-btn" id="themeBtn" title="白天 / 夜间">☾</button>
-    <button class="icon-btn" id="openSet" title="设置">⚙</button>
+    <button class="icon-btn rate-btn" id="rateBtn" title="语速（点一下调，快放不变调）">0.88×</button>
+    <button class="icon-btn" id="hdMore" title="更多">⋯</button>
+    <!-- 四个入口收进这个浮层：id 不变，原来的点击逻辑照旧 -->
+    <div class="hd-menu" id="hdMenu">
+      <button class="icon-btn" id="logTop" title="学习记录">📋</button>
+      <button class="icon-btn" id="addTop" title="拍照 / 选图加词">📷</button>
+      <button class="icon-btn" id="themeBtn" title="白天 / 夜间">☾</button>
+      <button class="icon-btn" id="openSet" title="设置">⚙</button>
+    </div>
   </header>
 
   <div class="banner" id="banner"></div>
@@ -1601,11 +1680,12 @@ body {
     </button>
   </section>
 
-  <!-- 背单词这一层：学新词 / 复习（在统计条下面、筛选上面） -->
-  <nav class="scopes" id="scopes"></nav>
-
-  <div class="chips-wrap" id="chipsWrap">
-    <div class="chips" id="chips"></div>
+  <!-- 学新词 / 复习 和 筛选 合成一行（横着滚），比两排省一整行 -->
+  <div class="filters" id="filters">
+    <div class="filters-row">
+      <nav class="scopes" id="scopes"></nav>
+      <div class="chips" id="chips"></div>
+    </div>
     <div class="chips cats" id="cats"></div>
   </div>
 
@@ -6458,9 +6538,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.24.1";
+  const APP_VERSION = "2.25.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.25.0", d: "2026-11-29",
+      brief: "外观瘦身：顶栏收进 ⋯，筛合并成一行",
+      add: [
+        "顶栏只留「标题 / 语速 / ⋯」：学习记录、拍照加词、主题、设置都收进 ⋯ 那个小浮层（点一下就开，点别处收起）",
+        "「学新词 / 复习」和「全部 / 自加 / 随机 / 加词 / 分类」并成一行，横着滑 —— 少占一整行",
+        "统计条、模式条、筛选去掉外框和阴影，卡片成了屏幕上唯一有边界的东西；判定按钮改成钉在卡片区底部，翻到多长都在手边；页脚更淡"
+      ],
+      fix: []
+    },
     {
       v: "2.24.1", d: "2026-11-29",
       brief: "修：点加词面板里的输入框会误触背后的东西",
@@ -11366,6 +11456,15 @@ window.TALK = {
 
   document.addEventListener("click", function (e) {
     const t = e.target;
+    /* 顶栏的 ⋯ 菜单（v3 外观）：点开 / 点别处收起；点菜单里的按钮后也收起 */
+    const hdMenuEl = document.getElementById("hdMenu");
+    if (hdMenuEl) {
+      if (t.closest && t.closest("#hdMore")) {
+        hdMenuEl.classList.toggle("show");
+        return;
+      }
+      if (hdMenuEl.classList.contains("show")) hdMenuEl.classList.remove("show");
+    }
     /* 有遮罩（设置 / 拍照加词 / 加自己的词 / 学习记录面板…）打开时，只处理遮罩里面的东西。
        以前点遮罩里的输入框，事件会顺着 document 冒泡一路走到卡片上，把卡片单词念一遍 —— 就是这个。 */
     const maskOpen = document.querySelector(".mask.show, .viewer.show, #statPanel.show");
