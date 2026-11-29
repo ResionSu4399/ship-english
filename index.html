@@ -923,6 +923,22 @@ textarea.imp {
 .sp-days .d span { font-size: 9px; color: var(--dim3); }
 .sp-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
+/* ══════════ 学习记录（一天一行） ══════════ */
+.rec-list { display: flex; flex-direction: column; gap: 6px; max-height: 34vh; overflow-y: auto; }
+.rec-row {
+  padding: 8px 10px 9px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel);
+}
+.rec-row.now { border-color: rgba(53, 224, 201, .45); background: var(--acc-soft); }
+.rec-top { display: flex; align-items: baseline; gap: 8px; }
+.rec-d { flex: 1; min-width: 0; font-size: 12.5px; color: var(--dim); letter-spacing: .2px; }
+.rec-row.now .rec-d { color: var(--txt); font-weight: 600; }
+.rec-n { font-size: 15px; font-weight: 700; color: var(--acc); font-variant-numeric: tabular-nums; }
+.rec-n small { font-size: 10.5px; color: var(--dim2); font-weight: 400; margin-left: 2px; }
+.rec-meter { height: 5px; border-radius: 999px; background: var(--barbg); overflow: hidden; margin: 6px 0 5px; }
+.rec-meter i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+.rec-sub { font-size: 11px; color: var(--dim2); letter-spacing: .2px; }
+.rec-csv { margin-top: 10px; min-height: 96px; font-size: 11px; line-height: 1.6; }
+
 /* ══════════ 加词时从词库备选 ══════════ */
 .add-libhint { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
 .add-libhint .lh { font-size: 11.5px; color: var(--dim2); }
@@ -6095,9 +6111,20 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.9.4";
-  const APP_DATE = "2026-11-28";
+  const APP_VERSION = "2.9.5";
+  const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.9.5", d: "2026-11-29",
+      add: [
+        "学习记录：一天一行，写着那天判定了几次、对几个错几个、正确率多少；默认看最近 30 天，背得多了能展开看全部（入口在「今日」和「连续」两个面板里）",
+        "记录上面写着合计：累计背了多少个、背了几天、平均每天几个、最多的一天是哪天",
+        "记录能导出 CSV（一天一行），点一下复制走，粘进表格就是一张能算的表"
+      ],
+      fix: [
+        "「清零今天的」连记录里今天那一条也一起清掉，不再出现「今日 0 个、记录里今天还有 70」这种对不上的情况"
+      ]
+    },
     {
       v: "2.9.4", d: "2026-11-28",
       add: [],
@@ -6682,10 +6709,67 @@ window.TALK = {
   if (["auto", "sun", "light", "dark"].indexOf(st.theme) < 0) st.theme = "auto";
   if (typeof st.splashOn !== "boolean") st.splashOn = true;
   if (!st.hist || typeof st.hist !== "object" || Array.isArray(st.hist)) st.hist = {};
+  normalizeHist();
   if (typeof st.noticeSeen !== "string") st.noticeSeen = "";
   if (!st.today || st.today.d !== todayStr()) st.today = { d: todayStr(), n: 0 };
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+  /* ══════════ 学习记录 ══════════
+     st.hist 一天一条：{ n: 判定数, ok: 答对, no: 答错 }。
+     v2.9.5 以前只存了个数（n），老档 / 老备份都过一遍 normalizeHist() 转成对象，
+     ok/no 空着就在记录页显示成「旧数据 · 只记了总数」，不编数。 */
+  function normalizeHist() {
+    if (!st.hist || typeof st.hist !== "object" || Array.isArray(st.hist)) st.hist = {};
+    Object.keys(st.hist).forEach(function (k) {
+      const v = st.hist[k];
+      if (typeof v === "number") { st.hist[k] = { n: v > 0 ? v : 0 }; return; }
+      if (!v || typeof v !== "object" || Array.isArray(v)) { st.hist[k] = { n: 0 }; return; }
+      if (typeof v.n !== "number" || !(v.n >= 0)) v.n = 0;
+      if (typeof v.ok !== "number") delete v.ok;
+      if (typeof v.no !== "number") delete v.no;
+    });
+    /* 今日计数比记录里多（老版本只记了 st.today 的那阵）就把差额补进记录，两处才对得上 */
+    const t0 = todayStr();
+    if (st.today && st.today.d === t0 && (st.today.n || 0) > histN(t0)) histDay(t0).n = st.today.n;
+  }
+  function histDay(d) {
+    let v = st.hist[d];
+    if (typeof v === "number") { v = { n: v }; st.hist[d] = v; }
+    if (!v || typeof v !== "object" || Array.isArray(v)) { v = { n: 0 }; st.hist[d] = v; }
+    if (typeof v.n !== "number") v.n = 0;
+    return v;
+  }
+  function histN(d) { const v = st.hist[d]; return v && typeof v.n === "number" ? v.n : 0; }
+  function bumpHist(d, ok) {
+    const v = histDay(d);
+    v.n++;
+    if (ok) v.ok = (v.ok || 0) + 1;
+    else v.no = (v.no || 0) + 1;
+  }
+  /* 有没有真的背过：清零今天的会把这个删掉，跟「今日 0」对上 */
+  function histClear(d) { delete st.hist[d]; }
+  function histSummary() {
+    const keys = Object.keys(st.hist).filter(function (k) { return histN(k) > 0; }).sort();
+    let total = 0, best = 0, bestD = "";
+    keys.forEach(function (k) {
+      const n = histN(k);
+      total += n;
+      if (n > best) { best = n; bestD = k; }
+    });
+    return { days: keys.length, total: total, best: best, bestD: bestD, first: keys[0] || "", last: keys[keys.length - 1] || "" };
+  }
+  const WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  /* 2026-11-29 → 今天 / 昨天 / 11-29 周六 */
+  function dayLabel(d) {
+    const t = todayStr();
+    const y = todayStr(Date.now() - DAY);
+    const dt = new Date(d + "T12:00:00");
+    const wk = isNaN(dt.getTime()) ? "" : WEEK[dt.getDay()];
+    if (d === t) return "今天 · " + d.slice(5) + " " + wk;
+    if (d === y) return "昨天 · " + d.slice(5) + " " + wk;
+    return d.slice(5) + " " + wk;
+  }
 
   /* ══════════ 白天 / 夜间 ══════════
      四档：跟随系统 / 日出日落 / 一直白天 / 一直夜间。
@@ -7423,7 +7507,8 @@ window.TALK = {
     const t = todayStr();
     if (st.today.d !== t) st.today = { d: t, n: 0 };
     st.today.n++;
-    st.hist[t] = (st.hist[t] || 0) + 1;
+    st.hist[t] = st.hist[t] || { n: 0 };
+    bumpHist(t, ok);
     if (st.streak.last !== t) {
       const y = todayStr(Date.now() - DAY);
       st.streak.n = st.streak.last === y ? (st.streak.n || 1) + 1 : 1;
@@ -8586,9 +8671,12 @@ window.TALK = {
 
   /* ══════════ 统计详情（四个方块点进来） ══════════ */
   let statKind = null;
+  let recAll = false;          // 学习记录：默认只看最近 30 天
+  const REC_ROWS = 30;
 
   function openStat(kind) {
     statKind = kind;
+    if (kind === "record") recAll = false;
     let el = document.getElementById("statPanel");
     if (!el) {
       el = document.createElement("div");
@@ -8614,6 +8702,7 @@ window.TALK = {
     if (!body || !statKind) return;
     if (statKind === "today") body.innerHTML = statTodayHtml();
     else if (statKind === "streak") body.innerHTML = statStreakHtml();
+    else if (statKind === "record") body.innerHTML = statRecordHtml();
     else if (statKind === "due") body.innerHTML = statListHtml("due");
     else body.innerHTML = statListHtml("mastered");
   }
@@ -8666,15 +8755,92 @@ window.TALK = {
       + '<div class="sp-btns">'
       + '<button class="mini" data-sp="goal" data-d="-5">目标 −5</button>'
       + '<button class="mini" data-sp="goal" data-d="5">目标 +5</button>'
+      + '<button class="mini" data-sp="record">学习记录</button>'
       + '<button class="mini" data-sp="today-reset" data-armed="">清零今天的</button>'
       + '<button class="mini primary" data-sp="close">关掉</button></div>';
+  }
+
+  /* 学习记录：一天一行，从今天往前排。默认 30 天，可以展开全部。
+     老档只有「判定数」（没有对错），照实标一句，不假装有数据。 */
+  function statRecordHtml() {
+    const s = histSummary();
+    const keys = Object.keys(st.hist).filter(function (k) { return histN(k) > 0; }).sort().reverse();
+    const today = todayStr();
+    const show = recAll ? keys : keys.slice(0, REC_ROWS);
+    let max = 1;
+    keys.forEach(function (k) { if (histN(k) > max) max = histN(k); });
+    const rows = show.map(function (k) {
+      const v = st.hist[k] || {};
+      const n = histN(k);
+      const ok = typeof v.ok === "number" ? v.ok : null;
+      const no = typeof v.no === "number" ? v.no : null;
+      const known = ok !== null && no !== null ? ok + no : 0;
+      const rate = known ? Math.round((ok / known) * 100) : null;
+      const w = Math.max(3, Math.round((n / max) * 100));
+      return '<div class="rec-row' + (k === today ? " now" : "") + '">'
+        + '<div class="rec-top"><span class="rec-d">' + esc(dayLabel(k)) + "</span>"
+        + '<span class="rec-n">' + n + "<small>个</small></span></div>"
+        + '<div class="rec-meter"><i style="width:' + w + '%"></i></div>'
+        + '<div class="rec-sub">'
+        + (rate === null ? "旧数据 · 只记了总数" : "对 " + ok + " · 错 " + no + " · 正确率 " + rate + "%")
+        + "</div></div>";
+    }).join("");
+
+    const sum = s.days
+      ? "背了 " + s.days + " 天 · 平均每天 " + Math.round(s.total / s.days) + " 个"
+        + (s.bestD ? " · 最多一天 " + s.best + " 个（" + dayLabel(s.bestD) + "）" : "")
+        + (s.first && s.last && s.first !== s.last ? " · 从 " + s.first + " 记起" : "")
+      : "还没有记录。判定一次（对 / 错）就算一个。";
+
+    return '<div class="sp-head"><span class="sp-title">学习记录</span>'
+      + '<span class="sp-num">' + s.total + "<small>个</small></span></div>"
+      + '<div class="sp-note">' + esc(sum) + "</div>"
+      + '<div class="sp-note">每判定一次算一个，同一个词反复背也计数。只存在这台手机上，不上传。</div>'
+      + '<div class="rec-list">' + (rows || '<div class="sp-empty">还没有记录，先背几个词。</div>') + "</div>"
+      + '<div class="sp-btns">'
+      + (keys.length > REC_ROWS
+        ? '<button class="mini" data-sp="rec-all">' + (recAll ? "只看最近 30 天" : "看全部（" + keys.length + " 天）") + "</button>"
+        : "")
+      + (keys.length ? '<button class="mini" data-sp="rec-csv">导出 CSV</button>' : "")
+      + '<button class="mini primary" data-sp="close">关掉</button></div>'
+      + '<textarea class="imp rec-csv" id="recCsvBox" readonly style="display:none"></textarea>';
+  }
+
+  /* CSV：一天一行，按时间正着排。老数据缺对错就留空，不编数。 */
+  function histCsv() {
+    const keys = Object.keys(st.hist).filter(function (k) { return histN(k) > 0; }).sort();
+    const lines = ["日期,判定数,答对,答错,正确率"];
+    keys.forEach(function (k) {
+      const v = st.hist[k] || {};
+      const n = histN(k);
+      const ok = typeof v.ok === "number" ? v.ok : "";
+      const no = typeof v.no === "number" ? v.no : "";
+      const known = ok !== "" && no !== "" ? ok + no : 0;
+      const rate = known ? Math.round((ok / known) * 100) + "%" : "";
+      lines.push([k, n, ok, no, rate].join(","));
+    });
+    return lines.join("\n");
+  }
+
+  function statRecordCsv(box) {
+    if (!box) return;
+    box.value = histCsv();
+    box.style.display = "";
+    box.focus();
+    try { box.setSelectionRange(0, box.value.length); } catch (e) {}
+    let done = false;
+    if (window.AndroidTTS && typeof window.AndroidTTS.copy === "function") {
+      try { window.AndroidTTS.copy(box.value); done = true; } catch (e) { done = false; }
+    }
+    if (!done) { try { done = document.execCommand("copy"); } catch (e) { done = false; } }
+    toast(done ? "CSV 复制好了，粘到表格里" : "CSV 生成好了，长按框子全选复制");
   }
 
   function statStreakHtml() {
     const days = [];
     for (let i = 13; i >= 0; i--) {
       const d = todayStr(Date.now() - i * DAY);
-      days.push({ d: d, n: st.hist[d] || 0 });
+      days.push({ d: d, n: histN(d) });
     }
     let max = 1;
     days.forEach(function (x) { if (x.n > max) max = x.n; });
@@ -8690,7 +8856,8 @@ window.TALK = {
       + '<div class="sp-note">连着背了多少天。断一天就从头算，今天背过就算续上。</div>'
       + '<div class="sp-note">最近 14 天一共背了 ' + total + " 个。</div>"
       + '<div class="sp-days">' + bars + "</div>"
-      + '<div class="sp-btns"><button class="mini primary" data-sp="close">关掉</button></div>';
+      + '<div class="sp-btns"><button class="mini" data-sp="record">学习记录</button>'
+      + '<button class="mini primary" data-sp="close">关掉</button></div>';
   }
 
   /* 分类不再常驻一行，收进「分类 ▾」浮层（点一下展开，选完自动收起） */
@@ -9337,6 +9504,9 @@ window.TALK = {
     if (sp) {
       const a = sp.dataset.sp;
       if (a === "close") { closeStat(); return; }
+      if (a === "record") { openStat("record"); return; }
+      if (a === "rec-all") { recAll = !recAll; renderStat(); return; }
+      if (a === "rec-csv") { statRecordCsv(document.getElementById("recCsvBox")); return; }
       if (a === "reset") {
         const c = card(sp.dataset.en);
         c.box = 0; c.due = 0; c.wrong = 0;
@@ -9359,6 +9529,7 @@ window.TALK = {
       if (a === "today-reset") {
         if (sp.dataset.armed === "1") {
           st.today = { d: todayStr(), n: 0 };
+          histClear(todayStr());          // 记录里今天那条也一起删，别让两处数字对不上
           save(); renderStat(); render();
           toast("今天的计数清零了");
           return;
@@ -9904,6 +10075,7 @@ window.TALK = {
         if (typeof merged.splashOn !== "boolean") merged.splashOn = true;
         if (!merged.today || merged.today.d !== todayStr()) merged.today = { d: todayStr(), n: 0 };
         st = merged;
+        normalizeHist();          // 老备份里 hist 还是纯数字，转成一天一条的对象
         st.lastVersion = APP_VERSION;
         save(); rebuildWordlist(); buildQueue(); render(); applyTheme();
         toast("恢复完成，共 " + WORDS.length + " 个词");
@@ -9913,6 +10085,7 @@ window.TALK = {
     mask.querySelector("#resetToday").addEventListener("click", function () {
       armConfirm(this, "清零", () => {
         st.today = { d: todayStr(), n: 0 };
+        histClear(todayStr());
         save(); render();
         toast("今日进度清零了");
       });
@@ -11115,6 +11288,8 @@ window.TALK = {
     theme: themeNow, setTheme: setTheme, sunTimes: sunTimes,
     get area() { return area; }, setArea: function (a) { area = a || "word"; render(); },
     splashOpen: function () { return !!splashEl; }, showSplash: showSplash, closeSplash: closeSplash,
+    get hist() { return st.hist; }, histCsv: histCsv,
+    openRecord: function () { openStat("record"); },
     back: goBack,
     cur: function () { return cur(); },
     first: function () { if (queue.length) { qpos = 0; cardFlipped = false; render(); } },
