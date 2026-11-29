@@ -6171,9 +6171,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.10.0";
+  const APP_VERSION = "2.10.1";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.10.1", d: "2026-11-29",
+      brief: "开屏页和新版通知固定开，设置里没开关了",
+      add: [],
+      fix: [
+        "设置里「开屏页」和「有新版本时通知我」两个开关撤掉：这两项固定开着（开屏页每次打开都出，新版提醒一直在）。老档里关过的也拉回开",
+        "「通知」那一栏只剩一句说明和系统层面的「去打开」——App 里关不掉它，系统关了就点那个按钮去开"
+      ]
+    },
     {
       v: "2.10.0", d: "2026-11-29",
       brief: "真·有新版本才提醒 · 通知能直接点着更新",
@@ -6797,7 +6806,7 @@ window.TALK = {
 
   const fresh = () => ({
     perDay: 20, autoSpeak: false, sound: true, showHom: true, spellHint: "first", ttsRate: 0.88, haptic: true,
-    theme: "auto", splashOn: true,
+    theme: "auto",          // 开屏页没有开关了（v2.10.1 起固定每次打开都出，splashOn 这个字段退休）
     words: {}, custom: [], banks: [],
     today: { d: todayStr(), n: 0 },
     streak: { n: 0, last: null },
@@ -6821,7 +6830,6 @@ window.TALK = {
   if (typeof st.ttsRate !== "number" || !(st.ttsRate > 0)) st.ttsRate = 0.88;
   if (["none", "first", "length"].indexOf(st.spellHint) < 0) st.spellHint = "first";
   if (["auto", "sun", "light", "dark"].indexOf(st.theme) < 0) st.theme = "auto";
-  if (typeof st.splashOn !== "boolean") st.splashOn = true;
   /* 学习记录的几个上限：写在 normalizeHist() / normalizeMod() 调用之前（const 有 TDZ，放后面就是坑 26） */
   const HIST_W_MAX = 400;      // 一天最多记 400 个词（再多也没人翻）
   const HIST_W_DAYS = 120;     // 词表只留最近 120 天，更早的只留个数
@@ -7595,7 +7603,6 @@ window.TALK = {
   }
 
   function showSplash() {
-    if (st.splashOn === false) return;
     if (document.getElementById("splash")) return;
     const b = splashNums();
     const bits = [];
@@ -10110,8 +10117,8 @@ window.TALK = {
       + '<div class="seg" id="setTheme" style="margin-top:9px">'
       + '<button data-v="auto">跟随系统</button><button data-v="sun">日出日落</button>'
       + '<button data-v="light">白天</button><button data-v="dark">夜间</button></div></div>'
-      + '<div class="set-row"><div class="lab">开屏页<small>打开时那一下版权和更新提要；关掉就直接进</small></div>'
-      + '<div class="switch" id="setSplash"></div></div>'
+      + '<div class="set-row"><div class="lab">开屏页<small>每次打开都先出「今天简报」，不给关（这一项是固定开的）</small></div>'
+      + '<span class="hint">固定开</span></div>'
 
       // ── 学习
       + '<div class="set-sec">学习</div>'
@@ -10141,10 +10148,10 @@ window.TALK = {
       + '<div class="set-row"><div class="lab">震动反馈<small>判定对错、收藏、翻面、一轮走完时震一下</small></div>'
       + '<div class="switch" id="setHaptic"></div></div>'
 
-      // ── 通知
-      + '<div class="set-sec">通知</div>'
-      + '<div class="set-row" id="notifyRow"><div class="lab">有新版本时通知我<small id="notifyTip">每 6 小时自己查一次更新，有新的就弹一条系统通知</small></div>'
-      + '<div class="mini-btns"><button class="mini" id="notifyOpen" style="display:none">去打开</button><div class="switch" id="setNotify"></div></div></div>'
+      // ── 通知（固定开，没有开关；没装壳的网页版整组不显示）
+      + '<div class="set-sec" id="notifySec">通知</div>'
+      + '<div class="set-row" id="notifyRow"><div class="lab">有新版本时通知我<small id="notifyTip">这一项固定开着：每 6 小时自己看一眼，真有新版才弹</small></div>'
+      + '<div class="mini-btns"><button class="mini" id="notifyOpen" style="display:none">去打开</button><span class="hint">固定开</span></div></div>'
 
       // ── 数据
       + '<div class="set-sec">数据</div>'
@@ -10233,15 +10240,16 @@ window.TALK = {
       if (st.haptic) buzz("tap");   // 开的时候自己震一下，知道有没有效果
     });
 
-    /* 系统通知开关：状态存在壳的 SharedPreferences 里，页面只负责读和写 */
-    const nb = mask.querySelector("#setNotify");
+    /* 系统通知：**没有开关**（v2.10.1 起固定开）——这里只显示当前状态、并在系统把它关掉时给个「去打开」 */
     const notifyRow = mask.querySelector("#notifyRow");
     const notifyOn = function () {
       try { return !!(window.AndroidNotify && window.AndroidNotify.enabled()); } catch (e) { return false; }
     };
     refreshNotify = function () {
-      if (notifyRow) notifyRow.style.display = window.AndroidNotify ? "" : "none";
-      if (nb) nb.classList.toggle("on", notifyOn());
+      const has = !!window.AndroidNotify;
+      if (notifyRow) notifyRow.style.display = has ? "" : "none";
+      const sec = mask.querySelector("#notifySec");
+      if (sec) sec.style.display = has ? "" : "none";   // 网页版没有通知，别留一个空标题
       const blocked = notifyBlocked();
       const openBtn = mask.querySelector("#notifyOpen");
       if (openBtn) openBtn.style.display = blocked ? "" : "none";
@@ -10249,51 +10257,33 @@ window.TALK = {
       if (tip && window.AndroidNotify && typeof window.AndroidNotify.canPost === "function") {
         try {
           tip.textContent = window.AndroidNotify.canPost()
-            ? "每 6 小时自己看一眼有没有新版：真有才弹一条，点了能直接更新；已经是新版就不吵"
-            : "系统里把通知关了 —— 这里点开关没用，得去系统那边打开";
+            ? "固定开着：每 6 小时看一眼，真有新版才弹；已经是新版就不吵"
+            : "系统里把通知关了 —— 点右边「去打开」把它打开（App 里关不掉）";
         } catch (e) { /* ignore */ }
       }
     };
+    /* 老版本可能自己在壳里关过这条（prefs 里 on=false），这里强制拉回开 */
+    try {
+      if (window.AndroidNotify && typeof window.AndroidNotify.setEnabled === "function" && !notifyOn()) {
+        window.AndroidNotify.setEnabled(true);
+      }
+    } catch (e) { /* ignore */ }
     const notifyOpenBtn = mask.querySelector("#notifyOpen");
     if (notifyOpenBtn) notifyOpenBtn.addEventListener("click", function () { openNotifySettings(); });
     refreshNotify();
-    if (nb) nb.addEventListener("click", function () {
-      if (!window.AndroidNotify) { toast("这个壳还不支持系统通知，装一次新版"); return; }
-      const next = !notifyOn();
-      try {
-        window.AndroidNotify.setEnabled(next);
-        if (next) {
-          window.AndroidNotify.schedule(updBase());
-          window.AndroidNotify.askPermission();
-        }
-      } catch (e) { /* ignore */ }
-      refreshNotify();
-      buzz("tap");
-      toast(next ? "有更新会弹系统通知（系统要是问，记得点允许）" : "不弹通知了");
-    });
     hm.addEventListener("click", () => {
       st.showHom = !st.showHom;
       hm.classList.toggle("on", st.showHom);
       save(); render();
     });
 
-    /* 外观：主题四档 + 开屏页开关 */
+    /* 外观：主题四档（开屏页是固定的，没有开关可绑） */
     const thSeg = mask.querySelector("#setTheme");
     if (thSeg) {
       thSeg.addEventListener("click", (e) => {
         const b = e.target.closest("button[data-v]");
         if (!b) return;
         setTheme(b.dataset.v);
-      });
-    }
-    const spSw = mask.querySelector("#setSplash");
-    if (spSw) {
-      spSw.classList.toggle("on", st.splashOn !== false);
-      spSw.addEventListener("click", () => {
-        st.splashOn = !st.splashOn;
-        spSw.classList.toggle("on", st.splashOn);
-        save();
-        toast(st.splashOn ? "下次打开会先出开屏页" : "开屏页关掉了，直接进");
       });
     }
     applyTheme();
@@ -10516,7 +10506,7 @@ window.TALK = {
         if (typeof merged.showHom !== "boolean") merged.showHom = true;
         if (["none", "first", "length"].indexOf(merged.spellHint) < 0) merged.spellHint = "first";
         if (["auto", "sun", "light", "dark"].indexOf(merged.theme) < 0) merged.theme = "auto";
-        if (typeof merged.splashOn !== "boolean") merged.splashOn = true;
+        delete merged.splashOn;   // 开屏页固定开，老备份里的 false 不再生效
         if (!merged.today || merged.today.d !== todayStr()) merged.today = { d: todayStr(), n: 0 };
         st = merged;
         normalizeHist();          // 老备份里 hist 还是纯数字，转成一天一条的对象
@@ -10541,7 +10531,7 @@ window.TALK = {
         const keepSet = {
           perDay: st.perDay, autoSpeak: st.autoSpeak,
           sound: st.sound, showHom: st.showHom, spellHint: st.spellHint,
-          theme: st.theme, splashOn: st.splashOn, ttsRate: st.ttsRate, haptic: st.haptic,
+          theme: st.theme, ttsRate: st.ttsRate, haptic: st.haptic,
           updateUrl: st.updateUrl
         };
         st = fresh();
@@ -11726,6 +11716,10 @@ window.TALK = {
            比出来"真落后"才弹通知（壳 2.4.0 起有这个方法，老壳没有就跳过） */
         if (typeof window.AndroidNotify.setVersion === "function") {
           window.AndroidNotify.setVersion(APP_VERSION);
+        }
+        /* 通知固定开（v2.10.1）：老版本可能在壳里关过，这里每次都拉回开，界面上没有关的地方 */
+        if (typeof window.AndroidNotify.setEnabled === "function") {
+          window.AndroidNotify.setEnabled(true);
         }
         window.AndroidNotify.schedule(updBase());
         window.AndroidNotify.askPermission();
