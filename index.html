@@ -6837,9 +6837,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.37.0";
+  const APP_VERSION = "2.37.1";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.37.1", d: "2026-11-29",
+      brief: "分享改成发链接：对方点开就能拿走",
+      add: [
+        "共享词包里多了「复制分享链接」：复制出来的是一条网页链接，发到微信 / 短信，对方点开就是一张词表（几个词、哪些分类、每个词的中文），再按提示把码粘进 App —— 不用连同一个 Wi-Fi",
+        "链接打开的那页还能「复制词表」（英文 | 中文 一行一个），不装 App 也能先拿走对一遍"
+      ],
+      fix: []
+    },
     {
       v: "2.37.0", d: "2026-11-29",
       brief: "跨设备共享词：同一 Wi-Fi 一点就传，或发一段码",
@@ -12605,22 +12614,36 @@ window.TALK = {
     if (shareEl && shareEl.parentNode) shareEl.parentNode.removeChild(shareEl);
     shareEl = null;
   }
-  function copyFrom(id, okMsg) {
-    const box = document.getElementById(id);
-    if (!box || !box.value) { toast("先点「生成词包」"); return; }
+  function copyValue(text, okMsg) {
+    if (!text) { toast("先点「生成词包」"); return; }
     if (window.AndroidTTS && typeof window.AndroidTTS.copy === "function") {
-      try { window.AndroidTTS.copy(box.value); toast(okMsg || "复制好了"); return; } catch (e) { }
+      try { window.AndroidTTS.copy(text); toast(okMsg || "复制好了"); return; } catch (e) { }
     }
-    box.focus();
-    box.setSelectionRange(0, box.value.length);
-    let done = false;
-    try { done = document.execCommand("copy"); } catch (e) { done = false; }
-    if (done) { toast(okMsg || "复制好了"); return; }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) { toast(okMsg || "复制好了"); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(box.value).then(function () { toast(okMsg || "复制好了"); }, function () { toast("复制不了，长按文本框全选"); });
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg || "复制好了"); }, function () { toast("复制不了，长按文本框全选"); });
       return;
     }
     toast("复制不了，长按文本框全选");
+  }
+  /* 分享链接：publish/share.html#<词包码> —— 微信里点开就是一张词表，再复制码进 App */
+  function shareLink(code) {
+    return updBase() + "/share.html#" + encodeURIComponent(code);
+  }
+  function copyFrom(id, okMsg) {
+    const box = document.getElementById(id);
+    if (!box || !box.value) { toast("先点「生成词包」"); return; }
+    copyValue(box.value, okMsg);
   }
   function openSharePanel() {
     closeSharePanel();
@@ -12649,8 +12672,10 @@ window.TALK = {
       + '<select class="sh-select" id="shareScope">' + scopeOpts + "</select>"
       + '<div class="mini-btns" style="margin-top:8px">'
       + '<button class="mini primary" id="shareMake">生成词包</button>'
-      + '<button class="mini" id="shareCopy">复制</button>'
+      + '<button class="mini" id="shareCopy">复制词包码</button>'
+      + '<button class="mini" id="shareLinkBtn">复制分享链接</button>'
       + "</div>"
+      + '<div class="sh-info">链接最省事：复制后发到微信 / 短信，对方点开就是一张词表，再按提示把码粘进 App。</div>'
       + '<textarea class="imp" id="shareOut" placeholder="点「生成词包」，这段码就是你的词"></textarea>'
       + '<div class="sh-sec">③ 那边并进来</div>'
       + '<textarea class="imp" id="shareIn" placeholder="把另一台设备发来的码粘到这里"></textarea>'
@@ -12679,7 +12704,18 @@ window.TALK = {
       toast("生成了，共 " + n + " 个词 · 点「复制」带走");
       buzz("done"); beep("done");
     });
-    el.querySelector("#shareCopy").addEventListener("click", function () { copyFrom("shareOut"); });
+    el.querySelector("#shareCopy").addEventListener("click", function () { copyFrom("shareOut", "词包码复制好了"); });
+    el.querySelector("#shareLinkBtn").addEventListener("click", function () {
+      const out = el.querySelector("#shareOut");
+      let code = out ? out.value.trim() : "";
+      if (!code) {
+        code = makeShareCode(el.querySelector("#shareScope").value);
+        if (out) out.value = code;
+      }
+      if (!code) { toast("「自加」里还没有词"); return; }
+      copyValue(shareLink(code), "链接复制好了 · 发微信给对方，点开就能拿走");
+      buzz("tap");
+    });
     /* 隔壁设备：接收 / 发送（v2.11.0 壳才有 AndroidShare，没有就只留词包码） */
     const recvBtn = el.querySelector("#shareRecv");
     if (recvBtn) {
@@ -15406,7 +15442,7 @@ window.TALK = {
     /* 长按卡片那个「这个词」的小卡片（v2.35.0） */
     wordMenu: { open: openWordMenu, close: closeWordMenu, edit: openWordEdit, own: adoptWord, skip: toggleSkipWord },
     /* 共享词包（v2.37.0）：自加的词压成一段码；有壳还能同一 Wi-Fi 直传 */
-    share: { make: makeShareCode, parse: parseShareCode, preview: sharePreview, merge: mergeShare, open: openSharePanel, close: closeSharePanel, got: shareOpenWith },
+    share: { make: makeShareCode, parse: parseShareCode, preview: sharePreview, merge: mergeShare, open: openSharePanel, close: closeSharePanel, got: shareOpenWith, link: shareLink },
     read: { panel: openReadPanel, close: closeReadPanel, card: startCardRead, stop: stopRead, play: playRead, state: function () { return { inline: rd.inline, rec: rd.rec }; } },
     baseWordOf,
     /* 手感 / 音效（v2.34.0）：测试里看这一下震了什么、响的是什么 */
