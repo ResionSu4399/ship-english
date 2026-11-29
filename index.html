@@ -923,21 +923,42 @@ textarea.imp {
 .sp-days .d span { font-size: 9px; color: var(--dim3); }
 .sp-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
-/* ══════════ 学习记录（一天一行） ══════════ */
-.rec-list { display: flex; flex-direction: column; gap: 6px; max-height: 34vh; overflow-y: auto; }
-.rec-row {
-  padding: 8px 10px 9px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel);
+/* ══════════ 学过（一天一组，词是可点的） ══════════ */
+.learn-wrap { padding: 2px 0 84px; }
+.learn-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.learn-big { flex: 1; font-size: 26px; font-weight: 720; color: var(--acc); font-variant-numeric: tabular-nums; }
+.learn-big span { font-size: 12px; font-weight: 400; color: var(--dim2); margin-left: 8px; }
+.learn-note { font-size: 12px; color: var(--dim2); line-height: 1.7; margin: 4px 0 12px; }
+.learn-days { display: flex; flex-direction: column; gap: 8px; }
+.lday { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
+.lday.now { border-color: rgba(53, 224, 201, .45); background: var(--acc-soft); }
+.lday-head {
+  width: 100%; display: flex; align-items: baseline; gap: 8px; padding: 11px 12px;
+  background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; text-align: left;
 }
-.rec-row.now { border-color: rgba(53, 224, 201, .45); background: var(--acc-soft); }
-.rec-top { display: flex; align-items: baseline; gap: 8px; }
-.rec-d { flex: 1; min-width: 0; font-size: 12.5px; color: var(--dim); letter-spacing: .2px; }
-.rec-row.now .rec-d { color: var(--txt); font-weight: 600; }
-.rec-n { font-size: 15px; font-weight: 700; color: var(--acc); font-variant-numeric: tabular-nums; }
-.rec-n small { font-size: 10.5px; color: var(--dim2); font-weight: 400; margin-left: 2px; }
-.rec-meter { height: 5px; border-radius: 999px; background: var(--barbg); overflow: hidden; margin: 6px 0 5px; }
-.rec-meter i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--acc), var(--acc2)); }
-.rec-sub { font-size: 11px; color: var(--dim2); letter-spacing: .2px; }
-.rec-csv { margin-top: 10px; min-height: 96px; font-size: 11px; line-height: 1.6; }
+.ldate { flex: 0 0 auto; font-size: 12.5px; color: var(--dim); }
+.lday.now .ldate { color: var(--txt); font-weight: 620; }
+.lnum { font-size: 14px; font-weight: 700; color: var(--acc); font-variant-numeric: tabular-nums; }
+.lnum small { font-size: 10px; color: var(--dim2); font-weight: 400; margin-left: 2px; }
+.lmeta {
+  flex: 1; min-width: 0; text-align: right; font-size: 11px; color: var(--dim2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lcar { font-size: 10px; color: var(--dim3); transition: transform .16s; }
+.lday.open .lcar { transform: rotate(180deg); }
+.lday-body { display: none; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
+.lday.open .lday-body { display: flex; }
+.lw {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 100%;
+  padding: 6px 9px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--toolbg); color: var(--txt); font: inherit; cursor: pointer; text-align: left;
+}
+.lw b { font-size: 12.5px; font-weight: 620; letter-spacing: .2px; }
+.lw span { font-size: 10.5px; color: var(--dim2); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lw:active { border-color: rgba(53, 224, 201, .5); }
+.lempty { font-size: 11.5px; color: var(--dim2); line-height: 1.7; }
+.learn-more { display: flex; justify-content: center; margin-top: 12px; }
+.learn-csv { margin-top: 12px; min-height: 96px; font-size: 11px; line-height: 1.6; }
 
 /* ══════════ 加词时从词库备选 ══════════ */
 .add-libhint { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
@@ -6111,9 +6132,21 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.9.5";
+  const APP_VERSION = "2.9.6";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.9.6", d: "2026-11-29",
+      add: [
+        "「学过」单独一个入口，就在顶上那排（背单词 / 朗读 / 听力 / 对话 / 学过），不用再点进统计里找",
+        "学过那页不只有个数了：一天一组，那天背过哪些词全列出来（同一个词一天算一个），点词看音标和中文，跟朗读里点词一样",
+        "每组标题写着那天几个、对几个错几个、正确率；点一下折起来，前两组默认展开",
+        "导出 CSV 多了最后一列「背过的词」，粘进表格能一天一行核对"
+      ],
+      fix: [
+        "统计面板里的「学习记录」按钮改成「学过的词 →」，点了直接进学过那页，不再套一个小面板"
+      ]
+    },
     {
       v: "2.9.5", d: "2026-11-29",
       add: [
@@ -6708,6 +6741,9 @@ window.TALK = {
   if (["none", "first", "length"].indexOf(st.spellHint) < 0) st.spellHint = "first";
   if (["auto", "sun", "light", "dark"].indexOf(st.theme) < 0) st.theme = "auto";
   if (typeof st.splashOn !== "boolean") st.splashOn = true;
+  /* 学习记录的两个上限：写在 normalizeHist() 调用之前（const 有 TDZ，放后面就是坑 26） */
+  const HIST_W_MAX = 400;      // 一天最多记 400 个词（再多也没人翻）
+  const HIST_W_DAYS = 120;     // 词表只留最近 120 天，更早的只留个数
   if (!st.hist || typeof st.hist !== "object" || Array.isArray(st.hist)) st.hist = {};
   normalizeHist();
   if (typeof st.noticeSeen !== "string") st.noticeSeen = "";
@@ -6715,10 +6751,10 @@ window.TALK = {
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
-  /* ══════════ 学习记录 ══════════
-     st.hist 一天一条：{ n: 判定数, ok: 答对, no: 答错 }。
-     v2.9.5 以前只存了个数（n），老档 / 老备份都过一遍 normalizeHist() 转成对象，
-     ok/no 空着就在记录页显示成「旧数据 · 只记了总数」，不编数。 */
+  /* ══════════ 学习记录（「学过」那一页的数据） ══════════
+     st.hist 一天一条：{ n: 判定数, ok: 答对, no: 答错, w: [那天判定过的词] }。
+     v2.9.5 以前只存了个数，老档 / 老备份都过一遍 normalizeHist() 转成对象；
+     ok/no 缺着就照实写「旧数据 · 只记了总数」，w 缺着就写「没存当天背过哪些词」，都不编。 */
   function normalizeHist() {
     if (!st.hist || typeof st.hist !== "object" || Array.isArray(st.hist)) st.hist = {};
     Object.keys(st.hist).forEach(function (k) {
@@ -6728,6 +6764,23 @@ window.TALK = {
       if (typeof v.n !== "number" || !(v.n >= 0)) v.n = 0;
       if (typeof v.ok !== "number") delete v.ok;
       if (typeof v.no !== "number") delete v.no;
+      /* 词表：v2.9.6 起每天记下判定过哪些词（去重、封顶），坏了就丢掉整天的词表 */
+      if (Array.isArray(v.w)) {
+        const seen = {};
+        v.w = v.w.filter(function (x) {
+          if (typeof x !== "string" || !x || seen[x]) return false;
+          seen[x] = 1;
+          return true;
+        }).slice(0, HIST_W_MAX);
+        if (!v.w.length) delete v.w;
+      } else {
+        delete v.w;
+      }
+    });
+    /* 词表只留最近 HIST_W_DAYS 天：更早的日子只剩个数，不然 localStorage 越攒越胖 */
+    const keepFrom = todayStr(Date.now() - (HIST_W_DAYS - 1) * DAY);
+    Object.keys(st.hist).forEach(function (k) {
+      if (k < keepFrom && st.hist[k] && st.hist[k].w) delete st.hist[k].w;
     });
     /* 今日计数比记录里多（老版本只记了 st.today 的那阵）就把差额补进记录，两处才对得上 */
     const t0 = todayStr();
@@ -6747,6 +6800,14 @@ window.TALK = {
     if (ok) v.ok = (v.ok || 0) + 1;
     else v.no = (v.no || 0) + 1;
   }
+  /* 当天判定过哪些词（同一个词一天只记一次 —— 反复背同一个是「几次」，不是「几个词」） */
+  function histAddWord(d, en) {
+    if (!en) return;
+    const v = histDay(d);
+    if (!Array.isArray(v.w)) v.w = [];
+    if (v.w.indexOf(en) < 0 && v.w.length < HIST_W_MAX) v.w.push(en);
+  }
+  function histWords(d) { const v = st.hist[d]; return v && Array.isArray(v.w) ? v.w : []; }
   /* 有没有真的背过：清零今天的会把这个删掉，跟「今日 0」对上 */
   function histClear(d) { delete st.hist[d]; }
   function histSummary() {
@@ -7509,6 +7570,7 @@ window.TALK = {
     st.today.n++;
     st.hist[t] = st.hist[t] || { n: 0 };
     bumpHist(t, ok);
+    histAddWord(t, w.en);          // 学过的词记下来，「学过」那页按天翻
     if (st.streak.last !== t) {
       const y = todayStr(Date.now() - DAY);
       st.streak.n = st.streak.last === y ? (st.streak.n || 1) + 1 : 1;
@@ -7578,13 +7640,14 @@ window.TALK = {
 
   /* ══════════ 渲染 ══════════ */
   /* ══════════ 内容分区 ══════════
-     现在只有「背单词」是通的。朗读材料 / 听力 / 对话先把入口和位置占住，
-     以后接数据只改这里和 AREA_COPY，别的地方不用动。 */
+     上面这排是主入口：背单词 / 朗读 / 听力 / 对话 / 学过。
+     「学过」是查账用的（哪天背了哪些词），所以给它自己的入口，不藏在统计面板里。 */
   const AREAS = [
     { id: "word", label: "背单词" },
     { id: "read", label: "朗读" },
     { id: "audio", label: "听力" },
-    { id: "talk", label: "对话" }
+    { id: "talk", label: "对话" },
+    { id: "learned", label: "学过" }
   ];
   /* 词库是工具，不常驻：收进右边「⋯」 */
   const MORE_AREAS = [
@@ -8671,12 +8734,9 @@ window.TALK = {
 
   /* ══════════ 统计详情（四个方块点进来） ══════════ */
   let statKind = null;
-  let recAll = false;          // 学习记录：默认只看最近 30 天
-  const REC_ROWS = 30;
 
   function openStat(kind) {
     statKind = kind;
-    if (kind === "record") recAll = false;
     let el = document.getElementById("statPanel");
     if (!el) {
       el = document.createElement("div");
@@ -8702,7 +8762,6 @@ window.TALK = {
     if (!body || !statKind) return;
     if (statKind === "today") body.innerHTML = statTodayHtml();
     else if (statKind === "streak") body.innerHTML = statStreakHtml();
-    else if (statKind === "record") body.innerHTML = statRecordHtml();
     else if (statKind === "due") body.innerHTML = statListHtml("due");
     else body.innerHTML = statListHtml("mastered");
   }
@@ -8755,61 +8814,103 @@ window.TALK = {
       + '<div class="sp-btns">'
       + '<button class="mini" data-sp="goal" data-d="-5">目标 −5</button>'
       + '<button class="mini" data-sp="goal" data-d="5">目标 +5</button>'
-      + '<button class="mini" data-sp="record">学习记录</button>'
+      + '<button class="mini" data-sp="learned">学过的词 →</button>'
       + '<button class="mini" data-sp="today-reset" data-armed="">清零今天的</button>'
       + '<button class="mini primary" data-sp="close">关掉</button></div>';
   }
 
-  /* 学习记录：一天一行，从今天往前排。默认 30 天，可以展开全部。
-     老档只有「判定数」（没有对错），照实标一句，不假装有数据。 */
-  function statRecordHtml() {
-    const s = histSummary();
-    const keys = Object.keys(st.hist).filter(function (k) { return histN(k) > 0; }).sort().reverse();
-    const today = todayStr();
-    const show = recAll ? keys : keys.slice(0, REC_ROWS);
-    let max = 1;
-    keys.forEach(function (k) { if (histN(k) > max) max = histN(k); });
-    const rows = show.map(function (k) {
-      const v = st.hist[k] || {};
-      const n = histN(k);
-      const ok = typeof v.ok === "number" ? v.ok : null;
-      const no = typeof v.no === "number" ? v.no : null;
-      const known = ok !== null && no !== null ? ok + no : 0;
-      const rate = known ? Math.round((ok / known) * 100) : null;
-      const w = Math.max(3, Math.round((n / max) * 100));
-      return '<div class="rec-row' + (k === today ? " now" : "") + '">'
-        + '<div class="rec-top"><span class="rec-d">' + esc(dayLabel(k)) + "</span>"
-        + '<span class="rec-n">' + n + "<small>个</small></span></div>"
-        + '<div class="rec-meter"><i style="width:' + w + '%"></i></div>'
-        + '<div class="rec-sub">'
-        + (rate === null ? "旧数据 · 只记了总数" : "对 " + ok + " · 错 " + no + " · 正确率 " + rate + "%")
-        + "</div></div>";
-    }).join("");
+  /* ══════════ 学过（独立入口，不再是统计里的小面板） ══════════
+     一天一组：那天判定过哪些词、对几个错几个。词从 st.hist[d].w 来（v2.9.6 起存词表，
+     更早的日子只有个数）。点词直接弹查词条，跟朗读 / 听力里点词是同一套。 */
+  let learnAll = false;          // 默认只看最近 30 天
+  const LEARN_DAYS = 30;
+  let learnOpen = {};            // { 日期: 开/关 }，没记过的默认前两组展开
 
-    const sum = s.days
-      ? "背了 " + s.days + " 天 · 平均每天 " + Math.round(s.total / s.days) + " 个"
-        + (s.bestD ? " · 最多一天 " + s.best + " 个（" + dayLabel(s.bestD) + "）" : "")
-        + (s.first && s.last && s.first !== s.last ? " · 从 " + s.first + " 记起" : "")
-      : "还没有记录。判定一次（对 / 错）就算一个。";
-
-    return '<div class="sp-head"><span class="sp-title">学习记录</span>'
-      + '<span class="sp-num">' + s.total + "<small>个</small></span></div>"
-      + '<div class="sp-note">' + esc(sum) + "</div>"
-      + '<div class="sp-note">每判定一次算一个，同一个词反复背也计数。只存在这台手机上，不上传。</div>'
-      + '<div class="rec-list">' + (rows || '<div class="sp-empty">还没有记录，先背几个词。</div>') + "</div>"
-      + '<div class="sp-btns">'
-      + (keys.length > REC_ROWS
-        ? '<button class="mini" data-sp="rec-all">' + (recAll ? "只看最近 30 天" : "看全部（" + keys.length + " 天）") + "</button>"
-        : "")
-      + (keys.length ? '<button class="mini" data-sp="rec-csv">导出 CSV</button>' : "")
-      + '<button class="mini primary" data-sp="close">关掉</button></div>'
-      + '<textarea class="imp rec-csv" id="recCsvBox" readonly style="display:none"></textarea>';
+  function learnedKeys() {
+    return Object.keys(st.hist).filter(function (k) { return histN(k) > 0; }).sort().reverse();
+  }
+  function learnIsOpen(k, i) {
+    return learnOpen[k] === undefined ? i < 2 : !!learnOpen[k];
   }
 
-  /* CSV：一天一行，按时间正着排。老数据缺对错就留空，不编数。 */
+  function renderLearned() {
+    const s = histSummary();
+    const keys = learnedKeys();
+    const today = todayStr();
+    const show = learnAll ? keys : keys.slice(0, LEARN_DAYS);
+    const groups = show.map(function (k, i) {
+      const v = st.hist[k] || {};
+      const n = histN(k);
+      const ws = histWords(k);
+      const okN = typeof v.ok === "number" ? v.ok : null;
+      const noN = typeof v.no === "number" ? v.no : null;
+      const known = okN !== null && noN !== null ? okN + noN : 0;
+      const rate = known ? Math.round((okN / known) * 100) : null;
+      const open = learnIsOpen(k, i);
+      const meta = rate === null ? "旧数据 · 只记了总数" : "对 " + okN + " · 错 " + noN + " · " + rate + "%";
+      const chips = ws.map(function (en) {
+        const w = WORDS.find(function (x) { return x.en === en; }) || { en: en, zh: "" };
+        return '<button class="lw" data-learn-word="' + esc(en) + '"><b>' + esc(w.en) + "</b>"
+          + (w.zh ? "<span>" + esc(w.zh) + "</span>" : "") + "</button>";
+      }).join("");
+      return '<section class="lday' + (k === today ? " now" : "") + (open ? " open" : "") + '">'
+        + '<button class="lday-head" data-learn="toggle" data-day="' + esc(k) + '">'
+        + '<span class="ldate">' + esc(dayLabel(k)) + "</span>"
+        + '<span class="lnum">' + n + "<small>个</small></span>"
+        + '<span class="lmeta">' + meta + "</span>"
+        + '<span class="lcar">▾</span></button>'
+        + '<div class="lday-body">'
+        + (chips || '<span class="lempty">' + (n ? "这一天只记了总数，没存背过哪些词（v2.9.6 以前的记录）。" : "没判定过词。") + "</span>")
+        + "</div></section>";
+    }).join("");
+
+    return '<div class="learn-wrap">'
+      + '<div class="learn-head">'
+      + '<div class="learn-big">' + s.total + '<span>个 · 背了 ' + s.days + " 天</span></div>"
+      + (keys.length ? '<button class="mini" data-learn="csv">导出 CSV</button>' : "")
+      + "</div>"
+      + '<div class="learn-note">' + (s.days
+        ? "一天一组。词是那天判定过的（同一个词一天只出现一次），点词看音标和中文。只记在这台手机上。"
+        : "还没背过词。背几个，这里就会一天一天记下来。") + "</div>"
+      + '<div class="learn-days">' + groups + "</div>"
+      + (keys.length > LEARN_DAYS
+        ? '<div class="learn-more"><button class="mini" data-learn="all">'
+          + (learnAll ? "只看最近 " + LEARN_DAYS + " 天" : "看全部（" + keys.length + " 天）") + "</button></div>"
+        : "")
+      + '<textarea class="imp learn-csv" id="learnCsv" readonly style="display:none"></textarea>'
+      + "</div>";
+  }
+
+  function handleLearnAct(btn) {
+    const a = btn.dataset.learn;
+    if (a === "toggle") {
+      const k = btn.dataset.day;
+      const i = learnedKeys().indexOf(k);
+      learnOpen[k] = !learnIsOpen(k, i);
+      render();
+      return;
+    }
+    if (a === "all") { learnAll = !learnAll; render(); return; }
+    if (a === "csv") {
+      const box = document.getElementById("learnCsv");
+      if (!box) return;
+      box.value = histCsv();
+      box.style.display = "";
+      box.focus();
+      try { box.setSelectionRange(0, box.value.length); } catch (e) {}
+      let done = false;
+      if (window.AndroidTTS && typeof window.AndroidTTS.copy === "function") {
+        try { window.AndroidTTS.copy(box.value); done = true; } catch (e) { done = false; }
+      }
+      if (!done) { try { done = document.execCommand("copy"); } catch (e) { done = false; } }
+      toast(done ? "CSV 复制好了，粘到表格里" : "CSV 生成好了，长按框子全选复制");
+    }
+  }
+
+  /* CSV：一天一行，按时间正着排，最后带上那天背过的词。老数据缺哪项就留空，不编数。 */
   function histCsv() {
-    const keys = Object.keys(st.hist).filter(function (k) { return histN(k) > 0; }).sort();
-    const lines = ["日期,判定数,答对,答错,正确率"];
+    const keys = learnedKeys().slice().reverse();
+    const lines = ["日期,判定数,答对,答错,正确率,背过的词"];
     keys.forEach(function (k) {
       const v = st.hist[k] || {};
       const n = histN(k);
@@ -8817,23 +8918,9 @@ window.TALK = {
       const no = typeof v.no === "number" ? v.no : "";
       const known = ok !== "" && no !== "" ? ok + no : 0;
       const rate = known ? Math.round((ok / known) * 100) + "%" : "";
-      lines.push([k, n, ok, no, rate].join(","));
+      lines.push([k, n, ok, no, rate, histWords(k).join(" ")].join(","));
     });
     return lines.join("\n");
-  }
-
-  function statRecordCsv(box) {
-    if (!box) return;
-    box.value = histCsv();
-    box.style.display = "";
-    box.focus();
-    try { box.setSelectionRange(0, box.value.length); } catch (e) {}
-    let done = false;
-    if (window.AndroidTTS && typeof window.AndroidTTS.copy === "function") {
-      try { window.AndroidTTS.copy(box.value); done = true; } catch (e) { done = false; }
-    }
-    if (!done) { try { done = document.execCommand("copy"); } catch (e) { done = false; } }
-    toast(done ? "CSV 复制好了，粘到表格里" : "CSV 生成好了，长按框子全选复制");
   }
 
   function statStreakHtml() {
@@ -8856,7 +8943,7 @@ window.TALK = {
       + '<div class="sp-note">连着背了多少天。断一天就从头算，今天背过就算续上。</div>'
       + '<div class="sp-note">最近 14 天一共背了 ' + total + " 个。</div>"
       + '<div class="sp-days">' + bars + "</div>"
-      + '<div class="sp-btns"><button class="mini" data-sp="record">学习记录</button>'
+      + '<div class="sp-btns"><button class="mini" data-sp="learned">学过的词 →</button>'
       + '<button class="mini primary" data-sp="close">关掉</button></div>';
   }
 
@@ -8939,6 +9026,7 @@ window.TALK = {
     if (area === "read") { el.innerHTML = renderRead(); return; }
     if (area === "audio") { el.innerHTML = renderHear(); return; }
     if (area === "talk") { el.innerHTML = renderTalk(); return; }
+    if (area === "learned") { el.innerHTML = renderLearned(); return; }
     if (area !== "word") { el.innerHTML = renderSoon(); return; }
     if (mode === "list") { el.innerHTML = renderList(); return; }
     if (finished || !cur()) { el.innerHTML = doneBlock(); return; }
@@ -9368,7 +9456,8 @@ window.TALK = {
 
     // 点别处把查词条收起来
     if (wordPopEl && wordPopEl.classList.contains("show")
-      && !t.closest("#wordPop") && !(t.closest && t.closest(".wd"))) {
+      && !t.closest("#wordPop") && !(t.closest && t.closest(".wd"))
+      && !(t.closest && t.closest("[data-learn-word]"))) {
       closeWordPop();
     }
 
@@ -9393,6 +9482,12 @@ window.TALK = {
       if (area === "word" && mode === "card") autoSpeakCurrent();
       return;
     }
+
+    /* 学过：点词弹查词条（跟朗读 / 听力里点词同一套）、点日期折那一天、导出 CSV */
+    const lw = t.closest("[data-learn-word]");
+    if (lw) { e.stopPropagation(); showWordPop(lw.dataset.learnWord || ""); buzz("tap"); return; }
+    const lAct = t.closest("[data-learn]");
+    if (lAct) { handleLearnAct(lAct); return; }
 
     /* 朗读材料：换章 / 点一句念一句 */
     /* 听力 / 对话：换章、展开答案、念一句 */
@@ -9504,9 +9599,7 @@ window.TALK = {
     if (sp) {
       const a = sp.dataset.sp;
       if (a === "close") { closeStat(); return; }
-      if (a === "record") { openStat("record"); return; }
-      if (a === "rec-all") { recAll = !recAll; renderStat(); return; }
-      if (a === "rec-csv") { statRecordCsv(document.getElementById("recCsvBox")); return; }
+      if (a === "learned") { closeStat(); area = "learned"; render(); return; }
       if (a === "reset") {
         const c = card(sp.dataset.en);
         c.box = 0; c.due = 0; c.wrong = 0;
@@ -11288,8 +11381,8 @@ window.TALK = {
     theme: themeNow, setTheme: setTheme, sunTimes: sunTimes,
     get area() { return area; }, setArea: function (a) { area = a || "word"; render(); },
     splashOpen: function () { return !!splashEl; }, showSplash: showSplash, closeSplash: closeSplash,
-    get hist() { return st.hist; }, histCsv: histCsv,
-    openRecord: function () { openStat("record"); },
+    get hist() { return st.hist; }, histCsv: histCsv, histWords: histWords,
+    openLearned: function () { area = "learned"; render(); },
     back: goBack,
     cur: function () { return cur(); },
     first: function () { if (queue.length) { qpos = 0; cardFlipped = false; render(); } },
