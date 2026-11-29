@@ -180,20 +180,35 @@ body {
 }
 .icon-btn:hover { color: var(--acc); border-color: #2f4756; transform: translateY(-1px); }
 
-/* ══════════ 一次一条：上一条 / 下一条 + 进度（v2.12.0，四个模块统一） ══════════ */
-.pager { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; }
-.pg-btn {
-  flex: 0 0 auto; padding: 9px 12px; border: 1px solid var(--line); border-radius: 11px;
-  background: var(--panel); color: var(--txt); font: inherit; font-size: 12.5px; cursor: pointer; transition: .15s;
+/* ══════════ 一次一条：悬浮导航 + 拖动翻条（v2.13.0，四个模块统一） ══════════ */
+.mod-nav {
+  position: fixed; left: 0; right: 0; z-index: 40;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  display: flex; align-items: center; gap: 12px; padding: 0 18px;
+  pointer-events: none;                       /* 只让按钮和胶囊接收点击，别挡着滑卡片 */
 }
-.pg-btn:hover { border-color: rgba(53, 224, 201, .5); color: var(--acc); }
-.pg-btn[disabled] { opacity: .38; cursor: default; }
-.pg-n {
-  flex: 1; text-align: center; font-size: 12px; color: var(--dim2);
-  font-variant-numeric: tabular-nums;
+.nav-btn {
+  pointer-events: auto; flex: 0 0 auto; width: 50px; height: 50px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--sheet-bg); color: var(--txt);
+  font: inherit; font-size: 24px; line-height: 1; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 22px var(--shadowdeep); transition: .15s;
 }
-.mod-progress { height: 4px; border-radius: 999px; background: var(--barbg); overflow: hidden; margin-bottom: 12px; }
-.mod-progress i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width .2s; }
+.nav-btn:hover { color: var(--acc); border-color: rgba(53, 224, 201, .55); }
+.nav-btn[disabled] { opacity: .3; }
+.nav-n {
+  pointer-events: auto; flex: 1; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 7px 14px; border-radius: 14px;
+  background: var(--panel); border: 1px solid var(--line);
+  box-shadow: 0 8px 22px var(--shadowdeep);
+  font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums;
+}
+.nav-bar { display: block; width: 100%; height: 3px; border-radius: 999px; background: var(--barbg); overflow: hidden; }
+.nav-bar b { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width .2s; }
+/* 那三个页面底部给悬浮导航留出位置 */
+.read-wrap { padding-bottom: 92px; }
+.mt-list { will-change: transform; }
 
 /* ── 学新词 / 复习（背单词这一层，v2.11.0） ── */
 .scopes { display: flex; gap: 7px; margin: 10px 0 9px; }
@@ -1031,6 +1046,36 @@ textarea.imp {
 .lw b { font-size: 12.5px; font-weight: 620; letter-spacing: .2px; }
 .lw span { font-size: 10.5px; color: var(--dim2); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lw:active { border-color: rgba(53, 224, 201, .5); }
+/* ══════════ 单词重复数 · 天梯图（v2.13.0） ══════════ */
+.ladder { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 4px; }
+.lad-row { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--dim); }
+.lad-rk {
+  flex: 0 0 18px; text-align: right; color: var(--dim3);
+  font-variant-numeric: tabular-nums; font-size: 10.5px;
+}
+.lad-row.hot .lad-rk { color: var(--acc); font-weight: 700; }
+.lad-word {
+  flex: 0 0 45%; max-width: 45%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 0; border: 0; background: transparent; color: var(--txt); font: inherit; font-size: 12.5px;
+  text-align: left; cursor: pointer;
+}
+.lad-row.hot .lad-word { font-weight: 640; }
+.lad-bar { flex: 1; min-width: 0; height: 14px; border-radius: 4px; background: var(--barbg); overflow: hidden; }
+.lad-bar b {
+  display: block; height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, rgba(53, 224, 201, .45), var(--acc));
+}
+.lad-row.hot .lad-bar b { background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+.lad-n { flex: 0 0 30px; text-align: right; font-size: 11px; color: var(--acc); font-variant-numeric: tabular-nums; }
+.link-btn {
+  margin-top: 8px; border: 0; background: transparent; padding: 2px 4px;
+  color: var(--acc); font: inherit; font-size: 12px; cursor: pointer;
+  text-decoration: underline dotted; text-underline-offset: 3px;
+}
+.link-btn:hover { opacity: .8; }
+/* 只滑过、没判定过的词：淡一点 + 一个小标签 */
+.lw.nv { opacity: .62; }
+.lw .nv-tag { font-size: 9.5px; color: var(--warn); font-style: normal; letter-spacing: .2px; }
 .lempty { font-size: 11.5px; color: var(--dim2); line-height: 1.7; }
 .learn-more { display: flex; justify-content: center; margin-top: 12px; }
 .learn-csv { margin-top: 12px; min-height: 96px; font-size: 11px; line-height: 1.6; }
@@ -6213,9 +6258,25 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.12.0";
+  const APP_VERSION = "2.13.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.13.0", d: "2026-11-29",
+      brief: "学新词改随机抽 · 判定口径统一 · 悬浮导航 + 拖卡片",
+      add: [
+        "「学新词」下面的筛选换成：全部 / 随机 N / 分类 —— 点「随机 20」就从还没学过的词里抽一批（分类浮层里能选 10 / 20 / 50 / 100，再点一次重新抽）",
+        "「复习」下面还是错词 / 收藏 / 全部 / 分类 —— 这两个筛选只在学过之后才有意义，学新词那边不放了",
+        "复习里能把单词「放回学新词」：卡片底下（或点词弹出的词条里）有一个「↺ 放回学新词」，点了判定记录和曲线清零，它回到新词那一层，收藏不变",
+        "朗读 / 听力 / 对话 的「上一条 / 下一条」改成浮在页面上的两个圆按钮，中间是「第 N / M」加一条进度；内容卡片能直接拖着翻（拖过半就翻，没拖够弹回去）"
+      ],
+      fix: [
+        "学过没学过改成同一把尺子：**判定过至少一次（对错都算）才算学过**，左右滑只是「看过」，滑一百遍也还是新词；判定一次就归复习，答错的也归（复习里能对着「错词」练）",
+        "学过但一周（7 天）没再露面的词，启动时自动放回「学新词」——判定和曲线清零、收藏留着；历史记录不动，一次最多回放 200 个",
+        "记录页里只滑过、一次没判定的词淡一档并标「只滑过」，说明它们不算学过",
+        "加了个「单词重复数 · 天梯图」：每个词学了几次（答对 + 答错）按次数从高到低排成天梯，条越长学得越多；卡片上也写了「学过 N 次」"
+      ]
+    },
     {
       v: "2.12.0", d: "2026-11-29",
       brief: "朗读/听力/对话都改成一次一条",
@@ -6880,6 +6941,7 @@ window.TALK = {
 
   const fresh = () => ({
     perDay: 20, autoSpeak: false, sound: true, showHom: true, spellHint: "first", ttsRate: 0.88, haptic: true,
+    randSize: 0,             // 「随机 N」抽多少个（0 = 跟每日目标走）
     theme: "auto",          // 开屏页没有开关了（v2.10.1 起固定每次打开都出，splashOn 这个字段退休）
     words: {}, custom: [], banks: [],
     today: { d: todayStr(), n: 0 },
@@ -6919,8 +6981,10 @@ window.TALK = {
   if (!st.today || st.today.d !== todayStr()) st.today = { d: todayStr(), n: 0 };
 
   let learnSetCache = null;      // 「复习」筛选用：历史里出现过的词（save() 之后失效重算）
+  let lastSeenCache = null;      // 每个词最近一次露面是哪天（回收一周没碰的词用）
   function save() {
     learnSetCache = null;
+    lastSeenCache = null;
     try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
   }
 
@@ -7221,6 +7285,26 @@ window.TALK = {
      它跟下面是两层：复习 + 错词 = 学过的词里错的那些。 */
   let scope = "new";
   const SCOPE_LABEL = { new: "学新词", old: "复习" };
+  /* 「随机 N」：从没学过的词里抽一批（v2.13.0）。抽中的名单只在内存里，再点一次就重抽。 */
+  let randPick = null;
+  function randSize() {
+    const n = Number(st.randSize) || Number(st.perDay) || 20;
+    return Math.max(5, Math.min(200, n));
+  }
+  function rollRand(n) {
+    const pool = WORDS.filter(function (w) { return !card(w.en).skip && inScope(w); });
+    if (!pool.length) { toast("没有没学过的词了，去「复习」那边看看"); return; }
+    shuffle(pool);
+    const take = pool.slice(0, Math.max(1, Math.min(pool.length, n || randSize())));
+    randPick = {};
+    take.forEach(function (w) { randPick[w.en] = 1; });
+    filter = "@rand";
+    posByFilter[posKey()] = 0;
+    buildQueue();
+    render();
+    toast("随机抽了 " + take.length + " 个没学过的");
+    buzz("done");
+  }
   /* 每个「层 + 筛选」各自记「背到哪个词」：错词里背到 corrosion，切到收藏是收藏自己那个词，
      切回错词还是 corrosion；新词 / 复习 两层也各记各的。 */
   const posByFilter = {};
@@ -7782,10 +7866,11 @@ window.TALK = {
   /* 词库里挑出来临时背的一批（点「背这些」时填） */
   let pickMap = null;
 
-  /* 学过没有：记忆曲线动过（box > 0）就算学过。
-     答错会退回 box 0 —— 那种词回到「学新词」里继续练，不塞进复习。 */
+  /* 学过没有：**判定过至少一次**（对错都算，v2.13.0）。
+     左右滑只是「看过」，不动这一层 —— 滑一百遍也还是新词，判定一次就归复习。 */
   function isLearned(w) {
-    return card(w.en).box > 0;
+    const c = card(w.en);
+    return (c.right || 0) + (c.wrong || 0) > 0;
   }
   function inScope(w) {
     return scope === "old" ? isLearned(w) : !isLearned(w);
@@ -7796,10 +7881,11 @@ window.TALK = {
     if (filter === "@lib") return !!(pickMap && pickMap[w.en]);
     if (filter === "@due") return c.box > 0 && c.box < 5 && c.due <= now();
     if (c.skip) return false;                 // 移出背词范围的词，任何筛选里都不出现
+    if (filter === "收藏") return !!c.fav;    // 收藏跨层：学新词里收藏的，切到复习→收藏也找得到
     if (!inScope(w)) return false;            // 学新词 / 复习 这一层
+    if (filter === "@rand") return !!(randPick && randPick[w.en]);
     if (filter === "all") return true;
     if (filter === "错词") return c.wrong > 0 && c.box < 4;
-    if (filter === "收藏") return !!c.fav;
     return (w.cat || "未分类") === filter;
   }
   function buildQueue() {
@@ -8395,15 +8481,17 @@ window.TALK = {
     buzz("tap");
     if (mod === "read") { const it = ch.items[i]; if (it) speak(it.en); }
   }
-  /* 底部导航条 + 进度条（跟背单词一样：上一条 / 第 N / M / 下一条） */
+  /* 底部导航（v2.13.0 起是浮在页面上的两个圆按钮 + 中间进度胶囊） */
   function pagerHtml(mod, i, total) {
     const pct = total ? ((i + 1) / total) * 100 : 0;
-    return '<div class="pager">'
-      + '<button class="pg-btn" data-pg="prev" data-pmod="' + mod + '"' + (i <= 0 ? " disabled" : "") + ">← 上一条</button>"
-      + '<span class="pg-n">第 ' + (i + 1) + " / " + total + " 条</span>"
-      + '<button class="pg-btn" data-pg="next" data-pmod="' + mod + '"' + (i >= total - 1 ? " disabled" : "") + ">下一条 →</button>"
-      + "</div>"
-      + '<div class="mod-progress"><i style="width:' + pct.toFixed(1) + '%"></i></div>';
+    return '<div class="mod-nav" data-navmod="' + mod + '">'
+      + '<button class="nav-btn" data-pg="prev" data-pmod="' + mod + '"' + (i <= 0 ? " disabled" : "")
+      + ' aria-label="上一条">‹</button>'
+      + '<span class="nav-n">' + (i + 1) + " / " + total
+      + '<i class="nav-bar"><b style="width:' + pct.toFixed(1) + '%"></b></i></span>'
+      + '<button class="nav-btn" data-pg="next" data-pmod="' + mod + '"' + (i >= total - 1 ? " disabled" : "")
+      + ' aria-label="下一条">›</button>'
+      + "</div>";
   }
 
   function readBooks() {
@@ -8582,6 +8670,7 @@ window.TALK = {
     html += '<div class="wp-btns">'
       + '<button class="mini primary" data-wp="say">🔊 念这个</button>'
       + (canAdd ? '<button class="mini" data-wp="add">＋ 加入单词表</button>' : "")
+      + (hit && isLearned(hit) ? '<button class="mini" data-wp="reset">↺ 放回学新词</button>' : "")
       + '<button class="mini" data-wp="close">关掉</button></div>';
     wordPopEl.innerHTML = html;
   }
@@ -8597,6 +8686,15 @@ window.TALK = {
         if (!b) return;
         const act = b.dataset.wp;
         if (act === "close") { closeWordPop(); return; }
+        if (act === "reset") {
+          const hit = lookupWord(wordPopRaw);
+          const en = hit ? hit.en : wordPopRaw;
+          resetToNew(en);
+          closeWordPop();
+          buildQueue();
+          render();
+          return;
+        }
         if (act === "say") { speak(wordPopRaw); buzz("tap"); return; }
         if (act === "add") {
           const hit = lookupWord(wordPopRaw);
@@ -9178,6 +9276,7 @@ window.TALK = {
     if (!body || !statKind) return;
     if (statKind === "today") body.innerHTML = statTodayHtml();
     else if (statKind === "streak") body.innerHTML = statStreakHtml();
+    else if (statKind === "repeat") body.innerHTML = statRepeatHtml();
     else if (statKind === "due") body.innerHTML = statListHtml("due");
     else body.innerHTML = statListHtml("mastered");
   }
@@ -9378,8 +9477,13 @@ window.TALK = {
         + " · 词表 " + ws.length;
       const chips = ws.map(function (en) {
         const w = WORDS.find(function (x) { return x.en === en; }) || { en: en, zh: "" };
-        return '<button class="lw" data-learn-word="' + esc(en) + '"><b>' + esc(w.en) + "</b>"
-          + (w.zh ? "<span>" + esc(w.zh) + "</span>" : "") + "</button>";
+        const c = card(en);
+        /* 只滑过、一次都没判定的词：照实标出来（它不算「学过」，不进复习） */
+        const unjudged = (c.right || 0) + (c.wrong || 0) === 0;
+        return '<button class="lw' + (unjudged ? " nv" : "") + '" data-learn-word="' + esc(en) + '"><b>' + esc(w.en) + "</b>"
+          + (w.zh ? "<span>" + esc(w.zh) + "</span>" : "")
+          + (unjudged ? '<i class="nv-tag">只滑过</i>' : "")
+          + "</button>";
       }).join("");
       return '<section class="lday' + (k === today ? " now" : "") + (open ? " open" : "") + '">'
         + '<button class="lday-head" data-learn="toggle" data-day="' + esc(k) + '">'
@@ -9399,10 +9503,11 @@ window.TALK = {
       + (keys.length ? '<button class="mini" data-learn="csv">导出 CSV</button>' : "")
       + "</div>"
       + '<div class="learn-note">' + (s.days
-        ? "一天一组：判定过哪些词、左右滑到过哪些词（滑的不算判定）。点词看音标和中文，点「复习」就只背这一批。"
+        ? "一天一组：判定过哪些词、左右滑到过哪些词。标了「只滑过」的是看过但一次都没判定 —— 那种不算学过，不会进复习。"
         : "还没背过词。背几个、滑几个，这里就会一天一天记下来。") + "</div>"
       + (allLearned ? '<div class="learn-more"><button class="mini primary" data-learn="review">'
         + "复习学过的词（" + allLearned + "）</button></div>" : "")
+      + '<div class="learn-more"><button class="mini" data-learn="repeat">单词重复数 · 天梯图</button></div>'
       + '<div class="learn-days">' + groups + "</div>"
       + (keys.length > LEARN_DAYS
         ? '<div class="learn-more"><button class="mini" data-learn="all">'
@@ -9410,6 +9515,49 @@ window.TALK = {
         : "")
       + '<textarea class="imp learn-csv" id="learnCsv" readonly style="display:none"></textarea>'
       + "</div>";
+  }
+
+  /* ══════════ 单词重复数 · 天梯图（v2.13.0） ══════════
+     每个词「学了几次」= 判定次数（答对 + 答错），直接读卡片，不另存字段。
+     天梯图：按次数从高到低排，一条一条横着比长短（跟显卡天梯图一个意思）。 */
+  function repeatRows() {
+    const rows = WORDS.filter(function (w) { return !card(w.en).skip; }).map(function (w) {
+      const c = card(w.en);
+      return { en: w.en, zh: w.zh || "", n: (c.right || 0) + (c.wrong || 0) };
+    }).filter(function (x) { return x.n > 0; });
+    rows.sort(function (a, b) { return b.n - a.n || a.en.localeCompare(b.en); });
+    return rows;
+  }
+
+  function statRepeatHtml() {
+    const rows = repeatRows();
+    if (!rows.length) {
+      return '<div class="sp-head"><span class="sp-title">单词重复数</span></div>'
+        + '<div class="sp-note">还没判定过词。背几个，这里就能看出哪些词你过了很多遍。</div>'
+        + '<div class="sp-btns"><button class="mini primary" data-sp="close">关掉</button></div>';
+    }
+    const total = rows.reduce(function (a, x) { return a + x.n; }, 0);
+    const avg = Math.round((total / rows.length) * 10) / 10;
+    const max = rows[0].n;
+    const top = rows.slice(0, 20);
+    const bars = top.map(function (x, i) {
+      const w = Math.max(3, Math.round((x.n / max) * 100));
+      return '<div class="lad-row' + (i < 3 ? " hot" : "") + '">'
+        + '<span class="lad-rk">' + (i + 1) + "</span>"
+        + '<button class="lad-word" data-learn-word="' + esc(x.en) + '">' + esc(x.en) + "</button>"
+        + '<span class="lad-bar"><b style="width:' + w + '%"></b></span>'
+        + '<span class="lad-n">' + x.n + "</span>"
+        + "</div>";
+    }).join("");
+    return '<div class="sp-head"><span class="sp-title">单词重复数</span>'
+      + '<span class="sp-num">' + total + "<small>次</small></span></div>"
+      + '<div class="sp-note">判定过 ' + rows.length + " 个词 · 平均每个词 " + avg + " 次 · 最多的是 <b>"
+      + esc(rows[0].en) + "</b>（" + rows[0].n + " 次）。次数 = 答对 + 答错，滑过去不算。</div>"
+      + '<div class="ladder">' + bars + "</div>"
+      + (rows.length > top.length
+        ? '<div class="sp-note">只画前 ' + top.length + " 个，下面还有 " + (rows.length - top.length) + " 个</div>"
+        : "")
+      + '<div class="sp-btns"><button class="mini primary" data-sp="close">关掉</button></div>';
   }
 
   /* 复习：切到「复习」这一层（v2.11.0 起不再是一个 @learned 筛选）／某一天那批（走词库选集） */
@@ -9444,6 +9592,7 @@ window.TALK = {
       return;
     }
     if (a === "all") { learnAll = !learnAll; render(); return; }
+    if (a === "repeat") { openStat("repeat"); return; }
     if (a === "review") { startReviewAll(); return; }
     if (a === "day") { startReviewDay(btn.dataset.day); return; }
     if (a === "csv") {
@@ -9519,14 +9668,14 @@ window.TALK = {
     const wrongN = scoped.filter((w) => card(w.en).wrong > 0 && card(w.en).box < 4).length;
     const favN = scoped.filter((w) => card(w.en).fav).length;
 
-    /* 第一排：错词 / 收藏 / 全部（都是当前这一层里的）+ 右边「分类 ▾」。
-       「学新词 / 复习」在上面那一排（renderScopes），不在这儿。 */
-    const pin = [
-      { f: "错词", n: wrongN },
-      { f: "收藏", n: favN },
-      { f: "all", n: total, label: "全部" }
-    ];
-    const PIN_F = { all: 1, "错词": 1, "收藏": 1 };
+    /* 两层的筛选项不一样（v2.13.0）：
+       学新词：全部 / 随机 N（抽一批没学过的）/ 分类
+       复习：错词 / 收藏 / 全部 / 分类（这两个只在学过之后才有意义）
+       上面那排是「学新词 / 复习」本身（renderScopes）。 */
+    const pin = scope === "old"
+      ? [{ f: "错词", n: wrongN }, { f: "收藏", n: favN }, { f: "all", n: total, label: "全部" }]
+      : [{ f: "all", n: total, label: "全部" }, { f: "@rand", n: randSize(), label: "随机" }];
+    const PIN_F = { all: 1, "错词": 1, "收藏": 1, "@rand": 1 };
     let catNow = "";
     if (filter === "@due") catNow = "待复习";
     else if (!PIN_F[filter] && filter !== "@lib") catNow = String(filter || "");
@@ -9538,15 +9687,27 @@ window.TALK = {
       html += '<button class="chip on" data-f="all" title="点一下取消选集">词库选集<span class="n">' + n + "</span>✕</button>";
     }
     pin.forEach((p) => {
-      html += '<button class="chip' + (filter === p.f ? " on" : "") + '" data-f="' + esc(p.f) + '">'
-        + esc(p.label || p.f) + '<span class="n">' + p.n + "</span></button>";
+      /* 「随机」的尾巴是「抽多少」，不是「还剩多少」 */
+      const tail = p.f === "@rand" ? p.n : p.n;
+      html += '<button class="chip' + (filter === p.f ? " on" : "") + '" data-f="' + esc(p.f) + '"'
+        + (p.f === "@rand" ? ' title="从没学过的词里随机抽一批"' : "") + ">"
+        + esc(p.label || p.f) + '<span class="n">' + tail + "</span></button>";
     });
     html += '<button class="chip cat-btn' + (catNow ? " on" : "") + '" id="catBtn" title="按分类挑">'
       + (catNow ? esc(catNow) : "分类") + '<span class="car">▾</span></button>';
     $("#chips").innerHTML = html;
 
-    /* 分类浮层：一屏排完，不用横着滑 */
-    let cs = '<div class="cats-head"><span>按分类背</span>'
+    /* 分类浮层：一屏排完，不用横着滑；学新词那层顶上再挂一行「随机抽多少个」 */
+    let cs = "";
+    if (scope === "new") {
+      cs += '<div class="cats-head"><span>随机抽一批</span><span class="hint">点一下就从没学过的词里抽</span></div>'
+        + '<div class="cats-cloud">'
+        + [10, 20, 50, 100].map(function (n) {
+          return '<button class="chip sm' + (randSize() === n ? " on" : "") + '" data-rand="' + n + '">抽 ' + n + " 个</button>";
+        }).join("")
+        + "</div>";
+    }
+    cs += '<div class="cats-head"><span>按分类背</span>'
       + '<span class="hint">' + Object.keys(c).length + " 类 · 点一个就开始</span></div>"
       + '<div class="cats-cloud">'
       + '<button class="chip sm' + (!catNow ? " on" : "") + '" data-f="all">全部<span class="n">' + total + "</span></button>";
@@ -9670,7 +9831,10 @@ window.TALK = {
       + meta + hom
       + '<div class="hint">' + levelBar(c.box) + "&nbsp; "
       + (isPhrase ? "点其中任何一个词看意思，点空白处念整串" : "点单词念一遍")
-      + "，点右上角「中」看中文</div>"
+      + "，点右上角「中」看中文"
+      /* 学过几次：判定过才有（v2.13.0） */
+      + ((c.right || 0) + (c.wrong || 0) > 0 ? " · 学过 " + ((c.right || 0) + (c.wrong || 0)) + " 次" : "")
+      + "</div>"
       + "</div>"
       + '<div class="face back">'
       + tools
@@ -9685,7 +9849,72 @@ window.TALK = {
       + '<button class="btn ok" data-act="yes">认识 <span class="kbd">2</span></button>'
       + "</div>"
       + '<div class="hint" style="text-align:center;margin-top:12px">第 ' + (qpos + 1) + " / " + queue.length
-      + " 个 · 左右滑翻词，1/2 判定 · 点单词朗读</div>";
+      + " 个 · 左右滑翻词，1/2 判定 · 点单词朗读"
+      /* 复习里：学过的词能一键放回新词（v2.13.0） */
+      + (isLearned(w) ? '<br><button class="link-btn" data-act="reset-new" id="resetNew">↺ 放回「学新词」</button>' : "")
+      + "</div>";
+  }
+
+  /* ══════════ 一周没露面的词回新词（v2.13.0） ══════════
+     学过（判定过）但最近 RECYCLE_DAYS 天在记录里一次都没出现（判定、滑动都算出现），
+     就把判定记录和曲线清零、放回「学新词」。历史记录（st.hist）一个字不动，
+     所以「学过」那页照旧能看到它当时出现过的日子。 */
+  const RECYCLE_DAYS = 7;
+  const RECYCLE_MAX = 200;       // 一次最多回放这么多，免得某天突然爆一堆
+
+  function lastSeenMap() {
+    if (lastSeenCache) return lastSeenCache;
+    const m = {};
+    Object.keys(st.hist).forEach(function (d) {
+      histWords(d).forEach(function (en) {
+        if (!m[en] || d > m[en]) m[en] = d;
+      });
+    });
+    lastSeenCache = m;
+    return m;
+  }
+  function recycleStale() {
+    const cut = todayStr(Date.now() - RECYCLE_DAYS * DAY);   // 比这天还早 = 一周没出现
+    const m = lastSeenMap();
+    let n = 0;
+    WORDS.forEach(function (w) {
+      if (n >= RECYCLE_MAX) return;
+      const c = card(w.en);
+      if ((c.right || 0) + (c.wrong || 0) === 0) return;     // 没判定过的本来就是新词
+      const last = m[w.en] || "";
+      if (last && last >= cut) return;                       // 一周内露过面
+      c.right = 0; c.wrong = 0; c.box = 0; c.due = 0;        // 收藏、skip 不动
+      n++;
+    });
+    if (n) {
+      save();
+      lastSeenCache = null;
+      learnSetCache = null;
+    }
+    return n;
+  }
+
+  /* 放回「学新词」（v2.13.0）：判定记录和记忆曲线清零（收藏留着），它就从复习回到新词那一层 */
+  function resetToNew(en) {
+    if (!en) return false;
+    const c = card(en);
+    c.right = 0; c.wrong = 0; c.box = 0; c.due = 0;
+    save();
+    buzz("ok");
+    toast("「" + en + "」放回学新词了");
+    return true;
+  }
+
+  /* 复习里点「放回学新词」：从当前队列摘掉它，停在原位附近，不整轮重开 */
+  function resetCurToNew() {
+    const w = cur();
+    if (!w) return;
+    const en = w.en;
+    resetToNew(en);
+    queue = queue.filter(function (x) { return x.en !== en; });
+    if (qpos >= queue.length) qpos = Math.max(0, queue.length - 1);
+    finished = queue.length === 0;
+    render();
   }
 
   function renderQuiz(el) {
@@ -9935,21 +10164,47 @@ window.TALK = {
 
   document.addEventListener("pointercancel", function () { if (drag) resetDrag(); });
 
-  /* 朗读 / 听力 / 对话：左右滑翻上一条 / 下一条（跟背单词卡片一个手势习惯） */
+  /* 朗读 / 听力 / 对话：**直接拖卡片**翻上一条 / 下一条（跟手，松手过半就翻） */
   let modSwipe = null;
+  function modCardEl() {
+    return document.querySelector("#stage .mt-list > *") || document.querySelector("#stage .mt-list");
+  }
   document.addEventListener("pointerdown", function (e) {
     if (area !== "read" && area !== "audio" && area !== "talk") return;
-    const tag = (e.target && e.target.tagName) || "";
-    if (tag === "TEXTAREA" || tag === "INPUT" || (e.target.closest && e.target.closest("button"))) { modSwipe = null; return; }
-    modSwipe = { x: e.clientX, y: e.clientY };
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest("button,textarea,input,select,a")) { modSwipe = null; return; }
+    modSwipe = { x: e.clientX, y: e.clientY, dx: 0, lock: 0 };
+    const el = modCardEl();
+    if (el) el.style.transition = "";
   });
-  document.addEventListener("pointerup", function (e) {
+  document.addEventListener("pointermove", function (e) {
     if (!modSwipe) return;
     const dx = e.clientX - modSwipe.x, dy = e.clientY - modSwipe.y;
+    if (!modSwipe.lock) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      modSwipe.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 1 : 2;   // 1 = 横滑翻条，2 = 竖滑滚动
+    }
+    if (modSwipe.lock !== 1) return;
+    modSwipe.dx = dx;
+    const el = modCardEl();
+    if (!el) return;
+    const damp = Math.max(-110, Math.min(110, dx));            // 拖到 110px 就打住，像拉橡皮筋
+    el.style.transform = "translateX(" + damp + "px)";
+    el.style.opacity = String(1 - Math.min(0.3, Math.abs(damp) / 380));
+  }, { passive: true });
+  document.addEventListener("pointerup", function () {
+    if (!modSwipe) return;
+    const s = modSwipe;
     modSwipe = null;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy)) return;   // 太小或竖着滑：不当翻页
+    const el = modCardEl();
+    if (el) {
+      el.style.transition = "transform .18s ease-out, opacity .18s";
+      el.style.transform = "";
+      el.style.opacity = "";
+    }
+    if (s.lock !== 1 || Math.abs(s.dx) < 55) return;              // 没拖够：当没动
     if (area !== "read" && area !== "audio" && area !== "talk") return;
-    moveMod(area === "read" ? "read" : area === "audio" ? "audio" : "talk", dx < 0 ? 1 : -1);
+    moveMod(area === "read" ? "read" : area === "audio" ? "audio" : "talk", s.dx < 0 ? 1 : -1);
   });
 
   /* 词库多选：按住 220ms 之后滑动 = 连选（列表照常跟着滚）；短按仍是点选 */
@@ -10201,10 +10456,21 @@ window.TALK = {
       return;
     }
 
+    /* 浮层里「抽 10 / 20 / 50 / 100 个」：记住这个数，顺手抽一批 */
+    const rb = t.closest("[data-rand]");
+    if (rb) {
+      st.randSize = Number(rb.dataset.rand) || 20;
+      save();
+      catOpen = false;
+      rollRand(st.randSize);
+      return;
+    }
+
     const chip = t.closest(".chip");
     if (chip) {
       catOpen = false;
       const want = chip.dataset.f;
+      if (want === "@rand") { rollRand(); return; }     // 随机：点一下直接抽一批
       if (want === filter) { render(); return; }
       rememberPos();                    // 记住这边背到哪个词
       filter = want;
@@ -10305,6 +10571,7 @@ window.TALK = {
         toast(cc.fav ? "已收藏" : "取消收藏");
         return;
       }
+      if (a === "reset-new") { resetCurToNew(); return; }
       if (a === "flip") { toggleCard(); return; }
       if (a === "read") { const w = cur(); if (w) openReadPanel(w); return; }
       if (a === "speak") { const w = cur(); if (w) speak(w.en); return; }
@@ -12022,6 +12289,18 @@ window.TALK = {
     setTimeout(function () { if (notifyBlocked()) showNotifyBanner(); }, 6200);
   }
 
+  /* 启动时先把「一周没露面」的老词放回新词（一次最多 200 个），再按新状态渲染 */
+  const recycledN = (function () {
+    try { return recycleStale(); } catch (e) { return 0; }
+  })();
+  if (recycledN) {
+    window.setTimeout(function () {
+      toast(recycledN + " 个一周没碰的词放回「学新词」了");
+    }, 4600);
+  }
+  buildQueue();
+  render();
+
   window.__se = {
     get st() { return st; }, rebuild: rebuildWordlist, checkUpdate: checkUpdate, applyUpdate: applyUpdate,
     pending: pendingUpdate, reset: function () { updPending = null; },
@@ -12029,6 +12308,11 @@ window.TALK = {
     theme: themeNow, setTheme: setTheme, sunTimes: sunTimes,
     get area() { return area; }, setArea: function (a) { area = a || "word"; render(); },
     card: card, get scope() { return scope; },
+    queueLen: function () { return queue.length; },
+    queueAt: function (i) { return queue[i] ? queue[i].en : ""; },
+    countNew: function () {
+      return WORDS.filter(function (w) { return !card(w.en).skip && !isLearned(w); }).length;
+    },
     /* 测试用：把「这一轮已经背过词」的标志清掉，好验证自动热更 */
     freshSession: function () { gradedThis = false; },
     get quiz() { return quiz; }, rebuildQuiz: buildQuiz,
@@ -12036,6 +12320,8 @@ window.TALK = {
     get hist() { return st.hist; }, histCsv: histCsv, histWords: histWords,
     get mod() { return st.mod; }, learnedSet: learnedSet,
     openLog: openLog, get logTab() { return logTab; },
+    recycle: function () { const n = recycleStale(); buildQueue(); render(); return n; },
+    resetToNew: resetToNew,
     back: goBack,
     cur: function () { return cur(); },
     first: function () { if (queue.length) { qpos = 0; cardFlipped = false; render(); } },
