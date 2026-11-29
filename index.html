@@ -1636,6 +1636,22 @@ body {
 /* ── 页脚 / 进度：更淡 ── */
 .progress { opacity: .8; }
 .foot { opacity: .55; }
+/* ══════════ 顶部更新条（v2.29.0） ══════════
+   「正在装新内容…」「装好了，正在重开…」「已更新到 vX」都走这条，
+   比 toast 显眼，又是细的一条、不挡手。 */
+#updStrip {
+  position: fixed; left: 50%; top: 8px; z-index: 70;
+  transform: translate(-50%, -140%);
+  max-width: 92vw; padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--acc);
+  color: #04211d; font-size: 12px; font-weight: 600;
+  box-shadow: 0 8px 22px -8px var(--shadowdeep);
+  transition: transform .28s cubic-bezier(.2, .9, .3, 1), opacity .2s;
+  opacity: 0; pointer-events: none; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+#updStrip.show { transform: translate(-50%, 0); opacity: 1; }
   </style>
 </head>
 <body>
@@ -6538,9 +6554,20 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.28.1";
+  const APP_VERSION = "2.29.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.29.0", d: "2026-11-29",
+      brief: "热更新不再打乱正在背的那张卡",
+      add: [
+        "更新重开页面以后会回到刚才那一层、那个模式、那个词（翻没翻面也记着），半天内有效；不是更新引起的普通打开照旧出开屏简报",
+        "更新过程有提示：顶部一条细提示「正在装新内容 vX…」→「装好了，正在重开…」→ 重开后「已更新到 vX，接着背（进度没动）」，2.6 秒自己收掉"
+      ],
+      fix: [
+        "以前热更新一重开就从头排队列，正在背的那张卡没了 —— 现在先存现场（rememberPos 里顺带存）再重开"
+      ]
+    },
     {
       v: "2.28.1", d: "2026-11-29",
       brief: "前台自检测试版（功能没变，就用来验更新）",
@@ -8098,6 +8125,7 @@ window.TALK = {
     if (!queue.length) { posByFilter[posKey()] = ""; return; }
     const i = Math.min(qpos, queue.length - 1);
     posByFilter[posKey()] = queue[i] ? queue[i].en : "";
+    snapshotStudy();   // v2.29.0：热更新会重开页面，重开以后要回到这里
   }
   let searchText = "";       // 列表模式的搜索词
   let queue = [];
@@ -8572,6 +8600,62 @@ window.TALK = {
   }
 
   /* 一键更新：拿现成的清单直接干，不再分两步 */
+  /* ══════════ 学习现场 + 更新提示条（v2.29.0） ══════════
+     热更新会重开页面。重开以后要把「刚才在哪一层、哪个模式、背到哪个词」接回去，
+     不然一更新就把人踹回第 1 个，正在背的那张卡也没了。
+     beforeRelaunch 里顺手记一个 afterUpdate 标记：重开后静默接着背，不弹开屏页。 */
+  function snapshotStudy() {
+    try {
+      const w = (typeof cur === "function") ? cur() : null;
+      st.resume = {
+        area: area, mode: mode, scope: scope, filter: filter,
+        en: w ? w.en : "",
+        flipped: !!cardFlipped,
+        at: Date.now()
+      };
+      save();
+    } catch (e) { /* 存不上就算了，别影响更新 */ }
+  }
+  function restoreStudy() {
+    const r = st.resume;
+    if (!r || !r.at) return null;
+    if (Date.now() - r.at > 12 * 3600 * 1000) { st.resume = null; return null; }   // 半天没动就不接了
+    if (r.area) area = r.area;
+    if (r.mode) mode = r.mode;
+    if (r.scope) scope = r.scope;
+    if (r.filter) filter = r.filter;
+    return r;
+  }
+  function resumePos(wantEn) {
+    if (!wantEn) return;
+    const i = queue.findIndex(function (x) { return x.en === wantEn; });
+    if (i >= 0) {
+      qpos = i;
+      finished = false;
+      cardFlipped = !!(st.resume && st.resume.flipped);
+    }
+  }
+
+  /* 顶部那条细提示：正在装 / 装好了 / 已更新。比 toast 显眼，也不挡手 */
+  let updStripEl = null;
+  function showUpdStrip(text, sticky) {
+    try {
+      if (!updStripEl) {
+        updStripEl = document.createElement("div");
+        updStripEl.id = "updStrip";
+        document.body.appendChild(updStripEl);
+      }
+      updStripEl.textContent = text;
+      updStripEl.classList.add("show");
+      if (!sticky) {
+        clearTimeout(updStripEl._t);
+        updStripEl._t = setTimeout(function () { hideUpdStrip(); }, 2600);
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function hideUpdStrip() {
+    try { if (updStripEl) updStripEl.classList.remove("show"); } catch (e) { /* ignore */ }
+  }
   function applyUpdate() {
     const p = pendingUpdate();
     if (!p) {
@@ -8588,9 +8672,11 @@ window.TALK = {
       startApkDownload();
       return;
     }
+    snapshotStudy();     // 先记下「正在背哪个词」，重开后接回来
     const html = o.html || "ship-words.html";
     const url = /^https?:/i.test(html) ? html : updBase() + "/" + html;
     toast("正在下 v" + p.v + "…");
+    showUpdStrip("正在装新内容 v" + p.v + "…", true);
     try { window.AndroidUpdate.applyContent(url, o.version); } catch (e) { toast("调不动更新接口"); }
   }
 
@@ -8663,6 +8749,9 @@ window.TALK = {
   window.__updApplied = function (ok, msg) {
     if (!ok) { toast("更新没成：" + (msg || "未知原因")); return; }
     buzz("done");
+    showUpdStrip("装好了，正在重开页面…", true);
+    st.afterUpdate = (updPending && updPending.version) || "";
+    save();
     toast("已更新到 v" + ((updPending && updPending.version) || "") + "，正在重开页面");
     window.setTimeout(relaunch, 700);
   };
@@ -13600,8 +13689,19 @@ window.TALK = {
   initSettings();
   applyTheme();
   applyRate();
+  /* v2.29.0：热更新刚重开的话，把「刚才背到哪个词」接回来，不弹开屏页、不重排队列顺序 */
+  const resumeOk = restoreStudy() && !!(st.resume && st.resume.en);
   buildQueue();
+  if (resumeOk) resumePos(st.resume.en);
   render();
+  if (st.afterUpdate) {
+    const updV = st.afterUpdate;
+    st.afterUpdate = "";
+    save();
+    setTimeout(function () { showUpdStrip("已更新到 v" + updV + "，接着背（进度没动）"); }, 600);
+  } else if (!resumeOk) {
+    showSplash();
+  }
   showSplash();
   if (!storageOK) {
     setTimeout(function () {
@@ -13685,6 +13785,7 @@ window.TALK = {
     recycle: function () { const n = recycleStale(); buildQueue(); render(); return n; },
     /* 「随机 N」那一批（v2.16.0）：剩下几个、名单、重抽、换掉当前这一个 */
     /* 实时自检（v2.26.0）：测试里手动戳一下、看看有没有被节流 */
+    study: { snap: snapshotStudy, restore: restoreStudy, pos: resumePos, strip: showUpdStrip, get resume() { return st.resume; } },
     upd: { poke: autoUpdCheck, resume: function () { autoUpdCheck(true); }, age: function (ms) { updLastAt = now() - (Number(ms) || 0); }, last: function () { return updLastAt; }, reset: function () { updLastAt = 0; } },
     rand: {
       left: randLeft,
