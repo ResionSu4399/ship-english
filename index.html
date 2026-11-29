@@ -180,6 +180,24 @@ body {
 }
 .icon-btn:hover { color: var(--acc); border-color: #2f4756; transform: translateY(-1px); }
 
+/* ── 学新词 / 复习（背单词这一层，v2.11.0） ── */
+.scopes { display: flex; gap: 7px; margin: 10px 0 9px; }
+.scopes button {
+  flex: 1 1 0; min-width: 0; padding: 9px 10px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+  color: var(--dim); font: inherit; font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 7px; transition: .15s;
+}
+.scopes button:hover { color: var(--txt); }
+.scopes button.on {
+  color: var(--acc); font-weight: 650;
+  border-color: rgba(53, 224, 201, .5); background: var(--acc-soft);
+  box-shadow: 0 2px 10px var(--shadowed);
+}
+.scopes .n { font-size: 11px; color: var(--dim2); font-variant-numeric: tabular-nums; }
+.scopes button.on .n { color: var(--acc); opacity: .9; }
+.app.solo .scopes { display: none; }
+
 /* ── 内容分区：四个内容入口（背单词 / 朗读 / 听力 / 对话）+「⋯」放词库 ── */
 .areas { display: flex; gap: 6px; position: relative; }
 .areas-main {
@@ -1322,6 +1340,9 @@ body.wp-on .mt-list { padding-bottom: 120px; }
       <span class="v" id="statStreak">0</span>
     </button>
   </section>
+
+  <!-- 背单词这一层：学新词 / 复习（在统计条下面、筛选上面） -->
+  <nav class="scopes" id="scopes"></nav>
 
   <div class="chips-wrap" id="chipsWrap">
     <div class="chips" id="chips"></div>
@@ -6177,9 +6198,22 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.10.2";
+  const APP_VERSION = "2.11.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.11.0", d: "2026-11-29",
+      brief: "背单词分学新词/复习 · 热更新自动装",
+      add: [
+        "背单词里多了两层：上面一排「学新词 / 复习」——学新词只看还没学过的，复习只看学过的（记忆曲线动过的都算），两边各记各的「背到第几个」",
+        "下面那排筛选（错词 / 收藏 / 全部 / 分类）现在是「在当前这一层里」筛：复习 + 错词 = 学过的词里错的那些；数字也跟着这一层走",
+        "一层走空了会直接提示：新词过完了就让你切「复习」，复习里没词就让你回去「学新词」",
+        "热更新不再需要手动点：打开 App 发现新内容就自己装好、自己重开；只有换外壳那一下才要点「更新」（装包系统不让替你做）"
+      ],
+      fix: [
+        "第一排里原来的「新词」「复习」两个筛选删掉了 —— 它们现在是上面那一层，不再跟错词 / 收藏 / 全部挤在一起"
+      ]
+    },
     {
       v: "2.10.2", d: "2026-11-29",
       brief: "选择模式题干、点词查词条都带音标和谐音了",
@@ -6828,6 +6862,7 @@ window.TALK = {
     hist: {},
     /* 朗读 / 听力 / 对话 各自的记录（v2.9.7）：{ read:{ 日期:{v:[条目], play:n, act:n} }, … } */
     mod: { read: {}, audio: {}, talk: {} },
+    lastAutoUpd: "",          // 上一次自动热更换到的版本（防止清单和页面版本对不上时来回重开）
     noticeSeen: "",
     updateUrl: UPD_DEFAULT
   });
@@ -6926,7 +6961,7 @@ window.TALK = {
   }
   function histWords(d) { const v = st.hist[d]; return v && Array.isArray(v.w) ? v.w : []; }
 
-  /* 历史里出现过的全部词 —— 「复习」筛选（@learned）就是它 */
+  /* 历史里出现过的全部词 —— 「复习」那一层（scope = old）靠它判断 */
   function learnedSet() {
     if (learnSetCache) return learnSetCache;
     const s = {};
@@ -7155,15 +7190,21 @@ window.TALK = {
   /* ══════════ 状态 ══════════ */
   let area = "word";           // word | read | audio | talk（后三个是给以后留的入口）
   let mode = "card";           // card | quiz | spell | listen | list
-  let filter = "all";          // all | 新词 | 错词 | 收藏 | 分类名
-  /* 每个筛选各自记「背到哪个词」：错词里背到 corrosion，切到收藏是从收藏自己那个词开始，
-     切回错词还是 corrosion。以前两边共用一个位置，互相串。 */
+  let filter = "all";          // all | 错词 | 收藏 | 分类名（外加临时 @lib / @due）
+  /* 背单词上面那一层（v2.11.0）：
+     scope = new 只看没学过的（学新词）／old 只看学过的（复习）。
+     它跟下面是两层：复习 + 错词 = 学过的词里错的那些。 */
+  let scope = "new";
+  const SCOPE_LABEL = { new: "学新词", old: "复习" };
+  /* 每个「层 + 筛选」各自记「背到哪个词」：错词里背到 corrosion，切到收藏是收藏自己那个词，
+     切回错词还是 corrosion；新词 / 复习 两层也各记各的。 */
   const posByFilter = {};
+  function posKey() { return scope + "|" + filter; }
   function rememberPos() {
     if (!filter) return;
-    if (!queue.length) { posByFilter[filter] = ""; return; }
+    if (!queue.length) { posByFilter[posKey()] = ""; return; }
     const i = Math.min(qpos, queue.length - 1);
-    posByFilter[filter] = queue[i] ? queue[i].en : "";
+    posByFilter[posKey()] = queue[i] ? queue[i].en : "";
   }
   let searchText = "";       // 列表模式的搜索词
   let queue = [];
@@ -7467,7 +7508,21 @@ window.TALK = {
     const pd = pendingUpdate();
     if (pd) splashSayUpdate(pd);   // 开屏页还开着就直接写在它上面
     if (updAuto) {
-      if (pd) { showUpdateBanner(o, pd); }
+      if (!pd) return;
+      /* v2.11.0：**只换内容就自动装**，不给手动点。
+         两种例外退回横幅：①这次连壳都要换（装包必须人点）；②这一轮已经开始背词了（别在背到一半时抢屏）；
+         ③同一个版本已经自动更新过一次（防止服务器清单和页面版本对不上时来回重开）。 */
+      if (!pd.apk && !gradedThis && st.lastAutoUpd !== pd.v) {
+        st.lastAutoUpd = pd.v;
+        save();
+        toast("有新内容 v" + pd.v + "，自动更新中…");
+        applyUpdate();
+        return;
+      }
+      if (!pd.apk && gradedThis) {
+        toast("有新内容 v" + pd.v + "，背完这一轮点「更新」就是");
+      }
+      if (pd.apk) showUpdateBanner(o, pd);
       return;
     }
     applyUpdate();
@@ -7658,7 +7713,7 @@ window.TALK = {
       ev.stopPropagation();
       closeSplash();
       area = "word"; mode = "card";
-      if (b.due > 0) { filter = "@due"; posByFilter["@due"] = 0; }
+      if (b.due > 0) { filter = "@due"; posByFilter[scope + "|@due"] = 0; }
       buildQueue(); render();
       if (mode === "card") autoSpeakCurrent();
     });
@@ -7702,14 +7757,22 @@ window.TALK = {
   /* 词库里挑出来临时背的一批（点「背这些」时填） */
   let pickMap = null;
 
+  /* 学过没有：记忆曲线动过（box > 0）就算学过。
+     答错会退回 box 0 —— 那种词回到「学新词」里继续练，不塞进复习。 */
+  function isLearned(w) {
+    return card(w.en).box > 0;
+  }
+  function inScope(w) {
+    return scope === "old" ? isLearned(w) : !isLearned(w);
+  }
+
   function inFilter(w) {
     const c = card(w.en);
     if (filter === "@lib") return !!(pickMap && pickMap[w.en]);
     if (filter === "@due") return c.box > 0 && c.box < 5 && c.due <= now();
-    if (filter === "@learned") return !!learnedSet()[w.en];     // 复习：历史里学过的词
     if (c.skip) return false;                 // 移出背词范围的词，任何筛选里都不出现
+    if (!inScope(w)) return false;            // 学新词 / 复习 这一层
     if (filter === "all") return true;
-    if (filter === "新词") return c.box === 0;
     if (filter === "错词") return c.wrong > 0 && c.box < 4;
     if (filter === "收藏") return !!c.fav;
     return (w.cat || "未分类") === filter;
@@ -7732,20 +7795,26 @@ window.TALK = {
   const cur = () => queue[qpos] || null;
 
   /* 换筛选 / 换模式时重建队列，但**停在现在这个词上**：
-     以前是一重建就回到第 1 个，点一下「错词」就把背到一半的位置弄丢了。 */
+     以前是一重建就回到第 1 个，点一下「错词」就把背到一半的位置弄丢了。
+     v2.11.0：刚答对的词会从「学新词」跳到「复习」—— 这时新队列里找不到它，
+     就**保留原来的队列和位置**，别把人踹回第 1 个。 */
   function rebuildKeep() {
-    const keep = cur() ? cur().en : "";
+    const keep = cur();
+    const oldQueue = queue, oldPos = qpos;
     buildQueue();
     if (!keep) return true;
-    const i = queue.findIndex(function (w) { return w.en === keep; });
+    const i = queue.findIndex(function (w) { return w.en === keep.en; });
     if (i >= 0) { qpos = i; return true; }
+    queue = oldQueue; qpos = oldPos; finished = false;
     return false;
   }
 
   /* ══════════ 评分 ══════════ */
+  let gradedThis = false;      // 这一轮页面会话里有没有真的判定过词（有就不再自动热更，别抢屏）
   function grade(ok) {
     const w = cur();
     if (!w) return;
+    gradedThis = true;
     const c = card(w.en);
     if (ok) {
       c.right++;
@@ -8045,7 +8114,7 @@ window.TALK = {
     pickMap = {};
     arr.forEach(function (e) { pickMap[e] = 1; });
     filter = "@lib";
-    posByFilter["@lib"] = 0;      // 新挑的一批，从头开始
+    posByFilter[scope + "|@lib"] = 0;      // 新挑的一批，从头开始
     area = "word";
     buildQueue();
     render();
@@ -9209,14 +9278,15 @@ window.TALK = {
       + "</div>";
   }
 
-  /* 复习：全部学过的（走 @learned 筛选，chip 会亮）／某一天那批（走词库选集） */
+  /* 复习：切到「复习」这一层（v2.11.0 起不再是一个 @learned 筛选）／某一天那批（走词库选集） */
   function startReviewAll() {
     const list = liveLearned();
-    if (!list.length) { toast("还没有学过的词，先背几个"); return; }
-    filter = "@learned";
+    if (!list.length) { toast("还没有学过的词，先学几个"); return; }
+    scope = "old";
+    filter = "all";
     area = "word";
     mode = "card";
-    posByFilter["@learned"] = 0;
+    posByFilter[posKey()] = 0;
     catOpen = false;
     buildQueue();
     render();
@@ -9302,30 +9372,27 @@ window.TALK = {
   let catOpen = false;
 
   function renderChips() {
-    /* 统计和队列一样，只算「在背」的词（移出背词范围的不算进去） */
+    /* 统计和队列一样，只算「在背」的词（移出背词范围的不算进去），
+       而且都按当前这一层（学新词 / 复习）算 —— 切到复习时「全部」就是学过的总数。 */
     const live = WORDS.filter(function (w) { return !card(w.en).skip; });
+    const scoped = live.filter(inScope);
     const c = {};
-    live.forEach(function (w) {
+    scoped.forEach(function (w) {
       const k = w.cat || "未分类";
       c[k] = (c[k] || 0) + 1;
     });
-    const total = live.length;
-    const newN = live.filter((w) => card(w.en).box === 0).length;
-    const wrongN = live.filter((w) => card(w.en).wrong > 0 && card(w.en).box < 4).length;
-    const favN = live.filter((w) => card(w.en).fav).length;
-    const learnSet = learnedSet();
-    const learnN = live.filter((w) => !!learnSet[w.en]).length;
+    const total = scoped.length;
+    const wrongN = scoped.filter((w) => card(w.en).wrong > 0 && card(w.en).box < 4).length;
+    const favN = scoped.filter((w) => card(w.en).fav).length;
 
-    /* 第一排：复习 / 错词 / 收藏 / 全部 / 新词；后面挂一个「分类 ▾」。
-       「复习」= 学过的词（判定过或滑到过），专门回头再过一遍用的。 */
+    /* 第一排：错词 / 收藏 / 全部（都是当前这一层里的）+ 右边「分类 ▾」。
+       「学新词 / 复习」在上面那一排（renderScopes），不在这儿。 */
     const pin = [
-      { f: "@learned", n: learnN, label: "复习" },
       { f: "错词", n: wrongN },
       { f: "收藏", n: favN },
-      { f: "all", n: total, label: "全部" },
-      { f: "新词", n: newN }
+      { f: "all", n: total, label: "全部" }
     ];
-    const PIN_F = { "@learned": 1, all: 1, "错词": 1, "收藏": 1, "新词": 1 };
+    const PIN_F = { all: 1, "错词": 1, "收藏": 1 };
     let catNow = "";
     if (filter === "@due") catNow = "待复习";
     else if (!PIN_F[filter] && filter !== "@lib") catNow = String(filter || "");
@@ -9361,15 +9428,32 @@ window.TALK = {
     }
   }
 
+  /* 上面那一层：学新词 / 复习（字面量两个按钮，数字按当前在背的词算） */
+  function renderScopes() {
+    const el = document.getElementById("scopes");
+    if (!el) return;
+    const live = WORDS.filter(function (w) { return !card(w.en).skip; });
+    let newN = 0, oldN = 0;
+    live.forEach(function (w) { if (isLearned(w)) oldN++; else newN++; });
+    el.innerHTML = ["new", "old"].map(function (k) {
+      const n = k === "new" ? newN : oldN;
+      return '<button class="' + (scope === k ? "on" : "") + '" data-scope="' + k + '">'
+        + SCOPE_LABEL[k] + '<span class="n">' + n + "</span></button>";
+    }).join("");
+  }
+
   function renderTabs() {
     document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
   }
 
   function doneBlock() {
     const empty = queue.length === 0;
+    const tip = empty
+      ? (scope === "old" ? "这一层里没有学过的词 —— 先切回「学新词」" : "新词都过完了，切到「复习」再过一遍")
+      : "答过的都记进去了，掌握度低的下一轮会先出来。";
     return '<div class="done-card"><div class="big">' + (empty ? "🫗" : "✅") + "</div>"
-      + "<h2>" + (empty ? "这个范围里没词" : "这一轮走完了") + "</h2>"
-      + "<p>" + (empty ? "换个分类，或者把筛选切回「全部」。" : "答过的都记进去了，掌握度低的下一轮会先出来。") + "</p>"
+      + "<h2>" + (empty ? "这一层里没词" : "这一轮走完了") + "</h2>"
+      + "<p>" + tip + "</p>"
       + '<div style="display:flex;gap:10px;max-width:320px;width:100%">'
       + '<button class="btn primary" data-act="restart">再来一轮</button>'
       + '<button class="btn" data-act="openlist">看看列表</button></div></div>';
@@ -9607,7 +9691,7 @@ window.TALK = {
 
   function render() {
     renderAreas();
-    renderStats(); renderChips(); renderTabs(); renderStage();
+    renderStats(); renderScopes(); renderChips(); renderTabs(); renderStage();
     bindLibRows();
     renderBackCard();
     $("#foot").innerHTML = WORDS.length + " 个词 · 进度存在本机"
@@ -9936,6 +10020,26 @@ window.TALK = {
       if (cEl) cEl.classList.remove("show");
     }
 
+    /* 学新词 / 复习：换一层就是换队列，但两边各记各的位置 */
+    const scBtn = t.closest("[data-scope]");
+    if (scBtn) {
+      const next = scBtn.dataset.scope === "old" ? "old" : "new";
+      if (next === scope) { render(); return; }
+      rememberPos();
+      scope = next;
+      buildQueue();
+      const keep = posByFilter[posKey()];
+      if (keep) {
+        const i = queue.findIndex(function (x) { return x.en === keep; });
+        if (i >= 0) { qpos = i; finished = false; }
+      }
+      render();
+      if (mode === "card") autoSpeakCurrent();
+      buzz("tap");
+      toast(scope === "old" ? "复习：只看学过的词" : "学新词：只看还没学过的");
+      return;
+    }
+
     const chip = t.closest(".chip");
     if (chip) {
       catOpen = false;
@@ -9944,7 +10048,7 @@ window.TALK = {
       rememberPos();                    // 记住这边背到哪个词
       filter = want;
       buildQueue();
-      const keep = posByFilter[filter];
+      const keep = posByFilter[posKey()];
       if (keep) {
         const i = queue.findIndex(function (x) { return x.en === keep; });
         if (i >= 0) { qpos = i; finished = false; }
@@ -10134,8 +10238,8 @@ window.TALK = {
       + '<div id="updAdv" style="display:none">'
       + '<input class="url-input" id="updUrl" autocomplete="off" spellcheck="false">'
       + '<div class="mini-btns"><button class="mini" id="updApkDo">只下安装包</button></div>'
-      + '<div class="hint" style="margin-top:8px">上面大字是这一页内容的版本，随时热更；「外壳」是装在手机上的那个 apk，'
-      + "只有改动到相机/录音/通知这类系统能力时才会跟着变 —— 两个号不同是正常的。</div>"
+      + '<div class="hint" style="margin-top:8px">上面大字是这一页内容的版本，随时热更 —— 打开 App 发现新内容会自动装好，不用点；'
+      + "「外壳」是装在手机上的那个 apk，只有改动到相机/录音/通知这类系统能力时才会跟着变，换壳才需要手动点「更新」。两个号不同是正常的。</div>"
       + "</div></div>"
 
       // ── 外观
@@ -11763,6 +11867,9 @@ window.TALK = {
     version: APP_VERSION,
     theme: themeNow, setTheme: setTheme, sunTimes: sunTimes,
     get area() { return area; }, setArea: function (a) { area = a || "word"; render(); },
+    card: card, get scope() { return scope; },
+    /* 测试用：把「这一轮已经背过词」的标志清掉，好验证自动热更 */
+    freshSession: function () { gradedThis = false; },
     get quiz() { return quiz; }, rebuildQuiz: buildQuiz,
     splashOpen: function () { return !!splashEl; }, showSplash: showSplash, closeSplash: closeSplash,
     get hist() { return st.hist; }, histCsv: histCsv, histWords: histWords,
