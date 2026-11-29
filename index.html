@@ -1604,15 +1604,33 @@ body {
 .stat .k { font-size: 10px; color: var(--dim2); }
 .stat .v { font-size: 15px; }
 
-/* ── 学新词 / 复习 + 筛选：并成一行横滑 ── */
+/* ── 层（学新词 / 复习）+ 筛选：一层是「母」，一排是「筛」──────────────
+   以前两块挤在同一条横滑带里，滑一下「学新词/复习」就滚出屏幕，剩下的
+   错词/收藏/全部看着像平级的兄弟（用户原话：容易误解）。
+   现在：层固定在左边、做成一个两格的胶囊（像分段控件），不再跟着滚；
+   筛选单独在右边那截里横滑，滑到头也滚不掉层。 */
 .filters { position: relative; margin: -2px 0 0; }
-.filters-row { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.filters-row::-webkit-scrollbar { display: none; }
-.filters .scopes { margin: 0; flex: 0 0 auto; display: flex; gap: 6px; }
-.filters .scopes button { white-space: nowrap; padding: 6px 12px; border-radius: 11px; border-color: transparent; background: var(--panel); }
-.filters .scopes button.on { background: var(--acc-soft); color: var(--acc); box-shadow: none; }
-.filters-row > .chips { flex: 0 0 auto; display: flex; gap: 6px; overflow: visible; padding: 0; }
-.filters .chip { border-color: transparent; background: var(--panel); padding: 5px 10px; }
+.filters-row { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+.filters .scopes {
+  margin: 0; flex: 0 0 auto; display: flex; gap: 0; padding: 3px;
+  border-radius: 12px; background: var(--panel); border: 1px solid var(--line2);
+}
+.filters .scopes button {
+  white-space: nowrap; padding: 5px 10px; border-radius: 9px;
+  border: 0; background: transparent; color: var(--dim2); font-size: 12.5px;
+}
+.filters .scopes button.on {
+  background: var(--acc-soft); color: var(--acc); box-shadow: none; font-weight: 600;
+}
+.filters .scopes button .n { margin-left: 3px; }
+.filters-row > .chips {
+  flex: 1 1 auto; min-width: 0; display: flex; gap: 6px;
+  overflow-x: auto; scrollbar-width: none; padding: 0;
+  /* 一道竖线把「母层」和「筛选」分开 */
+  border-left: 1px solid var(--line2); padding-left: 8px;
+}
+.filters-row > .chips::-webkit-scrollbar { display: none; }
+.filters .chip { border-color: transparent; background: var(--panel); padding: 5px 10px; flex: 0 0 auto; }
 .filters .chip.on { background: var(--acc-soft); color: var(--acc); border-color: transparent; }
 /* 分类浮层相对 .filters 定位（它被移出了横滑容器） */
 .filters .chips.cats { left: 0; right: auto; min-width: 260px; }
@@ -1702,7 +1720,7 @@ body {
     </button>
   </section>
 
-  <!-- 学新词 / 复习 和 筛选 合成一行（横着滚），比两排省一整行 -->
+  <!-- 层（学新词 / 复习）做成分段胶囊固定在左边；筛选在右边那一截里自己横滑 -->
   <div class="filters" id="filters">
     <div class="filters-row">
       <nav class="scopes" id="scopes"></nav>
@@ -6560,9 +6578,32 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.29.2";
+  const APP_VERSION = "2.30.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.30.0", d: "2026-11-29",
+      brief: "自己加的词自动补音标 · 层和筛选分开了",
+      add: [
+        "自己加的词会自动补音标和谐音，三层往下问：本机词库里有的立刻就有；没有就翻离线音标包（64 KB，第一次用到才下，之后缓存）；再没有就让壳代发在线词典查一次。加完不用手动刷，回来自己补上",
+        "「学新词 / 复习」从横滑条里拿出来，做成左边一个固定的两格胶囊；错词 / 收藏 / 全部 / 自加 / 加词 在右边那截里自己横滑 —— 滑到头也滚不掉上一层，不会再看着像平级的兄弟"
+      ],
+      fix: [
+        "谐音没有公开数据源，是按音标用规则粗排的（伊克-斯潘申那种），个别词会串；不满意就在加词面板第 7 列手改，手写的优先"
+      ]
+    },
+    {
+      v: "2.29.3", d: "2026-11-29",
+      brief: "修：热更重开后会凭空念一个看不见的词",
+      add: [
+        "开屏页盖着的时候一律不出声（背单词的自动朗读、听力模式的题干都先攒着），等开屏页关掉、那张卡真的看得见了再念"
+      ],
+      fix: [
+        "热更新重开以后又冒出开屏页了 —— 2.29.0 说好跳过，但启动末尾多了一句无条件 showSplash()，把「跳过」覆盖掉了；现在只在普通打开时才出开屏页",
+        "就是这一下在念「一个不存在的单词」：重开时恢复了上次的模式，落在听力模式就会在 220ms 后念题干，可那时开屏页盖着、屏幕上一张卡都看不见，听着就像凭空冒出来的词",
+        "顺带：老现场如果落在已经空掉的那一层（词被移出 / 分类改名），退回「学新词 · 全部」重排，不再接一张空卡"
+      ]
+    },
     {
       v: "2.29.2", d: "2026-11-29",
       brief: "修离线语音包进度数字翻倍、设置里挤成一坨",
@@ -7788,6 +7829,7 @@ window.TALK = {
     WORDS = BASE.concat(st.custom);
     const seen = new Set();
     WORDS = WORDS.filter((w) => { if (!w || !w.en || seen.has(w.en)) return false; seen.add(w.en); return true; });
+    scheduleIpaFill();   // 自加词没音标就顺手补一下（v2.30.0，异步，不挡渲染）
   }
   function card(en) {
     if (!st.words[en]) st.words[en] = { box: 0, right: 0, wrong: 0, due: 0, fav: false, skip: false };
@@ -9132,6 +9174,24 @@ window.TALK = {
     window.clearTimeout(splashTimer);
     el.classList.add("out");
     window.setTimeout(function () { try { el.remove(); } catch (e) {} }, 280);
+    /* 开屏页挡着的这段时间攒下的那一句，等它真的看得见了再念 */
+    if (pendingSpeak) {
+      const w = pendingSpeak;
+      pendingSpeak = "";
+      window.setTimeout(function () { if (!splashEl && wordVisible()) sayWord(w); }, 300);
+    }
+  }
+
+  /* 开屏页（或别的遮罩）盖着的时候**不出声**：人看不见是哪张卡，只听见一个词，
+     就是「朗读了一个不存在的单词」（v2.29.3 修的，热更重开落在听力模式时会这么响一下）。 */
+  let pendingSpeak = "";
+  function wordVisible() {
+    return area === "word" && (mode === "card" || mode === "listen");
+  }
+  function speakWhenVisible(en) {
+    if (!en) return;
+    if (splashEl || !wordVisible()) { if (wordVisible()) pendingSpeak = en; return; }
+    sayWord(en);
   }
 
   /* 开屏页还开着的时候发现了新版：底部多一行「更新」，照样不自动关 */
@@ -9302,7 +9362,7 @@ window.TALK = {
     return true;
   }
   function autoSpeakCurrent() {
-    if (st.autoSpeak && mode === "card" && cur()) sayWord(cur().en);
+    if (st.autoSpeak && mode === "card" && cur()) speakWhenVisible(cur().en);
   }
 
   /* ══════════ 出题 ══════════ */
@@ -9323,7 +9383,8 @@ window.TALK = {
     const opts = [w.en].concat(pool.slice(0, 3).map((x) => x.en));
     shuffle(opts);
     listenState = { opts, answered: false, chosen: null };
-    setTimeout(() => sayWord(w.en), 220);
+    /* 听力本来就要出声（念题干那个词），但开屏页盖着的时候先攒着，关了再念 */
+    setTimeout(() => speakWhenVisible(w.en), 220);
   }
 
   /* ══════════ 渲染 ══════════ */
@@ -9967,6 +10028,19 @@ window.TALK = {
   }
 
   window.__netOk = function (url, text) {
+    const u = String(url || "");
+    /* 音标包整个文件回来（64 KB 一坨 JSON） */
+    if (ipaPackWaiting && /\/ipa\/pack\.json/.test(u)) {
+      const w = ipaPackWaiting; ipaPackWaiting = null;
+      w.cb(text || "");
+      return;
+    }
+    /* 在线查音标（有道 jsonapi） */
+    if (ipaWaiting && /jsonapi/.test(u)) {
+      const w = ipaWaiting; ipaWaiting = null;
+      w.cb(parseIpaPhone(text));
+      return;
+    }
     if (!dictWaiting) return;
     const w = dictWaiting;
     dictWaiting = null;
@@ -9975,11 +10049,200 @@ window.TALK = {
     w.cb(exp);
   };
   window.__netErr = function () {
+    if (ipaPackWaiting) { const w = ipaPackWaiting; ipaPackWaiting = null; w.cb(""); }
+    if (ipaWaiting) { const w = ipaWaiting; ipaWaiting = null; w.cb(null); }
     if (!dictWaiting) return;
     const w = dictWaiting;
     dictWaiting = null;
     w.cb("");
   };
+
+  /* ══════════ 自加词的音标 / 谐音（v2.30.0） ══════════
+     三层，逐层往下问，谁先有就用谁：
+       ①本地词库（520 条 + 以前自加的）—— 加进去那一刻就有，不用等；
+       ②离线音标包 publish/ipa/pack.json（64 KB，语料里 2486 个词，按需下一个、之后缓存）；
+       ③在线词典：壳代发 dict.youdao.com/jsonapi 的 usphone（页面自己 fetch 会被 CORS 拦）。
+     谐音没有公开数据源，按音标用规则粗排一版；不满意就在加词面板里手改（第 7 列）。 */
+  const IPA_VER = "1";
+  const IPA_CACHE_KEY = "ship-english-ipa-v" + IPA_VER;
+  let ipaPack = null;            // { 单词小写: "/.../" }
+  let ipaPackTried = false;
+  let ipaPackWaiting = null;
+  let ipaWaiting = null;
+
+  function ipaUrl(w) {
+    return "https://dict.youdao.com/jsonapi?q=" + encodeURIComponent(w);
+  }
+  function parseIpaPhone(text) {
+    try {
+      const o = JSON.parse(text || "");
+      const arr = (o && o.ec && o.ec.word) || [];
+      for (let i = 0; i < arr.length; i++) {
+        const it = arr[i] || {};
+        const p = String(it.usphone || it.ukphone || "").trim();
+        if (p) return { ipa: "/" + p.replace(/^\/|\/$/g, "") + "/" };
+      }
+      // 词组有时候只给 simple.dict 里的美音
+      const sim = (o && o.simple && o.simple.word) || [];
+      for (let i = 0; i < sim.length; i++) {
+        const p = String((sim[i] || {}).usphone || "").trim();
+        if (p) return { ipa: "/" + p.replace(/^\/|\/$/g, "") + "/" };
+      }
+    } catch (e) { /* 不是 JSON 就当没查到 */ }
+    return null;
+  }
+
+  /* 音标 → 中文谐音（粗排）：辅音、元音各配一个字，一个元音一节 */
+  const HOM_V = [
+    ["eɪ", "埃"], ["aɪ", "艾"], ["ɔɪ", "奥伊"], ["aʊ", "奥"], ["oʊ", "欧"],
+    ["ɪə", "伊厄"], ["eə", "埃厄"], ["ʊə", "乌厄"],
+    ["iː", "伊"], ["uː", "乌"], ["ɑː", "啊"], ["ɔː", "奥"], ["ɜː", "厄"],
+    ["i", "伊"], ["ɪ", "伊"], ["e", "埃"], ["æ", "艾"], ["ʌ", "阿"],
+    ["ə", "厄"], ["ʊ", "乌"], ["u", "乌"], ["ɔ", "奥"], ["ɑ", "啊"], ["a", "阿"]
+  ];
+  const HOM_C = {
+    "tʃ": "奇", "dʒ": "吉", "θ": "斯", "ð": "兹", "ʃ": "什", "ʒ": "日", "ŋ": "昂",
+    b: "布", d: "德", f: "夫", g: "格", h: "赫", j: "伊", k: "克", l: "尔", m: "姆",
+    n: "恩", p: "普", r: "尔", s: "斯", t: "特", v: "夫", w: "乌", z: "兹"
+  };
+  function homFromIpa(ipa) {
+    const src = String(ipa || "").replace(/^\/|\/$/g, "").replace(/[ˈˌ]/g, "·").trim();
+    if (!src) return "";
+    const vowelAt = function (s, i) {
+      for (let k = 0; k < HOM_V.length; k++) if (s.startsWith(HOM_V[k][0], i)) return HOM_V[k];
+      return null;
+    };
+    const parts = src.split(/\s+/).map(function (word) {
+      const out = [];
+      let cur = "";
+      let i = 0;
+      while (i < word.length) {
+        if (word[i] === "·") { if (cur) { out.push(cur); cur = ""; } i++; continue; }
+        const v = vowelAt(word, i);
+        if (v) {
+          cur += v[1];
+          i += v[0].length;
+          /* 元音后面如果还有「辅音 + 元音」，那就是下一节 */
+          let j = i;
+          while (j < word.length && word[j] !== "·" && !vowelAt(word, j)) j++;
+          if (j < word.length && word[j] !== "·" && cur) { out.push(cur); cur = ""; }
+          continue;
+        }
+        const two = word.substr(i, 2);
+        if (HOM_C[two]) { cur += HOM_C[two]; i += 2; continue; }
+        if (HOM_C[word[i]]) { cur += HOM_C[word[i]]; i++; continue; }
+        i++;   // 长音符、重音残渣之类，跳过
+      }
+      if (cur) out.push(cur);
+      return out.join("");
+    });
+    return parts.join(" · ");
+  }
+
+  function ipaLocal(en) {
+    const key = String(en || "").toLowerCase();
+    if (!key) return null;
+    for (let i = 0; i < WORDS.length; i++) {
+      const w = WORDS[i];
+      if (String(w.en).toLowerCase() === key && w.ipa) return { ipa: w.ipa, hom: w.hom || "" };
+    }
+    return null;
+  }
+
+  function loadIpaPack(cb) {
+    if (ipaPack) { if (cb) cb(); return; }
+    try {
+      const raw = localStorage.getItem(IPA_CACHE_KEY);
+      if (raw) {
+        const o = JSON.parse(raw);
+        if (o && o.w) { ipaPack = o.w; if (cb) cb(); return; }
+      }
+    } catch (e) { /* 缓存坏了就当没有 */ }
+    if (ipaPackTried) { if (cb) cb(); return; }
+    ipaPackTried = true;
+    const url = updBase() + "/ipa/pack.json?v=" + IPA_VER;
+    const done = function (text) {
+      let o = null;
+      try { o = JSON.parse(text || ""); } catch (e) { o = null; }
+      if (o && o.w) {
+        ipaPack = o.w;
+        try { localStorage.setItem(IPA_CACHE_KEY, JSON.stringify({ v: IPA_VER, w: o.w })); } catch (e) { }
+      }
+      if (cb) cb();
+    };
+    if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
+      ipaPackWaiting = { cb: done };
+      try { window.AndroidNet.get(url); } catch (e) { ipaPackWaiting = null; cb(); }
+      return;
+    }
+    try {
+      const x = new XMLHttpRequest();
+      x.open("GET", url, true);
+      x.timeout = 12000;
+      x.onload = function () { done(x.status >= 200 && x.status < 300 ? x.responseText : ""); };
+      x.onerror = function () { done(""); };
+      x.send();
+    } catch (e) { done(""); }
+  }
+
+  function ipaFromPack(en) {
+    if (!ipaPack) return null;
+    const ipa = ipaPack[String(en || "").toLowerCase().trim()];
+    return ipa ? { ipa: ipa, hom: homFromIpa(ipa) } : null;
+  }
+
+  function ipaFromOnline(en, cb) {
+    if (!(window.AndroidNet && typeof window.AndroidNet.get === "function")) { cb(null); return; }
+    ipaWaiting = { word: en, cb: cb };
+    try { window.AndroidNet.get(ipaUrl(en)); } catch (e) { ipaWaiting = null; cb(null); return; }
+    window.setTimeout(function () {
+      if (ipaWaiting && ipaWaiting.word === en) { const w = ipaWaiting; ipaWaiting = null; w.cb(null); }
+    }, 9000);
+  }
+
+  /* 给一批词补音标（只补空着的）：本地 → 包 → 在线，一个一个来（壳那边也是一次一条） */
+  function fillIpa(list, done) {
+    const queueW = (list || []).filter(function (w) { return w && w.en && !w.ipa; });
+    if (!queueW.length) { if (done) done(0); return; }
+    let n = 0, i = 0;
+    const finish = function () {
+      if (n) { save(); rebuildWordlist(); buildQueue(); render(); }
+      if (done) done(n);
+    };
+    const step = function () {
+      if (i >= queueW.length) { finish(); return; }
+      const w = queueW[i++];
+      const local = ipaLocal(w.en) || ipaFromPack(w.en);
+      if (local) {
+        w.ipa = local.ipa;
+        if (!w.hom) w.hom = local.hom || "";
+        n++;
+        step();
+        return;
+      }
+      ipaFromOnline(w.en, function (res) {
+        if (res && res.ipa) {
+          w.ipa = res.ipa;
+          if (!w.hom) w.hom = homFromIpa(res.ipa);
+          n++;
+        }
+        step();
+      });
+    };
+    loadIpaPack(function () { step(); });
+  }
+
+  /* 自己加的词（不管从哪个口子进来的）统一在这里补一次 */
+  var ipaFillScheduled = false;
+  function scheduleIpaFill() {
+    if (window.__noIpaFill) return;      // 回归测试里关掉，免得联网口子互相抢
+    if (ipaFillScheduled) return;
+    ipaFillScheduled = true;
+    window.setTimeout(function () { ipaFillScheduled = false; autoFillCustomIpa(); }, 500);
+  }
+  function autoFillCustomIpa(done) {
+    return fillIpa((st.custom || []).filter(function (w) { return w && w.en && !w.ipa; }), done);
+  }
 
   function paintWordPop(raw, exp, pending) {
     const hit = lookupWord(raw);
@@ -13730,7 +13993,13 @@ window.TALK = {
   /* v2.29.0：热更新刚重开的话，把「刚才背到哪个词」接回来，不弹开屏页、不重排队列顺序 */
   const resumeOk = restoreStudy() && !!(st.resume && st.resume.en);
   buildQueue();
-  if (resumeOk) resumePos(st.resume.en);
+  if (resumeOk && !queue.length) {
+    /* 老现场里的那一层/筛选在新词库里可能已经空了（词被移出、分类改了名）——
+       别接一张空卡，退回「学新词 · 全部」重排 */
+    scope = "new"; filter = "all"; st.resume = null;
+    buildQueue();
+  }
+  if (resumeOk) resumePos(st.resume && st.resume.en);
   render();
   if (st.afterUpdate) {
     const updV = st.afterUpdate;
@@ -13740,7 +14009,6 @@ window.TALK = {
   } else if (!resumeOk) {
     showSplash();
   }
-  showSplash();
   if (!storageOK) {
     setTimeout(function () {
       toast("这个打开方式存不住进度，用浏览器打开这个文件就正常了");
@@ -13836,6 +14104,18 @@ window.TALK = {
     },
     resetToNew: resetToNew,
     back: goBack,
+    /* 自加词的音标 / 谐音（v2.30.0）：测试里能直接喂音标、看规则排出来的谐音 */
+    ipa: {
+      hom: homFromIpa, fill: fillIpa, auto: autoFillCustomIpa, pack: loadIpaPack,
+      url: ipaUrl, parse: parseIpaPhone,
+      state: function () {
+        return {
+          pack: !!ipaPack,
+          missed: (st.custom || []).filter(function (w) { return w && w.en && !w.ipa; }).length,
+          filled: (st.custom || []).filter(function (w) { return w && w.ipa; }).length
+        };
+      }
+    },
     /* 预生成音色的测试口子：拿到文件名规则和「放过几条成品音」 */
     audio: {
       base: auBase, word: auWord, read: auRead, readSent: auReadSent,
