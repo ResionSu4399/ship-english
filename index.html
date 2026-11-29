@@ -9143,9 +9143,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.38.1";
+  const APP_VERSION = "2.39.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.39.0", d: "2026-11-29",
+      brief: "卡片上滑翻面、下滑撤销",
+      add: [
+        "卡片上滑 = 翻面（中文 / 英文），像翻书一样，单手拇指推一下就行",
+        "卡片下滑 = 撤销上一次判定：掌握度、今日进度、连续天数、当天词表全退回去，并回到那个词上；判错了不用再翻记录" 
+      ],
+      fix: []
+    },
     {
       v: "2.38.1", d: "2026-11-29",
       brief: "安装包断流：自己会重试、还能接着下",
@@ -12302,10 +12311,44 @@ window.TALK = {
 
   /* ══════════ 评分 ══════════ */
   let gradedThis = false;      // 这一轮页面会话里有没有真的判定过词（有就不再自动热更，别抢屏）
+  /* 下滑撤销（v2.39.0）：判定前先把这一条拍个快照，撤销时原样还回去 */
+  let lastGrade = null;
+  function snapshotGrade(en) {
+    const t = todayStr();
+    lastGrade = {
+      en: en,
+      words: JSON.parse(JSON.stringify(st.words[en] || {})),
+      today: JSON.parse(JSON.stringify(st.today)),
+      hist: st.hist[t] ? JSON.parse(JSON.stringify(st.hist[t])) : null,
+      streak: JSON.parse(JSON.stringify(st.streak)),
+      at: now()
+    };
+  }
+  function undoLastGrade() {
+    if (!lastGrade) { toast("还没有判定可以撤 —— 先判一个"); return; }
+    const g = lastGrade;
+    lastGrade = null;
+    const t = todayStr();
+    st.words[g.en] = g.words;
+    st.today = g.today;
+    if (g.hist) st.hist[t] = g.hist; else delete st.hist[t];
+    st.streak = g.streak;
+    lastSeenCache = null;
+    save();
+    buildQueue();
+    const i = queue.findIndex(function (x) { return x.en === g.en; });
+    qpos = i >= 0 ? i : 0;
+    finished = false;
+    cardFlipped = false;
+    render();
+    buzz("warn");
+    toast("撤销了 · 回到「" + g.en + "」");
+  }
   function grade(ok) {
     const w = cur();
     if (!w) return;
     gradedThis = true;
+    snapshotGrade(w.en);
     const c = card(w.en);
     if (ok) {
       c.right++;
@@ -15297,31 +15340,47 @@ window.TALK = {
     if (!e.target || !e.target.closest) return;
     if (!e.target.closest(".card")) return;
     if (e.target.closest(".speak-btn")) return;
-    drag = { x: e.clientX, y: e.clientY, dx: 0, moved: false };
+    drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false, axis: 0 };
   });
 
   document.addEventListener("pointermove", function (e) {
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.moved) {
-      if (Math.abs(dx) < 8) return;
-      if (Math.abs(dx) <= Math.abs(dy)) { drag = null; return; }
+    if (!drag.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      /* 先定方向：横的走翻词，竖的走上滑翻面 / 下滑撤销（v2.39.0） */
+      drag.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
     }
     drag.moved = true;
-    drag.dx = dx;
     const wrap = document.querySelector(".card-wrap");
-    if (wrap) {
-      wrap.style.transition = "none";
+    if (!wrap) return;
+    wrap.style.transition = "none";
+    if (drag.axis === "x") {
+      drag.dx = dx;
       wrap.style.transform = "translateX(" + dx + "px) rotate(" + dx * 0.03 + "deg)";
+    } else {
+      drag.dy = dy;
+      const y2 = Math.max(-130, Math.min(130, dy));     // 竖着拖动带点阻尼
+      wrap.style.transform = "translateY(" + y2 * 0.55 + "px)";
+      wrap.style.opacity = String(Math.max(0.55, 1 - Math.abs(y2) / 260));
     }
   }, { passive: true });
 
   document.addEventListener("pointerup", function () {
     if (!drag) return;
-    const dx = drag.dx, moved = drag.moved;
-    if (moved && Math.abs(dx) > 62) {
+    const dx = drag.dx, dy = drag.dy, moved = drag.moved, axis = drag.axis;
+    if (moved && axis === "x" && Math.abs(dx) > 62) {
       // 向右拖 = 回到上一个（像翻相册），向左拖 = 下一个
       fling(dx > 0 ? 1 : -1, dx > 0 ? -1 : 1);
+      return;
+    }
+    if (moved && axis === "y" && Math.abs(dy) >= 45) {
+      const up = dy < 0;
+      resetDrag();
+      suppressClick = now() + 300;
+      buzz("tap");
+      if (up) toggleCard();            // 上滑 = 翻面
+      else undoLastGrade();            // 下滑 = 撤销上一次判定
       return;
     }
     if (moved) { resetDrag(); suppressClick = now() + 120; return; }
