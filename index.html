@@ -1552,6 +1552,15 @@ body {
 .hd .brand { min-width: 0; }
 .hd .brand .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* ══════════ 「＋ 加词」与「自加」筛选（v2.24.0） ══════════ */
+.chip.mine-add {
+  color: var(--acc); border-color: rgba(53, 224, 201, .4);
+  background: var(--acc-soft); font-weight: 600;
+}
+.chip.mine-add:active { transform: scale(0.96); }
+.mine-sheet { max-width: 460px; }
+.mine-sheet textarea { width: 100%; }
+.mine-sheet h3 { margin-bottom: 6px; }
   </style>
 </head>
 <body>
@@ -6449,9 +6458,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.23.0";
+  const APP_VERSION = "2.24.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.24.0", d: "2026-11-29",
+      brief: "背单词里能直接加自己的词，也能只背这些",
+      add: [
+        "筛选那一行最后多了「＋ 加词」：一行一个，英文 | 中文 | 分类（分类可省），加完立刻混进「学新词」，不用再进设置或拍照"
+        ,"筛选里多了「自加 N」：只看自己加的词（学新词 / 复习 两层都有），想专门过一遍自己记的词就点它"
+      ],
+      fix: []
+    },
     {
       v: "2.23.0", d: "2026-11-29",
       brief: "语速挪到顶栏一点就调 · 离线语音没下完常驻提醒",
@@ -8534,6 +8552,82 @@ window.TALK = {
     if (x) x.addEventListener("click", function () { el.classList.remove("show"); });
   }
 
+  /* ══════════ 自己加词（v2.24.0） ══════════
+     在「背单词」的筛选那一行最后有个「＋ 加词」：一行一个词，用 | 分开——
+       英文 | 中文 | 分类（分类可以不写，默认「自加」）
+     加完就混进「学新词」里；点「自加 N」可以只看自己加的。 */
+  function closeMinePanel() {
+    const el = document.getElementById("mineMask");
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+  function saveMineRows(text, alsoFilter) {
+    const lines = String(text || "").split(/\r?\n/);
+    let added = 0;
+    let dup = 0;
+    lines.forEach(function (line) {
+      const t = line.trim();
+      if (!t) return;
+      const p = t.split(/[|｜]/).map(function (x) { return x.trim(); });
+      const en = p[0];
+      const zh = p[1] || "";
+      if (!en) return;
+      if (!zh) return;                       // 只有英文那就是没填完，跳过
+      const exists = WORDS.some(function (w) { return String(w.en).toLowerCase() === en.toLowerCase(); });
+      if (exists) { dup++; return; }
+      st.custom.push({
+        en: en,
+        pos: "n.",
+        zh: zh,
+        phrase: "",
+        cat: p[2] || "自加",
+        ipa: "",
+        hom: ""
+      });
+      added++;
+    });
+    if (added) {
+      save();
+      rebuildWordlist();
+      buildQueue();
+    }
+    render();
+    if (alsoFilter) { filter = "@mine"; buildQueue(); render(); }
+    if (added) {
+      toast("加了 " + added + " 个词" + (dup ? "（" + dup + " 个已存在，跳过）" : "") + "，已经混进「学新词」");
+      buzz("done");
+    } else {
+      toast(dup ? "这些词词库里都有了" : "一行一个：英文 | 中文");
+    }
+    return added;
+  }
+  function openMinePanel() {
+    closeMinePanel();
+    const el = document.createElement("div");
+    el.className = "mask";
+    el.id = "mineMask";
+    el.innerHTML = '<div class="sheet mine-sheet">'
+      + '<h3>加自己的词 <button class="x" id="mineClose">✕</button></h3>'
+      + '<div class="hint" style="margin:0 0 8px">一行一个：<b>英文 | 中文 | 分类</b>（分类可省）。'
+      + "加完会混进「学新词」；点筛选里的「自加」就只背这些。</div>"
+      + '<textarea id="mineIn" rows="4" spellcheck="false" autocomplete="off"'
+      + ' placeholder="marine boiler | 船用锅炉&#10;emergency generator | 应急发电机 | 电气防污"></textarea>'
+      + '<div class="mini-btns" style="margin-top:10px">'
+      + '<button class="mini primary" id="mineSave">保存</button>'
+      + '<button class="mini" id="mineSaveGo">保存并只背自加</button>'
+      + '<button class="mini" id="mineCancel">取消</button>'
+      + "</div></div>";
+    document.body.appendChild(el);
+    setTimeout(function () { el.classList.add("show"); }, 10);
+    const ta = el.querySelector("#mineIn");
+    try { ta.focus(); } catch (e) { /* ignore */ }
+    el.querySelector("#mineClose").addEventListener("click", closeMinePanel);
+    el.querySelector("#mineCancel").addEventListener("click", closeMinePanel);
+    el.addEventListener("click", function (e) { if (e.target === el) closeMinePanel(); });
+    el.querySelector("#mineSave").addEventListener("click", function () { saveMineRows(ta.value, false); closeMinePanel(); });
+    el.querySelector("#mineSaveGo").addEventListener("click", function () {
+      if (saveMineRows(ta.value, true) >= 0) closeMinePanel();
+    });
+  }
   /* ══════════ 语速快捷入口（v2.23.0） ══════════
      以前只有 ⚙ → 发声速度 一处，调一次要点三层。顶栏放个「1.0×」，
      点开就是滑条 + 几个常用档 + 试听，随手能调。 */
@@ -8777,6 +8871,16 @@ window.TALK = {
     const c = card(w.en);
     return (c.right || 0) + (c.wrong || 0) > 0;
   }
+  /* 是不是「自己加的」词：st.custom 里有的就算（拍照加词 / 手输 / 导入的都进来） */
+  function isMine(en) {
+    const k = String(en || "");
+    return st.custom.some(function (w) { return w && w.en === k; });
+  }
+  function mineCount() {
+    const live = WORDS.filter(function (w) { return isMine(w.en) && !card(w.en).skip; });
+    return live.filter(inScope).length;
+  }
+
   function inScope(w) {
     return scope === "old" ? isLearned(w) : !isLearned(w);
   }
@@ -8788,6 +8892,7 @@ window.TALK = {
     if (c.skip) return false;                 // 移出背词范围的词，任何筛选里都不出现
     if (filter === "收藏") return !!c.fav;    // 收藏跨层：学新词里收藏的，切到复习→收藏也找得到
     if (!inScope(w)) return false;            // 学新词 / 复习 这一层
+    if (filter === "@mine") return isMine(w.en);          // 只看「自己加的」词（v2.24.0，放在 inScope 之后才按层分）
     if (filter === "@rand") return !!(randPick && randPick[w.en]);
     if (filter === "all") return true;
     if (filter === "错词") return c.wrong > 0 && c.box < 4;
@@ -10611,9 +10716,9 @@ window.TALK = {
        复习：错词 / 收藏 / 全部 / 分类（这两个只在学过之后才有意义）
        上面那排是「学新词 / 复习」本身（renderScopes）。 */
     const pin = scope === "old"
-      ? [{ f: "错词", n: wrongN }, { f: "收藏", n: favN }, { f: "all", n: total, label: "全部" }]
-      : [{ f: "all", n: total, label: "全部" }, { f: "@rand", n: randSize(), label: "随机" }];
-    const PIN_F = { all: 1, "错词": 1, "收藏": 1, "@rand": 1 };
+      ? [{ f: "错词", n: wrongN }, { f: "收藏", n: favN }, { f: "all", n: total, label: "全部" }, { f: "@mine", n: mineCount(), label: "自加" }]
+      : [{ f: "all", n: total, label: "全部" }, { f: "@mine", n: mineCount(), label: "自加" }, { f: "@rand", n: randSize(), label: "随机" }];
+    const PIN_F = { all: 1, "错词": 1, "收藏": 1, "@rand": 1, "@mine": 1 };
     let catNow = "";
     if (filter === "@due") catNow = "待复习";
     else if (!PIN_F[filter] && filter !== "@lib") catNow = String(filter || "");
@@ -10631,6 +10736,8 @@ window.TALK = {
         + (p.f === "@rand" ? ' title="这一批抽好的词；学完一个少一个，想换在卡片上面那条里按"' : "") + ">"
         + esc(p.label || p.f) + '<span class="n">' + tail + "</span></button>";
     });
+    /* 自加词入口（v2.24.0）：就在筛选这一行最后，点开就能输 */
+    html += '<button class="chip mine-add" id="mineAdd" title="加自己的词">＋ 加词</button>';
     html += '<button class="chip cat-btn' + (catNow ? " on" : "") + '" id="catBtn" title="按分类挑">'
       + (catNow ? esc(catNow) : "分类") + '<span class="car">▾</span></button>';
     $("#chips").innerHTML = html;
@@ -11247,6 +11354,10 @@ window.TALK = {
 
   document.addEventListener("click", function (e) {
     const t = e.target;
+    /* 有遮罩（设置 / 拍照加词 / 加自己的词 / 学习记录面板…）打开时，只处理遮罩里面的东西。
+       以前点遮罩里的输入框，事件会顺着 document 冒泡一路走到卡片上，把卡片单词念一遍 —— 就是这个。 */
+    const maskOpen = document.querySelector(".mask.show, .viewer.show, #statPanel.show");
+    if (maskOpen && !(t && maskOpen.contains(t))) return;
     if (suppressClick && now() < suppressClick) return;
     if (libSel && now() < suppressLibClick) return;
 
@@ -11366,6 +11477,7 @@ window.TALK = {
     if (t.closest("[data-act^='bank-']")) { handleBankAct(t.closest("[data-act^='bank-']")); return; }
     if (t.closest("[data-act^='lib-']")) { handleLibAct(t.closest("[data-act^='lib-']")); return; }
 
+    if (t.closest("#mineAdd")) { openMinePanel(); buzz("tap"); return; }   // 加自己的词（v2.24.0）
     /* 语速快捷入口（v2.23.0）：点顶栏那个 1.0× 打开小弹层 */
     if (t.closest("#rateBtn")) { toggleRatePop(t.closest("#rateBtn")); return; }
     const rq = t.closest("[data-r]");
@@ -13258,6 +13370,7 @@ window.TALK = {
       closeViewer();
       return 1;
     }
+    if (shown("mineMask")) { closeMinePanel(); return 1; }
     if (shown("addPanel")) { closeAddPanel(); return 1; }
     if (shown("readPanel")) { closeReadPanel(); return 1; }
     if (shown("mask")) { document.getElementById("mask").classList.remove("show"); return 1; }
