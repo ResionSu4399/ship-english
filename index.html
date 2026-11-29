@@ -6538,9 +6538,25 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.26.0";
+  const APP_VERSION = "2.28.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.28.0", d: "2026-11-29",
+      brief: "翻到中文面不再发音",
+      add: [],
+      fix: [
+        "卡片按「中」翻到中文/翻译那一面时不再念单词（以前翻到背面会念一遍）；想听就点单词本身，或者用朗读 / 听力里的 🔊"
+      ]
+    },
+    {
+      v: "2.27.0", d: "2026-11-29",
+      brief: "更新自检再稳一档：切回来一定查一次",
+      add: [
+        "外壳回到前台会主动叫页面查一次（比 visibilitychange 稳 —— WebView 被系统冻结时那一下不一定触发）；回前台只挡 60 秒，不会因为 15 分钟节流干等"
+      ],
+      fix: []
+    },
     {
       v: "2.26.0", d: "2026-11-29",
       brief: "切回来就自检：不用再清后台才更新",
@@ -8504,18 +8520,24 @@ window.TALK = {
   const UPD_TICK = 30 * 60 * 1000;
   let updLastAt = 0;
 
-  function autoUpdCheck() {
+  /* 壳（2.10.0 起）回到前台会喊这一声 —— 比 visibilitychange 稳 */
+  window.__resumeTick = function () { autoUpdCheck(true); };
+
+  function autoUpdCheck(force) {
     if (!updHasApp()) return;
     if (document.hidden) return;
-    if (updLastAt && now() - updLastAt < UPD_MIN_GAP) return;
+    const gap = force ? 60 * 1000 : UPD_MIN_GAP;     // 回前台只挡 60 秒，别让人干等 15 分钟
+    if (updLastAt && now() - updLastAt < gap) return;
     updLastAt = now();
     try { checkUpdate(true); } catch (e) { /* 查不到就算了，别打扰 */ }
   }
 
   function armUpdWatch() {
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) autoUpdCheck();
+      if (!document.hidden) autoUpdCheck(true);
     });
+    /* 壳（2.10.0 起）回到前台会喊一声 —— 比 visibilitychange 稳 */
+    /* 壳回到前台喊的就是这个（已在顶层注册，见 autoUpdCheck 上方） */
     try { window.addEventListener("online", function () { autoUpdCheck(); }); } catch (e) { /* ignore */ }
     setInterval(autoUpdCheck, UPD_TICK);
   }
@@ -9127,7 +9149,7 @@ window.TALK = {
     const el = document.querySelector(".card");
     if (el) el.classList.toggle("flipped", cardFlipped);
     buzz("tap");
-    if (cardFlipped) sayWord(cur().en);  // 只在翻到背面时念，翻回来不重复
+    /* v2.28.0：翻到中文面不发音 —— 看翻译的时候不该再有声。要听就点单词 / 点右下 🔊 */
   }
 
   /* 纯翻词：只移动指针，不改变掌握度。dir = +1 下一个 / -1 上一个 */
@@ -13598,9 +13620,10 @@ window.TALK = {
   };
 
   /* 安卓壳子里：安静地看一眼有没有新版内容，有就提示一句，不自动换 */
+  armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会自检（没壳也挂上，只是不查）
   if (updHasApp()) {
-    setTimeout(function () { refreshUpdLabels(); autoUpdCheck(); }, 2200);
-  armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会自检（v2.26.0）
+    setTimeout(function () { refreshUpdLabels(); autoUpdCheck(true); }, 2200);
+  /* armUpdWatch 已在上面无条件调用 */
     // 通知：把更新地址交给壳、排上闹钟、顺手要一次通知权限（Android 13+）
     try {
       if (window.AndroidNotify) {
@@ -13656,7 +13679,7 @@ window.TALK = {
     recycle: function () { const n = recycleStale(); buildQueue(); render(); return n; },
     /* 「随机 N」那一批（v2.16.0）：剩下几个、名单、重抽、换掉当前这一个 */
     /* 实时自检（v2.26.0）：测试里手动戳一下、看看有没有被节流 */
-    upd: { poke: autoUpdCheck, last: function () { return updLastAt; }, reset: function () { updLastAt = 0; } },
+    upd: { poke: autoUpdCheck, resume: function () { autoUpdCheck(true); }, age: function (ms) { updLastAt = now() - (Number(ms) || 0); }, last: function () { return updLastAt; }, reset: function () { updLastAt = 0; } },
     rand: {
       left: randLeft,
       list: function () { return randOrder.slice(); },
