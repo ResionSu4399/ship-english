@@ -1368,6 +1368,160 @@ body.wp-on .mt-list { padding-bottom: 120px; }
 }
 .word.is-phrase .wd:active { background: rgba(53, 224, 201, .16); }
 
+/* 「随机词库」横条（v2.16.0）：随机批次是活的，把「还剩几个」和换词按钮放在卡片上面，
+   不放 chips 行 —— 以前那个光秃秃的 ⟳ 认不出来。 */
+.rand-bar {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px dashed var(--line);
+  background: var(--acc-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.rb-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--txt);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rb-ico { font-size: 14px; }
+.rb-n { color: var(--dim2); }
+.rb-n b { color: var(--acc); font-size: 14px; }
+.rb-btns { display: flex; gap: 8px; }
+.rb-btn {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--txt);
+  font-size: 12.5px;
+}
+.rb-btn.primary { border-color: transparent; background: var(--acc); color: #04211d; font-weight: 600; }
+.rb-btn:active { transform: scale(0.96); }
+/* ══════════ 长内容易读性（v2.17.0） ══════════
+   朗读 / 听力 / 口述 / 问答 / 参考答案里的长英文，以前是一整坨连续文本：行距够但句子之间没界。
+   现在一句一行、句子之间留 6px，行高放宽到 1.95，字距 / 词距各加一点点；超长单词断行不撑破卡片。 */
+.mt-en .sent,
+.talk-en .sline,
+.talk-q .sline,
+.talk-a .sline,
+.ls-a .sline,
+.ls-q .sline {
+  display: block;
+  padding: 2px 0 4px;
+}
+.mt-en .sent + .sent,
+.talk-en .sline + .sline,
+.talk-q .sline + .sline,
+.talk-a .sline + .sline,
+.ls-a .sline + .sline,
+.ls-q .sline + .sline {
+  margin-top: 6px;
+}
+.mt-en, .talk-en, .talk-q, .talk-a, .ls-a, .ls-q, .ls-line .say {
+  line-height: 1.95;
+  letter-spacing: 0.012em;
+  word-spacing: 0.04em;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.mt-en .sent .sent-play,
+.talk-en .sline .sent-play,
+.talk-q .sline .sent-play,
+.talk-a .sline .sent-play,
+.ls-a .sline .sent-play,
+.ls-q .sline .sent-play {
+  margin-left: 4px;
+  vertical-align: -2px;
+}
+/* 听力那道理解题：题干跟对话之间留一点距离，Q 跟第一句齐平 */
+.ls-q { margin-top: 9px; }
+.ls-q .q-say { flex: 1; min-width: 0; }
+/* ══════════ 一屏放得下（v2.17.1） ══════════
+   以前整页跟着内容长：小屏上「第 N / M 个 · 进度条 · 页脚」被顶到屏幕外，要滑一下才看得见。
+   现在整页锁成一屏（body 不滚），上面那几排固定不动，中间的 #stage 吃掉剩余高度、
+   里面自己滚；卡片高度跟着 stage 走（不再固定 300px 起）。 */
+html { height: 100%; }
+body {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  padding: 10px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+  align-items: stretch;
+}
+.app {
+  /* body 已经是 100dvh 的 flex 容器（stretch），这里只要"撑满它的内容盒"就好 ——
+     直接写 height:100dvh 会把 body 的上下 padding 再叠一遍，底部那行就会掉出去 10px（量过）。 */
+  height: auto;
+  max-height: 100%;
+  min-height: 0;
+  align-self: stretch;
+  gap: 6px;
+  overflow: hidden;
+}
+/* 中间这块：吃掉剩下的高度，内容多就在自己里面滚，别把底下的挤出去 */
+.app > .stage {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.app > .stage::-webkit-scrollbar { display: none; }
+.stage { min-height: 0; }
+
+/* 卡片模式：卡片把 stage 撑满（卡片本身就是那一片留白），按钮和提示行贴在最下面 */
+.stage:has(> .card-wrap) { display: flex; flex-direction: column; }
+.stage > .card-wrap { flex: 1 1 auto; min-height: 0; display: flex; }
+.card-wrap { height: 100%; }
+.card { height: 100%; min-height: 0; }
+.stage:has(> .card-wrap) .card { min-height: 0; }
+.stage > .actions { margin-top: 10px; }
+
+/* 上面那几排再压一档：省下来的都给卡片 */
+.hd { padding: 0 2px; }
+.stats .stat { padding: 5px 2px; }
+.scopes { margin: 4px 0 2px; }
+.tabs { padding: 2px; }
+.tab { padding: 5px 4px; font-size: 11.5px; }
+.chips { gap: 5px; }
+.chip { padding: 4px 9px; font-size: 11.5px; }
+.chip .n { font-size: 10.5px; }
+.progress { padding: 0 2px; }
+.foot { font-size: 9.5px; }
+
+/* 随机词库那条：压成一条细的，不跟卡片抢高度 */
+.rand-bar { padding: 5px 9px; margin: 0 0 6px; border-radius: 11px; gap: 6px 8px; }
+.rb-line { font-size: 11.5px; gap: 5px; }
+.rb-n b { font-size: 12.5px; }
+.rb-btn { padding: 4px 9px; font-size: 11.5px; border-radius: 8px; }
+
+/* 矮一点的屏（大多数手机）：页脚那行"520 个词 · vX · 热更"先让位 —— 它是说明不是内容，
+   优先保证判定按钮和进度条在屏内；想看版本号去 ⚙ 里的更新日志。 */
+@media (max-height: 880px) {
+  .foot { display: none; }
+}
+/* 更矮（分屏 / 小尺寸手机）：标题说明也收掉，数字字号再压一点 */
+@media (max-height: 700px) {
+  .hd .sub { display: none; }
+  .stats .stat .k { font-size: 9.5px; }
+}
+/* ══════════ 逐词高亮（v2.21.0） ══════════
+   放音的时候，正在念的那个词底下一块浅色底；不可点的词（数字 / 单字母）只是没有查词功能，
+   高亮照旧。别用 outline —— 长段落里会看着像框。 */
+.wd { border-radius: 5px; transition: background-color .12s ease; }
+.wd.wd-on {
+  background: var(--acc-soft);
+  box-shadow: 0 0 0 2px var(--acc-soft);
+}
+.wd.plain { cursor: inherit; }
+.wd.plain:hover { color: inherit; }
   </style>
 </head>
 <body>
@@ -6264,9 +6418,88 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.14.0";
+  const APP_VERSION = "2.21.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.21.0", d: "2026-11-29",
+      brief: "读到哪个词就亮哪个词 · 词库外的词也有正经音色",
+      add: [
+        "逐词高亮：朗读、听力、口述、问答放音的时候，正在念的那个词底下会亮一块（音轨旁边存了每个词的起止毫秒，不是按字数估的）",
+        "词库外的词（语料里出现过、520 词表里没有的 2587 个）也预生成了神经音色音轨 —— 点「念这个」不再突然变成手机自带的嗓子；它们也进了「离线语音包」的单词那一组"
+      ],
+      fix: [
+        "听力：每一句（S1 / S2 / 问题）开口前都有一声提示音，音量调到听得见；题干不会再念两遍 Question"
+      ]
+    },
+    {
+      v: "2.20.0", d: "2026-11-29",
+      brief: "修：换过音频以后手机上还在放旧的那份",
+      add: [
+        "改了音轨内容却没换地址，壳（和 WebView）会照旧放缓存里的老文件 —— 所以 2.19.0 的考试式听力在你手机上还是只念两句。现在每个音轨地址带 ?v= 版本号，音轨一改版本号就 +1，缓存自然失效"
+      ],
+      fix: [
+        "新外壳（2.7.0）会对着页面报的版本号删一次旧缓存，文件名里也不再把 ?v= 当路径的一部分"
+      ]
+    },
+    {
+      v: "2.19.0", d: "2026-11-29",
+      brief: "听力改成考试那样：提示音 + 连着念问题",
+      add: [
+        "「听整段」现在像考试：对话和问题连着念，每句话开口前一声「叮」提醒这是新的一句；对话结束停 2 秒再念问题，问题固定念成「Question. ……」，念完再留 3 秒答题时间",
+        "题干单独那个 🔊 也带 Question 前缀；单句点读（S1 / S2 各一句）不带提示音，听单句不会被叮一下"
+      ],
+      fix: []
+    },
+    {
+      v: "2.18.0", d: "2026-11-29",
+      brief: "离线语音包：整批下载，断网也能整章过",
+      add: [
+        "设置里多了「离线语音包」一组：可以「全部下载」（1853 条 / 34.9 MB），也可以只下某一块 —— 单词 3.0 MB、听力 6.5、口述 6.6、问答 3.1、朗读 15.7；下过的会跳过，带进度、能停，随时显示「已缓存 N / 1853 条 · X MB」",
+        "预热从「当前这一条」扩到「整章」：进到朗读 / 听力 / 口述 / 问答的某一章，这一章的音会自己下到手机里（一章几百 KB），之后断网也能整章过"
+      ],
+      fix: [
+        "整批下载要新外壳（2.6.0，能回报进度、能停）；老壳上这一组会提示「装一次新外壳」，播放和逐条缓存不受影响"
+      ]
+    },
+    {
+      v: "2.17.1", d: "2026-11-29",
+      brief: "一屏放得下：卡片吃剩余高度，底部不再被顶出去",
+      add: [
+        "整页锁成一屏：上面那几排（统计 / 学新词复习 / 筛选 / 模式 / 随机词库）固定不动，中间的卡片吃掉剩下的高度、内容多就在卡片里自己滚，所以「第 N / M 个 · 进度条 · 页脚」再也不会被顶到屏幕外面",
+        "顺手把上面几排的高度和间距各收一档（统计条、筛选、模式条、随机词库那条都更细），小屏上卡片留得更多；屏幕特别矮（分屏 / 小手机）时还会自动藏掉页脚和标题说明"
+      ],
+      fix: []
+    },
+    {
+      v: "2.17.0", d: "2026-11-29",
+      brief: "长内容一句一行 · 听力那道题也能念、能点词",
+      add: [
+        "朗读、听力、口述、问答题和参考答案里的长英文改成一句一行：句子之间留 6px、行高 1.95、字距词距各放宽一点，超长单词断行不撑破卡片（以前是一整坨连续文本，长段得在字里找句读）",
+        "听力里那道理解题（S1、S2 对话之外的那句问题）现在也能念：题干后面有 🔊，用的是中性音色；题干里的每个单词都能点开查（音标 / 谐音 / 中文 / 加进单词表）",
+        "「随机」的换词按钮从那一排里搬出来了：现在卡片上方有一条「随机词库 · 剩 7 / 20」的横条，里面两个写明文字的按钮（换掉这个词 / 重抽一组）—— 以前那个光秃秃的 ⟳ 认不出来，点开的小面板还会盖住模式条"
+      ],
+      fix: []
+    },
+    {
+      v: "2.16.0", d: "2026-11-29",
+      brief: "随机抽的那一组不再一点就跑，学完一个少一个",
+      add: [
+        "「随机 N」抽出来的那一批现在会留着：点它只是切回这一批，不会再重抽把你打回第 1 个；尾巴上的数写的是「还剩 / 这一批共几个」",
+        "判定过的词自动从这一批里出去 —— 学完一个少一个，整批学完会提示你换一组",
+        "「随机」右边多了一个 ⟳：点开可以「换掉当前这一个」（只换一个，位置不动）或者「重抽一组」；批次存进本机，关掉 App 再打开还在"
+      ],
+      fix: []
+    },
+    {
+      v: "2.15.0", d: "2026-11-29",
+      brief: "听力两个人真两个嗓子了：预生成音色",
+      add: [
+        "全库的音都提前合成好了（1500 多条神经音色 mp3），听力里 S1 是女声、S2 是男声 —— 真换了嗓子，不是以前那样把同一个声音调高调低；朗读、单词、口述、问答也走同一套音色，所有人听到的都一样，不再跟着手机自带引擎走",
+        "放不出来就自动退回系统 TTS（老壳、没网、音频还没下下来都能用）；音色包放在发布目录的 audio/ 里，第一次要联网取一次，之后由 WebView 缓存"
+      ],
+      fix: []
+    },
     {
       v: "2.14.0", d: "2026-11-29",
       brief: "字号能调了：界面一个旋钮、学习区一个旋钮",
@@ -6956,6 +7189,7 @@ window.TALK = {
   const fresh = () => ({
     perDay: 20, autoSpeak: false, sound: true, showHom: true, spellHint: "first", ttsRate: 0.88, haptic: true,
     randSize: 0,             // 「随机 N」抽多少个（0 = 跟每日目标走）
+    rand: null,              // 当前这一批随机词（v2.16.0）：{ size, list:[en…] }，学完一个少一个，不会被点一下打散
     theme: "auto",          // 开屏页没有开关了（v2.10.1 起固定每次打开都出，splashOn 这个字段退休）
     fsGlobal: 1, fsStudy: 1,   // 字号两个旋钮（v2.14.0）：界面 / 学习区
     words: {}, custom: [], banks: [],
@@ -6994,6 +7228,7 @@ window.TALK = {
   normalizeHist();
   if (!st.mod || typeof st.mod !== "object" || Array.isArray(st.mod)) st.mod = { read: {}, audio: {}, talk: {} };
   normalizeMod();
+  if (!st.rand || typeof st.rand !== "object" || !Array.isArray(st.rand.list)) st.rand = null;
   if (typeof st.noticeSeen !== "string") st.noticeSeen = "";
   if (!st.today || st.today.d !== todayStr()) st.today = { d: todayStr(), n: 0 };
 
@@ -7330,25 +7565,322 @@ window.TALK = {
      它跟下面是两层：复习 + 错词 = 学过的词里错的那些。 */
   let scope = "new";
   const SCOPE_LABEL = { new: "学新词", old: "复习" };
-  /* 「随机 N」：从没学过的词里抽一批（v2.13.0）。抽中的名单只在内存里，再点一次就重抽。 */
+  /* 「随机 N」：从没学过的词里抽一批（v2.13.0）。
+     v2.16.0 起这一批是「活着」的：
+       · 点「随机」不会再重抽（原来点一下就换一批，人被踹回第 1 个）；
+       · 判定过（学过）的词自动从这一批里出去，尾巴上的数跟着减 —— 学完一个少一个；
+       · 想换词按右边那个 ⟳：可以「换掉当前这一个」，也可以「重抽这一组」。
+     批次存进 st.rand = { size, list }，切走、关掉 App 都还在。 */
   let randPick = null;
+  let randOrder = [];
+
   function randSize() {
     const n = Number(st.randSize) || Number(st.perDay) || 20;
     return Math.max(5, Math.min(200, n));
   }
+  /* 候选：没学过、没移出背词范围的词 */
+  function randFreshPool() {
+    return WORDS.filter(function (w) { return !card(w.en).skip && !isLearned(w); });
+  }
+  /* 这一批里还剩几个没学 */
+  function randLeft() {
+    if (!randPick) return 0;
+    return randOrder.filter(function (en) {
+      const w = WORDS.filter(function (x) { return x.en === en; })[0];
+      return !!w && !card(en).skip && !isLearned(w);
+    }).length;
+  }
+  function randSave() {
+    if (!randPick || !randOrder.length) {
+      st.rand = null;
+      randPick = null;
+      randOrder = [];
+    } else {
+      st.rand = { size: randSize(), list: randOrder.slice() };
+    }
+    save();
+  }
+  /* 启动 / 恢复备份时把批次装回内存 */
+  function normalizeRand() {
+    randPick = null;
+    randOrder = [];
+    const r = st.rand;
+    if (!r || !Array.isArray(r.list) || !r.list.length) return;
+    const pick = {};
+    const order = [];
+    r.list.forEach(function (en) {
+      const hit = WORDS.filter(function (w) { return w.en === en; })[0];
+      if (hit && !pick[en]) { pick[en] = 1; order.push(en); }
+    });
+    if (!order.length) { st.rand = null; return; }
+    randPick = pick;
+    randOrder = order;
+  }
   function rollRand(n) {
-    const pool = WORDS.filter(function (w) { return !card(w.en).skip && inScope(w); });
+    const pool = randFreshPool();
     if (!pool.length) { toast("没有没学过的词了，去「复习」那边看看"); return; }
     shuffle(pool);
     const take = pool.slice(0, Math.max(1, Math.min(pool.length, n || randSize())));
+    st.randSize = Math.max(5, Math.min(200, n || randSize()));
     randPick = {};
-    take.forEach(function (w) { randPick[w.en] = 1; });
+    randOrder = [];
+    take.forEach(function (w) { randPick[w.en] = 1; randOrder.push(w.en); });
+    randSave();
     filter = "@rand";
     posByFilter[posKey()] = 0;
     buildQueue();
+    qpos = 0;
+    finished = false;
+    cardFlipped = false;
     render();
     toast("随机抽了 " + take.length + " 个没学过的");
     buzz("done");
+  }
+  /* 换掉当前这一个：只在批次里动一个，其它词和位置都不动 */
+  function swapRandCurrent() {
+    const w = cur();
+    if (!w) { toast("先抽一批再换"); return; }
+    const pool = randFreshPool().filter(function (x) { return !(randPick && randPick[x.en]); });
+    if (!pool.length) { toast("没学过的词不够了，先按 ⟳ 重抽一组"); return; }
+    shuffle(pool);
+    const nw = pool[0];
+    delete randPick[w.en];
+    randPick[nw.en] = 1;
+    const i = randOrder.indexOf(w.en);
+    if (i >= 0) randOrder[i] = nw.en; else randOrder.push(nw.en);
+    randSave();
+    buildQueue();
+    const j = queue.findIndex(function (x) { return x.en === nw.en; });
+    qpos = j >= 0 ? j : 0;
+    finished = false;
+    cardFlipped = false;
+    quiz = null;
+    render();
+    toast("换掉一个：" + nw.en);
+    buzz("tap");
+  }
+  /* 「随机词库」横条（v2.16.0 起随机批次是活的）：放在卡片上面，写清还剩几个，
+     右边两个明确文字的按钮 —— 换掉这个词 / 重抽一组。
+     以前把 ⟳ 塞在 chips 行里，是个光秃秃的圆圈箭头，认不出来（用户提的）。 */
+  function randBarHtml() {
+    if (filter !== "@rand" || !randPick) return "";
+    const left = randLeft();
+    const all = randOrder.length;
+    return '<div class="rand-bar">'
+      + '<div class="rb-line"><span class="rb-ico">🎲</span>随机词库'
+      + '<span class="rb-n">剩 <b>' + left + '</b> / ' + all + '</span></div>'
+      + '<div class="rb-btns">'
+      + '<button class="rb-btn" data-randact="one">换掉这个词</button>'
+      + '<button class="rb-btn primary" data-randact="all">重抽一组</button>'
+      + "</div></div>";
+  }
+  /* 只在本页（背单词 + 随机筛选）把它插到 #stage 最前面，别的模式不动 DOM */
+  function applyRandBar() {
+    const stEl = document.getElementById("stage");
+    if (!stEl) return;
+    const old = stEl.querySelector(".rand-bar");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (area !== "word") return;
+    const html = randBarHtml();
+    if (!html) return;
+    const box = document.createElement("div");
+    box.innerHTML = html;
+    const div = box.firstChild;
+    stEl.insertBefore(div, stEl.firstChild);
+  }
+  /* ══════════ 离线语音包（v2.18.0） ══════════
+     音轨不进安装包：哪一条放过就下哪一条。这一组给「整批下载」——
+     按模块挑（单词 / 听力 / 口述 / 问答 / 朗读），壳 2.6.0 起能回报进度、能停。
+     清单是页面照文件名规则自己算的，不用额外维护 manifest（改了规则两边一起改）。 */
+  const AUD_LABEL = { w: "单词", r: "朗读", l: "听力", t: "口述", q: "问答" };
+  const AUD_APPROX = { w: 3.0, r: 15.7, l: 6.5, t: 6.6, q: 3.1 };
+  let audInvCache = null;
+  let audExtraWords = [];      // 词库外那批词的 slug（publish/audio/w-extra.json）
+
+  /* 词库外的词也预生成了音轨（v2.21.0）：点开查词条里的「念这个」不会再退回手机自带 TTS。
+     清单单独一个 json，拉到了就并进「离线语音包」的单词那一组。 */
+  function loadExtraWords() {
+    try {
+      const x = new XMLHttpRequest();
+      x.open("GET", auBase() + "w-extra.json?v=" + AUDIO_VER, true);
+      x.timeout = 8000;
+      x.onload = function () {
+        if (x.status < 200 || x.status >= 300) return;
+        let arr = null;
+        try { arr = JSON.parse(x.responseText); } catch (e) { return; }
+        if (!Array.isArray(arr) || !arr.length) return;
+        audExtraWords = arr;
+        if (audInvCache) {
+          audInvCache.w = audInvCache.w.concat(arr.map(function (sl) { return "w/" + sl + ".mp3"; }));
+        }
+      };
+      x.onerror = function () {};
+      x.send();
+    } catch (e) { /* 拉不到就算了，核心 520 个词的音轨照样有 */ }
+  }
+
+  function audioInventory() {
+    if (audInvCache) return audInvCache;
+    const g = { w: [], r: [], l: [], t: [], q: [] };
+    WORDS.forEach(function (w) { const k = auWord(w.en); if (k) g.w.push(k); });
+    (window.MATERIALS || []).filter(function (c) { return c && c.items && c.items.length; }).forEach(function (c, ci) {
+      c.items.forEach(function (it, ii) {
+        if (!it || !it.en || !/[A-Za-z]/.test(it.en)) return;   // 纯中文的条目不合成，别推 404
+        g.r.push(auRead(ci, ii));
+        splitSent(it.en).forEach(function (s, sj) { g.r.push(auReadSent(ci, ii, sj)); });
+      });
+    });
+    (window.LISTENING || []).filter(function (c) { return c && c.items && c.items.length; }).forEach(function (c, ci) {
+      c.items.forEach(function (it, ii) {
+        if ((it.s1 || it.s2) && /[A-Za-z]/.test((it.s1 || "") + (it.s2 || ""))) g.l.push(auHear(ci, ii));
+        if (it.s1 && /[A-Za-z]/.test(it.s1)) g.l.push(auHearLine(ci, ii, "S1"));
+        if (it.s2 && /[A-Za-z]/.test(it.s2)) g.l.push(auHearLine(ci, ii, "S2"));
+        if (it.q && /[A-Za-z]/.test(it.q)) g.l.push(auHearQ(ci, ii));
+      });
+    });
+    const T = window.TALK || {};
+    (T.speech || []).filter(function (c) { return c && c.items && c.items.length; }).forEach(function (c, ci) {
+      c.items.forEach(function (it, ii) { if (it && it.en && /[A-Za-z]/.test(it.en)) g.t.push(auTalk("speech", ci, ii)); });
+    });
+    (T.qa || []).filter(function (c) { return c && c.items && c.items.length; }).forEach(function (c, ci) {
+      c.items.forEach(function (it, ii) { if (it && it.q && /[A-Za-z]/.test(it.q)) g.q.push(auTalk("qa", ci, ii)); });
+    });
+    if (audExtraWords.length) {
+      g.w = g.w.concat(audExtraWords.map(function (sl) { return "w/" + sl + ".mp3"; }));
+    }
+    audInvCache = g;
+    return g;
+  }
+
+  function audioAllKeys(groups) {
+    const inv = audioInventory();
+    let out = [];
+    (groups && groups.length ? groups : ["w", "l", "t", "q", "r"]).forEach(function (k) { out = out.concat(inv[k] || []); });
+    return out;
+  }
+
+  const audPack = { running: false, done: 0, total: 0, failed: 0, label: "", have: 0, allTotal: 0, bytes: 0 };
+  let packQueue = [];
+
+  /* 壳 2.6.0 起：每 5 条回一次（整章预热也走这个回调，那时候 running=false 就不显示） */
+  window.__audPack = function (done, total, failed) {
+    if (!audPack.running) return;
+    audPack.done += done || 0;
+    audPack.failed += failed || 0;
+    refreshPackUI();
+    if (done >= total) packNextChunk();
+  };
+  window.__audStat = function (have, total, bytes) {
+    audPack.have = have || 0;
+    audPack.allTotal = total || 0;
+    audPack.bytes = bytes || 0;
+    refreshPackUI();
+  };
+
+  function refreshPackUI() {
+    const info = document.getElementById("packInfo");
+    if (!info) return;
+    if (audPack.running) {
+      info.textContent = "正在下" + audPack.label + "：" + audPack.done + " / " + audPack.total + " 条"
+        + (audPack.failed ? "（失败 " + audPack.failed + "）" : "");
+    } else if (audPack.allTotal) {
+      info.textContent = "已缓存 " + audPack.have + " / " + audPack.allTotal + " 条 · "
+        + (audPack.bytes / 1048576).toFixed(1) + " MB";
+    } else {
+      info.textContent = "点下面按钮把音轨下到手机里";
+    }
+    const stop = document.getElementById("packStop");
+    if (stop) stop.style.display = audPack.running ? "" : "none";
+  }
+
+  function packStat() {
+    const info = document.getElementById("packInfo");
+    if (!info) return;
+    if (!window.AndroidAudio || typeof window.AndroidAudio.stats !== "function") {
+      info.textContent = "当前外壳不支持整批下载 —— 去上面「检查更新」装一次新外壳";
+      return;
+    }
+    const keys = audioAllKeys();
+    window.AndroidAudio.stats(JSON.stringify(keys.map(function (k) { return auUrl(k); })));
+  }
+
+  /* 整章预热（v2.18.0）：进到某一章，就把这一章的音都下下来，断网也能整章过。
+     朗读一章 10 来段 × 每段几句 ≈ 70 条；听力一章 20 条 × 4 = 80 条，都是几百 KB 的事。 */
+  function warmReadChapter(ci) {
+    const books = (window.MATERIALS || []).filter(function (c) { return c && c.items && c.items.length; });
+    const ch = books[ci];
+    if (!ch) return [];
+    const out = [];
+    ch.items.forEach(function (it, ii) {
+      if (!it || !it.en) return;
+      out.push(auRead(ci, ii));
+      splitSent(it.en).forEach(function (s, sj) { out.push(auReadSent(ci, ii, sj)); });
+    });
+    return out;
+  }
+  function warmHearChapter(ci) {
+    const books = (window.LISTENING || []).filter(function (c) { return c && c.items && c.items.length; });
+    const ch = books[ci];
+    if (!ch) return [];
+    const out = [];
+    ch.items.forEach(function (it, ii) {
+      if (it.s1 || it.s2) out.push(auHear(ci, ii));
+      if (it.s1) out.push(auHearLine(ci, ii, "S1"));
+      if (it.s2) out.push(auHearLine(ci, ii, "S2"));
+      if (it.q) out.push(auHearQ(ci, ii));
+    });
+    return out;
+  }
+  function warmTalkChapter(tab, ci) {
+    const T = window.TALK || {};
+    const books = ((tab === "speech" ? T.speech : T.qa) || []).filter(function (c) { return c && c.items && c.items.length; });
+    const ch = books[ci];
+    if (!ch) return [];
+    const out = [];
+    ch.items.forEach(function (it, ii) {
+      if (!it) return;
+      if (tab === "speech" ? it.en : it.q) out.push(auTalk(tab, ci, ii));
+    });
+    return out;
+  }
+  function packSendChunk(chunk) {
+    try {
+      if (typeof window.AndroidAudio.stopPrefetch === "function") window.AndroidAudio.stopPrefetch();
+      window.AndroidAudio.prefetch(JSON.stringify(chunk.map(function (k) { return auUrl(k); })));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function packNextChunk() {
+    if (!packQueue.length) {
+      const doneN = audPack.done;
+      const failN = audPack.failed;
+      audPack.running = false;
+      refreshPackUI();
+      packStat();
+      toast("离线语音下完了：" + doneN + " 条" + (failN ? "，失败 " + failN : ""));
+      return;
+    }
+    packSendChunk(packQueue.shift());
+  }
+
+  function startPackDownload(groups) {
+    if (!window.AndroidAudio || typeof window.AndroidAudio.prefetch !== "function") {
+      toast("当前外壳不支持整批下载，去 ⚙ → 更新 装一次新的");
+      return;
+    }
+    const keys = audioAllKeys(groups);
+    if (!keys.length) return;
+    audPack.running = true;
+    audPack.done = 0;
+    audPack.failed = 0;
+    audPack.total = keys.length;
+    audPack.label = (groups && groups.length && groups.length < 5)
+      ? groups.map(function (g) { return AUD_LABEL[g]; }).join("+") : "全部";
+    packQueue = [];
+    for (let i = 0; i < keys.length; i += 300) packQueue.push(keys.slice(i, i + 300));
+    refreshPackUI();
+    packNextChunk();
   }
   /* 每个「层 + 筛选」各自记「背到哪个词」：错词里背到 corrosion，切到收藏是收藏自己那个词，
      切回错词还是 corrosion；新词 / 复习 两层也各记各的。 */
@@ -7439,6 +7971,188 @@ window.TALK = {
     if (window.AndroidTTS && typeof window.AndroidTTS.setRate === "function") {
       try { window.AndroidTTS.setRate(st.ttsRate); } catch (e) {}
     }
+  }
+
+  /* ══════════ 预生成音色（v2.15.0） ══════════
+     每一句都是事先合成好的 mp3（神经音色）：听力里 S1 女声、S2 男声是真换了嗓子，不是变调；
+     而且所有人听到的是同一个嗓子，不再跟着手机自带的引擎走。
+     播放顺序：壳里的 AndroidAudio（能放本地缓存）→ 浏览器 <audio>（联网直接取）→ 原来的系统 TTS。
+     文件名规则跟 _t/dump-audio-plan.js 必须一致，改一处要同时改两处：
+       单词 w/<slug>.mp3   朗读 r/<章>-<段>.mp3、r/<章>-<段>-<句>.mp3
+       听力 l/<章>-<条>.mp3（S1+S2 合在一起）、l/<章>-<条>-1|2.mp3（单句）
+       口述 t/<章>-<条>.mp3   问答 q/<章>-<条>.mp3 */
+  function wordSlug(en) {
+    return String(en || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  /* 音轨版本：**音轨内容一改就得把这个数 +1**（v2.19.0 把听力重拼成考试结构那次就是漏了这一步，
+     结果手机上一直放的是缓存里的旧文件 —— 只念两句、没有提示音、也没念问题）。
+     加在地址后面既能让壳里的缓存换一份，也能让 WebView 自己的 HTTP 缓存失效。 */
+  const AUDIO_VER = "3";
+  function auBase() { return updBase() + "/audio/"; }
+  function auUrl(file) { return auBase() + file + "?v=" + AUDIO_VER; }
+  function auWord(en) { const s = wordSlug(en); return s ? "w/" + s + ".mp3" : ""; }
+  function auRead(c, i) { return "r/" + c + "-" + i + ".mp3"; }
+  function auReadSent(c, i, j) { return "r/" + c + "-" + i + "-" + j + ".mp3"; }
+  function auHear(c, i) { return "l/" + c + "-" + i + ".mp3"; }
+  function auHearLine(c, i, who) { return "l/" + c + "-" + i + (who === "S2" ? "-2" : "-1") + ".mp3"; }
+  function auHearQ(c, i) { return "l/" + c + "-" + i + "-q.mp3"; }
+  function auTalk(tab, c, i) { return (tab === "speech" ? "t/" : "q/") + c + "-" + i + ".mp3"; }
+
+  let auEl = null;
+  let auTick = 0;      // 每次换文件 +1，避免上一条的 onerror 把下一条顶回 TTS
+  let auCount = 0;     // 放过几条成品音（回归里看这个）
+  let auLast = { url: "", fb: null };   // 最近一次交给壳的那条（壳放不出来时会用它退回 TTS）
+
+  /* 壳 2.5.0 起能离线：它自己下 / 缓存，失败时回调 __audFail，这里接着退回 TTS */
+  window.__audFail = function (url) {
+    if (auLast && url && auLast.url === url && auLast.fb) {
+      const fb = auLast.fb;
+      auLast = { url: "", fb: null };
+      stopHighlight();
+      fb();
+    }
+  };
+  window.__audDone = function () { auLast = { url: "", fb: null }; stopHighlight(); };
+
+  /* 放一条做好的音；放不出来（老壳 / 网页预览 / 文件还没生成）就退回 TTS，一路兜到底 */
+  function sayAudio(file, fallback, anchor) {
+    const fb = function () { if (typeof fallback === "function") fallback(); };
+    if (!file) { fb(); return; }
+    if (window.AndroidAudio && typeof window.AndroidAudio.play === "function") {
+      try {
+        /* 传完整地址：壳自己下到 filesDir/audio/，之后纯离线，跟发布目录在哪儿无关 */
+        auLast = { url: auUrl(file), fb: fb };
+        if (window.AndroidAudio.play(auLast.url)) { auCount++; startHighlight(file, anchor); return; }
+      } catch (e) { /* 掉到下一路 */ }
+    }
+    /* jsdom 里没有真的媒体播放（play() 会报 Not implemented），测试环境把这个开关关掉 */
+    if (!window.__noMedia) {
+      try {
+        if (!auEl) { auEl = new Audio(); auEl.preload = "auto"; }
+        const my = ++auTick;
+        auEl.onerror = function () { if (my === auTick) fb(); };
+        auEl.src = auUrl(file);
+        const pr = auEl.play();
+        if (pr && typeof pr.catch === "function") pr.catch(function () { if (my === auTick) fb(); });
+        auCount++;
+        startHighlight(file, anchor);
+        return;
+      } catch (e) { /* 掉到 TTS */ }
+    }
+    fb();
+  }
+
+  function sayWord(en) { sayAudio(auWord(en), function () { speak(en); }); }
+  function sayReadPara(ci, ii, text, anchor) { sayAudio(auRead(ci, ii), function () { speak(text); }, anchor); }
+  function sayReadSent(ci, ii, si, text, anchor) { sayAudio(auReadSent(ci, ii, si), function () { speak(text); }, anchor); }
+  function sayHearQ(ci, ii, text, anchor) { sayAudio(auHearQ(ci, ii), function () { speak(text); }, anchor); }
+  function sayHearLine(ci, ii, who, text, anchor) {
+    sayAudio(auHearLine(ci, ii, who), function () { speak(text, who === "S2" ? HEAR_P2 : HEAR_P1); }, anchor);
+  }
+  function sayHearAll(ci, ii, s1, s2, anchor) {
+    sayAudio(auHear(ci, ii), function () {
+      if (window.AndroidTTS && typeof window.AndroidTTS.seq === "function") {
+        const parts = [];
+        if (s1) parts.push({ t: s1, p: HEAR_P1 });
+        if (s2) parts.push({ t: s2, p: HEAR_P2 });
+        try { window.AndroidTTS.seq(JSON.stringify(parts)); return; } catch (e) { /* 退到一次念完 */ }
+      }
+      speak([s1, s2].filter(Boolean).join(". "));
+    }, anchor);
+  }
+  /* ══════════ 逐词高亮（v2.21.0） ══════════
+     音轨旁边放一份同名 .json（_t/gen-timestamps.py 生成），里面是每个词的起止毫秒。
+     放音的时候按位置二分查当前词，给对应的 .wd 挂 .wd-on；
+     词数对不上（标点/数字切法不同）就按比例折算，宁可差一个也不会整段不亮。 */
+  const hlCache = {};
+  let hl = { file: "", words: [], times: null, timer: 0, at: -1 };
+
+  function timingUrl(file) { return auUrl(file).replace(/\.mp3(\?|$)/, ".json$1"); }
+
+  function loadTiming(file, cb) {
+    if (hlCache[file]) { cb(hlCache[file]); return; }
+    try {
+      const x = new XMLHttpRequest();
+      x.open("GET", timingUrl(file), true);
+      x.timeout = 8000;
+      x.onload = function () {
+        if (x.status < 200 || x.status >= 300) { cb(null); return; }
+        let o = null;
+        try { o = JSON.parse(x.responseText); } catch (e) { o = null; }
+        if (!o || !o.w || !o.w.length) { cb(null); return; }
+        hlCache[file] = o.w;
+        cb(o.w);
+      };
+      x.onerror = function () { cb(null); };
+      x.send();
+    } catch (e) { cb(null); }
+  }
+
+  /* 现在播到第几毫秒：壳里有 MediaPlayer 就问它，网页里读 <audio> */
+  function audioPosMs() {
+    try {
+      if (window.AndroidAudio && typeof window.AndroidAudio.position === "function") {
+        const p = window.AndroidAudio.position();
+        if (typeof p === "number" && p >= 0) return p;
+      }
+    } catch (e) { /* 老壳没有这个方法 */ }
+    try {
+      if (auEl && !auEl.paused && auEl.currentTime > 0) return auEl.currentTime * 1000;
+    } catch (e) { /* ignore */ }
+    return -1;
+  }
+
+  function stopHighlight() {
+    if (hl.timer) { clearInterval(hl.timer); hl.timer = 0; }
+    hl.words.forEach(function (w) { w.classList.remove("wd-on"); });
+    hl = { file: "", words: [], times: null, timer: 0, at: -1 };
+  }
+
+  function highlightTick() {
+    if (!hl.times) return;
+    const pos = audioPosMs();
+    if (pos < 0) return;
+    const t = hl.times;
+    let i = 0;
+    let lo = 0;
+    let hi = t.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (t[mid][0] <= pos) { i = mid; lo = mid + 1; } else { hi = mid - 1; }
+    }
+    const n = hl.words.length;
+    const idx = n === t.length ? i : Math.min(n - 1, Math.round((i * n) / t.length));
+    if (idx === hl.at) return;
+    if (hl.at >= 0 && hl.words[hl.at]) hl.words[hl.at].classList.remove("wd-on");
+    hl.at = idx;
+    if (hl.words[idx]) hl.words[idx].classList.add("wd-on");
+  }
+
+  function startHighlight(file, anchor) {
+    stopHighlight();
+    if (!file || !anchor) return;
+    const words = Array.prototype.slice.call(anchor.querySelectorAll(".wd"));
+    if (!words.length) return;
+    hl.file = file;
+    hl.words = words;
+    loadTiming(file, function (times) {
+      if (!times || hl.file !== file || hl.words !== words) return;
+      hl.times = times;
+      hl.timer = setInterval(highlightTick, 90);
+    });
+  }
+  function sayTalk(tab, ci, ii, text, anchor) { sayAudio(auTalk(tab, ci, ii), function () { speak(text); }, anchor); }
+
+  /* 预热：进到哪一条，就把那一条要放的音提前下到壳里（只问一次），离线也能立刻放 */
+  const warmedOnce = {};
+  function warmAudio(key, files) {
+    if (warmedOnce[key]) return;
+    warmedOnce[key] = 1;
+    try {
+      if (window.AndroidAudio && typeof window.AndroidAudio.prefetch === "function") {
+        window.AndroidAudio.prefetch(JSON.stringify(files.filter(Boolean).map(function (f) { return auUrl(f); })));
+      }
+    } catch (e) { /* 预热失败不影响主流程 */ }
   }
 
   /* ══════════ 震动 ══════════
@@ -8000,6 +8714,19 @@ window.TALK = {
   function advance() {
     qpos++;
     cardFlipped = false; quiz = null; spellState = null; listenState = null;
+    /* 随机那一批：刚判定过的词已经「学过」了，从队列里摘掉 —— 尾巴上的数跟着减 */
+    if (filter === "@rand" && randPick) {
+      const want = queue[qpos] ? queue[qpos].en : "";
+      buildQueue();
+      const i = want ? queue.findIndex(function (x) { return x.en === want; }) : -1;
+      qpos = i >= 0 ? i : Math.min(qpos, queue.length);
+      if (!queue.length) {
+        qpos = 0;
+        finished = true;
+        buzz("done");
+        toast("这一批学完了，点 ⟳ 再抽一组");
+      }
+    }
     if (qpos >= queue.length) { finished = true; buzz("done"); }
     rememberPos();
     render();
@@ -8013,7 +8740,7 @@ window.TALK = {
     const el = document.querySelector(".card");
     if (el) el.classList.toggle("flipped", cardFlipped);
     buzz("tap");
-    if (cardFlipped) speak(cur().en);   // 只在翻到背面时念，翻回来不重复
+    if (cardFlipped) sayWord(cur().en);  // 只在翻到背面时念，翻回来不重复
   }
 
   /* 纯翻词：只移动指针，不改变掌握度。dir = +1 下一个 / -1 上一个 */
@@ -8032,7 +8759,7 @@ window.TALK = {
     return true;
   }
   function autoSpeakCurrent() {
-    if (st.autoSpeak && mode === "card" && cur()) speak(cur().en);
+    if (st.autoSpeak && mode === "card" && cur()) sayWord(cur().en);
   }
 
   /* ══════════ 出题 ══════════ */
@@ -8053,7 +8780,7 @@ window.TALK = {
     const opts = [w.en].concat(pool.slice(0, 3).map((x) => x.en));
     shuffle(opts);
     listenState = { opts, answered: false, chosen: null };
-    setTimeout(() => speak(w.en), 220);
+    setTimeout(() => sayWord(w.en), 220);
   }
 
   /* ══════════ 渲染 ══════════ */
@@ -8524,7 +9251,7 @@ window.TALK = {
     saveModPos(mod);
     render();
     buzz("tap");
-    if (mod === "read") { const it = ch.items[i]; if (it) speak(it.en); }
+    if (mod === "read") { const it = ch.items[i]; if (it) sayReadPara(readCh, i, it.en, document.querySelector(".mt-en")); }
   }
   /* 底部导航（v2.13.0 起是浮在页面上的两个圆按钮 + 中间进度胶囊） */
   function pagerHtml(mod, i, total) {
@@ -8574,7 +9301,9 @@ window.TALK = {
     }).join("");
     const i = readIdx;
     const it = ch.items[i];
-    const sents = splitSent(it.en).map(function (s, j) {
+    const sentList = splitSent(it.en);
+    warmAudio("r|" + readCh, warmReadChapter(readCh));   // v2.18.0：进哪章就把整章的音下下来
+    const sents = sentList.map(function (s, j) {
       return '<span class="sent">' + wordsHtml(s)
         + '<button class="sent-play" data-rsent="' + i + "|" + j + '" title="念这一句">🔊</button></span>';
     }).join(" ");
@@ -8598,12 +9327,30 @@ window.TALK = {
 
   /* 把一句英文拆成可点的单词（标点、空格原样留着） */
   function wordsHtml(sentence) {
-    return String(sentence || "").split(/(\s+)/).map(function (tok) {
-      if (!tok.trim()) return esc(tok);
-      const m = tok.match(/^([^A-Za-z'-]*)([A-Za-z][A-Za-z'-]*)(.*)$/);
-      if (!m) return esc(tok);
-      if (m[2].length < 2) return esc(tok);   // A / I 这种单字母不值得单独成点
-      return esc(m[1]) + '<span class="wd" data-w="' + esc(m[2]) + '">' + esc(m[2]) + "</span>" + esc(m[3]);
+    /* v2.21.0：改成「每个词字符段一个 span」，单字母和数字也算 ——
+       逐词高亮要跟音轨的时间戳一一对上，漏掉一个就全错位；能不能点查词另说（data-w 只挂字母词）。 */
+    const src = String(sentence || "");
+    let out = "";
+    let last = 0;
+    const re = /[A-Za-z0-9][A-Za-z0-9'-]*/g;
+    let m;
+    while ((m = re.exec(src))) {
+      if (m.index > last) out += esc(src.slice(last, m.index));
+      const core = m[0];
+      const clickable = /^[A-Za-z][A-Za-z'-]*$/.test(core) && core.length >= 2;
+      out += '<span class="wd' + (clickable ? "" : " plain") + '"'
+        + (clickable ? ' data-w="' + esc(core) + '"' : "") + ">" + esc(core) + "</span>";
+      last = m.index + core.length;
+    }
+    if (last < src.length) out += esc(src.slice(last));
+    return out;
+  }
+
+  /* 长内容按句断行（v2.17.0）：一句一行，手机上扫读不至于在一整坨里找丢。
+     用的还是同一个 splitSent()，所以跟朗读那边的断句完全一致。 */
+  function sentsHtml(text) {
+    return splitSent(text).map(function (s) {
+      return '<span class="sline">' + wordsHtml(s) + "</span>";
     }).join("");
   }
 
@@ -8740,7 +9487,7 @@ window.TALK = {
           render();
           return;
         }
-        if (act === "say") { speak(wordPopRaw); buzz("tap"); return; }
+        if (act === "say") { sayWord(wordPopRaw); buzz("tap"); return; }
         if (act === "add") {
           const hit = lookupWord(wordPopRaw);
           const en = hit ? hit.en : wordPopRaw;
@@ -8785,7 +9532,7 @@ window.TALK = {
     const key = ch.name + "#" + (it.n || (i + 1));
     if (btn.dataset.act === "mt-play") {
       modMark("read", key, "play");
-      speak(it.en); buzz("tap"); return;
+      sayReadPara(readCh, i, it.en, document.querySelector(".mt-en")); buzz("tap"); return;
     }
     if (btn.dataset.act === "mt-read") {
       modMark("read", key, "act");
@@ -8824,10 +9571,11 @@ window.TALK = {
     };
     return '<div class="ls-item">'
       + '<div class="ls-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
-      + '<button class="mini" data-act="ls-play" data-i="' + i + '">🔊 播对话</button></div>'
+      + '<button class="mini" data-act="ls-play" data-i="' + i + '" title="像考试那样：对话 + 问题连着念，每句前有一声提示音">🔊 听整段</button></div>'
       + line("S1", it.s1, it.s1Zh)
       + line("S2", it.s2, it.s2Zh)
-      + (it.q ? '<div class="ls-q"><span class="q-tag">Q</span>' + esc(it.q) + "</div>" : "")
+      + (it.q ? '<div class="ls-q"><span class="q-tag">Q</span><span class="q-say">' + sentsHtml(it.q)
+        + '<button class="sent-play" data-act="ls-qsay" data-i="' + i + '" title="只念这道题（Question …）">🔊</button></span></div>' : "")
       + (it.qZh ? '<div class="ls-zh">' + esc(it.qZh) + "</div>" : "")
       /* 理解题先自己答一句 —— 跟问答题同一套：打字或 🎤，提交后按实词覆盖率给分、逐词标红绿 */
       + (it.q
@@ -8844,7 +9592,7 @@ window.TALK = {
           + "</div>"
         : "")
       + (open
-        ? '<div class="ls-a"><span class="q-tag a">A</span>' + wordsHtml(it.a || "")
+        ? '<div class="ls-a"><span class="q-tag a">A</span>' + sentsHtml(it.a || "")
           + (it.aZh ? '<div class="ls-zh">' + esc(it.aZh) + "</div>" : "") + "</div>"
         : "")
       + "</div>";
@@ -8862,9 +9610,10 @@ window.TALK = {
       return '<button class="chip' + (i === hearCh ? " on" : "") + '" data-hch="' + i + '">'
         + esc(c.name) + '<span class="n">' + c.items.length + "</span></button>";
     }).join("");
+    warmAudio("l|" + hearCh, warmHearChapter(hearCh));   // 整章：一条对话 4 个音（整条 + S1 + S2 + 题干）
     const item = hearItemHtml(ch, ch.items[hearIdx], hearIdx);
     return '<div class="read-wrap">'
-      + '<div class="lib-intro">两个人说两句，然后一道理解题：点 🔊 听、点单词看意思，答完自己对一遍。一次一条，左右滑或点下面翻。</div>'
+      + '<div class="lib-intro">像考试那样听：点「🔊 听整段」会连着念对话和问题，每句话前有一声提示音，问问题念成「Question …」。点单词能看意思，答完自己对一遍；一次一条，左右滑或点下面翻。</div>'
       + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="audio">📋 学习记录</button>'
       + '<span class="hint">哪天听了哪几段、答了几题</span></div>'
       + '<div class="chips" id="hearChips">' + chips + "</div>"
@@ -9041,14 +9790,14 @@ window.TALK = {
         + '<span class="talk-title">' + esc(it.title || "") + "</span>"
         + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊</button>'
         + '<button class="mini" data-act="talk-read" data-i="' + i + '">🎤</button></div>'
-        + '<div class="talk-en">' + wordsHtml(it.en || "") + "</div>"
+        + '<div class="talk-en">' + sentsHtml(it.en || "") + "</div>"
         + (it.zh ? '<div class="talk-zh">' + esc(it.zh) + "</div>" : "")
         + "</div>";
     }
     return '<div class="talk-item" data-qakey="' + talkTab + "#" + ch.name + "#" + i + '">'
       + '<div class="mt-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
       + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊 问</button></div>'
-      + '<div class="talk-q">' + wordsHtml(it.q || "") + "</div>"
+      + '<div class="talk-q">' + sentsHtml(it.q || "") + "</div>"
       + (it.qZh ? '<div class="talk-qzh">' + esc(it.qZh) + "</div>" : "")
       + '<div class="qa-box">'
       + '<textarea class="qa-in" data-qi="' + i + '" rows="2" placeholder="先自己答：打字，或者点右边的 🎤 说出来">'
@@ -9062,7 +9811,7 @@ window.TALK = {
       + '<div class="qa-res" id="qaRes-' + i + '"></div>'
       + "</div>"
       + (open
-        ? '<div class="talk-a">' + wordsHtml(it.a || "")
+        ? '<div class="talk-a">' + sentsHtml(it.a || "")
           + (it.aZh ? '<div class="talk-azh">' + esc(it.aZh) + "</div>" : "") + "</div>"
         : "")
       + "</div>";
@@ -9084,6 +9833,7 @@ window.TALK = {
       return '<button class="chip' + (i === talkCh ? " on" : "") + '" data-tch="' + i + '">'
         + esc(c.name) + '<span class="n">' + c.items.length + "</span></button>";
     }).join("");
+    warmAudio("t|" + talkTab + "|" + talkCh, warmTalkChapter(talkTab, talkCh));
     const item = talkItemHtml(ch, ch.items[talkIdx], talkIdx);
     return '<div class="read-wrap">' + tabs
       + '<div class="lib-intro">' + (talkTab === "speech"
@@ -9144,25 +9894,22 @@ window.TALK = {
 
     if (a === "ls-play") {
       modMark("audio", key, "play");
-      // 壳里能串着念：S1 用细一点的音高、S2 用沉的，中间不换人声的毛病
-      if (window.AndroidTTS && typeof window.AndroidTTS.seq === "function") {
-        const parts = [];
-        if (it.s1) parts.push({ t: it.s1, p: HEAR_P1 });
-        if (it.s2) parts.push({ t: it.s2, p: HEAR_P2 });
-        try {
-          window.AndroidTTS.seq(JSON.stringify(parts));
-          buzz("tap");
-          return;
-        } catch (e) { /* 退到一次念完 */ }
-      }
-      speak([it.s1, it.s2].filter(Boolean).join(". "));
+      /* 优先放做好的音：S1 女声、S2 男声，一个文件里两个人各念一句；
+         放不出来才退到壳里串着念（老办法：靠音高假装两个人） */
+      sayHearAll(hearCh, i, it.s1, it.s2, btn.closest(".ls-item"));
       buzz("tap");
       return;
     }
     if (a === "ls-say") {
       const who = btn.dataset.who === "S2" ? "S2" : "S1";
       modMark("audio", key, "play");
-      speak(who === "S1" ? it.s1 : it.s2, who === "S1" ? HEAR_P1 : HEAR_P2);
+      sayHearLine(hearCh, i, who, who === "S1" ? it.s1 : it.s2, btn.closest(".say"));
+      buzz("tap");
+      return;
+    }
+    if (a === "ls-qsay") {
+      modMark("audio", key, "play");
+      sayHearQ(hearCh, i, it.q, btn.closest(".ls-q"));
       buzz("tap");
       return;
     }
@@ -9204,7 +9951,7 @@ window.TALK = {
     const tKey = ch.name + "#" + (it.n || (i + 1));
     if (a === "talk-play") {
       modMark("talk", tKey, "play");
-      speak(talkTab === "speech" ? it.en : it.q); buzz("tap"); return;
+      sayTalk(talkTab, talkCh, i, talkTab === "speech" ? it.en : it.q, btn.closest(".talk-item")); buzz("tap"); return;
     }
     if (a === "talk-read") {
       modMark("talk", tKey, "act");
@@ -9732,10 +10479,10 @@ window.TALK = {
       html += '<button class="chip on" data-f="all" title="点一下取消选集">词库选集<span class="n">' + n + "</span>✕</button>";
     }
     pin.forEach((p) => {
-      /* 「随机」的尾巴是「抽多少」，不是「还剩多少」 */
-      const tail = p.f === "@rand" ? p.n : p.n;
+      /* 随机那一批：尾巴写「还剩 / 这一批共几个」，学完一个少一个 */
+      const tail = p.f === "@rand" ? (randPick ? randLeft() + "/" + randOrder.length : String(p.n)) : p.n;
       html += '<button class="chip' + (filter === p.f ? " on" : "") + '" data-f="' + esc(p.f) + '"'
-        + (p.f === "@rand" ? ' title="从没学过的词里随机抽一批"' : "") + ">"
+        + (p.f === "@rand" ? ' title="这一批抽好的词；学完一个少一个，想换在卡片上面那条里按"' : "") + ">"
         + esc(p.label || p.f) + '<span class="n">' + tail + "</span></button>";
     });
     html += '<button class="chip cat-btn' + (catNow ? " on" : "") + '" id="catBtn" title="按分类挑">'
@@ -10100,6 +10847,7 @@ window.TALK = {
   function render() {
     renderAreas();
     renderStats(); renderScopes(); renderChips(); renderTabs(); renderStage();
+    applyRandBar();          // 「随机词库」那条横条（只在本页有随机批次时插到卡片上面）
     bindLibRows();
     renderBackCard();
     applyFontScale();
@@ -10119,7 +10867,7 @@ window.TALK = {
     spellState = { answered: true, ok };
     grade(ok);
     render();
-    if (ok) speak(w.en);
+    if (ok) sayWord(w.en);
   }
 
   function pickOpt(i) {
@@ -10129,13 +10877,13 @@ window.TALK = {
       quiz.answered = true; quiz.chosen = chosen;
       const ok = chosen === w[quiz.field];
       grade(ok); render();
-      if (!ok) speak(w.en);
+      if (!ok) sayWord(w.en);
     } else if (mode === "listen" && listenState && !listenState.answered) {
       const chosen = listenState.opts[i];
       listenState.answered = true; listenState.chosen = chosen;
       const ok = chosen === w.en;
       grade(ok); render();
-      speak(w.en);
+      sayWord(w.en);
     }
   }
 
@@ -10354,6 +11102,7 @@ window.TALK = {
     if (suppressClick && now() < suppressClick) return;
     if (libSel && now() < suppressLibClick) return;
 
+
     // 点别处把查词条收起来
     if (wordPopEl && wordPopEl.classList.contains("show")
       && !t.closest("#wordPop") && !(t.closest && t.closest(".wd"))
@@ -10438,7 +11187,11 @@ window.TALK = {
     if (rch) { gotoMod("read", Number(rch.dataset.rch) || 0); return; }
 
     const wd = t.closest(".wd");
-    if (wd) { showWordPop(wd.dataset.w || ""); buzz("tap"); return; }
+    if (wd) {
+      const dw = wd.getAttribute("data-w");
+      if (dw) { showWordPop(dw); buzz("tap"); }   // 数字 / 单字母只高亮，不查词
+      return;
+    }
 
     const sent = t.closest("[data-rsent]");
     if (sent) {
@@ -10447,7 +11200,7 @@ window.TALK = {
       const it = ch && ch.items[Number(parts[0])];
       const list = it ? splitSent(it.en) : [];
       const s = list[Number(parts[1])];
-      if (s) speak(s);
+      if (s) sayReadSent(readCh, Number(parts[0]), Number(parts[1]), s, sent);
       if (it) modMark("read", ch.name + "#" + (it.n || (Number(parts[0]) + 1)), "play");
       buzz("tap");
       return;
@@ -10502,6 +11255,15 @@ window.TALK = {
       return;
     }
 
+    /* 随机那个独立按钮 ⟳：换掉当前这一个 / 重抽这一组（页面不会被点一下打散） */
+    const rma = t.closest("[data-randact]");
+    if (rma) {
+      const act2 = rma.dataset.randact;
+      if (act2 === "one") { swapRandCurrent(); return; }
+      rollRand(randSize());
+      return;
+    }
+
     /* 浮层里「抽 10 / 20 / 50 / 100 个」：记住这个数，顺手抽一批 */
     const rb = t.closest("[data-rand]");
     if (rb) {
@@ -10516,7 +11278,24 @@ window.TALK = {
     if (chip) {
       catOpen = false;
       const want = chip.dataset.f;
-      if (want === "@rand") { rollRand(); return; }     // 随机：点一下直接抽一批
+      /* 随机：已经有一批就还用这一批（v2.16.0，原来点一下就重抽、人被打回第 1 个）；没有才抽 */
+      if (want === "@rand") {
+        if (randPick && randOrder.length) {
+          rememberPos();
+          filter = "@rand";
+          buildQueue();
+          const keep0 = posByFilter[posKey()];
+          if (keep0) {
+            const k0 = queue.findIndex(function (x) { return x.en === keep0; });
+            if (k0 >= 0) { qpos = k0; finished = false; }
+          }
+          render();
+          toast("还用这一批，剩 " + randLeft() + " 个没学；想换按 ⟳");
+          return;
+        }
+        rollRand();
+        return;
+      }
       if (want === filter) { render(); return; }
       rememberPos();                    // 记住这边背到哪个词
       filter = want;
@@ -10548,7 +11327,7 @@ window.TALK = {
     }
 
     const row = t.closest(".row");
-    if (row) { speak(row.dataset.en); return; }
+    if (row) { sayWord(row.dataset.en); return; }
 
     const opt = t.closest(".opt[data-opt]");
     if (opt) { pickOpt(Number(opt.dataset.opt)); return; }
@@ -10620,7 +11399,7 @@ window.TALK = {
       if (a === "reset-new") { resetCurToNew(); return; }
       if (a === "flip") { toggleCard(); return; }
       if (a === "read") { const w = cur(); if (w) openReadPanel(w); return; }
-      if (a === "speak") { const w = cur(); if (w) speak(w.en); return; }
+      if (a === "speak") { const w = cur(); if (w) sayWord(w.en); return; }
       if (a === "yes") { grade(true); advance(); return; }
       if (a === "no") { grade(false); advance(); return; }
       if (a === "next") { advance(); return; }
@@ -10628,14 +11407,14 @@ window.TALK = {
       if (a === "show") {
         const w = cur();
         spellState = { answered: true, ok: false };
-        grade(false); render(); speak(w.en); return;
+        grade(false); render(); sayWord(w.en); return;
       }
       if (a === "restart") { buildQueue(); rememberPos(); render(); if (mode === "card") autoSpeakCurrent(); return; }
       if (a === "openlist") { mode = "list"; render(); return; }
       if (a === "area-word") { area = "word"; render(); return; }
     }
 
-    if (t.closest("#openSet")) { $("#mask").classList.add("show"); refreshTts(); refreshUpdLabels(); refreshNotify(); return; }
+    if (t.closest("#openSet")) { $("#mask").classList.add("show"); refreshTts(); refreshUpdLabels(); refreshNotify(); refreshPackUI(); packStat(); return; }
     if (t.id === "mask" || t.closest("#closeSet")) { $("#mask").classList.remove("show"); return; }
   });
 
@@ -10669,7 +11448,7 @@ window.TALK = {
       if (k === "2") { e.preventDefault(); grade(true); advance(); return; }
       if (k === "ArrowLeft") { e.preventDefault(); step(-1); return; }
       if (k === "ArrowRight") { e.preventDefault(); step(1); return; }
-      if (k === "r" || k === "R") { speak(cur().en); return; }
+      if (k === "r" || k === "R") { sayWord(cur().en); return; }
     }
     if ((mode === "quiz" || mode === "listen") && cur() && !finished) {
       if (/^[1-4]$/.test(k)) {
@@ -10684,7 +11463,7 @@ window.TALK = {
         if (answered) { e.preventDefault(); advance(); }
         return;
       }
-      if (k === "r" || k === "R") { speak(cur().en); return; }
+      if (k === "r" || k === "R") { sayWord(cur().en); return; }
     }
   });
 
@@ -10754,6 +11533,8 @@ window.TALK = {
       + '<div class="seg" id="setSpeakMode"><button data-v="off">手动</button><button data-v="on">自动</button></div></div>'
       + '<div class="set-row"><div class="lab">发音速度<small id="rateVal">0.88×</small></div>'
       + '<input type="range" id="setRate" min="0.6" max="1.2" step="0.04"></div>'
+      + '<div class="set-row" style="display:block"><div class="lab">音频来源<small id="audioSrc">音轨</small></div>'
+      + '<span class="hint" id="audioHint">单词和每句话都是提前合成好的音轨（听力里 S1 / S2 是两个人的真嗓子）；放不出来才退回手机自带的朗读引擎。音轨是固定语速，上面那个滑条只管兜底的引擎。</span></div>'
       + '<div class="set-row"><div class="lab">显示中文谐音<small>不想被谐音带偏就关掉，只留音标</small></div>'
       + '<div class="switch" id="setHom"></div></div>'
       + '<div class="set-row"><div class="lab">答对答错提示音<small>很轻的一声，听久了可以关</small></div>'
@@ -10766,6 +11547,19 @@ window.TALK = {
       + '<div class="set-row" id="notifyRow"><div class="lab">有新版本时通知我<small id="notifyTip">这一项固定开着：每 6 小时自己看一眼，真有新版才弹</small></div>'
       + '<div class="mini-btns"><button class="mini" id="notifyOpen" style="display:none">去打开</button><span class="hint">固定开</span></div></div>'
 
+      // ── 离线语音包（v2.18.0）
+      + '<div class="set-sec">离线语音包</div>'
+      + '<div class="set-row" style="display:block"><div class="lab">离线语音<small id="packInfo">数一下已缓存的…</small></div>'
+      + '<div class="mini-btns" id="packBtns">'
+      + '<button class="mini primary" id="packAll">全部下载 · 34.9 MB</button>'
+      + '<button class="mini" data-pack="w">单词 3.0</button>'
+      + '<button class="mini" data-pack="l">听力 6.5</button>'
+      + '<button class="mini" data-pack="t">口述 6.6</button>'
+      + '<button class="mini" data-pack="q">问答 3.1</button>'
+      + '<button class="mini" data-pack="r">朗读 15.7</button>'
+      + '<button class="mini" id="packStop" style="display:none">停下</button>'
+      + "</div>"
+      + '<div class="hint" style="margin-top:6px">音轨不在安装包里：哪一条放过就下哪一条，之后永久离线。这里可以一次把整批下到手机里（下过的会跳过），换手机或清了数据要重下一遍。</div></div>'
       // ── 数据
       + '<div class="set-sec">数据</div>'
       + '<div class="set-row" style="display:block"><div class="lab">加自己的词<small>一行一个：英文 | 中文 | 例句 | 词性 | 分类 | 音标 | 谐音</small></div>'
@@ -10825,6 +11619,14 @@ window.TALK = {
 
     rt.value = st.ttsRate;
     rateVal.textContent = Number(st.ttsRate).toFixed(2) + "×";
+    /* 上面那行说明「现在音到底从哪儿出」：壳里能放音轨 > 联网放音轨 > 只能退回系统 TTS */
+    const asrc = mask.querySelector("#audioSrc");
+    if (asrc) {
+      let how = "系统 TTS";
+      if (window.AndroidAudio && typeof window.AndroidAudio.play === "function") how = "壳内音轨";
+      else if (!window.__noMedia && typeof Audio === "function") how = "联网音轨";
+      asrc.textContent = how;
+    }
     rt.addEventListener("input", () => {
       st.ttsRate = Math.round(parseFloat(rt.value) * 100) / 100;
       rateVal.textContent = st.ttsRate.toFixed(2) + "×";
@@ -11080,6 +11882,26 @@ window.TALK = {
     const openAddBtn = mask.querySelector("#openAdd");
     if (openAddBtn) openAddBtn.addEventListener("click", openAddPanel);
 
+    /* 离线语音包：全部下载 / 按模块 / 停下（v2.18.0） */
+    const packAllBtn = mask.querySelector("#packAll");
+    if (packAllBtn) {
+      packAllBtn.addEventListener("click", function () { startPackDownload(); buzz("tap"); });
+    }
+    Array.prototype.forEach.call(mask.querySelectorAll("[data-pack]"), function (b) {
+      b.addEventListener("click", function () { startPackDownload([b.dataset.pack]); buzz("tap"); });
+    });
+    const packStopBtn = mask.querySelector("#packStop");
+    if (packStopBtn) {
+      packStopBtn.addEventListener("click", function () {
+        try { if (window.AndroidAudio && window.AndroidAudio.stopPrefetch) window.AndroidAudio.stopPrefetch(); } catch (e) { }
+        packQueue = [];
+        audPack.running = false;
+        refreshPackUI();
+        packStat();
+        toast("停下了，已经下好的都留着");
+      });
+    }
+    refreshPackUI();
     const packBtn = mask.querySelector("#packBtn");
     if (packBtn) {
       packBtn.addEventListener("click", function () {
@@ -11142,6 +11964,7 @@ window.TALK = {
         if (!merged.today || merged.today.d !== todayStr()) merged.today = { d: todayStr(), n: 0 };
         st = merged;
         normalizeHist();          // 老备份里 hist 还是纯数字，转成一天一条的对象
+  normalizeRand();          // 随机批次也一样，老备份没有就当没有
         st.lastVersion = APP_VERSION;
         save(); rebuildWordlist(); buildQueue(); render(); applyTheme();
         toast("恢复完成，共 " + WORDS.length + " 个词");
@@ -12306,6 +13129,14 @@ window.TALK = {
   } catch (e) { storageOK = false; }
 
   rebuildWordlist();
+  normalizeRand();          // 「随机 N」那一批（v2.16.0）：关掉再开还在
+  loadExtraWords();         // 词库外那批词的音轨清单（v2.21.0）
+  /* 音轨版本对一次：壳 2.7.0 起会清掉旧版本的缓存文件，免得放的还是老音频 */
+  try {
+    if (window.AndroidAudio && typeof window.AndroidAudio.setAudioVersion === "function") {
+      window.AndroidAudio.setAudioVersion(AUDIO_VER);
+    }
+  } catch (e) { /* 老壳没有这个方法就靠 ?v= 换 URL */ }
   if (!WORDS.length) {
     document.body.innerHTML = '<div class="done-card" style="margin:40px auto;max-width:520px"><div class="big">📄</div><h2>没读到词库</h2><p>words.js 和 index.html 要放在同一个文件夹里。</p></div>';
     return;
@@ -12394,8 +13225,30 @@ window.TALK = {
     get mod() { return st.mod; }, learnedSet: learnedSet,
     openLog: openLog, get logTab() { return logTab; },
     recycle: function () { const n = recycleStale(); buildQueue(); render(); return n; },
+    /* 「随机 N」那一批（v2.16.0）：剩下几个、名单、重抽、换掉当前这一个 */
+    rand: {
+      left: randLeft,
+      list: function () { return randOrder.slice(); },
+      size: randSize,
+      roll: rollRand,
+      swap: swapRandCurrent,
+      barText: function () { const b = document.querySelector("#stage .rand-bar"); return b ? b.textContent : ""; },
+      barOpen: function () { return !!document.querySelector("#stage .rand-bar"); }
+    },
     resetToNew: resetToNew,
     back: goBack,
+    /* 预生成音色的测试口子：拿到文件名规则和「放过几条成品音」 */
+    audio: {
+      base: auBase, word: auWord, read: auRead, readSent: auReadSent,
+      hear: auHear, hearLine: auHearLine, hearQ: auHearQ, talk: auTalk, slug: wordSlug, sents: sentsHtml, url: auUrl,
+      say: sayAudio,
+      played: function () { return auCount; },
+      warmReset: function () { for (const k in warmedOnce) delete warmedOnce[k]; },
+      inv: audioInventory,
+      hl: { set: function (f, w) { hlCache[f] = w; }, start: startHighlight, stop: stopHighlight, tick: highlightTick, now: function () { return hl.at; } },
+      pack: { start: startPackDownload, state: function () { return { running: audPack.running, done: audPack.done, total: audPack.total, have: audPack.have }; } },
+      reset: function () { auCount = 0; }
+    },
     cur: function () { return cur(); },
     first: function () { if (queue.length) { qpos = 0; cardFlipped = false; render(); } },
     /* 拍照加词的测试口子：headless 里没法真开相机，就从这里塞图 */

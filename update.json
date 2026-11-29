@@ -1,8 +1,8 @@
 {
-  "version": "2.14.0",
-  "apkVersion": "2.4.0",
+  "version": "2.21.0",
+  "apkVersion": "2.8.0",
   "html": "index.html",
   "apk": "lunji-words.apk",
-  "size": 707659,
-  "built": "2026-11-29 02:53:25"
+  "size": 755265,
+  "built": "2026-11-29 07:23:30"
 }
