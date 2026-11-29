@@ -180,6 +180,21 @@ body {
 }
 .icon-btn:hover { color: var(--acc); border-color: #2f4756; transform: translateY(-1px); }
 
+/* ══════════ 一次一条：上一条 / 下一条 + 进度（v2.12.0，四个模块统一） ══════════ */
+.pager { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; }
+.pg-btn {
+  flex: 0 0 auto; padding: 9px 12px; border: 1px solid var(--line); border-radius: 11px;
+  background: var(--panel); color: var(--txt); font: inherit; font-size: 12.5px; cursor: pointer; transition: .15s;
+}
+.pg-btn:hover { border-color: rgba(53, 224, 201, .5); color: var(--acc); }
+.pg-btn[disabled] { opacity: .38; cursor: default; }
+.pg-n {
+  flex: 1; text-align: center; font-size: 12px; color: var(--dim2);
+  font-variant-numeric: tabular-nums;
+}
+.mod-progress { height: 4px; border-radius: 999px; background: var(--barbg); overflow: hidden; margin-bottom: 12px; }
+.mod-progress i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width .2s; }
+
 /* ── 学新词 / 复习（背单词这一层，v2.11.0） ── */
 .scopes { display: flex; gap: 7px; margin: 10px 0 9px; }
 .scopes button {
@@ -6198,9 +6213,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "2.11.0";
+  const APP_VERSION = "2.12.0";
   const APP_DATE = "2026-11-29";
   const CHANGELOG = [
+    {
+      v: "2.12.0", d: "2026-11-29",
+      brief: "朗读/听力/对话都改成一次一条",
+      add: [
+        "朗读、听力、对话不再一页铺开十几条：跟背单词一样一次只看一条，下面「← 上一条 / 第 N / M / 下一条 →」，还有一条进度",
+        "左右滑动也能翻上一条 / 下一条（三个模块同一个手势，跟卡片一样）；切走再回来还停在上次那一条",
+        "换章、翻条都会记一笔「今天看过这条」，记录页里点一条也直接落在那一条上"
+      ],
+      fix: []
+    },
     {
       v: "2.11.0", d: "2026-11-29",
       brief: "背单词分学新词/复习 · 热更新自动装",
@@ -8299,6 +8324,87 @@ window.TALK = {
      英文按句切开，点哪句念哪句；「整段」连着念，「跟读」扔进录音面板。
      来源：教材配套《轮机英语朗读材料（中英对照）》PDF，解析脚本 _t/parse-materials.py。 */
   let readCh = 0;
+  let readIdx = 0;             // 这一章里看到第几条（v2.12.0：一次只显示一条）
+  const posByMod = {};         // "read|章名" -> 条目下标，切走再回来还在原处
+
+  /* ── 四个模块统一的「一次一条 + 上一条 / 下一条」 ── */
+  function modBooks(mod) {
+    return mod === "read" ? readBooks() : mod === "audio" ? hearBooks() : talkBooks();
+  }
+  function modIdx(mod) { return mod === "read" ? readIdx : mod === "audio" ? hearIdx : talkIdx; }
+  function setModIdx(mod, v) {
+    if (mod === "read") readIdx = v;
+    else if (mod === "audio") hearIdx = v;
+    else talkIdx = v;
+  }
+  function modChapter(mod) {
+    const books = modBooks(mod);
+    const ci = mod === "read" ? readCh : mod === "audio" ? hearCh : talkCh;
+    return books[Math.min(ci, books.length - 1)] || null;
+  }
+  function saveModPos(mod) {
+    const ch = modChapter(mod);
+    if (!ch) return;
+    posByMod[mod + "|" + ch.name] = modIdx(mod);
+  }
+  function restoreModPos(mod) {
+    const ch = modChapter(mod);
+    if (!ch) return;
+    const v = posByMod[mod + "|" + ch.name];
+    const i = typeof v === "number" ? v : 0;
+    setModIdx(mod, Math.max(0, Math.min(ch.items.length - 1, i)));
+  }
+  function modKeyOf(mod, ch, i) {
+    const it = ch.items[i];
+    if (!it) return "";
+    return ch.name + "#" + (it.n || (i + 1));
+  }
+  /* 换章 / 换条目都走这里：记住位置、记一笔「看过这条」、重绘 */
+  function gotoMod(mod, chIdx, itemIdx) {
+    saveModPos(mod);
+    if (typeof chIdx === "number") {
+      if (mod === "read") readCh = chIdx;
+      else if (mod === "audio") hearCh = chIdx;
+      else talkCh = chIdx;
+      setModIdx(mod, 0);
+      restoreModPos(mod);
+    }
+    const ch = modChapter(mod);
+    if (!ch) return;
+    if (typeof itemIdx === "number") setModIdx(mod, Math.max(0, Math.min(ch.items.length - 1, itemIdx)));
+    markModSeen(mod);
+    saveModPos(mod);
+    render();
+  }
+  /* 当前这条算「看过 / 听过 / 过了」 */
+  function markModSeen(mod) {
+    const ch = modChapter(mod);
+    if (!ch) return;
+    const key = modKeyOf(mod, ch, modIdx(mod));
+    if (key) modMark(mod, key, null);
+  }
+  function moveMod(mod, dir) {
+    const ch = modChapter(mod);
+    if (!ch) return;
+    const i = modIdx(mod) + dir;
+    if (i < 0 || i >= ch.items.length) { toast(dir < 0 ? "已经是第一条了" : "已经是最后一条了"); return; }
+    setModIdx(mod, i);
+    markModSeen(mod);
+    saveModPos(mod);
+    render();
+    buzz("tap");
+    if (mod === "read") { const it = ch.items[i]; if (it) speak(it.en); }
+  }
+  /* 底部导航条 + 进度条（跟背单词一样：上一条 / 第 N / M / 下一条） */
+  function pagerHtml(mod, i, total) {
+    const pct = total ? ((i + 1) / total) * 100 : 0;
+    return '<div class="pager">'
+      + '<button class="pg-btn" data-pg="prev" data-pmod="' + mod + '"' + (i <= 0 ? " disabled" : "") + ">← 上一条</button>"
+      + '<span class="pg-n">第 ' + (i + 1) + " / " + total + " 条</span>"
+      + '<button class="pg-btn" data-pg="next" data-pmod="' + mod + '"' + (i >= total - 1 ? " disabled" : "") + ">下一条 →</button>"
+      + "</div>"
+      + '<div class="mod-progress"><i style="width:' + pct.toFixed(1) + '%"></i></div>';
+  }
 
   function readBooks() {
     return (window.MATERIALS || []).filter(function (c) {
@@ -8328,30 +8434,33 @@ window.TALK = {
         + '<p>把《轮机英语朗读材料（中英对照）》解析好放进 materials.js 就有了。</p></div>';
     }
     const ch = readItem();
+    if (readIdx >= ch.items.length) readIdx = 0;
     const chips = books.map(function (c, i) {
       return '<button class="chip' + (i === readCh ? " on" : "") + '" data-rch="' + i + '">'
         + esc(c.name) + '<span class="n">' + c.items.length + "</span></button>";
     }).join("");
-    const items = ch.items.map(function (it, i) {
-      const sents = splitSent(it.en).map(function (s, j) {
-        return '<span class="sent">' + wordsHtml(s)
-          + '<button class="sent-play" data-rsent="' + i + "|" + j + '" title="念这一句">🔊</button></span>';
-      }).join(" ");
-      return '<div class="mt-item">'
-        + '<div class="mt-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
-        + '<button class="mini" data-act="mt-play" data-i="' + i + '">🔊 整段</button>'
-        + '<button class="mini" data-act="mt-read" data-i="' + i + '">🎤 跟读</button></div>'
-        + '<div class="mt-en">' + sents + "</div>"
-        + (it.zh ? '<div class="mt-zh">' + esc(it.zh) + "</div>" : "")
-        + "</div>";
-    }).join("");
+    const i = readIdx;
+    const it = ch.items[i];
+    const sents = splitSent(it.en).map(function (s, j) {
+      return '<span class="sent">' + wordsHtml(s)
+        + '<button class="sent-play" data-rsent="' + i + "|" + j + '" title="念这一句">🔊</button></span>';
+    }).join(" ");
+    const item = '<div class="mt-item">'
+      + '<div class="mt-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
+      + '<button class="mini" data-act="mt-play" data-i="' + i + '">🔊 整段</button>'
+      + '<button class="mini" data-act="mt-read" data-i="' + i + '">🎤 跟读</button></div>'
+      + '<div class="mt-en">' + sents + "</div>"
+      + (it.zh ? '<div class="mt-zh">' + esc(it.zh) + "</div>" : "")
+      + "</div>";
     return '<div class="read-wrap">'
-      + '<div class="lib-intro">教材里的朗读段落：点一个单词看它的音标和中文（还能加进单词表），点句尾的 🔊 念整句；「跟读」录一段回放。'
+      + '<div class="lib-intro">点单词看音标和中文，点句尾 🔊 念整句；一次一段，左右滑或点下面翻。'
       + " 共 " + books.length + " 章 / " + books.reduce(function (a, c) { return a + c.items.length; }, 0) + " 段。</div>"
       + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="read">📋 学习记录</button>'
       + '<span class="hint">哪天念了哪几段、跟读几次</span></div>'
       + '<div class="chips" id="readChips">' + chips + "</div>"
-      + '<div class="mt-list">' + items + "</div></div>";
+      + '<div class="mt-list">' + item + "</div>"
+      + pagerHtml("read", i, ch.items.length)
+      + "</div>";
   }
 
   /* 把一句英文拆成可点的单词（标点、空格原样留着） */
@@ -8546,6 +8655,7 @@ window.TALK = {
      数据 window.LISTENING：每段 S1/S2 两句 + 一道理解题，中英各一份。
      点某一句念那一句，「播对话」两句连着念，答案默认藏着。 */
   let hearCh = 0;
+  let hearIdx = 0;
   const hearOpen = {};
 
   function hearBooks() {
@@ -8558,6 +8668,45 @@ window.TALK = {
     return books[Math.min(hearCh, books.length - 1)];
   }
 
+  function hearItemHtml(ch, it, i) {
+    const open = !!hearOpen[ch.name + "#" + i];
+    const qaKey = "hear#" + ch.name + "#" + i;
+    const line = function (who, en, zh) {
+      if (!en) return "";
+      return '<div class="ls-line"><span class="who' + (who === "S2" ? " s2" : "") + '">' + who + "</span>"
+        + '<span class="say">' + wordsHtml(en)
+        + '<button class="sent-play" data-act="ls-say" data-i="' + i + '" data-who="' + who
+        + '" title="念这一句">🔊</button></span></div>'
+        + (zh ? '<div class="ls-zh">' + esc(zh) + "</div>" : "");
+    };
+    return '<div class="ls-item">'
+      + '<div class="ls-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
+      + '<button class="mini" data-act="ls-play" data-i="' + i + '">🔊 播对话</button></div>'
+      + line("S1", it.s1, it.s1Zh)
+      + line("S2", it.s2, it.s2Zh)
+      + (it.q ? '<div class="ls-q"><span class="q-tag">Q</span>' + esc(it.q) + "</div>" : "")
+      + (it.qZh ? '<div class="ls-zh">' + esc(it.qZh) + "</div>" : "")
+      /* 理解题先自己答一句 —— 跟问答题同一套：打字或 🎤，提交后按实词覆盖率给分、逐词标红绿 */
+      + (it.q
+        ? '<div class="qa-box" data-qakey="' + qaKey + '">'
+          + '<textarea class="qa-in" data-hqi="' + i + '" rows="2" placeholder="先自己用英文答一句，再对答案">'
+          + esc(qaDraft[qaKey] || "") + "</textarea>"
+          + '<div class="qa-btns">'
+          + '<button class="mini" data-act="hqa-mic" data-i="' + i + '">🎤 说出来</button>'
+          + '<button class="mini primary" data-act="hqa-submit" data-i="' + i + '">提交</button>'
+          + '<button class="mini" data-act="hqa-clear" data-i="' + i + '">清空</button>'
+          + '<button class="mini" data-act="ls-toggle" data-i="' + i + '">' + (open ? "收起答案" : "参考答案") + "</button>"
+          + "</div>"
+          + '<div class="qa-res" id="hqaRes-' + i + '"></div>'
+          + "</div>"
+        : "")
+      + (open
+        ? '<div class="ls-a"><span class="q-tag a">A</span>' + wordsHtml(it.a || "")
+          + (it.aZh ? '<div class="ls-zh">' + esc(it.aZh) + "</div>" : "") + "</div>"
+        : "")
+      + "</div>";
+  }
+
   function renderHear() {
     const books = hearBooks();
     if (!books.length) {
@@ -8565,60 +8714,26 @@ window.TALK = {
         + "<p>listening.js 放进去就有了。</p></div>";
     }
     const ch = hearItem();
+    if (hearIdx >= ch.items.length) hearIdx = 0;
     const chips = books.map(function (c, i) {
       return '<button class="chip' + (i === hearCh ? " on" : "") + '" data-hch="' + i + '">'
         + esc(c.name) + '<span class="n">' + c.items.length + "</span></button>";
     }).join("");
-    const items = ch.items.map(function (it, i) {
-      const open = !!hearOpen[ch.name + "#" + i];
-      const qaKey = "hear#" + ch.name + "#" + i;
-      const line = function (who, en, zh) {
-        if (!en) return "";
-        return '<div class="ls-line"><span class="who' + (who === "S2" ? " s2" : "") + '">' + who + "</span>"
-          + '<span class="say">' + wordsHtml(en)
-          + '<button class="sent-play" data-act="ls-say" data-i="' + i + '" data-who="' + who
-          + '" title="念这一句">🔊</button></span></div>'
-          + (zh ? '<div class="ls-zh">' + esc(zh) + "</div>" : "");
-      };
-      return '<div class="ls-item">'
-        + '<div class="ls-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
-        + '<button class="mini" data-act="ls-play" data-i="' + i + '">🔊 播对话</button></div>'
-        + line("S1", it.s1, it.s1Zh)
-        + line("S2", it.s2, it.s2Zh)
-        + (it.q ? '<div class="ls-q"><span class="q-tag">Q</span>' + esc(it.q) + "</div>" : "")
-        + (it.qZh ? '<div class="ls-zh">' + esc(it.qZh) + "</div>" : "")
-        /* 理解题先自己答一句 —— 跟问答题同一套：打字或 🎤，提交后按实词覆盖率给分、逐词标红绿 */
-        + (it.q
-          ? '<div class="qa-box" data-qakey="' + qaKey + '">'
-            + '<textarea class="qa-in" data-hqi="' + i + '" rows="2" placeholder="先自己用英文答一句，再对答案">'
-            + esc(qaDraft[qaKey] || "") + "</textarea>"
-            + '<div class="qa-btns">'
-            + '<button class="mini" data-act="hqa-mic" data-i="' + i + '">🎤 说出来</button>'
-            + '<button class="mini primary" data-act="hqa-submit" data-i="' + i + '">提交</button>'
-            + '<button class="mini" data-act="hqa-clear" data-i="' + i + '">清空</button>'
-            + '<button class="mini" data-act="ls-toggle" data-i="' + i + '">' + (open ? "收起答案" : "参考答案") + "</button>"
-            + "</div>"
-            + '<div class="qa-res" id="hqaRes-' + i + '"></div>'
-            + "</div>"
-          : "")
-        + (open
-          ? '<div class="ls-a"><span class="q-tag a">A</span>' + wordsHtml(it.a || "")
-            + (it.aZh ? '<div class="ls-zh">' + esc(it.aZh) + "</div>" : "") + "</div>"
-          : "")
-        + "</div>";
-    }).join("");
+    const item = hearItemHtml(ch, ch.items[hearIdx], hearIdx);
     return '<div class="read-wrap">'
-      + '<div class="lib-intro">两个人说两句，然后一道理解题。先听：点句尾的 🔊 念那一句、点单词看意思；'
-      + "然后自己用英文答一句（打字或 🎤），提交后逐词给你标对错，最后再看参考答案。</div>"
+      + '<div class="lib-intro">两个人说两句，然后一道理解题：点 🔊 听、点单词看意思，答完自己对一遍。一次一条，左右滑或点下面翻。</div>'
       + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="audio">📋 学习记录</button>'
       + '<span class="hint">哪天听了哪几段、答了几题</span></div>'
       + '<div class="chips" id="hearChips">' + chips + "</div>"
-      + '<div class="mt-list">' + items + "</div></div>";
+      + '<div class="mt-list">' + item + "</div>"
+      + pagerHtml("audio", hearIdx, ch.items.length)
+      + "</div>";
   }
 
   /* ══════════ 对话（口述题 + 问答题） ══════════ */
   let talkTab = "speech";
   let talkCh = 0;
+  let talkIdx = 0;
   const talkOpen = {};
   const qaDraft = {};   // 问答作答：已打的字（切章回来还在）
 
@@ -8775,6 +8890,41 @@ window.TALK = {
     return books[Math.min(talkCh, books.length - 1)];
   }
 
+  function talkItemHtml(ch, it, i) {
+    const open = !!talkOpen[talkTab + "#" + ch.name + "#" + i];
+    if (talkTab === "speech") {
+      return '<div class="talk-item">'
+        + '<div class="mt-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
+        + '<span class="talk-title">' + esc(it.title || "") + "</span>"
+        + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊</button>'
+        + '<button class="mini" data-act="talk-read" data-i="' + i + '">🎤</button></div>'
+        + '<div class="talk-en">' + wordsHtml(it.en || "") + "</div>"
+        + (it.zh ? '<div class="talk-zh">' + esc(it.zh) + "</div>" : "")
+        + "</div>";
+    }
+    return '<div class="talk-item" data-qakey="' + talkTab + "#" + ch.name + "#" + i + '">'
+      + '<div class="mt-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
+      + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊 问</button></div>'
+      + '<div class="talk-q">' + wordsHtml(it.q || "") + "</div>"
+      + (it.qZh ? '<div class="talk-qzh">' + esc(it.qZh) + "</div>" : "")
+      + '<div class="qa-box">'
+      + '<textarea class="qa-in" data-qi="' + i + '" rows="2" placeholder="先自己答：打字，或者点右边的 🎤 说出来">'
+      + esc(qaDraft[talkTab + "#" + ch.name + "#" + i] || "") + "</textarea>"
+      + '<div class="qa-btns">'
+      + '<button class="mini" data-act="qa-mic" data-i="' + i + '">🎤 说出来</button>'
+      + '<button class="mini primary" data-act="qa-submit" data-i="' + i + '">提交</button>'
+      + '<button class="mini" data-act="qa-clear" data-i="' + i + '">清空</button>'
+      + '<button class="mini" data-act="talk-open" data-i="' + i + '">' + (open ? "收起答案" : "参考答案") + "</button>"
+      + "</div>"
+      + '<div class="qa-res" id="qaRes-' + i + '"></div>'
+      + "</div>"
+      + (open
+        ? '<div class="talk-a">' + wordsHtml(it.a || "")
+          + (it.aZh ? '<div class="talk-azh">' + esc(it.aZh) + "</div>" : "") + "</div>"
+        : "")
+      + "</div>";
+  }
+
   function renderTalk() {
     const tabs = '<div class="lib-tabs">'
       + '<button class="' + (talkTab === "speech" ? "on" : "") + '" data-act="talk-tab" data-tab="speech">口述题</button>'
@@ -8786,53 +8936,23 @@ window.TALK = {
         + '<div class="done-card"><div class="big">💬</div><h2>还没有内容</h2></div></div>';
     }
     const ch = talkItem();
+    if (talkIdx >= ch.items.length) talkIdx = 0;
     const chips = books.map(function (c, i) {
       return '<button class="chip' + (i === talkCh ? " on" : "") + '" data-tch="' + i + '">'
         + esc(c.name) + '<span class="n">' + c.items.length + "</span></button>";
     }).join("");
-    const items = ch.items.map(function (it, i) {
-      const open = !!talkOpen[talkTab + "#" + ch.name + "#" + i];
-      if (talkTab === "speech") {
-        return '<div class="talk-item">'
-          + '<div class="mt-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
-          + '<span class="talk-title">' + esc(it.title || "") + "</span>"
-          + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊</button>'
-          + '<button class="mini" data-act="talk-read" data-i="' + i + '">🎤</button></div>'
-          + '<div class="talk-en">' + wordsHtml(it.en || "") + "</div>"
-          + (it.zh ? '<div class="talk-zh">' + esc(it.zh) + "</div>" : "")
-          + "</div>";
-      }
-      return '<div class="talk-item" data-qakey="' + talkTab + "#" + ch.name + "#" + i + '">'
-        + '<div class="mt-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
-        + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊 问</button></div>'
-        + '<div class="talk-q">' + wordsHtml(it.q || "") + "</div>"
-        + (it.qZh ? '<div class="talk-qzh">' + esc(it.qZh) + "</div>" : "")
-        + '<div class="qa-box">'
-        + '<textarea class="qa-in" data-qi="' + i + '" rows="2" placeholder="先自己答：打字，或者点右边的 🎤 说出来">'
-        + esc(qaDraft[talkTab + "#" + ch.name + "#" + i] || "") + "</textarea>"
-        + '<div class="qa-btns">'
-        + '<button class="mini" data-act="qa-mic" data-i="' + i + '">🎤 说出来</button>'
-        + '<button class="mini primary" data-act="qa-submit" data-i="' + i + '">提交</button>'
-        + '<button class="mini" data-act="qa-clear" data-i="' + i + '">清空</button>'
-        + '<button class="mini" data-act="talk-open" data-i="' + i + '">' + (open ? "收起答案" : "参考答案") + "</button>"
-        + "</div>"
-        + '<div class="qa-res" id="qaRes-' + i + '"></div>'
-        + "</div>"
-        + (open
-          ? '<div class="talk-a">' + wordsHtml(it.a || "")
-            + (it.aZh ? '<div class="talk-azh">' + esc(it.aZh) + "</div>" : "") + "</div>"
-          : "")
-        + "</div>";
-    }).join("");
+    const item = talkItemHtml(ch, ch.items[talkIdx], talkIdx);
     return '<div class="read-wrap">' + tabs
       + '<div class="lib-intro">' + (talkTab === "speech"
-        ? "口述题：先照着念顺，再自己讲一遍。🔊 听一遍，🎤 录一段对照。"
-        : "问答题：先自己答，再点「参考答案」看怎么说；🔊 是念问题。")
+        ? "口述题：先照着念顺，再自己讲一遍。🔊 听一遍，🎤 录一段对照。一次一条，左右滑或点下面翻。"
+        : "问答题：先自己答，再点「参考答案」看怎么说；🔊 是念问题。一次一条，左右滑或点下面翻。")
       + "</div>"
       + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="talk">📋 学习记录</button>'
       + '<span class="hint">哪天过了哪几段、答了几题</span></div>'
       + '<div class="chips" id="talkChips">' + chips + "</div>"
-      + '<div class="mt-list">' + items + "</div></div>";
+      + '<div class="mt-list">' + item + "</div>"
+      + pagerHtml("talk", talkIdx, ch.items.length)
+      + "</div>";
   }
 
   /* 两个说话人的音色：S1 细、S2 沉（差得越多越像两个人，但过高会发尖、过低会糊） */
@@ -8924,7 +9044,15 @@ window.TALK = {
 
   function handleTalkAct(btn) {
     const a = btn.dataset.act;
-    if (a === "talk-tab") { talkTab = btn.dataset.tab || "speech"; talkCh = 0; render(); return; }
+    if (a === "talk-tab") {
+      saveModPos("talk");
+      talkTab = btn.dataset.tab || "speech";
+      talkCh = 0;
+      talkIdx = 0;
+      restoreModPos("talk");
+      render();
+      return;
+    }
     const ch = talkItem();
     if (!ch) return;
     const i = Number(btn.dataset.i);
@@ -9204,11 +9332,17 @@ window.TALK = {
     const books = k === "read" ? readBooks() : k === "audio" ? hearBooks() : talkBooks();
     const i = books.findIndex(function (c) { return String(c.name) === p.name; });
     if (i < 0) { toast("这一段找不到了"); return; }
-    if (k === "read") { readCh = i; area = "read"; }
-    else if (k === "audio") { hearCh = i; area = "audio"; }
-    else { talkCh = i; area = "talk"; }
+    /* 找到那一条（按 it.n 或序号），直接停在那儿 —— 现在一次只显示一条 */
+    const items = books[i].items || [];
+    const want = Number(p.n);
+    let idx = items.findIndex(function (it, j) { return Number(it.n || (j + 1)) === want; });
+    if (idx < 0) idx = Math.max(0, Math.min(items.length - 1, want - 1));
+    saveModPos(k);
+    if (k === "read") { readCh = i; readIdx = idx; area = "read"; }
+    else if (k === "audio") { hearCh = i; hearIdx = idx; area = "audio"; }
+    else { talkCh = i; talkIdx = idx; area = "talk"; }
     render();
-    toast("跳到「" + p.name + "」第 " + p.n + " 段");
+    toast("跳到「" + p.name + "」第 " + p.n + " 条");
     buzz("tap");
   }
 
@@ -9801,6 +9935,23 @@ window.TALK = {
 
   document.addEventListener("pointercancel", function () { if (drag) resetDrag(); });
 
+  /* 朗读 / 听力 / 对话：左右滑翻上一条 / 下一条（跟背单词卡片一个手势习惯） */
+  let modSwipe = null;
+  document.addEventListener("pointerdown", function (e) {
+    if (area !== "read" && area !== "audio" && area !== "talk") return;
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "TEXTAREA" || tag === "INPUT" || (e.target.closest && e.target.closest("button"))) { modSwipe = null; return; }
+    modSwipe = { x: e.clientX, y: e.clientY };
+  });
+  document.addEventListener("pointerup", function (e) {
+    if (!modSwipe) return;
+    const dx = e.clientX - modSwipe.x, dy = e.clientY - modSwipe.y;
+    modSwipe = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy)) return;   // 太小或竖着滑：不当翻页
+    if (area !== "read" && area !== "audio" && area !== "talk") return;
+    moveMod(area === "read" ? "read" : area === "audio" ? "audio" : "talk", dx < 0 ? 1 : -1);
+  });
+
   /* 词库多选：按住 220ms 之后滑动 = 连选（列表照常跟着滚）；短按仍是点选 */
   document.addEventListener("pointerdown", function (e) {
     if (!libSel) return;
@@ -9926,6 +10077,12 @@ window.TALK = {
     const ar = t.closest("[data-area]");
     if (ar) {
       area = ar.dataset.area || "word";
+      /* 进朗读 / 听力 / 对话：回到上次看的那一条，并记一笔「今天看过这条」 */
+      if (area === "read" || area === "audio" || area === "talk") {
+        const mod = area === "read" ? "read" : area === "audio" ? "audio" : "talk";
+        restoreModPos(mod);
+        markModSeen(mod);
+      }
       render();
       if (area === "word" && mode === "card") autoSpeakCurrent();
       return;
@@ -9959,10 +10116,14 @@ window.TALK = {
 
     /* 朗读材料：换章 / 点一句念一句 */
     /* 听力 / 对话：换章、展开答案、念一句 */
+    /* 上一条 / 下一条（朗读 / 听力 / 对话 三个模块同一套） */
+    const pg = t.closest("[data-pg]");
+    if (pg) { moveMod(pg.dataset.pmod || "read", pg.dataset.pg === "prev" ? -1 : 1); return; }
+
     const hch = t.closest("[data-hch]");
-    if (hch) { hearCh = Number(hch.dataset.hch) || 0; render(); return; }
+    if (hch) { gotoMod("audio", Number(hch.dataset.hch) || 0); return; }
     const tch = t.closest("[data-tch]");
-    if (tch) { talkCh = Number(tch.dataset.tch) || 0; render(); return; }
+    if (tch) { gotoMod("talk", Number(tch.dataset.tch) || 0); return; }
     const hAct = t.closest("[data-act^='ls-']");
     if (hAct) { handleHearAct(hAct); return; }
     const hqAct = t.closest("[data-act^='hqa-']");
@@ -9973,7 +10134,7 @@ window.TALK = {
     if (qaAct) { handleTalkAct(qaAct); return; }
 
     const rch = t.closest("[data-rch]");
-    if (rch) { readCh = Number(rch.dataset.rch) || 0; render(); return; }
+    if (rch) { gotoMod("read", Number(rch.dataset.rch) || 0); return; }
 
     const wd = t.closest(".wd");
     if (wd) { showWordPop(wd.dataset.w || ""); buzz("tap"); return; }
