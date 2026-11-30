@@ -2282,6 +2282,64 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 .word-pop .wp-row span { font-size: 11.5px; color: var(--dim2); }
 .word-pop .wp-row:active { transform: scale(.99); background: var(--panel2, var(--panel)); }
 
+/* ══════════ v3.3.0：练习题（教材选择题） ══════════
+   一条一题：题号 + 题干 + 四个选项。点选项当场判，答对变绿、答错标红并把正确答案点亮。
+   颜色全走变量，白天模式下一样看得出对错。 */
+.ex-item {
+  border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+  padding: 11px 12px; display: flex; flex-direction: column; gap: 9px;
+}
+.ex-head { display: flex; align-items: center; gap: 8px; }
+.ex-head .mt-n {
+  flex: 0 0 auto; min-width: 24px; text-align: center; font-size: 11.5px; font-weight: 700;
+  color: var(--acc); background: var(--acc-soft); border-radius: 6px; padding: 1px 6px;
+}
+.ex-sec {
+  flex: 1; min-width: 0; font-size: 11px; color: var(--dim2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ex-q { font-size: 13.5px; line-height: 1.85; color: var(--txt); }
+/* 题干里那条填空横线：给一点点强调，扫一眼就知道空在哪 */
+.ex-q .wd.plain { letter-spacing: .5px; }
+
+.ex-opts { display: flex; flex-direction: column; gap: 7px; }
+.ex-opt {
+  display: flex; align-items: flex-start; gap: 9px; width: 100%; box-sizing: border-box; text-align: left;
+  padding: 9px 11px; border-radius: 11px; border: 1px solid var(--line);
+  background: var(--toolbg); color: var(--txt); font: inherit; font-size: 13px; line-height: 1.7;
+  cursor: pointer; transition: .14s;
+}
+.ex-opt:active:not([disabled]) { transform: scale(.995); background: var(--panel2, var(--panel)); }
+.ex-opt .ex-l {
+  flex: 0 0 auto; width: 18px; height: 18px; line-height: 18px; text-align: center;
+  font-size: 11px; font-weight: 700; border-radius: 5px;
+  background: var(--idxbg); color: var(--dim); margin-top: 1px;
+}
+.ex-opt .ex-t { flex: 1; min-width: 0; }
+.ex-opt .ex-mk { font-style: normal; font-size: 12px; color: var(--ok); flex: 0 0 auto; }
+.ex-opt .ex-mk.no { color: var(--bad); }
+/* 答完以后：对的绿描边，错的红描边，没选的两个淡下去 */
+.ex-opt[disabled] { cursor: default; }
+.ex-opt.right { border-color: rgba(56, 214, 127, .55); background: rgba(56, 214, 127, .12); color: var(--oktxt, var(--txt)); }
+.ex-opt.right .ex-l { background: rgba(56, 214, 127, .22); color: var(--ok); }
+.ex-opt.wrong { border-color: rgba(255, 107, 107, .55); background: rgba(255, 107, 107, .12); color: var(--badtxt, var(--txt)); }
+.ex-opt.wrong .ex-l { background: rgba(255, 107, 107, .2); color: var(--bad); }
+.ex-opt.mute { opacity: .55; }
+
+.ex-res {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 12.5px; line-height: 1.7; padding-top: 2px;
+}
+.ex-res .ex-v { flex: 1 0 100%; font-weight: 600; }
+.ex-res.ok .ex-v { color: var(--ok); }
+.ex-res.no .ex-v { color: var(--bad); }
+.ex-tip { font-size: 11.5px; color: var(--dim2); }
+
+/* 练习题那条工具条：三个按钮 + 一行统计，窄屏放不下就换行（不然整页被顶宽，右边会切掉） */
+.ex-bar { flex-wrap: wrap; row-gap: 5px; }
+.ex-bar .hint { flex: 1 0 100%; margin: 0; font-variant-numeric: tabular-nums; }
+
+
 
   </style>
 </head>
@@ -5242,6 +5300,126 @@ window.WORDS = [
   { en: "lube oil", pos: "n.", ipa: "/luːb ɔɪl/", hom: "鲁布 · 阔伊尔", zh: "润滑油", phrase: "lube oil system, lube oil consumption", cat: "油与水" },
   { en: "lubricating", pos: "adj.", ipa: "/ˈluːbrɪkeɪtɪŋ/", hom: "鲁布-瑞凯停", zh: "润滑的", phrase: "lubricating oil, lubricating system", cat: "油与水" }
 ];
+
+  </script>
+<script>
+/* 练习题题库（v3.3.0）
+   来源：大连海事大学出版社《轮机英语（二／三管轮）（第 2 版）》选择题，
+   第一章 船舶主推进装置 · 第一节 / 第二节，p1–p13 逐页录入 96 道。
+   答案取自同书 p86–p88「参考答案」。
+
+   字段：s = 第几节（对应 sections[].id）、n = 这一节里的题号、q = 题干、
+        o = 四个选项（A/B/C/D 按顺序）、a = 正确答案的字母。
+   题干里的 ____ 就是原书那条填空横线，别改成别的写法。 */
+window.EXAM = {
+  book: "轮机英语（二／三管轮）第 2 版",
+  note: "第一章 船舶主推进装置 · 教材选择题",
+  sections: [
+    { id: 1, name: "第一节 船舶动力装置概述", ch: "第一章 船舶主推进装置", page: 1 },
+    { id: 2, name: "第二节 船舶柴油机", ch: "第一章 船舶主推进装置", page: 5 }
+  ],
+  items: [
+    /* ── 第一节 船舶动力装置概述（p1–p5，40 题） ── */
+    { s: 1, n: 1, q: "Medium speed engines are used widely as ____ engines in most merchant cargo ships.", o: ["main", "electric power generation", "propulsion", "steam"], a: "B" },
+    { s: 1, n: 2, q: "The ____ engine is used for alternators and sometimes for main propulsion with a gearbox to provide a propeller speed of between 90 to 120 r/min.", o: ["four-stroke", "two-stroke", "slow speed", "reversible"], a: "A" },
+    { s: 1, n: 3, q: "The main operating characteristic of diesel engines which distinguishes them from other internal combustion engines is the ____.", o: ["method of supplying air", "cooling system", "method of igniting fuel", "valve operating mechanism"], a: "C" },
+    { s: 1, n: 4, q: "Since the burning or combustion takes place within the engine itself, the engine is known as ____.", o: ["a fire-tube boiler", "an internal combustion engine", "an external combustion engine", "an internal combustion generator"], a: "B" },
+    { s: 1, n: 5, q: "The slow speed diesel engines are tall to allow for long strokes which improve engine ____.", o: ["flexibility", "efficiency", "reliability", "controllable ability"], a: "B" },
+    { s: 1, n: 6, q: "Large, slow speed, two-stroke marine diesel engines offer the advantages of the following except ____.", o: ["burning poorer quality, cheaper fuel", "providing large power", "being reversible", "using less oil than medium speed engines"], a: "D" },
+    { s: 1, n: 7, q: "Where will the thrust forces from the propeller be transferred to through a thrust bearing?", o: ["The hull of the ship.", "The engine.", "The gear box.", "The crankshaft."], a: "A" },
+    { s: 1, n: 8, q: "If a diesel engine operates at about 700 r/min, the engine should be ____.", o: ["a slow speed diesel engine", "a high speed diesel engine", "a medium speed diesel engine", "none of the other is TRUE"], a: "C" },
+    { s: 1, n: 9, q: "Since most medium speed diesel engines are non-reversible, ____ is usually used to cater for astern thrust.", o: ["a reduction gear", "a controllable pitch propeller", "a fixed pitch propeller", "a clutch"], a: "B" },
+    { s: 1, n: 10, q: "Most medium speed diesel engines are ____, meaning that a controllable pitch propeller is usually employed to cater for astern thrust.", o: ["strong", "non-reversible", "controllable", "direct controlled"], a: "B" },
+    { s: 1, n: 11, q: "A slow speed or medium speed diesel engine is a high pressure propulsion plant with ____.", o: ["low temperature", "internal combustion", "spark plug", "gear box"], a: "B" },
+    { s: 1, n: 12, q: "The majority of ships around the world continue to be powered exclusively by ____.", o: ["steam engines", "diesel engines", "electric motors", "gas turbines"], a: "B" },
+    { s: 1, n: 13, q: "____ speed engines operate in speed ranges from 300 to 1,000 r/min.", o: ["Slow", "Medium", "High", "Dead slow"], a: "B" },
+    { s: 1, n: 14, q: "The thrust forces from the propeller will be transferred to ____ through a thrust bearing.", o: ["the hull of the ship", "the engine", "the gear box", "the crankshaft"], a: "A" },
+    { s: 1, n: 15, q: "The ____ engine usually be directly coupled to the propeller as the maximum efficiency of each can be matched at a suitable rotational speed.", o: ["slow speed two-stroke", "medium speed four-stroke", "medium speed two-stroke", "high speed four-stroke"], a: "A" },
+    { s: 1, n: 16, q: "The three largest categories of ships are container ships, ____ (for bulk goods such as grain, coal, ores, etc.) and tankers, which again can be divided into more precisely defined classes and types.", o: ["bulk carriers", "general cargo ships", "passenger ships", "reefers"], a: "A" },
+    { s: 1, n: 17, q: "The influence of frictional and residual resistances depends on how much of the hull is ____ the waterline, while the influence of air resistance depends on how much of the ship is ____ the waterline.", o: ["below; above", "below; below", "above; below", "above; above"], a: "A" },
+    { s: 1, n: 18, q: "The diesel engines have played an important role in the shipping industry because of their improved engine efficiencies and designs compared to other forms of propulsion such as steam or gas ____.", o: ["turbines", "engines", "machines", "mechanisms"], a: "A" },
+    { s: 1, n: 19, q: "The diesel engine is similar to the gasoline engine in that ____.", o: ["both of them are ignited by compressed air", "both of them are the forms of external combustion engines", "both of them have spark plugs", "the power is developed by the piston in the cylinder"], a: "D" },
+    { s: 1, n: 20, q: "Diesel engines are classified as reciprocating internal combustion engines because they ____.", o: ["use energy from fuel burned outside their cylinders", "burn fuel in a combustion chamber that moves back and forth", "burn fuel in a chamber where its energy moves a piston up and down", "a continuous combustion process to impart rotary motion to the pistons"], a: "C" },
+    { s: 1, n: 21, q: "____ allows the engines to be placed wherever is the most suitable, as they no longer have to be aligned with reduction gearing and shafting as is the case with conventional installations.", o: ["Diesel engine propulsion", "Electrical propulsion", "Steam engine propulsion", "Gas turbine propulsion"], a: "B" },
+    { s: 1, n: 22, q: "Owing to its ____, the slow speed cross-head diesel engine is widely used on board ship as a main engine.", o: ["smaller size and simple construction", "long life, lower cost and reliability", "easier operation and management", "simple construction and easier management"], a: "B" },
+    { s: 1, n: 23, q: "In the merchant ship, a propeller, in order to operate efficiently, must rotate ____.", o: ["at relatively slow speed", "at anticlockwise speed", "at relatively middle speed", "at clockwise speed"], a: "A" },
+    { s: 1, n: 24, q: "The slow speed diesel engine rotates at this slow speed and the crankshaft is thus ____ to the propeller shafting.", o: ["indirectly coupled", "driven", "geared", "directly coupled"], a: "D" },
+    { s: 1, n: 25, q: "The maintenance period of the engine depends principally on ____.", o: ["the working condition", "the engineer’s experience", "operational schedule", "the engine size"], a: "A" },
+    { s: 1, n: 26, q: "____ is/are used to provide a slow speed drive for the propeller shaft.", o: ["High speed diesel engines", "Medium speed diesel engines", "Steam turbines", "A gearbox"], a: "D" },
+    { s: 1, n: 27, q: "Of all types of commercial internal combustion engines now built, which one usually gives the best performance, and hence it is quite commonly used in marine applications, especially in larger sizes?", o: ["Steam engine.", "Gasoline engine.", "Gas turbine.", "Diesel engine."], a: "D" },
+    { s: 1, n: 28, q: "Today, the primary source of propeller power is the ____, and the power requirement and rate of revolution considerably depend on the ship’s hull formation and the propeller design.", o: ["diesel engine", "steam turbine", "gas turbine", "nuclear plant"], a: "A" },
+    { s: 1, n: 29, q: "Gas turbines differ from steam turbines in that ____ is used to turn a shaft.", o: ["gas rather than steam", "steam rather than gas", "fuel rather than steam", "steam rather than exhaust"], a: "A" },
+    { s: 1, n: 30, q: "Why are slow speed diesel engines especially tall?", o: ["Because in this way the piston can be withdrawn downwards.", "The engine can occupy larger space.", "The engine may have long strokes which improve engine efficiency.", "More maintenance is provided."], a: "C" },
+    { s: 1, n: 31, q: "What is the application of high speed diesel engines at sea? ①They are used for emergency power generation to small applications; ②They are used for electrical power generation on board ships driven by medium speed propulsion engines; ③They can be used on tugs, ferries and barges, etc. as main engines.", o: ["①②.", "②③.", "③.", "①②③."], a: "D" },
+    { s: 1, n: 32, q: "The diesel engine is a type of ____ which ignites the fuel by injecting it into hot, high pressure air in a combustion chamber.", o: ["internal combustion engine", "external combustion engine", "stirling cycle engine", "gas engine"], a: "A" },
+    { s: 1, n: 33, q: "The term ____ is used to denote a vehicle employed to transport goods and persons from one point to another over water.", o: ["train", "aircraft", "car", "ship"], a: "D" },
+    { s: 1, n: 34, q: "____ are used widely as electric power generation engines in most merchant ships.", o: ["Medium speed engines", "Slow speed engines", "High speed engines", "Four stoke engines"], a: "A" },
+    { s: 1, n: 35, q: "Among the following, which of the followings is not an internal combustion engine?", o: ["Diesel engine.", "Gas turbine.", "Steam turbine.", "Gasoline engine."], a: "C" },
+    { s: 1, n: 36, q: "For a marine diesel engine, ____ is the main important characteristic.", o: ["long life", "high cost", "slow maintenance", "reliability"], a: "D" },
+    { s: 1, n: 37, q: "The slow speed diesel engine requires no reduction gearbox between it and propeller. What does “it” mean?", o: ["Steering gear.", "Flying wheel.", "Diesel engine.", "Crankshaft."], a: "D" },
+    { s: 1, n: 38, q: "Ships can be divided into different categories, classes, and types according to ____. ①the nature of their cargo; ②the way the cargo is loaded/unloaded.", o: ["only ①", "only ②", "both ① and ②", "neither ① nor ②"], a: "C" },
+    { s: 1, n: 39, q: "Medium speed engines use ____ lube oil than slow speed engines.", o: ["more", "greater", "less", "fewer"], a: "C" },
+    { s: 1, n: 40, q: "Most often a variable-speed AC generator is attached to the ____ for efficient electric power generation.", o: ["engine-propeller shaft", "reduction gearbox", "piston", "connecting rod"], a: "A" },
+
+    /* ── 第二节 船舶柴油机（p5–p13，1–56 题） ── */
+    { s: 2, n: 1, q: "A supercharged diesel engine, when compared to a similar naturally aspirated diesel engine, will develop an increase in ____.", o: ["ignition lag", "engine horsepower", "lube oil system pressure", "specific fuel consumption"], a: "B" },
+    { s: 2, n: 2, q: "Increasing the compression ratio of a diesel engine while maintaining the designed rate of fuel flow will result in ____.", o: ["increased horsepower", "reduced efficiency", "increased heat loss", "lower cylinder pressure"], a: "A" },
+    { s: 2, n: 3, q: "The average pressure exerted on a piston during each power stroke is termed ____.", o: ["indicated horsepower", "mean effective pressure", "exhaust back pressure", "compression pressure"], a: "B" },
+    { s: 2, n: 4, q: "Effective horsepower is the power developed by the ____ in the cylinder, but some of this is lost by friction within the engine.", o: ["crankshaft", "crank", "connecting rod", "piston"], a: "D" },
+    { s: 2, n: 5, q: "Maximum pressure readings should be taken when the engine is running on ____ as steadily as possible.", o: ["half load", "full load", "average load", "minimum load"], a: "B" },
+    { s: 2, n: 6, q: "For the diesel engine, the operation between two fuel oil injections is called a ____, which consists of a fixed sequence of events.", o: ["cycle", "period", "revolution", "circle"], a: "A" },
+    { s: 2, n: 7, q: "The abbreviation “MIP” stands for ____.", o: ["middle indicating pressure", "mean indicated pressure", "mean indicated pitch", "middle indicated power"], a: "B" },
+    { s: 2, n: 8, q: "Which of the listed conditions will affect the mean effective pressure mostly in the cylinders of a diesel engine?", o: ["TBN of the lubricating oil.", "Temperature of the lube oil.", "Completeness in the mixing of the fuel and air.", "Temperature of the sea water."], a: "C" },
+    { s: 2, n: 9, q: "If all other conditions such as bore, stroke, speed, and mean effective pressures are equal, a two-stroke/cycle diesel engine will develop approximately ____.", o: ["the same indicated horsepower as a four-stroke/cycle engine", "twice the indicated horsepower as a four-stroke/cycle engine", "one half the indicated horsepower as a four-stroke/cycle engine", "one power stroke for every two crankshaft revolutions"], a: "B" },
+    { s: 2, n: 10, q: "Which of the listed factors will indicate the most the ability of a fuel to ignite in a diesel engine?", o: ["Viscosity.", "Sulfur content.", "Pour point.", "Cetane number."], a: "D" },
+    { s: 2, n: 11, q: "The cetane number of a diesel fuel oil indicates its ____.", o: ["viscosity", "acid content", "heating value", "ignition quality"], a: "D" },
+    { s: 2, n: 12, q: "The cetane rating of diesel fuel is an indication of the ____.", o: ["ignition quality of the fuel", "calorific value of the fuel", "lash point of the fuel", "rate of fuel consumption"], a: "A" },
+    { s: 2, n: 13, q: "The ignition quality of diesel fuel oil is indicated by the ____.", o: ["specific gravity", "cetane number", "viscosity", "calorific value"], a: "B" },
+    { s: 2, n: 14, q: "The desirable properties of a marine fuel oil should include ____.", o: ["high flash point and high viscosity", "low flash point and high viscosity", "low heating value and high sulphur content", "high calorific value and low sulphur content"], a: "D" },
+    { s: 2, n: 15, q: "The term used to express the ignition quality of a particular fuel is ____.", o: ["cetane number", "octane number", "ignition index number", "volatility point"], a: "A" },
+    { s: 2, n: 16, q: "Which of the following represents the significance the fuel oil cetane number?", o: ["The cetane number has no affect on injection lag.", "The cetane number is an indication of the fuel’s viscosity.", "Ignition lag is reduced with fuels having a high cetane number.", "The cetane number is of little significance in the combustion process."], a: "C" },
+    { s: 2, n: 17, q: "The four-stroke cycle is so called because it takes ____ to complete the processes needed to convert the energy in the fuel into work.", o: ["two strokes of the piston", "four strokes of the piston", "one revolution of the crankshaft", "four revolutions of the crankshafts"], a: "B" },
+    { s: 2, n: 18, q: "In the suction stroke, the crankshaft is rotating clockwise and the piston is moving ____ the cylinder. The inlet valve is ____ and a fresh charge of air is being drawn or pushed into the cylinder by the turbocharger.", o: ["up; opened", "down; opened", "up; closed", "down; closed"], a: "B" },
+    { s: 2, n: 19, q: "A piston in a four-stroke/cycle diesel engine makes four strokes during each ____.", o: ["crankshaft revolution", "mechanical cycle of operation", "period of two combustion cycles", "cycle of two events"], a: "B" },
+    { s: 2, n: 20, q: "Which term describes piston pins having bearing surfaces in both the piston bosses and connecting rod eye?", o: ["Stationary.", "Full floating.", "Semi-floating.", "Free rolling."], a: "B" },
+    { s: 2, n: 21, q: "In a four-stroke/cycle diesel engine, after the completion of the power stroke, the piston will move ____.", o: ["up and draw in a fresh air charge", "down to burn off fuel", "down to compress the fuel air charge", "up and force out the exhaust gases"], a: "D" },
+    { s: 2, n: 22, q: "In a single acting, four-stroke/cycle diesel engine, the power impulse in an individual cylinder occurs ____.", o: ["once every crankshaft revolution", "once every two crankshaft revolutions", "once every piston stroke", "twice every piston stroke"], a: "B" },
+    { s: 2, n: 23, q: "In a four-stroke/cycle diesel engine the intake valves open ____.", o: ["before TDC and close after BDC", "after TDC and close after BDC", "before TDC and close before BDC", "after TDC and close before BDC"], a: "A" },
+    { s: 2, n: 24, q: "In a two-stroke/cycle diesel engine, the exhaust gases are expelled from the cylinder by the ____.", o: ["exhaust manifold", "valve bridge", "pressure of the fresh air charge", "valve adjusting gear"], a: "C" },
+    { s: 2, n: 25, q: "For an ordinary four-stroke diesel engine the exhaust valves close ____.", o: ["after TDC", "before TDC", "after BDC", "before BDC"], a: "A" },
+    { s: 2, n: 26, q: "For an ordinary four-stroke engine the exhaust valves open ____.", o: ["after TDC", "before TDC", "after BDC", "before BDC"], a: "D" },
+    { s: 2, n: 27, q: "For an ordinary modern marine four-stroke engine the inlet valves close ____.", o: ["after TDC", "before TDC", "after BDC", "before BDC"], a: "C" },
+    { s: 2, n: 28, q: "For an ordinary modern marine four-stroke engine the inlet valves open ____.", o: ["after TDC", "before TDC", "after BDC", "before BDC"], a: "B" },
+    { s: 2, n: 29, q: "In a four-stroke engines the camshaft rotates at ____.", o: ["half the engine rotational speed", "twice the engine rotational speed", "the engine rotational speed", "four times the engine rotational speed"], a: "A" },
+    { s: 2, n: 30, q: "In a two-stroke engine the camshaft rotates at ____ the engine rotational speed.", o: ["half", "twice", "the same speed as", "four times"], a: "C" },
+    { s: 2, n: 31, q: "The figure that the volume of air at BDC is divided by the volume of air at TDC is termed as ____.", o: ["ignition ratio", "power ratio", "compression ratio", "injection ratio"], a: "C" },
+    { s: 2, n: 32, q: "The period when both inlet valves and exhaust valves are open is referred to as ____.", o: ["valve loop", "valve uniflow", "valve overlap", "valve grinding"], a: "C" },
+    { s: 2, n: 33, q: "Fuel oil begins injection into the cylinder of a four-stroke/cycle diesel engine during the ____.", o: ["intake stroke", "exhaust stroke", "power stroke", "compression stroke"], a: "D" },
+    { s: 2, n: 34, q: "Which of the two events listed occurs simultaneously in a two-stroke/cycle diesel engine?", o: ["Exhaust and scavenging.", "Scavenging and compression.", "Ignition and expansion.", "Exhaust and compression."], a: "A" },
+    { s: 2, n: 35, q: "During which of the listed piston strokes of a four-stroke/cycle diesel engine, is the piston moving downward?", o: ["Intake stroke.", "Compression stroke.", "Exhaust stroke.", "Pumping stroke."], a: "A" },
+    { s: 2, n: 36, q: "The time between injection and ignition of the fuel is known as ____.", o: ["turbulence lag", "after burning ratio", "pre-ignition lag", "ignition delay"], a: "D" },
+    { s: 2, n: 37, q: "Turbulence in a diesel engine cylinder is of major importance in providing ____.", o: ["proper fuel metering", "complete fuel/air mixing", "minimal fuel penetration", "proper fuel timing"], a: "B" },
+    { s: 2, n: 38, q: "During ____ the air in the cylinder is compressed.", o: ["the suction stroke", "the compression stroke", "the expansion stroke", "the exhaust stroke"], a: "B" },
+    { s: 2, n: 39, q: "During ____ the gases are driven out of the cylinder by the piston.", o: ["the suction stroke", "the compression stroke", "the expansion stroke", "the exhaust stroke"], a: "D" },
+    { s: 2, n: 40, q: "During ____ air is drawn into the cylinder.", o: ["the suction stroke", "the compression stroke", "the expansion stroke", "the exhaust stroke"], a: "A" },
+    { s: 2, n: 41, q: "During ____ fuel is injected and burnt.", o: ["the exhaust stroke", "the power stroke", "the suction stroke", "the compression stroke"], a: "B" },
+    { s: 2, n: 42, q: "In the two-stroke engine, each revolution of ____ makes one power or working stroke.", o: ["the turning gear", "the turbocharger", "the crankshaft", "the compressor"], a: "C" },
+    { s: 2, n: 43, q: "The events of each of the four-stroke cycle diesel engine are suction, compression, expansion and exhaust. Starting with the piston ____ the cylinder, the suction stroke is performed as the piston moves down.", o: ["in the middle of", "in the down proceed of", "at the top of", "at the bottom of"], a: "C" },
+    { s: 2, n: 44, q: "The events of each of the ____ diesel engine are suction, compression, expansion and exhaust. Starting with the piston at the top of the cylinder, the suction stroke is performed as the piston moves down.", o: ["all kinds of", "two-stroke", "four-stroke", "slow speed"], a: "C" },
+    { s: 2, n: 45, q: "In the case of a naturally aspirated engine the amount of fuel that can be burnt is limited by the mass of air drawn into the cylinder during the ____.", o: ["expansion stroke", "suction stroke", "compression stroke", "exhaust stroke"], a: "B" },
+    { s: 2, n: 46, q: "Fuel injection begins during the ____ stroke, before the piston reaches top dead center.", o: ["expansion", "suction", "compression", "exhaust"], a: "C" },
+    { s: 2, n: 47, q: "Fuel injection begins during the compression stroke, before the piston reaches ____.", o: ["top center", "bottom center", "TDC", "BDC"], a: "C" },
+    { s: 2, n: 48, q: "At the end of the ____ period the cut-off of fuel oil must be sharp and complete.", o: ["injection", "combustion", "exhaust", "scavenging"], a: "A" },
+    { s: 2, n: 49, q: "The droplets must penetrate far enough into the combustion space ____ that they are evenly distributed.", o: ["to find", "to understand", "to check", "to ensure"], a: "D" },
+    { s: 2, n: 50, q: "The diesel engine is a type of ____.", o: ["turbine engine", "gas turbine", "steam engine", "internal combustion engine"], a: "D" },
+    { s: 2, n: 51, q: "In the diesel engine, just before TDC fuel is injected into the cylinder through ____.", o: ["the common rail system", "the fuel high pressure pump", "the fuel injector", "the fuel injection pump"], a: "C" },
+    { s: 2, n: 52, q: "In the four-stroke engine, it takes ____ to make one power stroke.", o: ["one propulsion", "two propulsions", "two revolutions", "one revolution"], a: "C" },
+    { s: 2, n: 53, q: "A charge of fresh air is drawn or pumped into the engine cylinder and then ____ by the moving piston to very high pressure.", o: ["suctioned", "compressed", "exhausted", "expanded"], a: "B" },
+    { s: 2, n: 54, q: "The two-stroke cycle engine, with one working or power stroke every revolution, will, theoretically, develop twice ____ of a four-stroke engine of the same swept volume.", o: ["the ability", "the distance", "the power", "the size"], a: "C" },
+    { s: 2, n: 55, q: "During suction stroke the ____ valve keeps open and a charge of air is drawn into the cylinder.", o: ["exhaust", "inlet", "safety", "relief"], a: "B" },
+    { s: 2, n: 56, q: "On coming into contact with the hot air, the fuel ignites, causing a rapid rise in pressure which drives the piston downwards on the ____ stroke.", o: ["induction", "compression", "expansion", "exhaust"], a: "C" }
+  ]
+};
 
   </script>
 <script>
@@ -9539,9 +9717,23 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "3.2.0";
+  const APP_VERSION = "3.3.0";
   const APP_DATE = "2026-11-30";
   const CHANGELOG = [
+    {
+      v: "3.3.0", d: "2026-11-30",
+      brief: "新增「练习题」：教材选择题 96 道",
+      fix: [],
+      add: [
+        "**顶上多了一个入口：练习题**（背单词 · 练习题 · 朗读 · 听力 · 对话 五个平级）。教材第一章的选择题 96 道录进去了：第一节 船舶动力装置概述 40 题、第二节 船舶柴油机 1–56 题",
+        "点一个选项当场判对错：选对了变绿、选错了标红并把正确答案点亮，下面一行写「答对了 / 正确答案是 B」",
+        "题干和选项里的英文词都能点 —— 音标、谐音、中文、念一遍，跟朗读 / 听力那套是同一个查词条",
+        "右上 🔊 念整题（先把题听一遍再选，顺便练听力）",
+        "「只看错题」一点就只走做错的那些；「重做这一节」把这一节的记录清空重来",
+        "每节 chip 上写着「已答 / 总数」，顶上那行是「已答 X / Y · 正确率 Z%」；答过的题记进「学习记录 → 练习题」，点一题能跳回去",
+        "答案存在本机，关掉再打开还在（备份 / 换机也跟着走）"
+      ]
+    },
     {
       v: "3.2.0", d: "2026-11-30",
       brief: "口述题重做 · 逐句中文 · 任何词都能点",
@@ -10799,8 +10991,10 @@ window.TALK = {
     today: { d: todayStr(), n: 0 },
     streak: { n: 0, last: null },
     hist: {},
-    /* 朗读 / 听力 / 对话 各自的记录（v2.9.7）：{ read:{ 日期:{v:[条目], play:n, act:n} }, … } */
-    mod: { read: {}, audio: {}, talk: {} },
+    /* 朗读 / 听力 / 对话 / 练习题 各自的记录（v2.9.7）：{ read:{ 日期:{v:[条目], play:n, act:n} }, … } */
+    mod: { read: {}, audio: {}, talk: {}, exam: {} },
+    /* 练习题（v3.3.0）：pick = { "节id#题号": 选中的字母 }，答过就有，关掉再开还在 */
+    exam: { pick: {} },
     lastAutoUpd: "",          // 上一次自动热更换到的版本（防止清单和页面版本对不上时来回重开）
     noticeSeen: "",
     updateUrl: UPD_DEFAULT
@@ -10826,13 +11020,16 @@ window.TALK = {
   /* 学习记录的几个上限：写在 normalizeHist() / normalizeMod() 调用之前（const 有 TDZ，放后面就是坑 26） */
   const HIST_W_MAX = 400;      // 一天最多记 400 个词（再多也没人翻）
   const HIST_W_DAYS = 120;     // 词表只留最近 120 天，更早的只留个数
-  const MOD_KEYS = ["read", "audio", "talk"];                        // 朗读 / 听力 / 对话
-  const MOD_LABEL = { word: "背单词", read: "朗读", audio: "听力", talk: "对话" };
+  const MOD_KEYS = ["read", "audio", "talk", "exam"];                  // 朗读 / 听力 / 对话 / 练习题
+  const MOD_LABEL = { word: "背单词", read: "朗读", audio: "听力", talk: "对话", exam: "练习题" };
   const MOD_V_MAX = 200;       // 一天最多记 200 段
   if (!st.hist || typeof st.hist !== "object" || Array.isArray(st.hist)) st.hist = {};
   normalizeHist();
-  if (!st.mod || typeof st.mod !== "object" || Array.isArray(st.mod)) st.mod = { read: {}, audio: {}, talk: {} };
+  if (!st.mod || typeof st.mod !== "object" || Array.isArray(st.mod)) st.mod = { read: {}, audio: {}, talk: {}, exam: {} };
   normalizeMod();
+  /* 练习题（v3.3.0）：st.exam.pick = { "1#12": "B" } —— 只存选过的字母，对错每次按题库重算 */
+  if (!st.exam || typeof st.exam !== "object" || Array.isArray(st.exam)) st.exam = { pick: {} };
+  if (!st.exam.pick || typeof st.exam.pick !== "object" || Array.isArray(st.exam.pick)) st.exam.pick = {};
   if (!st.rand || typeof st.rand !== "object" || !Array.isArray(st.rand.list)) st.rand = null;
   if (typeof st.noticeSeen !== "string") st.noticeSeen = "";
   if (!st.today || st.today.d !== todayStr()) st.today = { d: todayStr(), n: 0 };
@@ -13018,7 +13215,7 @@ window.TALK = {
   /* 开屏页底部那一行：这一版改了什么（v3.0.3 起固定报大版本那句）。
      用户要求：开屏页这行写「3.0.0 大版本」那句，而不是每次热更的小修补 —— 所以这里不是取最新一条，
      而是取 BRIEF_VER 指定的那一条（找不到才退回最新）。改大版本时把 BRIEF_VER 一起挪。 */
-  const BRIEF_VER = "3.2.0";
+  const BRIEF_VER = "3.3.0";
   function latestBrief() {
     const hit = CHANGELOG.filter(function (c) { return c.v === BRIEF_VER && c.brief; })[0];
     const top = hit || (CHANGELOG[0] && CHANGELOG[0].brief ? CHANGELOG[0] : null);
@@ -13488,6 +13685,7 @@ window.TALK = {
      背单词的记录入口在顶栏 🕘，朗读 / 听力 / 对话 在各自页面顶上的「📋 学习记录」。 */
   const AREAS = [
     { id: "word", label: "背单词" },
+    { id: "exam", label: "练习题" },
     { id: "read", label: "朗读" },
     { id: "audio", label: "听力" },
     { id: "talk", label: "对话" }
@@ -14722,6 +14920,203 @@ window.TALK = {
     }
   }
 
+  /* ══════════ 练习题（教材选择题，v3.3.0） ══════════
+     数据在 exam.js 的 window.EXAM：{ sections:[{id,name,ch,page}], items:[{s,n,q,o,a}] }。
+     点一个选项当场判对错；答过的存 st.exam.pick（"节#题号" → 字母），关掉再开还在。
+     答题一次就 modMark("exam", "节名#题号", "act")，记录页那张「练习题」账本就靠它。 */
+  let examCh = 0;
+  let examIdx = 0;
+  let examOnlyWrong = false;
+
+  function examData() {
+    const E = window.EXAM;
+    if (!E || !Array.isArray(E.items) || !Array.isArray(E.sections) || !E.sections.length) return null;
+    return E;
+  }
+  function examSection(i) {
+    const E = examData();
+    if (!E) return null;
+    return E.sections[Math.max(0, Math.min(E.sections.length - 1, i))] || E.sections[0];
+  }
+  function examAllOf(secId) {
+    const E = examData();
+    if (!E) return [];
+    return E.items.filter(function (x) { return x.s === secId; });
+  }
+  function examKey(it) { return it.s + "#" + it.n; }
+  function examPicked(it) {
+    const box = (st.exam && st.exam.pick) || {};
+    const v = box[examKey(it)];
+    return (v === "A" || v === "B" || v === "C" || v === "D") ? v : "";
+  }
+  /* 这一节现在要走的题：「只看错题」时只留答错过的 */
+  function examList() {
+    const sec = examSection(examCh);
+    if (!sec) return [];
+    const all = examAllOf(sec.id);
+    if (!examOnlyWrong) return all;
+    return all.filter(function (it) { const p = examPicked(it); return !!p && p !== it.a; });
+  }
+  function examStats(secId) {
+    const all = examAllOf(secId);
+    let done = 0, right = 0;
+    all.forEach(function (it) {
+      const p = examPicked(it);
+      if (!p) return;
+      done++;
+      if (p === it.a) right++;
+    });
+    return { total: all.length, done: done, right: right, wrong: done - right };
+  }
+
+  function examChoose(letter) {
+    const list = examList();
+    const it = list[examIdx];
+    if (!it) return;
+    if (examPicked(it)) { toast("这题答过了 —— 想重来点「重做这一题」"); return; }
+    st.exam.pick[examKey(it)] = letter;
+    save();
+    const ok = letter === it.a;
+    const sec = examSection(examCh);
+    modMark("exam", (sec ? sec.name : "练习题") + "#" + it.n, "act");
+    render();
+    beep(ok ? "ok" : "no");
+    buzz(ok ? "judgeOk" : "judgeNo");
+  }
+  /* 念题：题干 + 四个选项连着念一遍（填空横线念成 blank） */
+  function examSayCurrent() {
+    const list = examList();
+    const it = list[examIdx];
+    if (!it) return;
+    const text = String(it.q || "").replace(/_{2,}/g, " blank ")
+      + " " + (it.o || []).map(function (t, j) { return "ABCD".charAt(j) + ". " + t; }).join(" ");
+    speak(text);
+    buzz("tap");
+  }
+  function examGo(dir) {
+    const list = examList();
+    if (!list.length) return;
+    const n = examIdx + dir;
+    if (n < 0 || n >= list.length) { toast(dir < 0 ? "已经是第一题了" : "这一节的题走完了"); return; }
+    examIdx = n;
+    buzz("tap");
+    render();
+  }
+  function examResetOne() {
+    const list = examList();
+    const it = list[examIdx];
+    if (!it) return;
+    delete st.exam.pick[examKey(it)];
+    save();
+    buzz("tap");
+    render();
+  }
+  /* 「重做这一节」：第一下只问，第二下才清（WebView 里 confirm() 是哑的，只能这么办） */
+  let examArmAt = 0;
+  function examResetSection(btn) {
+    if (now() - examArmAt > 2600) {
+      examArmAt = now();
+      if (btn) btn.textContent = "真清掉？（再点一下）";
+      buzz("warn");
+      setTimeout(function () {
+        if (now() - examArmAt < 2600) return;
+        const b = document.querySelector("[data-exreset='sec']");
+        if (b) b.textContent = "重做这一节";
+      }, 2700);
+      return;
+    }
+    examArmAt = 0;
+    const sec = examSection(examCh);
+    if (sec) {
+      examAllOf(sec.id).forEach(function (it) { delete st.exam.pick[examKey(it)]; });
+      save();
+    }
+    examIdx = 0;
+    buzz("danger");
+    render();
+    toast("这一节的记录清掉了，从头再来");
+  }
+
+  function examItemHtml(sec, it, i, total) {
+    const picked = examPicked(it);
+    const done = !!picked;
+    const ok = done && picked === it.a;
+    const opts = (it.o || []).map(function (t, j) {
+      const L = "ABCD".charAt(j);
+      let cls = "ex-opt";
+      if (done) {
+        if (L === it.a) cls += " right";
+        else if (L === picked) cls += " wrong";
+        else cls += " mute";
+      }
+      return '<button class="' + cls + '" data-exopt="' + L + '"' + (done ? " disabled" : "") + ">"
+        + '<b class="ex-l">' + L + "</b>"
+        + '<span class="ex-t">' + wordsHtml(t) + "</span>"
+        + (done && L === it.a ? '<i class="ex-mk">✓</i>' : "")
+        + (done && L === picked && !ok ? '<i class="ex-mk no">✗</i>' : "")
+        + "</button>";
+    }).join("");
+    const res = done
+      ? '<div class="ex-res ' + (ok ? "ok" : "no") + '">'
+        + '<span class="ex-v">' + (ok ? "答对了" : "答错了") + " · 答案 " + it.a
+        + (ok ? "" : "（你选了 " + picked + "）") + "</span>"
+        + '<button class="mini" data-exreset="one">重做这一题</button>'
+        + (i < total - 1 ? '<button class="mini primary" data-expg="next">下一题 →</button>' : "")
+        + "</div>"
+      : '<div class="ex-tip">选一个 —— 选完就知道对不对</div>';
+    return '<div class="ex-item">'
+      + '<div class="ex-head"><span class="mt-n">' + it.n + "</span>"
+      + '<span class="ex-sec">' + esc(sec ? sec.name : "") + "</span>"
+      + '<button class="mini" data-exsay="1" title="把这道题连选项念一遍">🔊 念题</button></div>'
+      + '<div class="ex-q">' + wordsHtml(it.q || "") + "</div>"
+      + '<div class="ex-opts">' + opts + "</div>"
+      + res
+      + "</div>";
+  }
+
+  function examPagerHtml(total) {
+    const pct = total ? ((examIdx + 1) / total) * 100 : 0;
+    return '<div class="mod-nav">'
+      + '<button class="nav-btn" data-expg="prev"' + (examIdx <= 0 ? " disabled" : "") + ' aria-label="上一题">‹</button>'
+      + '<span class="nav-n">' + (total ? examIdx + 1 : 0) + " / " + total
+      + '<i class="nav-bar"><b style="width:' + pct.toFixed(1) + '%"></b></i></span>'
+      + '<button class="nav-btn" data-expg="next"' + (examIdx >= total - 1 ? " disabled" : "") + ' aria-label="下一题">›</button>'
+      + "</div>";
+  }
+
+  function renderExam() {
+    const E = examData();
+    if (!E) {
+      return '<div class="done-card"><div class="big">📝</div><h2>题库还没装进来</h2>'
+        + "<p>exam.js 放进去就有了。</p></div>";
+    }
+    const sec = examSection(examCh);
+    const list = examList();
+    if (examIdx >= list.length) examIdx = Math.max(0, list.length - 1);
+    if (examIdx < 0) examIdx = 0;
+    const s1 = examStats(sec.id);
+    const rate = s1.done ? Math.round((s1.right / s1.done) * 100) : 0;
+    const chips = E.sections.map(function (s, i) {
+      const k = examStats(s.id);
+      return '<button class="chip' + (i === examCh ? " on" : "") + '" data-exch="' + i + '">'
+        + esc(s.name) + '<span class="n">' + k.done + "/" + k.total + "</span></button>";
+    }).join("");
+    const body = list.length
+      ? examItemHtml(sec, list[examIdx], examIdx, list.length)
+      : '<div class="done-card"><div class="big">✅</div><h2>没有做错的题</h2>'
+        + "<p>这一节要么还没答，要么全对 —— 关掉「只看错题」接着做。</p></div>";
+    return '<div class="read-wrap">'
+      + '<div class="lib-intro">教材选择题 · 共 ' + E.items.length + " 道：点一个选项当场判对错，英文词能点开查。</div>"
+      + '<div class="mod-bar ex-bar"><button class="mini" data-act="open-log" data-mod="exam">📋 学习记录</button>'
+      + '<button class="mini' + (examOnlyWrong ? " primary" : "") + '" data-exmode="1" title="只走做错的题">只看错题</button>'
+      + '<button class="mini" data-exreset="sec" title="清掉这一节答过的记录">重做本节</button>'
+      + '<span class="hint">已答 ' + s1.done + " / " + s1.total + " · 正确率 " + rate + "%</span></div>"
+      + '<div class="chips" id="examChips">' + chips + "</div>"
+      + '<div class="mt-list">' + body + "</div>"
+      + examPagerHtml(list.length)
+      + "</div>";
+  }
+
   /* ══════════ 听力（短对话理解） ══════════
      数据 window.LISTENING：每段 S1/S2 两句 + 一道理解题，中英各一份。
      点某一句念那一句，「播对话」两句连着念，答案默认藏着。 */
@@ -15577,6 +15972,24 @@ window.TALK = {
     const k = parts[0];
     const key = parts.slice(1).join("|");
     const p = modKeyParts(key);
+    /* 练习题（v3.3.0）：记录里点一题 → 跳回那一节的第几题 */
+    if (k === "exam") {
+      const E = examData();
+      const sec = E ? E.sections.filter(function (s) { return String(s.name) === p.name; })[0] : null;
+      if (!sec) { toast("这一节找不到了"); return; }
+      examCh = Math.max(0, E.sections.indexOf(sec));
+      if (examOnlyWrong) examOnlyWrong = false;
+      const list = examList();
+      const want = Number(p.n);
+      let ex = list.findIndex(function (it) { return Number(it.n) === want; });
+      if (ex < 0) ex = Math.max(0, Math.min(list.length - 1, want - 1));
+      examIdx = ex;
+      area = "exam";
+      render();
+      toast("跳到「" + p.name + "」第 " + p.n + " 题");
+      buzz("tap");
+      return;
+    }
     const books = k === "read" ? readBooks() : k === "audio" ? hearBooks() : talkBooks();
     const i = books.findIndex(function (c) { return String(c.name) === p.name; });
     if (i < 0) { toast("这一段找不到了"); return; }
@@ -16063,6 +16476,7 @@ window.TALK = {
     if (area === "read") { el.innerHTML = renderRead(); return; }
     if (area === "audio") { el.innerHTML = renderHear(); return; }
     if (area === "talk") { el.innerHTML = renderTalk(); return; }
+    if (area === "exam") { el.innerHTML = renderExam(); return; }
     if (area === "log") { el.innerHTML = renderLog(); return; }
     if (area !== "word") { el.innerHTML = renderSoon(); return; }
     if (mode === "list") { el.innerHTML = renderList(); return; }
@@ -17329,6 +17743,34 @@ window.TALK = {
 
     /* 朗读材料：换章 / 点一句念一句 */
     /* 听力 / 对话：换章、展开答案、念一句 */
+    /* 练习题（v3.3.0）：选选项 / 换节 / 翻题 / 只看错题 / 念题 / 重做 */
+    const exOpt = t.closest("[data-exopt]");
+    if (exOpt) { examChoose(exOpt.dataset.exopt || ""); return; }
+    const exCh = t.closest("[data-exch]");
+    if (exCh) {
+      examCh = Number(exCh.dataset.exch) || 0;
+      examIdx = 0;
+      buzz("tap");
+      render();
+      return;
+    }
+    const exPg = t.closest("[data-expg]");
+    if (exPg) { examGo(exPg.dataset.expg === "prev" ? -1 : 1); return; }
+    if (t.closest("[data-exmode]")) {
+      examOnlyWrong = !examOnlyWrong;
+      examIdx = 0;
+      buzz("tap");
+      render();
+      return;
+    }
+    const exRst = t.closest("[data-exreset]");
+    if (exRst) {
+      if (exRst.dataset.exreset === "sec") examResetSection(exRst);
+      else examResetOne();
+      return;
+    }
+    if (t.closest("[data-exsay]")) { examSayCurrent(); return; }
+
     /* 上一条 / 下一条（朗读 / 听力 / 对话 三个模块同一套） */
     const pg = t.closest("[data-pg]");
     if (pg) { moveMod(pg.dataset.pmod || "read", pg.dataset.pg === "prev" ? -1 : 1); return; }
@@ -19649,6 +20091,21 @@ window.TALK = {
       pos: function () { return { ch: talkCh, idx: talkIdx }; },
       set: function (ch, idx) { talkCh = ch; talkIdx = idx; render(); },
       saved: function () { return JSON.parse(JSON.stringify(talkPos)); }
+    },
+    /* 练习题（v3.3.0）：节 / 第几题 / 答过几个 / 只看错题 / 选一个 / 清一节 */
+    exam: {
+      data: examData,
+      pos: function () { return { ch: examCh, idx: examIdx }; },
+      set: function (ch, idx) { examCh = ch; if (typeof idx === "number") examIdx = idx; render(); },
+      stats: examStats,
+      list: function () { return examList().map(function (it) { return examKey(it); }); },
+      pick: function (it) { return examPicked(it); },
+      choose: examChoose,
+      go: examGo,
+      onlyWrong: function (v) { if (typeof v === "boolean") examOnlyWrong = v; return examOnlyWrong; },
+      resetOne: examResetOne,
+      resetSection: function () { examArmAt = 0; examResetSection(null); },
+      key: examKey
     }, rebuild: rebuildWordlist, checkUpdate: checkUpdate, applyUpdate: applyUpdate,
     pending: pendingUpdate, reset: function () { updPending = null; },
     version: APP_VERSION,
