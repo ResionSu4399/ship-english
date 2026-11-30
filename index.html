@@ -2303,8 +2303,18 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 .ex-q .wd.plain { letter-spacing: .5px; }
 
 .ex-opts { display: flex; flex-direction: column; gap: 7px; }
+/* 一项 = 选项按钮 + 一颗只念这一项的 🔊（v3.4.0）。喇叭在按钮外面，
+   选项答完 disabled 了喇叭照样能点 */
+.ex-opt-row { display: flex; align-items: stretch; gap: 6px; }
+.ex-say {
+  flex: 0 0 auto; width: 34px; border-radius: 11px; border: 1px solid var(--line);
+  background: var(--toolbg); color: var(--dim); font: inherit; font-size: 13px;
+  line-height: 1; cursor: pointer; transition: .14s;
+}
+.ex-say:hover { color: var(--txt); }
+.ex-say:active { transform: scale(.96); background: var(--panel2, var(--panel)); }
 .ex-opt {
-  display: flex; align-items: flex-start; gap: 9px; width: 100%; box-sizing: border-box; text-align: left;
+  display: flex; align-items: flex-start; gap: 9px; flex: 1 1 auto; min-width: 0; box-sizing: border-box; text-align: left;
   padding: 9px 11px; border-radius: 11px; border: 1px solid var(--line);
   background: var(--toolbg); color: var(--txt); font: inherit; font-size: 13px; line-height: 1.7;
   cursor: pointer; transition: .14s;
@@ -9717,9 +9727,22 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "3.3.0";
+  const APP_VERSION = "3.4.0";
   const APP_DATE = "2026-11-30";
   const CHANGELOG = [
+    {
+      v: "3.4.0", d: "2026-11-30",
+      brief: "练习题也能听：题和选项分开念，音色跟朗读一样",
+      fix: [
+        "以前点「念题」是把题干和四个选项一口气念完，听着分不出哪儿是题、哪儿是选项 —— 现在分成三条路：题干右边那颗 🔊 只念题干，每个选项右边各有一颗 🔊 只念那一项（念成「A. main」），工具条上的「🔊 整题」才是整题连着念（音轨里已经一句一句留了间隔）",
+        "练习题原来走的是手机自带的系统朗读，跟朗读 / 听力 / 问答不是一个嗓子 —— 现在 96 道题全部预生成了音轨（题干一条、每个选项一条、整题一条），音色跟朗读材料是同一个人，离线也能放"
+      ],
+      add: [
+        "**左右滑翻题**：跟朗读 / 听力 / 对话 一个手势，滑过半条就翻，翻题时把上一题还在念的音掐掉",
+        "**自动朗读也管到练习题**：顶栏切到「自动」，翻到新题就先把题干念一遍（只念题干，选项等你点）",
+        "每个选项右边那颗 🔊 是独立按钮：答过的题选项会锁住，但想再听一遍选项随时能点"
+      ]
+    },
     {
       v: "3.3.0", d: "2026-11-30",
       brief: "新增「练习题」：教材选择题 96 道",
@@ -12063,6 +12086,14 @@ window.TALK = {
   const TALK_AU = "t/s4-";
   function auTalk(tab, c, i) { return (tab === "speech" ? TALK_AU : "q/") + c + "-" + i + ".mp3"; }
   function auTalkSent(c, i, j) { return TALK_AU + c + "-" + i + "-" + j + ".mp3"; }
+  /* 练习题（v3.4.0）：一条题 6 个文件，音色跟朗读 / 口述 / 问答 同一个嗓子。
+     e/<节>-<题>.mp3   整题：题干 + A/B/C/D，中间留 0.6s 静音（听感是一句一句分开的）
+     e/<节>-<题>-q.mp3 只题干
+     e/<节>-<题>-1..4.mp3 单独一项，念成「A. main」
+     新开一个 e/ 目录，不动 AUDIO_VER（老缓存没人引用，也不逼人重下整个离线包）。 */
+  function auExam(s, n) { return "e/" + s + "-" + n + ".mp3"; }
+  function auExamQ(s, n) { return "e/" + s + "-" + n + "-q.mp3"; }
+  function auExamOpt(s, n, i) { return "e/" + s + "-" + n + "-" + (i + 1) + ".mp3"; }
 
   let auEl = null;
   let auTick = 0;      // 每次换文件 +1，避免上一条的 onerror 把下一条顶回 TTS
@@ -12260,6 +12291,16 @@ window.TALK = {
       speak([s1, s2].filter(Boolean).join(". "));
     }, anchor);
   }
+  /* 练习题三条出声路径（v3.4.0）：整题 / 只题干 / 单独一项。
+     音轨优先（同一副嗓子、离线可放）；没有音轨就先让壳拉一次在线音色，最后才是系统 TTS。 */
+  function examSpeakFallback(text) {
+    const t = String(text || "");
+    if (sayNeural(t)) return;
+    speak(t);
+  }
+  function sayExamWhole(s, n, text, anchor) { sayAudio(auExam(s, n), function () { examSpeakFallback(text); }, anchor); }
+  function sayExamQ(s, n, text, anchor) { sayAudio(auExamQ(s, n), function () { examSpeakFallback(text); }, anchor); }
+  function sayExamOpt(s, n, i, text, anchor) { sayAudio(auExamOpt(s, n, i), function () { examSpeakFallback(text); }, anchor); }
   /* ══════════ 逐词高亮（v2.21.0） ══════════
      音轨旁边放一份同名 .json（_t/gen-timestamps.py 生成），里面是每个词的起止毫秒。
      放音的时候按位置二分查当前词，给对应的 .wd 挂 .wd-on；
@@ -13215,7 +13256,7 @@ window.TALK = {
   /* 开屏页底部那一行：这一版改了什么（v3.0.3 起固定报大版本那句）。
      用户要求：开屏页这行写「3.0.0 大版本」那句，而不是每次热更的小修补 —— 所以这里不是取最新一条，
      而是取 BRIEF_VER 指定的那一条（找不到才退回最新）。改大版本时把 BRIEF_VER 一起挪。 */
-  const BRIEF_VER = "3.3.0";
+  const BRIEF_VER = "3.4.0";
   function latestBrief() {
     const hit = CHANGELOG.filter(function (c) { return c.v === BRIEF_VER && c.brief; })[0];
     const top = hit || (CHANGELOG[0] && CHANGELOG[0].brief ? CHANGELOG[0] : null);
@@ -14983,14 +15024,36 @@ window.TALK = {
     beep(ok ? "ok" : "no");
     buzz(ok ? "judgeOk" : "judgeNo");
   }
-  /* 念题：题干 + 四个选项连着念一遍（填空横线念成 blank） */
-  function examSayCurrent() {
+  /* 念题（v3.4.0）：三个入口，各念各的 —— 以前一颗按钮把题干和四个选项一口气念完，
+     听不出哪儿是题、哪儿是选项。
+       examSayQ    只念题干（题干右边那颗 🔊，也是「自动朗读」翻到新题时念的那句）
+       examSayOpt  只念某一项（每个选项右边那颗 🔊，念成「A. main」）
+       examSayAll  整题：音轨里已经是「题干 → A → B → C → D」，每段之间留 0.6 秒 */
+  function examSayable(t) {
+    return String(t || "").replace(/_{2,}/g, " blank ").replace(/\s+/g, " ").trim();
+  }
+  function examCurItem() {
     const list = examList();
-    const it = list[examIdx];
+    return list[examIdx] || null;
+  }
+  function examSayQ() {
+    const it = examCurItem();
     if (!it) return;
-    const text = String(it.q || "").replace(/_{2,}/g, " blank ")
-      + " " + (it.o || []).map(function (t, j) { return "ABCD".charAt(j) + ". " + t; }).join(" ");
-    speak(text);
+    sayExamQ(it.s, it.n, examSayable(it.q));
+    buzz("tap");
+  }
+  function examSayOpt(i) {
+    const it = examCurItem();
+    if (!it || !it.o || !it.o[i]) return;
+    sayExamOpt(it.s, it.n, i, "ABCD".charAt(i) + ". " + examSayable(it.o[i]));
+    buzz("tap");
+  }
+  function examSayAll() {
+    const it = examCurItem();
+    if (!it) return;
+    const txt = examSayable(it.q) + " "
+      + (it.o || []).map(function (t, i) { return "ABCD".charAt(i) + ". " + examSayable(t); }).join(" ");
+    sayExamWhole(it.s, it.n, txt);
     buzz("tap");
   }
   function examGo(dir) {
@@ -14999,8 +15062,18 @@ window.TALK = {
     const n = examIdx + dir;
     if (n < 0 || n >= list.length) { toast(dir < 0 ? "已经是第一题了" : "这一节的题走完了"); return; }
     examIdx = n;
+    stopSaying();          // 跟朗读 / 听力 一个规矩：翻题先把上一题在念的掐掉
     buzz("tap");
     render();
+    examAutoSpeak();       // 朗读方式=自动时，翻到新题就把题干念一遍
+  }
+  /* 跟背单词那边一个意思：只在「自动」模式下念，而且只念题干（选项等你点） */
+  function examAutoSpeak() {
+    if (!st.autoSpeak) return;
+    window.setTimeout(function () {
+      if (area !== "exam") return;
+      examSayQ();
+    }, 180);
   }
   function examResetOne() {
     const list = examList();
@@ -15049,12 +15122,17 @@ window.TALK = {
         else if (L === picked) cls += " wrong";
         else cls += " mute";
       }
-      return '<button class="' + cls + '" data-exopt="' + L + '"' + (done ? " disabled" : "") + ">"
+      /* 每个选项右边一颗独立的 🔊：只念这一项。它不在选项按钮里 ——
+         选项答完会 disabled，放久了的那个按钮也就点不动了（v3.4.0） */
+      return '<div class="ex-opt-row">'
+        + '<button class="' + cls + '" data-exopt="' + L + '"' + (done ? " disabled" : "") + ">"
         + '<b class="ex-l">' + L + "</b>"
         + '<span class="ex-t">' + wordsHtml(t) + "</span>"
         + (done && L === it.a ? '<i class="ex-mk">✓</i>' : "")
         + (done && L === picked && !ok ? '<i class="ex-mk no">✗</i>' : "")
-        + "</button>";
+        + "</button>"
+        + '<button class="ex-say" data-exopti="' + j + '" title="只念这一项">🔊</button>'
+        + "</div>";
     }).join("");
     const res = done
       ? '<div class="ex-res ' + (ok ? "ok" : "no") + '">'
@@ -15067,7 +15145,7 @@ window.TALK = {
     return '<div class="ex-item">'
       + '<div class="ex-head"><span class="mt-n">' + it.n + "</span>"
       + '<span class="ex-sec">' + esc(sec ? sec.name : "") + "</span>"
-      + '<button class="mini" data-exsay="1" title="把这道题连选项念一遍">🔊 念题</button></div>'
+      + '<button class="mini" data-exsay="1" title="只念题干">🔊 念题</button></div>'
       + '<div class="ex-q">' + wordsHtml(it.q || "") + "</div>"
       + '<div class="ex-opts">' + opts + "</div>"
       + res
@@ -15108,6 +15186,7 @@ window.TALK = {
     return '<div class="read-wrap">'
       + '<div class="lib-intro">教材选择题 · 共 ' + E.items.length + " 道：点一个选项当场判对错，英文词能点开查。</div>"
       + '<div class="mod-bar ex-bar"><button class="mini" data-act="open-log" data-mod="exam">📋 学习记录</button>'
+      + '<button class="mini" data-exwhole="1" title="题干 + 四个选项，一句一句分开念">🔊 整题</button>'
       + '<button class="mini' + (examOnlyWrong ? " primary" : "") + '" data-exmode="1" title="只走做错的题">只看错题</button>'
       + '<button class="mini" data-exreset="sec" title="清掉这一节答过的记录">重做本节</button>'
       + '<span class="hint">已答 ' + s1.done + " / " + s1.total + " · 正确率 " + rate + "%</span></div>"
@@ -17427,7 +17506,7 @@ window.TALK = {
     return document.querySelector("#stage .mt-list > *") || document.querySelector("#stage .mt-list");
   }
   document.addEventListener("pointerdown", function (e) {
-    if (area !== "read" && area !== "audio" && area !== "talk") return;
+    if (area !== "read" && area !== "audio" && area !== "talk" && area !== "exam") return;
     if (!e.target || !e.target.closest) return;
     if (e.target.closest("button,textarea,input,select,a")) { modSwipe = null; return; }
     modSwipe = { x: e.clientX, y: e.clientY, dx: 0, lock: 0 };
@@ -17460,6 +17539,7 @@ window.TALK = {
       el.style.opacity = "";
     }
     if (s.lock !== 1 || Math.abs(s.dx) < 55) return;              // 没拖够：当没动
+    if (area === "exam") { examGo(s.dx < 0 ? 1 : -1); return; }   // 练习题：左右滑翻题（跟另外三个模块一样）
     if (area !== "read" && area !== "audio" && area !== "talk") return;
     moveMod(area === "read" ? "read" : area === "audio" ? "audio" : "talk", s.dx < 0 ? 1 : -1);
   });
@@ -17748,10 +17828,13 @@ window.TALK = {
     if (exOpt) { examChoose(exOpt.dataset.exopt || ""); return; }
     const exCh = t.closest("[data-exch]");
     if (exCh) {
-      examCh = Number(exCh.dataset.exch) || 0;
+      const to = Number(exCh.dataset.exch) || 0;
+      if (to !== examCh) stopSaying();
+      examCh = to;
       examIdx = 0;
       buzz("tap");
       render();
+      examAutoSpeak();
       return;
     }
     const exPg = t.closest("[data-expg]");
@@ -17769,7 +17852,11 @@ window.TALK = {
       else examResetOne();
       return;
     }
-    if (t.closest("[data-exsay]")) { examSayCurrent(); return; }
+    /* 练习题（v3.4.0）：三个喇叭各念各的 —— 整题 / 题干 / 单独一项 */
+    if (t.closest("[data-exwhole]")) { examSayAll(); return; }
+    const exOptSay = t.closest("[data-exopti]");
+    if (exOptSay) { examSayOpt(Number(exOptSay.dataset.exopti) || 0); return; }
+    if (t.closest("[data-exsay]")) { examSayQ(); return; }
 
     /* 上一条 / 下一条（朗读 / 听力 / 对话 三个模块同一套） */
     const pg = t.closest("[data-pg]");
@@ -20105,7 +20192,10 @@ window.TALK = {
       onlyWrong: function (v) { if (typeof v === "boolean") examOnlyWrong = v; return examOnlyWrong; },
       resetOne: examResetOne,
       resetSection: function () { examArmAt = 0; examResetSection(null); },
-      key: examKey
+      key: examKey,
+      /* 出声（v3.4.0）：三条路各自一个口子，回归里验「念的是哪一条音轨」 */
+      say: { all: examSayAll, q: examSayQ, opt: examSayOpt, current: examSayQ },
+      au: { whole: auExam, q: auExamQ, opt: auExamOpt }
     }, rebuild: rebuildWordlist, checkUpdate: checkUpdate, applyUpdate: applyUpdate,
     pending: pendingUpdate, reset: function () { updPending = null; },
     version: APP_VERSION,
