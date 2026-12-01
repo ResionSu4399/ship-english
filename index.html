@@ -2418,37 +2418,41 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 }
 .ps-close:active { transform: scale(.99); }
 
-/* ══════════ v3.8.0 横屏「值班台」 ══════════
-   用户：横屏使用率不高，只做高频功能；横屏可以换一套 UI，也就是说横屏下软件可以变成一个独特的功能。
-   两个类，各管一段（都在 app.js 的 applyWide() 里挂，竖屏一个都不挂）：
-     `.app.wide` = 窗口是横的（宽 ≥ 560、高 ≤ 560、宽 ≥ 高 × 1.2）
-     `.app.land` = 横屏 + 背单词 + 卡片模式 —— 只有这一处换成两栏「值班台」
+/* ══════════ v3.9.0 横屏 · 全局适配 ══════════
+   用户拿真机截图来：「重做横屏交互，全局适配」—— v3.8.0 只改了背单词那一页，
+   朗读 / 听力 / 对话 / 练习题 / 开屏页 横过来还是被压掉一半，底下那条悬浮翻条还盖着正文。
+   这一版把横屏当成**第二套界面**重做，全局都管：
 
-   排版：
-     左边整张卡片铺满；右边一列按键台，从上到下是
-       ① 这个词的账（第几个 / 百分比 / 掌握度 / 对错 / 下次复习 / 巧记）
-       ② 看中文 · 跟读
-       ③ 不认识 / 认识（竖排、两条宽的，大拇指够得到）
-       ④ 最底一行小字（第 N / M 个、左右滑、↺ 放回学新词）
-   别的页面不换排版，只让地方：选项排两列、悬浮翻条收小、留白收窄。 */
+     两个类都挂在 <body> 上（开屏页、设置面板这些在 .app 外面的东西也一起管）：
+       `body.wide` = 窗口是横的（宽 ≥ 560、高 ≤ 560、宽 ≥ 高 × 1.2）
+       `body.land` = 横屏 + 背单词 + 卡片模式 —— 只有这一处换成两栏「值班台」
+
+     · 朗读 / 听力 / 对话 / 练习题：**翻条从底下搬到左右两边**（拇指就在那儿），
+       底下只留一粒「3 / 7」小胶囊（点开还是页码面板）—— 省下六十多像素全给正文，
+       正文再也不会被那条翻条盖住；
+     · 顶上那三排（说明 / 学习记录 / 章名）各压一档，说明只留一行省略号；
+     · 练习题选项排两列，工具条挤成一行；
+     · 开屏页横过来改成两栏（左：今天还差几个 + 上次背到；右：四格 + 两个按钮），
+       底下那几行小字铺满一行，不再被切掉；
+     · 背单词的卡片还是「值班台」（左卡片 + 右一列按键台）。 */
 
 /* ── 横屏通用：顶上那几排压一档，省下的高度全给内容 ── */
-.app.wide { gap: 4px; max-width: 1040px; }
-.app.wide .areas-main { padding: 3px; }
-.app.wide .area { padding: 6px 2px; font-size: 11.5px; }
-.app.wide .area.on::after { bottom: 1px; }
-.app.wide .filters-row { gap: 6px; }
-.app.wide .filters .chip { padding: 3px 9px; font-size: 11px; }
-.app.wide .filters .scopes { padding: 2px; }
-.app.wide .filters .scopes button { padding: 3px 7px; font-size: 11px; }
-.app.wide .progress { padding: 0; }
-.app.wide .hd { padding: 0; }
+body.wide .app { gap: 4px; max-width: 1040px; }
+body.wide .areas-main { padding: 3px; }
+body.wide .area { padding: 6px 2px; font-size: 11.5px; }
+body.wide .area.on::after { bottom: 1px; }
+body.wide .filters-row { gap: 6px; }
+body.wide .filters .chip { padding: 3px 9px; font-size: 11px; }
+body.wide .filters .scopes { padding: 2px; }
+body.wide .filters .scopes button { padding: 3px 7px; font-size: 11px; }
+body.wide .progress { padding: 0; }
+body.wide .hd { padding: 0; }
 
 /* ── 背单词 · 卡片：两栏 ── */
 /* 横屏不摆那行四格统计（掌握 / 今日 / 待复习 / 连续）：右栏那块「这个词的账」说的是同一件事，
    放在这儿反而占掉一整行，横屏最缺的就是那一行 */
-.app.land .stats { display: none; }
-.app.land .stage:has(> .card-wrap) {
+body.land .stats { display: none; }
+body.land .stage:has(> .card-wrap) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(172px, 27vw, 240px);
   grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1.25fr);
@@ -2462,29 +2466,29 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
   overscroll-behavior: none;
 }
 /* 巧记那一层的测试横幅 / 随机那条横条：整行铺在最上面（没有就整行塌成 0 高） */
-.app.land .stage > .mne-note,
-.app.land .stage > .rand-bar { grid-area: extra; margin: 0; }
-.app.land .stage > .card-wrap { grid-area: card; min-height: 0; }
-.app.land .stage:has(> .card-wrap) .card { min-height: 0; }
-.app.land .stage > .land-rail { grid-area: rail; }
-.app.land .stage > .card-acts { grid-area: acts; margin: 0; }
-.app.land .stage > .actions {
+body.land .stage > .mne-note,
+body.land .stage > .rand-bar { grid-area: extra; margin: 0; }
+body.land .stage > .card-wrap { grid-area: card; min-height: 0; }
+body.land .stage:has(> .card-wrap) .card { min-height: 0; }
+body.land .stage > .land-rail { grid-area: rail; }
+body.land .stage > .card-acts { grid-area: acts; margin: 0; }
+body.land .stage > .actions {
   grid-area: judge;
   flex-direction: column; gap: 8px;
   margin: 0; padding: 0;
   position: static;                 /* 竖屏那套是 sticky 钉底，横屏里它自己就是一格 */
   background: none;
 }
-.app.land .stage > .actions .btn { flex: 1 1 0; min-height: 0; padding: 8px 10px; font-size: 15px; }
+body.land .stage > .actions .btn { flex: 1 1 0; min-height: 0; padding: 8px 10px; font-size: 15px; }
 /* 底下那行「第 N 个 · 左右滑翻词，1/2 判定」在横屏里是废话（号码在右栏、「放回学新词」也在右栏），
    横屏最缺的就是这二十来像素 —— 节点留着不删，只是不摆出来 */
-.app.land .stage > .hint { display: none; }
+body.land .stage > .hint { display: none; }
 /* 卡片里留白收一档，字也跟着横屏的比例走（横着的时候宽得很，高度才是紧的） */
-.app.land .stage > .card-wrap .face { padding: 14px 18px; gap: 9px; }
-.app.land .stage > .card-wrap .word { font-size: clamp(24px, 4.4vw, 38px); }
-.app.land .stage > .card-wrap .zh { font-size: clamp(20px, 3.4vw, 30px); }
+body.land .stage > .card-wrap .face { padding: 14px 18px; gap: 9px; }
+body.land .stage > .card-wrap .word { font-size: clamp(24px, 4.4vw, 38px); }
+body.land .stage > .card-wrap .zh { font-size: clamp(20px, 3.4vw, 30px); }
 /* 卡片里那行「掌握度 + 学过几次」搬去右栏了；卡片里再摆一遍就是重复 */
-.app.land .card .hint { display: none; }
+body.land .card .hint { display: none; }
 
 /* ── 右栏那块「这个词的账」 ── */
 .land-rail {
@@ -2515,20 +2519,122 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 }
 .land-rail .lr-link:active { transform: scale(.97); }
 /* 「看中文 · 跟读」在横屏里是一排两颗，矮一点、别跟判定按钮抢高度 */
-.app.land .card-acts { gap: 8px; }
-.app.land .card-acts .act-btn { height: 40px; font-size: 13.5px; }
+body.land .card-acts { gap: 8px; }
+body.land .card-acts .act-btn { height: 40px; font-size: 13.5px; }
 
-/* ── 别的页面：横屏只「让地方」，不换排版 ── */
+/* ══════════ 朗读 / 听力 / 对话 / 练习题：翻条搬到左右两边（v3.9.0） ══════════
+   竖屏那条是「浮在底下的一条」，横屏里它要吃掉六十多像素、还盖着正文最后两行（用户截图就是这个）。
+   横屏改法：两个圆按钮贴到屏幕**左右边缘的中间**（两只手正好都够得到），
+   页码缩成一粒小胶囊贴在底部正中（点开还是那个能拖、能跳、能看成绩的面板），
+   正文那边 padding-bottom 从 92px 收到 4px —— 省下的全给正文。 */
+body.wide .read-wrap { padding-left: 30px; padding-right: 30px; padding-bottom: 4px; }
+body.wide .mod-nav {
+  position: fixed; left: 3px; right: 3px; top: calc(50% - 30px); bottom: auto;
+  height: 60px; padding: 0;
+  justify-content: space-between; align-items: center;
+  pointer-events: none;                       /* 只让按钮自己收点击 */
+  z-index: 41;
+}
+body.wide .mod-nav .nav-btn {
+  pointer-events: auto; flex: 0 0 auto;
+  width: 26px; height: 60px; border-radius: 11px;
+  font-size: 21px; line-height: 1;
+  background: var(--panel); border: 1px solid var(--line);
+  box-shadow: 0 6px 18px var(--shadowdeep);
+  opacity: .9;
+}
+body.wide .mod-nav .nav-btn[disabled] { opacity: .22; }
+/* 页码：竖屏是「中间那个大胶囊」，横屏收成一粒小字贴底 */
+body.wide .mod-nav .nav-n {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
+  transform: translateX(-50%);
+  pointer-events: auto; width: auto; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px;
+  font-size: 10.5px; line-height: 1.4; color: var(--dim2);
+  background: var(--panel); border: 1px solid var(--line2);
+  box-shadow: none;
+}
+body.wide .mod-nav .nav-n::after { display: none; }   /* 那个 ▴ 小三角 */
+body.wide .mod-nav .nav-bar { display: none; }        /* 细进度条也不摆了 */
+body.wide .mod-nav .mod-progress { display: none; }
+
+/* ── 顶上那几排：说明一行省略号、学习记录一行、章名一行，各压一档 ── */
+body.wide .read-wrap > .lib-intro {
+  font-size: 10.5px; line-height: 1.4; margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body.wide .mod-bar { margin: 0; gap: 6px; min-height: 0; }
+body.wide .mod-bar .mini { padding: 3px 9px; font-size: 11px; border-radius: 8px; }
+body.wide .mod-bar .hint {
+  font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body.wide .read-wrap > .chips { padding: 0; gap: 5px; }
+body.wide .read-wrap > .chips .chip { padding: 3px 9px; font-size: 11px; }
+body.wide .read-wrap > .lib-tabs { padding: 2px; }
+body.wide .read-wrap > .lib-tabs button { padding: 4px 8px; font-size: 11.5px; }
 /* 练习题 / 四选一：选项排两列，横屏一次看全四个 */
-.app.wide .ex-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 8px; }
-.app.wide .opts { grid-template-columns: 1fr 1fr; }
-/* 朗读 / 听力 / 对话：底下那排悬浮翻条收小，正文多点高度 */
-.app.wide .read-wrap { padding-bottom: 58px; }
-.app.wide .mod-nav { bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); padding: 0 14px; }
-.app.wide .nav-btn { width: 42px; height: 42px; font-size: 20px; }
-.app.wide .nav-n { padding: 5px 12px; font-size: 11.5px; }
-/* 练习题右上角那颗「📝 练习题 N / M」在横屏里离正文太近，缩一档，别压着题干 */
-.app.wide .exam-back { font-size: 10.5px; padding: 4px 9px; }
+body.wide .ex-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 8px; }
+body.wide .opts { grid-template-columns: 1fr 1fr; }
+/* 练习题工具条：「已答 X / Y · 正确率 Z%」不再独占一行，跟按钮挤在同一条 */
+body.wide .ex-bar { flex-wrap: nowrap; row-gap: 0; }
+body.wide .ex-bar .hint {
+  flex: 0 1 auto; margin: 0 0 0 auto; font-size: 10.5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body.wide .ex-item { padding: 9px 11px; gap: 7px; }
+body.wide .ex-q { font-size: 12.5px; line-height: 1.7; }
+/* 右下角那颗「📝 练习题 N / M」横屏里会压住正文：横屏走顶栏「⋯」里那一项（同一个动作） */
+body.wide .exam-back { display: none; }
+
+/* ══════════ 开屏页：横过来改两栏（v3.9.0） ══════════
+   竖屏是一根长条（标题 → 大数字 → 副行 → 四格 → 上次背到 → 两个按钮 → 几行小字），
+   390px 高根本放不下，用户截图里底下「v3.8.0 · © 2026…」就被切了。
+   横屏改两栏：左边「今天还差几个 + 上次背到」，右边「四格 + 两个按钮」，几行小字整行铺在底下。 */
+body.wide .splash { padding: 10px 18px; overflow-y: auto; align-items: center; }
+body.wide .splash .sp-box {
+  max-width: 900px; text-align: left;
+  display: grid; gap: 6px 26px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto auto auto auto;
+}
+body.wide .splash .sp-title { grid-column: 1; grid-row: 1; font-size: 16px; }
+body.wide .splash .sp-brief { grid-column: 1; grid-row: 2; margin: 0; }
+body.wide .splash .sp-big { font-size: 23px; }
+body.wide .splash .sp-sub { font-size: 11.5px; margin-top: 5px; }
+body.wide .splash .sp-quote { padding: 9px 12px; }
+body.wide .splash .sp-q-en { font-size: 14.5px; }
+body.wide .splash .sp-q-zh { font-size: 11px; margin-top: 4px; }
+body.wide .splash .sp-last { grid-column: 1; grid-row: 3; margin: 0; padding: 7px 10px; font-size: 11px; }
+body.wide .splash .sp-grid { grid-column: 2; grid-row: 1 / 3; margin: 0; gap: 7px; align-self: start; }
+body.wide .splash .sp-cell { padding: 8px 3px; }
+body.wide .splash .sp-cell b { font-size: 17px; }
+body.wide .splash .sp-actions { grid-column: 2; grid-row: 3; margin: 0; }
+body.wide .splash .sp-actions .btn { padding: 11px 12px; font-size: 13.5px; }
+body.wide .splash .sp-upd { grid-column: 1 / -1; grid-row: 4; margin: 0; }
+body.wide .splash .sp-whats { grid-column: 1 / -1; grid-row: 5; margin: 0; max-width: none; font-size: 11px; padding: 4px 10px; justify-self: center; width: auto; }
+body.wide .splash .sp-copy { grid-column: 1 / -1; grid-row: 6; text-align: center; font-size: 10px; }
+body.wide .splash .sp-legal { grid-column: 1 / -1; grid-row: 7; max-width: none; margin: 0; text-align: center; font-size: 9.5px; }
+body.wide .splash .sp-hint { grid-column: 1 / -1; grid-row: 8; text-align: center; font-size: 10px; }
+body.wide .splash .sp-x { top: 8px; right: 10px; width: 28px; height: 28px; font-size: 13px; }
+
+/* ══════════ 面板：横屏里别顶到屏幕外（v3.9.0） ══════════ */
+body.wide .mask { align-items: flex-end; }
+body.wide .sheet { max-height: 94vh; padding: 13px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 18px 18px 0 0; }
+body.wide .sheet h3 { margin-bottom: 8px; font-size: 14px; }
+body.wide .set-row { padding: 8px 0; }
+body.wide .wm-sheet { max-height: 94vh; }
+body.wide .wm-row { padding: 9px 10px; }
+body.wide .add-sheet { padding: 10px 14px 12px; gap: 7px; }
+
+/* ══════════ 词库 / 记录：横屏里列表自己滚到底（v3.9.0） ══════════ */
+body.wide .lib-rows { max-height: none; }
+body.wide .lib-wrap { padding-bottom: 44px; }     /* 给右下角那颗「↩ 回到第 N 个」留位置 */
+body.wide .log-body, body.wide .lday-body { gap: 5px; }
+body.wide .stage { padding-bottom: 6px; }
+body.wide .back-card {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); right: 8px;
+  font-size: 11px; padding: 5px 10px;
+}
 
 
 
@@ -9940,9 +10046,23 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "3.8.0";
+  const APP_VERSION = "3.9.0";
   const APP_DATE = "2026-12-01";
   const CHANGELOG = [
+    {
+      v: "3.9.0", d: "2026-12-01",
+      brief: "横屏全局重做：翻条搬到左右两边，各页都放得下",
+      fix: [],
+      add: [
+        "**横屏当成第二套界面重做，全局都管**（用户拿真机截图来：「重做横屏交互，全局适配」；v3.8.0 只改了背单词那一页）：朗读 / 听力 / 对话 / 练习题 / 开屏页 / 设置 横过来都不再是「竖屏放大后被切一半」",
+        "**翻条从底下搬到左右两边**（朗读 / 听力 / 对话 / 练习题）：两个长条按钮贴在屏幕左右边缘的中间，两只手正好都够得到；底下只留一粒「3 / 7」小胶囊（点开还是那个能拖、能跳、能看成绩的页码面板）。原来那条浮在底下的翻条要吃六十多像素、还盖着正文最后两行 —— 现在正文再也不会被挡住",
+        "**顶上那几排各压一档**：说明只留一行（放不下就省略号）、学习记录一行、章名一行；练习题的工具条和「已答 X / Y · 正确率」挤成一条",
+        "**开屏页横过来改两栏**：左边「今天还差几个 + 上次背到」，右边「四格 + 两个按钮」，版本号 / 版权声明 / 提示整行铺在底下（以前 390px 高放不下，最底下那行被切掉）",
+        "设置 / 四种面板在横屏里都按 94vh 收顶、行距压一档；右栏那颗「📝 练习题 N / M」在横屏里收起（顶栏「⋯」里有同一个入口，不然它压着正文）",
+        "两个类改成挂在 `<body>` 上（`wide` / `land`）：开屏页、面板这些在 `.app` 外面的东西也一起管。测试口子 `__se.wide.cls()` 现在返回 body 的类名",
+        "背单词的「值班台」不变：左边卡片铺满，右边一列按键台（账 / 看中文·跟读 / 不认识·认识）"
+      ]
+    },
     {
       v: "3.8.0", d: "2026-12-01",
       brief: "横屏换一套界面：左边卡片，右边一列按键",
@@ -13557,7 +13677,7 @@ window.TALK = {
   /* 开屏页底部那一行：这一版改了什么（v3.0.3 起固定报大版本那句）。
      用户要求：开屏页这行写「3.0.0 大版本」那句，而不是每次热更的小修补 —— 所以这里不是取最新一条，
      而是取 BRIEF_VER 指定的那一条（找不到才退回最新）。改大版本时把 BRIEF_VER 一起挪。 */
-  const BRIEF_VER = "3.8.0";  function latestBrief() {
+  const BRIEF_VER = "3.9.0";  function latestBrief() {
     const hit = CHANGELOG.filter(function (c) { return c.v === BRIEF_VER && c.brief; })[0];
     const top = hit || (CHANGELOG[0] && CHANGELOG[0].brief ? CHANGELOG[0] : null);
     if (!top || !top.brief) return "";
@@ -17474,15 +17594,17 @@ window.TALK = {
     return d + " 天后";
   }
   function applyWide() {
-    const app = document.querySelector(".app");
-    if (!app) return;
-    app.classList.toggle("wide", wideNow());
+    /* 两个类挂在 <body> 上（v3.9.0）：开屏页、设置面板、加词面板都是 body 的孩子，
+       挂在 .app 上它们就管不到了。`wide` = 窗口是横的，`land` = 背单词卡片的「值班台」。 */
+    const body = document.body;
+    if (!body) return;
+    body.classList.toggle("wide", wideNow());
     const stEl = document.getElementById("stage");
-    if (!stEl) { app.classList.remove("land"); return; }
+    if (!stEl) { body.classList.remove("land"); return; }
     const old = stEl.querySelector(".land-rail");
     if (old && old.parentNode) old.parentNode.removeChild(old);
     const on = wideCardOn();
-    app.classList.toggle("land", on);
+    body.classList.toggle("land", on);
     if (!on) return;
     const w = cur(); const c = card(w.en);
     const total = queue.length || 1;
@@ -20984,8 +21106,8 @@ window.TALK = {
        `now()` 问「这算不算横屏」、`on()` 问「值班台铺开了没有」、`rail()` 拿右栏那一块的文字 */
     wide: {
       now: wideNow,
-      on: function () { const a = document.querySelector(".app"); return !!a && a.classList.contains("land"); },
-      cls: function () { const a = document.querySelector(".app"); return a ? a.className : ""; },
+      on: function () { return document.body.classList.contains("land"); },
+      cls: function () { return document.body ? document.body.className : ""; },
       apply: applyWide,
       set: function (wd, ht) {
         if (typeof wd === "number" && typeof ht === "number") wideOverride = { w: wd, h: ht };
