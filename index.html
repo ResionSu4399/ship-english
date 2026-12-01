@@ -2377,19 +2377,42 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 }
 .mne.empty { color: var(--dim3); font-size: 11.5px; border-left-color: transparent; padding-left: 0; }
 
-/* 巧记那一层的「测试功能」横幅（v3.7.3）：说清楚只是演示，别当成正式内容 */
-.mne-note {
-  display: flex; align-items: flex-start; gap: 7px;
-  padding: 8px 11px; margin-bottom: 8px; border-radius: 11px;
-  border: 1px dashed rgba(255, 200, 87, .45);
-  background: rgba(255, 200, 87, .07);
-  font-size: 11.5px; line-height: 1.6; color: var(--dim);
+/* ══════════ 醒目提示条（v3.12.0）══════════
+   用户：「巧记这里加一个醒目提示，仅黄色提示框还是不太容易一眼发现」—— 虚线细框太轻。
+   改成实心暖色条：左边一道粗色条 + 加粗标题（带一枚实心徽章）+ 缓慢呼吸光，扫一眼就会停一下。
+   两处共用：巧记那一层的「测试功能」、练习题顶上的「题库没录完」。 */
+.tipbar {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 9px 12px; margin: 0 0 8px; border-radius: 12px;
+  border: 1px solid rgba(255, 200, 87, .5);
+  border-left: 4px solid var(--warn);
+  background: linear-gradient(180deg, rgba(255, 200, 87, .20), rgba(255, 200, 87, .07));
+  animation: tipBreathe 2.8s ease-in-out infinite;
 }
-.mne-note .mn-tag {
-  flex: 0 0 auto; padding: 0 6px; border-radius: 5px;
-  font-size: 10.5px; letter-spacing: .4px; font-weight: 600;
-  color: var(--warn); background: rgba(255, 200, 87, .14);
+@keyframes tipBreathe {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255, 200, 87, .10); }
+  50% { box-shadow: 0 0 0 3px rgba(255, 200, 87, .22); }
 }
+.tipbar .tb-ico { flex: 0 0 auto; font-size: 14px; line-height: 1.3; color: var(--warn); }
+.tipbar .tb-body { flex: 1; min-width: 0; }
+.tipbar .tb-t {
+  display: block; font-size: 13px; font-weight: 700; letter-spacing: .2px;
+  color: var(--warn); line-height: 1.45;
+}
+.tipbar .tb-t .tb-badge {
+  display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 5px;
+  background: var(--warn); color: #2a1a00;
+  font-size: 10px; font-weight: 700; letter-spacing: .4px; vertical-align: 1px;
+}
+.tipbar .tb-s { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.68; color: var(--dim); }
+.tipbar .tb-s b { color: var(--txt); font-weight: 650; }
+.tipbar .tb-s em { font-style: normal; color: var(--warn); }
+/* 横屏：提示条缩成「标题 + 一行摘要」—— 横屏缺高度，但这两条提醒必须看得见 */
+body.wide .tipbar { padding: 6px 10px; margin-bottom: 6px; }
+body.wide .tipbar .tb-s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 巧记那一层的横幅（v3.7.3 起；v3.12.0 换成上面的醒目条，这里只留排布） */
+.mne-note { margin-bottom: 8px; }
 
 /* ══════════ v3.6.0：页码面板（点底部「3 / 7」弹出来）══════════ */
 .page-sheet { padding: 16px 16px calc(14px + env(safe-area-inset-bottom, 0px)); }
@@ -10049,9 +10072,21 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "3.11.0";
+  const APP_VERSION = "3.12.0";
   const APP_DATE = "2026-12-01";
   const CHANGELOG = [
+    {
+      v: "3.12.0", d: "2026-12-01",
+      brief: "练习题标明题库到哪儿 · 巧记横幅更醒目",
+      fix: [
+        "**巧记层里按「认识 / 不认识」也算进今日**（用户报过「不计入今日学习数量」）：顶部「今日 X / 20」、底部进度条、记录词表都跟着走。回归里现在钉着三条 —— 次数 +1、顶部数字跟着涨、那天的词表里有它"
+      ],
+      add: [
+        "**练习题顶上多了一条醒目提示**（用户：题目不全得说明白）：题库没录完 —— 现在只有 96 道；已录第一节 40 道 + 第二节 1–56 题（书上 p1–p13）；还没录第二节 57–521 题、第二章往后（锅炉 / 泵 / 制冷空调 / 防污 / 分油机空压机 / 甲板机械 / 电气自动化 / 轮机管理 / 公约 / 关联题）；后续按书页一页一页拍进来补。数字全按 `exam.js` 现算，补完这一条自己更新",
+        "**巧记那一层的「测试功能」换成醒目条**（用户：「仅黄色提示框还是不太容易一眼发现」）：虚线细框 → 实心暖色条（左边一道粗色条 + 加粗标题 + 实心徽章 + 缓慢呼吸光），跟练习题那条共用一套 `.tipbar` 样式",
+        "横屏里这两条提示缩成「标题 + 一行摘要」，照样看得见，不跟正文抢地方"
+      ]
+    },
     {
       v: "3.11.0", d: "2026-12-01",
       brief: "中版本小结：横屏模式 + 练习题 + 界面大改",
@@ -13704,7 +13739,7 @@ window.TALK = {
   /* 开屏页底部那一行：这一版改了什么（v3.0.3 起固定报大版本那句）。
      用户要求：开屏页这行写「3.0.0 大版本」那句，而不是每次热更的小修补 —— 所以这里不是取最新一条，
      而是取 BRIEF_VER 指定的那一条（找不到才退回最新）。改大版本时把 BRIEF_VER 一起挪。 */
-  const BRIEF_VER = "3.11.0";  function latestBrief() {
+  const BRIEF_VER = "3.12.0";  function latestBrief() {
     const hit = CHANGELOG.filter(function (c) { return c.v === BRIEF_VER && c.brief; })[0];
     const top = hit || (CHANGELOG[0] && CHANGELOG[0].brief ? CHANGELOG[0] : null);
     if (!top || !top.brief) return "";
@@ -15767,7 +15802,8 @@ window.TALK = {
       : '<div class="done-card"><div class="big">✅</div><h2>没有做错的题</h2>'
         + "<p>这一节要么还没答，要么全对 —— 关掉「只看错题」接着做。</p></div>";
     return '<div class="read-wrap">'
-      + '<div class="lib-intro">教材选择题 · 共 ' + E.items.length + " 道：点一个选项当场判对错，英文词能点开查。</div>"
+      + '<div class="lib-intro">教材选择题 · 已录 ' + E.items.length + " 道：点一个选项当场判对错，英文词能点开查。</div>"
+      + examNotice()
       + '<div class="mod-bar ex-bar"><button class="mini" data-act="open-log" data-mod="exam">📋 学习记录</button>'
       + '<button class="mini" data-exwhole="1" title="题干 + 四个选项，一句一句分开念">🔊 整题</button>'
       + '<button class="mini' + (examOnlyWrong ? " primary" : "") + '" data-exmode="1" title="只走做错的题">只看错题</button>'
@@ -17643,8 +17679,9 @@ window.TALK = {
       + '<div class="list" id="listBody">' + renderRows() + "</div>";
   }
 
-  /* 巧记那一层的「测试功能」横幅（v3.7.3）：只在 scope === "mne" 时插到 #stage 最前面。
-     用户要的是「注明测试功能、仅作演示」—— 说清楚这批只是写法样本，别当成正式词库内容。 */
+  /* 巧记那一层的「测试功能」横幅（v3.7.3 起，v3.12.0 换成醒目条）：
+     只在 scope === "mne" 时插到 #stage 最前面。用户：「仅黄色提示框还是不太容易一眼发现」——
+     所以换成 `.tipbar`（实心暖色条 + 左边粗色条 + 加粗标题 + 呼吸光）。 */
   function applyMneNote() {
     const stEl = document.getElementById("stage");
     if (!stEl) return;
@@ -17652,11 +17689,37 @@ window.TALK = {
     if (old && old.parentNode) old.parentNode.removeChild(old);
     if (area !== "word" || scope !== "mne") return;
     const div = document.createElement("div");
-    div.className = "mne-note";
-    div.innerHTML = '<span class="mn-tag">测试功能</span>'
-      + "<span>当前仅作功能演示：这 " + mneWords().length
-      + " 条只是巧记写法的样本，不是正式词库内容</span>";
+    div.className = "mne-note tipbar";
+    div.innerHTML = '<span class="tb-ico">⚠</span>'
+      + '<div class="tb-body">'
+      + '<b class="tb-t">巧记 · 测试功能<span class="tb-badge">仅作演示</span></b>'
+      + '<span class="tb-s">这 ' + mneWords().length + " 条只是巧记写法的样本，<b>不是正式词库内容</b>；"
+      + "按这个味道往下铺，铺完再转正。</span>"
+      + "</div>";
     stEl.insertBefore(div, stEl.firstChild);
+  }
+
+  /* 练习题顶上的「题库没录完」（v3.12.0）：用户要「醒目提示标明题目不全和当前仅到的位置，并表明后续工作」。
+     数字都按 exam.js 现算，不写死 —— 补了题这一条自己就对。 */
+  function examNotice() {
+    const E = examData();
+    if (!E || !E.items || !E.items.length) return "";
+    const secs = (E.sections || []).map(function (s) {
+      const k = examStats(s.id);
+      return esc(s.name) + " <b>" + k.total + "</b> 道";
+    });
+    const last = (E.items.length ? E.items[E.items.length - 1] : null);
+    const lastSec = last ? (E.sections || []).filter(function (s) { return String(s.id) === String(last.s); })[0] : null;
+    return '<div class="ex-note tipbar">'
+      + '<span class="tb-ico">⚠</span>'
+      + '<div class="tb-body">'
+      + '<b class="tb-t">题库没录完<span class="tb-badge">现在只有 ' + E.items.length + " 道</span></b>"
+      + '<span class="tb-s">已录：' + secs.join(" · ")
+      + (lastSec ? "（只到「" + esc(lastSec.name) + "」第 <b>" + last.n + "</b> 题，书上 p1–p13）" : "")
+      + "<br>还没录：第二节 57–521 题，第二章往后（锅炉 / 泵 / 制冷空调 / 防污 / 分油机空压机 / 甲板机械 / 电气自动化 / 轮机管理 / 公约 / 关联题）——"
+      + "<em>后续按书页一页一页拍进来补</em>，补完这一条会自己更新。</span>"
+      + "</div>"
+      + "</div>";
   }
 
   /* ══════════ 横屏：第二套界面（v3.8.0 起，v3.9.0 全局面，v3.10.0 做减法） ══════════
