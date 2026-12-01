@@ -2448,20 +2448,22 @@ body.wide .filters .scopes button { padding: 3px 7px; font-size: 11px; }
 body.wide .progress { padding: 0; }
 body.wide .hd { padding: 0; }
 
-/* ── 背单词 · 卡片：两栏 ── */
-/* 横屏不摆那行四格统计（掌握 / 今日 / 待复习 / 连续）：右栏那块「这个词的账」说的是同一件事，
-   放在这儿反而占掉一整行，横屏最缺的就是那一行 */
+/* ── 背单词 · 卡片：左边整张卡片，右边只留四个按键（v3.10.0 做减法） ──
+   用户：「不要为了塞按键而失去易读性…保证高频使用操作的前提下省略 UI」——
+   右栏原来那块「掌握度 / 对错 / 下次复习」是**说明文字**，不是要按的东西（竖屏里也有），撤掉；
+   右边只剩手指真的要点的那四个：看中文 · 跟读 · 不认识 · 认识。
+   底下那行「第 N / M 个」照旧留着 —— 横屏别的统计都收了，这是唯一还看得出进度的地儿。 */
 body.land .stats { display: none; }
 body.land .stage:has(> .card-wrap) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(172px, 27vw, 240px);
-  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, 1fr) clamp(150px, 22vw, 206px);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas:
     "extra extra"
-    "card  rail"
     "card  acts"
-    "card  judge";
-  gap: 8px 12px;
+    "card  judge"
+    "foot  judge";
+  gap: 8px 14px;
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -2470,57 +2472,43 @@ body.land .stage > .mne-note,
 body.land .stage > .rand-bar { grid-area: extra; margin: 0; }
 body.land .stage > .card-wrap { grid-area: card; min-height: 0; }
 body.land .stage:has(> .card-wrap) .card { min-height: 0; }
-body.land .stage > .land-rail { grid-area: rail; }
-body.land .stage > .card-acts { grid-area: acts; margin: 0; }
+/* 右上一排：看中文 / 跟读（竖着排更好按，也省得挤成一长条） */
+body.land .stage > .card-acts {
+  grid-area: acts; margin: 0;
+  flex-direction: column; gap: 8px;
+}
+body.land .stage > .card-acts .act-btn { height: 40px; font-size: 13.5px; }
+/* 右下两格：不认识 / 认识 —— 一屏里最常按的两个，给足分量但不占满整列 */
 body.land .stage > .actions {
   grid-area: judge;
-  flex-direction: column; gap: 8px;
+  flex-direction: column; gap: 10px; justify-content: center;
   margin: 0; padding: 0;
   position: static;                 /* 竖屏那套是 sticky 钉底，横屏里它自己就是一格 */
   background: none;
 }
-body.land .stage > .actions .btn { flex: 1 1 0; min-height: 0; padding: 8px 10px; font-size: 15px; }
-/* 底下那行「第 N 个 · 左右滑翻词，1/2 判定」在横屏里是废话（号码在右栏、「放回学新词」也在右栏），
-   横屏最缺的就是这二十来像素 —— 节点留着不删，只是不摆出来 */
-body.land .stage > .hint { display: none; }
+body.land .stage > .actions .btn { flex: 0 0 auto; height: 62px; padding: 8px 10px; font-size: 16px; }
+/* 最底一行小字：第 N / M 个（「↺ 放回学新词」也在这行里，横屏不另开门） */
+body.land .stage > .hint {
+  grid-area: foot; margin: 0; font-size: 10.5px; line-height: 1.5;
+}
+body.land .stage > .hint .link-btn { font-size: 10.5px; }
 /* 卡片里留白收一档，字也跟着横屏的比例走（横着的时候宽得很，高度才是紧的） */
 body.land .stage > .card-wrap .face { padding: 14px 18px; gap: 9px; }
 body.land .stage > .card-wrap .word { font-size: clamp(24px, 4.4vw, 38px); }
 body.land .stage > .card-wrap .zh { font-size: clamp(20px, 3.4vw, 30px); }
-/* 卡片里那行「掌握度 + 学过几次」搬去右栏了；卡片里再摆一遍就是重复 */
-body.land .card .hint { display: none; }
 
-/* ── 右栏那块「这个词的账」 ── */
-.land-rail {
-  display: flex; flex-direction: column; gap: 5px;
-  min-height: 0; overflow-y: auto;
-  padding: 7px 10px; border-radius: 14px;
-  border: 1px solid var(--line2); background: var(--panel);
-  font-size: 11.5px; color: var(--dim); text-align: left;
-  scrollbar-width: none;
-}
-.land-rail::-webkit-scrollbar { display: none; }
-.land-rail .lr-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-.land-rail .lr-n { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.land-rail .lr-n b { font-size: 17px; font-weight: 700; color: var(--acc); letter-spacing: -.3px; }
-.land-rail .lr-pct { font-size: 11px; color: var(--dim2); font-variant-numeric: tabular-nums; }
-.land-rail .lr-bar { height: 3px; border-radius: 999px; background: var(--barbg); overflow: hidden; }
-.land-rail .lr-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--acc), var(--acc2)); }
-.land-rail .lr-rows { display: flex; flex-wrap: wrap; gap: 1px 10px; }
-.land-rail .lr-row { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
-/* 三样账之间点一下分隔（换成一行两行都看得出来是三条） */
-.land-rail .lr-row + .lr-row::before { content: "·"; color: var(--dim3); }
-.land-rail .lr-row span { font-size: 10.5px; color: var(--dim2); }
-.land-rail .lr-row b { font-size: 12px; font-weight: 600; color: var(--txt); font-variant-numeric: tabular-nums; }
-.land-rail .lr-link {
-  align-self: flex-start; margin-top: 2px; padding: 2px 7px; border-radius: 7px;
-  border: 1px dashed var(--line); background: transparent; color: var(--acc);
-  font: inherit; font-size: 10.5px; cursor: pointer;
-}
-.land-rail .lr-link:active { transform: scale(.97); }
-/* 「看中文 · 跟读」在横屏里是一排两颗，矮一点、别跟判定按钮抢高度 */
-body.land .card-acts { gap: 8px; }
-body.land .card-acts .act-btn { height: 40px; font-size: 13.5px; }
+/* ══════════ 横屏：先减 UI，再谈排布（v3.10.0） ══════════
+   用户：「横屏可以显示比较干净的页面，保证高频使用操作的前提下省略 UI，尽可能放比较干净的内容」。
+   横屏里**不摆**（节点都留着，只是 CSS 藏起来；竖屏一个都不受影响）：
+     · 每页顶上那句操作说明（`.lib-intro`）—— 看过一次就够；
+     · 「📋 学习记录 + 哪天背过哪几段」那一条（`.mod-bar`）—— 顶栏「⋯」里有同一个入口；
+     · 练习题工具条里的「学习记录 / 重做本节 / 第 1 题」—— 低频，横屏不给它们三颗按钮的位置。
+   留下的全是高频：章名、卡片自己的操作（整段 / 跟读 / 中文 / 参考答案）、左右翻、页码胶囊。 */
+body.wide .read-wrap > .lib-intro { display: none; }
+body.wide .mod-bar:not(.ex-bar) { display: none; }
+body.wide .ex-bar [data-exreset],
+body.wide .ex-bar [data-exfirst],
+body.wide .ex-bar [data-act="open-log"] { display: none; }
 
 /* ══════════ 朗读 / 听力 / 对话 / 练习题：翻条搬到左右两边（v3.9.0） ══════════
    竖屏那条是「浮在底下的一条」，横屏里它要吃掉六十多像素、还盖着正文最后两行（用户截图就是这个）。
@@ -2575,8 +2563,11 @@ body.wide .read-wrap > .lib-tabs button { padding: 4px 8px; font-size: 11.5px; }
 /* 练习题 / 四选一：选项排两列，横屏一次看全四个 */
 body.wide .ex-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 8px; }
 body.wide .opts { grid-template-columns: 1fr 1fr; }
-/* 练习题工具条：「已答 X / Y · 正确率 Z%」不再独占一行，跟按钮挤在同一条 */
+/* 练习题工具条：横屏只留「整题 / 只看错题 + 已答与正确率」，三颗低频按钮不摆；
+   注意 `.mod-bar .mini` 在竖屏里是 `margin-left:auto`（把按钮推到右边），横屏挤成一条时要摘掉，
+   不然每颗按钮都被自己那圈自动外边距顶开，排成一排稀稀拉拉的 */
 body.wide .ex-bar { flex-wrap: nowrap; row-gap: 0; }
+body.wide .ex-bar .mini { margin-left: 0; flex: 0 0 auto; }
 body.wide .ex-bar .hint {
   flex: 0 1 auto; margin: 0 0 0 auto; font-size: 10.5px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -10046,9 +10037,22 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "3.9.0";
+  const APP_VERSION = "3.10.0";
   const APP_DATE = "2026-12-01";
   const CHANGELOG = [
+    {
+      v: "3.10.0", d: "2026-12-01",
+      brief: "横屏做减法：只留内容和高频操作",
+      fix: [],
+      add: [
+        "**横屏先减 UI，再谈排布**（用户：「不要为了塞按键而失去易读性，横屏可以显示比较干净的页面，保证高频使用操作的前提下省略 UI，横屏尽可能放比较干净的内容」）",
+        "横屏里**不摆**这几样（节点都留着，只是 CSS 藏起来，竖屏一个都不受影响）：每页顶上那句操作说明、「📋 学习记录 + 哪天背过哪几段」那一条、练习题工具条里的「学习记录 / 重做本节 / 第 1 题」—— 学习记录在顶栏「⋯」里有同一个入口",
+        "**背单词右栏那块「掌握度 / 对错 / 下次复习」撤了**：那是说明文字，不是要按的东西（竖屏里也看得到）。右边只剩手指真要点的那四个：看中文 · 跟读 · 不认识 · 认识",
+        "底下一行「第 N / M 个」留着（「↺ 放回学新词」也在这行里）—— 横屏别的进度都收了，这是唯一还看得出第几个的地方",
+        "省下来的高度全给正文：听力一条（S1 / S2 / 题干 / 作答框）一屏放得下，练习题四个选项不用滑，朗读多看得见两段",
+        "竖屏一个字没动（新样式全在 `body.wide` / `body.land` 两个前缀下）"
+      ]
+    },
     {
       v: "3.9.0", d: "2026-12-01",
       brief: "横屏全局重做：翻条搬到左右两边，各页都放得下",
@@ -13677,7 +13681,7 @@ window.TALK = {
   /* 开屏页底部那一行：这一版改了什么（v3.0.3 起固定报大版本那句）。
      用户要求：开屏页这行写「3.0.0 大版本」那句，而不是每次热更的小修补 —— 所以这里不是取最新一条，
      而是取 BRIEF_VER 指定的那一条（找不到才退回最新）。改大版本时把 BRIEF_VER 一起挪。 */
-  const BRIEF_VER = "3.9.0";  function latestBrief() {
+  const BRIEF_VER = "3.10.0";  function latestBrief() {
     const hit = CHANGELOG.filter(function (c) { return c.v === BRIEF_VER && c.brief; })[0];
     const top = hit || (CHANGELOG[0] && CHANGELOG[0].brief ? CHANGELOG[0] : null);
     if (!top || !top.brief) return "";
@@ -17558,14 +17562,15 @@ window.TALK = {
     stEl.insertBefore(div, stEl.firstChild);
   }
 
-  /* ══════════ 横屏「值班台」（v3.8.0） ══════════
-     用户：横屏使用率不高，只做高频功能；横屏可以换一套 UI，也就是说横屏下软件可以变成一个独特的功能。
-     所以横屏不做「竖屏等比放大」，改成两栏（只在「背单词 · 卡片」这一处 —— 一天点几十次的就是它）：
-       · 左：整张卡片铺满
-       · 右：一列按键台 —— 上「这个词的账」（第几个 / 掌握度 / 对错 / 下次复习 / 巧记）、
-             中「看中文 · 跟读」、下「不认识 / 认识」竖排两条宽的
-     别的页面不换排版，只让地方（选项排两列、悬浮翻条收小），规则全在 style.css 的 `.app.wide` / `.app.land` 里。
-     **这里只加一个类 + 插一块右栏**，不搬 DOM、不动队列 —— 竖屏的排版一个字节都不受影响。 */
+  /* ══════════ 横屏：第二套界面（v3.8.0 起，v3.9.0 全局面，v3.10.0 做减法） ══════════
+     用户三步走的意见：
+       v3.8.0「横屏使用率不高，只做高频功能；横屏可以换一套 UI」→ 先做了背单词两栏；
+       v3.9.0「重做横屏交互，全局适配」→ 每个页面都得放得下；
+       v3.10.0「不要为了塞按键而失去易读性…保证高频使用操作的前提下省略 UI，尽可能放比较干净的内容」
+              → **先减 UI，再谈排布**：说明行 / 学习记录条 / 低频工具按钮在横屏里一律不摆（见 style.css），
+                背单词右栏那块「掌握度 / 对错 / 下次复习」也撤了，只剩要看内容 + 四个按键。
+     JS 这一层只做一件事：**给 <body> 挂两个类**（`wide` = 窗口是横的，`land` = 背单词卡片的排版），
+     样式全在 style.css。不搬 DOM、不插节点、不动队列 —— 竖屏一个字节都不受影响。 */
   const WIDE_MIN_W = 560;        // 窗口太窄不算横屏（分屏里窄得像竖屏，就别换脸了）
   const WIDE_MAX_H = 560;        // 高度超过这个还是竖屏那套（桌面上把窗口拉宽不该变样）
   const WIDE_RATIO = 1.2;        // 宽至少是高的 1.2 倍，才算「真的横过来了」
@@ -17581,49 +17586,17 @@ window.TALK = {
     const s = viewportSize();
     return s.w >= WIDE_MIN_W && s.h > 0 && s.h <= WIDE_MAX_H && s.w >= s.h * WIDE_RATIO;
   }
-  /* 「值班台」两栏只在背单词的卡片模式里铺开：别的模式 / 空队列都还是原来那一套 */
+  /* 卡片两栏只在背单词的卡片模式里铺开：别的模式 / 空队列都还是原来那一套 */
   function wideCardOn() {
     return wideNow() && area === "word" && mode === "card" && !finished && !!cur();
   }
-  /* 「下次什么时候复习」：判定过才写得出来，没判定过就照实说 */
-  function railDueText(c) {
-    if (!((c.right || 0) + (c.wrong || 0))) return "还没判定";
-    const d = Math.ceil(((c.due || 0) - now()) / DAY);
-    if (d <= 0) return "现在就该复习";
-    if (d === 1) return "明天";
-    return d + " 天后";
-  }
   function applyWide() {
     /* 两个类挂在 <body> 上（v3.9.0）：开屏页、设置面板、加词面板都是 body 的孩子，
-       挂在 .app 上它们就管不到了。`wide` = 窗口是横的，`land` = 背单词卡片的「值班台」。 */
+       挂在 .app 上它们就管不到了。 */
     const body = document.body;
     if (!body) return;
     body.classList.toggle("wide", wideNow());
-    const stEl = document.getElementById("stage");
-    if (!stEl) { body.classList.remove("land"); return; }
-    const old = stEl.querySelector(".land-rail");
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-    const on = wideCardOn();
-    body.classList.toggle("land", on);
-    if (!on) return;
-    const w = cur(); const c = card(w.en);
-    const total = queue.length || 1;
-    const pct = Math.round(((qpos + 1) / total) * 100);
-    const div = document.createElement("div");
-    div.className = "land-rail";
-    div.innerHTML =
-      '<div class="lr-top"><span class="lr-n">第 <b>' + (qpos + 1) + "</b> / " + total + "</span>"
-      + '<span class="lr-pct">' + pct + "%</span></div>"
-      + '<div class="lr-bar"><i style="width:' + pct + '%"></i></div>'
-      + '<div class="lr-rows">'
-      + '<div class="lr-row"><span>掌握</span><b>' + (c.box || 0) + " / 5</b></div>"
-      + '<div class="lr-row"><span>对错</span><b>' + (c.right || 0) + " / " + (c.wrong || 0) + "</b></div>"
-      + '<div class="lr-row"><span>下次</span><b>' + esc(railDueText(c)) + "</b></div>"
-      + "</div>"
-      /* 横屏不摆底下那行小字（「第 N 个 · 左右滑翻词…」），但「放回学新词」这颗得跟着来，
-         不然横屏下这个动作就没了。卡片里的巧记已经在卡片正面，右栏不再重复一遍。 */
-      + (isLearned(w) ? '<button class="lr-link" data-act="reset-new">↺ 放回「学新词」</button>' : "");
-    stEl.insertBefore(div, stEl.firstChild);
+    body.classList.toggle("land", wideCardOn());
   }
 
   function render() {
@@ -21102,8 +21075,8 @@ window.TALK = {
       done: sayDone
     },
     cur: function () { return cur(); },
-    /* 横屏（v3.8.0）：测试里 jsdom 的视口改不动，用 set(w, h) 直接给它一个尺寸；
-       `now()` 问「这算不算横屏」、`on()` 问「值班台铺开了没有」、`rail()` 拿右栏那一块的文字 */
+    /* 横屏（v3.8.0；v3.10.0 做减法后 JS 只剩两个类）：测试里 jsdom 的视口改不动，用 set(w, h) 直接给尺寸；
+       `now()` 问「这算不算横屏」、`on()` 问「卡片两栏铺开了没有」 */
     wide: {
       now: wideNow,
       on: function () { return document.body.classList.contains("land"); },
@@ -21113,9 +21086,7 @@ window.TALK = {
         if (typeof wd === "number" && typeof ht === "number") wideOverride = { w: wd, h: ht };
         else wideOverride = null;
         applyWide();
-      },
-      rail: function () { const r = document.querySelector("#stage .land-rail"); return r ? r.textContent : ""; },
-      due: function (en) { return railDueText(card(en)); }
+      }
     },
     first: function () { if (queue.length) { qpos = 0; cardFlipped = false; render(); } },
     /* 拍照加词的测试口子：headless 里没法真开相机，就从这里塞图 */
