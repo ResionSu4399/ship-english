@@ -2627,6 +2627,18 @@ body.wide .back-card {
   font-size: 11px; padding: 5px 10px;
 }
 
+/* ══════════ v3.11.0 开屏页那句名言常驻 ══════════
+   以前这句子只在「今天的量够了」时才顶替大字，平时根本看不见（用户：「开屏的那句名言怎么没了」）。
+   现在它在大字和副行底下常驻：英文一句 + 中文 + 出处，点一下念出来；每次打开换一句（`pickQuote()` 不跟上一句重样）。
+   句子多了以后小屏要能滚，别把底下的版权行顶出屏幕。 */
+.splash { overflow-y: auto; }
+.sp-brief .sp-quote { margin-top: 12px; }
+.sp-brief .sp-q-en { font-size: 15.5px; line-height: 1.55; }
+.sp-brief .sp-q-zh { font-size: 12px; }
+.sp-brief .sp-q-src { font-size: 10.5px; }
+body.wide .sp-brief .sp-quote { margin-top: 8px; }
+
+
 
 
   </style>
@@ -10037,9 +10049,20 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "3.10.0";
+  const APP_VERSION = "3.11.0";
   const APP_DATE = "2026-12-01";
   const CHANGELOG = [
+    {
+      v: "3.11.0", d: "2026-12-01",
+      brief: "中版本小结：横屏模式 + 练习题 + 界面大改",
+      fix: [],
+      add: [
+        "**新增横屏模式（v3.8.0 → v3.10.0 一路做下来的）**：手机横过来是一整套第二套界面 —— 朗读 / 听力 / 对话 / 练习题 的翻条从底下搬到屏幕左右两边（拇指就在那儿），底部只留一粒「3 / 7」小胶囊（点开还是那个能拖、能跳、能看成绩的页码面板）；背单词是左边整张卡片、右边一列只有四个按键（看中文 · 跟读 · 不认识 · 认识）；开屏页横过来改两栏。横屏里**先减 UI**：每页顶上那句说明、「📋 学习记录」那条、练习题里三颗低频按钮一律不摆，只留内容和高频操作",
+        "**新增练习题**：教材选择题 96 道（第一节 船舶动力装置概述 40 道 + 第二节 船舶柴油机 56 道，对应书上 p1–p13）。一屏一道，点一个选项当场判对错（对的绿、错的红、下面写答案）；题干 / 单个选项 / 整题三条出声路径，音轨提前合成好、跟朗读同一个嗓子；「只看错题」「重做本节」；**记得做到第几题** —— 切节、切模块、退出重进都接着来，朗读 / 听力 / 对话 / 词库 右下角有「📝 练习题 N / M」一点就回去",
+        "**UI 大改**：五种模式收进顶栏「卡片 ▾」、「学新词 / 复习」跟着筛选收进两个下拉（筛选 ▾ / 分类 ▾）、四格统计压成一行细字、卡片右上角只剩收藏、翻面与跟读搬到判定按钮上面那一排、设置按使用频率重排（加词 / 识别包 / 离线语音 / 共享 / 通知 / 更新 / 关于 全折进「更多设置」）",
+        "**优化操作布局**：朗读 / 听力 / 对话 / 练习题 都是一屏放得下（说明一行、工具条收矮、参考答案在卡片右上、作答按钮一行）；开屏页换成「今天简报」（今天还差几个 + 四格复习分档 + 上次背到）；底部页码胶囊点开能拖、能跳、能看这一章的成绩；记录页一天一组，点一段直接跳回那一条"
+      ]
+    },
     {
       v: "3.10.0", d: "2026-12-01",
       brief: "横屏做减法：只留内容和高频操作",
@@ -13681,7 +13704,7 @@ window.TALK = {
   /* 开屏页底部那一行：这一版改了什么（v3.0.3 起固定报大版本那句）。
      用户要求：开屏页这行写「3.0.0 大版本」那句，而不是每次热更的小修补 —— 所以这里不是取最新一条，
      而是取 BRIEF_VER 指定的那一条（找不到才退回最新）。改大版本时把 BRIEF_VER 一起挪。 */
-  const BRIEF_VER = "3.10.0";  function latestBrief() {
+  const BRIEF_VER = "3.11.0";  function latestBrief() {
     const hit = CHANGELOG.filter(function (c) { return c.v === BRIEF_VER && c.brief; })[0];
     const top = hit || (CHANGELOG[0] && CHANGELOG[0].brief ? CHANGELOG[0] : null);
     if (!top || !top.brief) return "";
@@ -13728,7 +13751,78 @@ window.TALK = {
     { en: "Per aspera ad astra.",
       zh: "循此苦旅，以达星辰。", src: "拉丁谚语" },
     { en: "Simplicity is the ultimate sophistication.",
-      zh: "至简，即是至精。", src: "常引作 Leonardo da Vinci（存疑）" }
+      zh: "至简，即是至精。", src: "常引作 Leonardo da Vinci（存疑）" },
+    /* ── v3.11.0 起的航海那一批（文学 / 影视 / 游戏 / 史实 / 传说 / 词源典故）──
+       全是英文一句 + 中文 + 出处；出处拿不准的写「常引作」，传说就写传说，不硬安到人头上。
+       索引跟 `publish/audio/z/<序号>.mp3` 一一对应，**只能往后加、不能插在中间**（插了音轨就全错位）。 */
+    { en: "Call me Ishmael.",
+      zh: "叫我以实玛利。", src: "Herman Melville《白鲸》开篇第一句" },
+    { en: "A man can be destroyed but not defeated.",
+      zh: "一个人可以被毁灭，但不能被打败。", src: "Ernest Hemingway《老人与海》" },
+    { en: "Red sky at night, sailor's delight; red sky in morning, sailors take warning.",
+      zh: "傍晚红霞水手笑，清晨红霞水手愁。", src: "老航海谚语（《马太福音》里也有类似的说法）" },
+    { en: "Any port in a storm.",
+      zh: "暴风雨里，哪个港口都行 —— 走投无路时先救急。", src: "英语航海谚语" },
+    { en: "Between the devil and the deep blue sea.",
+      zh: "一边是船板缝、一边是老深海 —— 进退两难。", src: "英国海军俚语（devil 是甲板最外那道缝）" },
+    { en: "Turn a blind eye.",
+      zh: "睁一只眼闭一只眼。", src: "传说 1801 年哥本哈根海战，纳尔逊把望远镜凑到瞎的那只眼上" },
+    { en: "England expects that every man will do his duty.",
+      zh: "英格兰期待每个人都尽到本分。", src: "纳尔逊 · 特拉法加海战前（1805）" },
+    { en: "Difficulties are just things to overcome, after all.",
+      zh: "困难不过是拿来克服的东西。", src: "Ernest Shackleton，坚忍号船长" },
+    { en: "The sea is dangerous and its storms terrible, but these obstacles have never been sufficient reason to remain ashore.",
+      zh: "海是危险的、风暴是可怕的，可这从来不足以成为留在岸上的理由。", src: "常引作 Ferdinand Magellan（麦哲伦）" },
+    { en: "I went to sea from the most tender age, and have spent the greater part of my life there.",
+      zh: "我很小就出海了，大半辈子都耗在海上。", src: "Christopher Columbus，哥伦布" },
+    { en: "Iceberg, right ahead!",
+      zh: "正前方冰山！", src: "泰坦尼克号瞭望台，1912 年那一夜" },
+    { en: "The Mary Celeste was found adrift with every sail set and not a soul aboard.",
+      zh: "玛丽·赛勒斯特号被发现时帆全张着，船上一个人都没有。", src: "1872 年 · 大西洋上的悬案" },
+    { en: "The Flying Dutchman is said to sail the seas forever, a ghost ship that never makes port.",
+      zh: "传说飞行的荷兰人永远在海上跑，一条进不了港的鬼船。", src: "航海传说" },
+    { en: "Leave her, Johnny, leave her!",
+      zh: "走吧，约翰尼，走吧！", src: "老船歌（《刺客信条 4：黑旗》里也唱过）" },
+    { en: "Welcome aboard, Captain.",
+      zh: "欢迎登船，船长。", src: "《深海迷航》(Subnautica) 开场第一句" },
+    { en: "A woman's heart is a deep ocean of secrets.",
+      zh: "女人的心是一片藏着秘密的深海。", src: "《泰坦尼克号》(1997)" },
+    { en: "The land is a ship too big for me.",
+      zh: "陆地是一条对我而言太大的船。", src: "《海上钢琴师》(The Legend of 1900)" },
+    { en: "I must say a word about fear. It is life's only true opponent.",
+      zh: "我得说一句恐惧 —— 它是人生唯一真正的对手。", src: "《少年派的奇幻漂流》(Life of Pi)" },
+    { en: "Above board.",
+      zh: "摆在甲板上，藏不住 —— 光明正大。", src: "航海俚语（货装在甲板上，账目一目了然）" },
+    { en: "Learn the ropes.",
+      zh: "先学认缆绳 —— 上手一门手艺的第一步。", src: "帆船时代新水手的第一课" },
+    { en: "Bitter end.",
+      zh: "缆绳钉在 bitt 上那一截 —— 熬到最后。", src: "航海用语" },
+    { en: "Cut and run.",
+      zh: "砍断缆绳就跑 —— 赶紧撤。", src: "航海用语" },
+    { en: "Three sheets to the wind.",
+      zh: "三根帆脚索全松了 —— 站都站不稳（喝大了）。", src: "航海俚语" },
+    { en: "Long shot.",
+      zh: "远距离放炮，打不打得中全看运气。", src: "火炮时代用语" },
+    { en: "Toe the line.",
+      zh: "脚趾抵着甲板缝站好 —— 规规矩矩。", src: "海军列队的老规矩" },
+    { en: "Pipe down.",
+      zh: "吹哨收工，安静下来。", src: "军舰上的哨令" },
+    { en: "The sea never changes and its works, for all the talk of men, are wrapped in mystery.",
+      zh: "海从不改变，它的作为在人的千言万语里始终包着谜。", src: "常引作 Joseph Conrad《吉姆爷》" },
+    { en: "Zheng He's treasure fleet of 1405 carried more than 27,000 men.",
+      zh: "1405 年郑和的宝船队带了两万七千多人出海。", src: "明代 · 郑和下西洋" },
+    { en: "The cure for anything is salt water: sweat, tears or the sea.",
+      zh: "咸水能治一切 —— 汗水、眼泪，或者海。", src: "常引作 Isak Dinesen（《走出非洲》作者）" },
+    { en: "The pessimist complains about the wind; the optimist expects it to change; the realist adjusts the sails.",
+      zh: "悲观的人抱怨风，乐观的人等风变，现实的人调帆。", src: "常引作 William Arthur Ward" },
+    { en: "It is not down in any map; true places never are.",
+      zh: "真正的地方从来不写在任何海图上。", src: "Herman Melville《白鲸》" },
+    { en: "Women and children first.",
+      zh: "妇女儿童先走。", src: "出自 1852 年伯肯黑德号，后来在泰坦尼克号上成了规矩" },
+    { en: "Yo-ho-ho, and a bottle of rum!",
+      zh: "呦吼吼，一瓶朗姆酒！", src: "《金银岛》里的水手歌（R. L. Stevenson）" },
+    { en: "John Harrison's clock solved the longitude problem and saved countless ships.",
+      zh: "约翰·哈里森的钟解决了经度问题，救了无数条船。", src: "1714–1773 · 经度奖" }
   ];
   function pickQuote() {
     if (!QUOTES.length) return null;
@@ -13769,22 +13863,25 @@ window.TALK = {
     const el = document.createElement("div");
     el.className = "splash";
     el.id = "splash";
-    /* 量够了就换成一句话（v3.0.2）：英文原句 + 中文 + 出处，点一下念出来 */
+    /* 量够了本来是把大字换成一句话（v3.0.2）；**v3.11.0 起那句名言常驻** ——
+       不管今天背没背够，大字底下都摆一句（英文 + 中文 + 出处，点一下念出来）。
+       以前只有「今天的量够了」才出现，平时根本看不见（用户：「开屏的那句名言怎么没了」）。 */
     const done = b.left === 0;
-    const quote = done ? pickQuote() : null;
+    const quote = pickQuote();
     el.innerHTML =
       '<button class="sp-x" id="spClose" title="关掉">✕</button>'
       + '<div class="sp-box">'
       + '<div class="sp-title"><span class="dot"></span>轮机背词</div>'
       + '<div class="sp-brief">'
+      + '<div class="sp-big" id="spBig">' + esc(splashBriefText(b)) + "</div>"
+      + '<div class="sp-sub" id="spSub">' + esc(bits.join(" · ")) + "</div>"
       + (quote
         ? '<div class="sp-quote" id="spQuote" title="点一下念这句">'
           + '<div class="sp-q-en">' + esc(quote.en) + "</div>"
           + '<div class="sp-q-zh">' + esc(quote.zh) + "</div>"
           + '<div class="sp-q-src">—— ' + esc(quote.src) + "</div>"
           + "</div>"
-        : '<div class="sp-big" id="spBig">' + esc(splashBriefText(b)) + "</div>")
-      + '<div class="sp-sub" id="spSub">' + esc(bits.join(" · ")) + "</div>"
+        : "")
       + "</div>"
       /* 四格：三个是复习的分档（今天 / 昨天 / 更早），点一下直接进那一档 */
       + '<div class="sp-grid">'
