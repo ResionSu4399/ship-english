@@ -209,7 +209,11 @@ html { zoom: var(--fs-global, 1); }
   background: var(--panel); border: 1px solid var(--line);
   box-shadow: 0 8px 22px var(--shadowdeep);
   font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums;
+  /* v3.6.0：从 <span> 变成 <button> —— 点开是页码面板 */
+  font-family: inherit; cursor: pointer; transition: .14s;
 }
+.nav-n:active { transform: scale(.985); }
+.nav-n::after { content: "▴"; font-size: 8px; opacity: .5; margin-top: -3px; }
 .nav-bar { display: block; width: 100%; height: 3px; border-radius: 999px; background: var(--barbg); overflow: hidden; }
 .nav-bar b { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width .2s; }
 /* 那三个页面底部给悬浮导航留出位置 */
@@ -1405,6 +1409,15 @@ body.wp-on .mt-list { padding-bottom: 120px; }
 .back-card:active { transform: translateY(1px); }
 /* 词库页底下那条 sticky 操作栏压着，往上让一格 */
 .back-card.high { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+/* 练习题那颗（v3.5.0）：常驻在「回到第 N 个」上面一格，两个同时出现也不打架 */
+.back-card.exam-back {
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  border-color: rgba(110, 231, 255, .5);
+  background: var(--panel);
+  color: var(--acc2);
+  font-weight: 620;
+  box-shadow: 0 10px 24px var(--shadowed);
+}
 
 /* 卡片右上角三个按钮（收藏 / 跟读 / 翻面）原来挤在一起，容易点错：
    拉开到 18px，按钮本身也放大到 36px，圆点还是那个样子 */
@@ -1908,8 +1921,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
   border-radius: 12px; background: var(--panel); border: 1px solid var(--line2);
 }
 .filters .scopes button {
-  white-space: nowrap; padding: 5px 10px; border-radius: 9px;
-  border: 0; background: transparent; color: var(--dim2); font-size: 12.5px;
+  white-space: nowrap; padding: 5px 8px; border-radius: 9px;
+  border: 0; background: transparent; color: var(--dim2); font-size: 12px;
 }
 .filters .scopes button.on {
   background: var(--acc-soft); color: var(--acc); box-shadow: none; font-weight: 600;
@@ -2319,7 +2332,7 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
   background: var(--toolbg); color: var(--txt); font: inherit; font-size: 13px; line-height: 1.7;
   cursor: pointer; transition: .14s;
 }
-.ex-opt:active:not([disabled]) { transform: scale(.995); background: var(--panel2, var(--panel)); }
+.ex-opt:active:not([aria-disabled="true"]) { transform: scale(.995); background: var(--panel2, var(--panel)); }
 .ex-opt .ex-l {
   flex: 0 0 auto; width: 18px; height: 18px; line-height: 18px; text-align: center;
   font-size: 11px; font-weight: 700; border-radius: 5px;
@@ -2328,8 +2341,9 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 .ex-opt .ex-t { flex: 1; min-width: 0; }
 .ex-opt .ex-mk { font-style: normal; font-size: 12px; color: var(--ok); flex: 0 0 auto; }
 .ex-opt .ex-mk.no { color: var(--bad); }
-/* 答完以后：对的绿描边，错的红描边，没选的两个淡下去 */
-.ex-opt[disabled] { cursor: default; }
+/* 答完以后：对的绿描边，错的红描边，没选的两个淡下去。
+   v3.4.1：不用真 disabled（那样连里面的词都点不动），只用 aria-disabled 标记 */
+.ex-opt[aria-disabled="true"] { cursor: default; }
 .ex-opt.right { border-color: rgba(56, 214, 127, .55); background: rgba(56, 214, 127, .12); color: var(--oktxt, var(--txt)); }
 .ex-opt.right .ex-l { background: rgba(56, 214, 127, .22); color: var(--ok); }
 .ex-opt.wrong { border-color: rgba(255, 107, 107, .55); background: rgba(255, 107, 107, .12); color: var(--badtxt, var(--txt)); }
@@ -2348,6 +2362,173 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 /* 练习题那条工具条：三个按钮 + 一行统计，窄屏放不下就换行（不然整页被顶宽，右边会切掉） */
 .ex-bar { flex-wrap: wrap; row-gap: 5px; }
 .ex-bar .hint { flex: 1 0 100%; margin: 0; font-variant-numeric: tabular-nums; }
+
+/* ══════════ v3.7.0：巧记（卡片正面那一行） ══════════
+   一句话，别抢单词的风头：字号比谐音再小一档，左边一道竖线把它和读音分开。 */
+.mne {
+  margin-top: 9px; font-size: 12.5px; line-height: 1.75; color: var(--dim);
+  border-left: 2px solid var(--line2); padding-left: 9px;
+  max-width: 92%; text-align: left;
+}
+.mne .mne-tag {
+  display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 5px;
+  font-size: 10px; letter-spacing: .5px; vertical-align: 1px;
+  color: var(--acc2); background: rgba(110, 231, 255, .12);
+}
+.mne.empty { color: var(--dim3); font-size: 11.5px; border-left-color: transparent; padding-left: 0; }
+
+/* 巧记那一层的「测试功能」横幅（v3.7.3）：说清楚只是演示，别当成正式内容 */
+.mne-note {
+  display: flex; align-items: flex-start; gap: 7px;
+  padding: 8px 11px; margin-bottom: 8px; border-radius: 11px;
+  border: 1px dashed rgba(255, 200, 87, .45);
+  background: rgba(255, 200, 87, .07);
+  font-size: 11.5px; line-height: 1.6; color: var(--dim);
+}
+.mne-note .mn-tag {
+  flex: 0 0 auto; padding: 0 6px; border-radius: 5px;
+  font-size: 10.5px; letter-spacing: .4px; font-weight: 600;
+  color: var(--warn); background: rgba(255, 200, 87, .14);
+}
+
+/* ══════════ v3.6.0：页码面板（点底部「3 / 7」弹出来）══════════ */
+.page-sheet { padding: 16px 16px calc(14px + env(safe-area-inset-bottom, 0px)); }
+.ps-head { font-size: 12.5px; color: var(--dim); margin-bottom: 6px; }
+.ps-big { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 10px; }
+.ps-big b {
+  font-size: 30px; line-height: 1; font-weight: 720; color: var(--acc);
+  font-variant-numeric: tabular-nums;
+}
+.ps-big span { font-size: 13px; color: var(--dim2); }
+.ps-range { width: 100%; margin: 2px 0 12px; accent-color: var(--acc); height: 26px; }
+.ps-quick { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.ps-quick .mini { flex: 1 1 0; min-width: 70px; justify-content: center; }
+.ps-stat {
+  border-top: 1px dashed var(--line); padding-top: 10px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.ps-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; color: var(--dim); }
+.ps-row b { color: var(--txt); font-variant-numeric: tabular-nums; }
+.ps-row b.ps-ok { color: var(--ok); }
+.ps-row b.ps-bad { color: var(--bad); }
+.ps-close {
+  width: 100%; margin-top: 14px; padding: 11px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--toolbg); color: var(--dim);
+  font: inherit; font-size: 13px; cursor: pointer;
+}
+.ps-close:active { transform: scale(.99); }
+
+/* ══════════ v3.8.0 横屏「值班台」 ══════════
+   用户：横屏使用率不高，只做高频功能；横屏可以换一套 UI，也就是说横屏下软件可以变成一个独特的功能。
+   两个类，各管一段（都在 app.js 的 applyWide() 里挂，竖屏一个都不挂）：
+     `.app.wide` = 窗口是横的（宽 ≥ 560、高 ≤ 560、宽 ≥ 高 × 1.2）
+     `.app.land` = 横屏 + 背单词 + 卡片模式 —— 只有这一处换成两栏「值班台」
+
+   排版：
+     左边整张卡片铺满；右边一列按键台，从上到下是
+       ① 这个词的账（第几个 / 百分比 / 掌握度 / 对错 / 下次复习 / 巧记）
+       ② 看中文 · 跟读
+       ③ 不认识 / 认识（竖排、两条宽的，大拇指够得到）
+       ④ 最底一行小字（第 N / M 个、左右滑、↺ 放回学新词）
+   别的页面不换排版，只让地方：选项排两列、悬浮翻条收小、留白收窄。 */
+
+/* ── 横屏通用：顶上那几排压一档，省下的高度全给内容 ── */
+.app.wide { gap: 4px; max-width: 1040px; }
+.app.wide .areas-main { padding: 3px; }
+.app.wide .area { padding: 6px 2px; font-size: 11.5px; }
+.app.wide .area.on::after { bottom: 1px; }
+.app.wide .filters-row { gap: 6px; }
+.app.wide .filters .chip { padding: 3px 9px; font-size: 11px; }
+.app.wide .filters .scopes { padding: 2px; }
+.app.wide .filters .scopes button { padding: 3px 7px; font-size: 11px; }
+.app.wide .progress { padding: 0; }
+.app.wide .hd { padding: 0; }
+
+/* ── 背单词 · 卡片：两栏 ── */
+/* 横屏不摆那行四格统计（掌握 / 今日 / 待复习 / 连续）：右栏那块「这个词的账」说的是同一件事，
+   放在这儿反而占掉一整行，横屏最缺的就是那一行 */
+.app.land .stats { display: none; }
+.app.land .stage:has(> .card-wrap) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(172px, 27vw, 240px);
+  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1.25fr);
+  grid-template-areas:
+    "extra extra"
+    "card  rail"
+    "card  acts"
+    "card  judge";
+  gap: 8px 12px;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+/* 巧记那一层的测试横幅 / 随机那条横条：整行铺在最上面（没有就整行塌成 0 高） */
+.app.land .stage > .mne-note,
+.app.land .stage > .rand-bar { grid-area: extra; margin: 0; }
+.app.land .stage > .card-wrap { grid-area: card; min-height: 0; }
+.app.land .stage:has(> .card-wrap) .card { min-height: 0; }
+.app.land .stage > .land-rail { grid-area: rail; }
+.app.land .stage > .card-acts { grid-area: acts; margin: 0; }
+.app.land .stage > .actions {
+  grid-area: judge;
+  flex-direction: column; gap: 8px;
+  margin: 0; padding: 0;
+  position: static;                 /* 竖屏那套是 sticky 钉底，横屏里它自己就是一格 */
+  background: none;
+}
+.app.land .stage > .actions .btn { flex: 1 1 0; min-height: 0; padding: 8px 10px; font-size: 15px; }
+/* 底下那行「第 N 个 · 左右滑翻词，1/2 判定」在横屏里是废话（号码在右栏、「放回学新词」也在右栏），
+   横屏最缺的就是这二十来像素 —— 节点留着不删，只是不摆出来 */
+.app.land .stage > .hint { display: none; }
+/* 卡片里留白收一档，字也跟着横屏的比例走（横着的时候宽得很，高度才是紧的） */
+.app.land .stage > .card-wrap .face { padding: 14px 18px; gap: 9px; }
+.app.land .stage > .card-wrap .word { font-size: clamp(24px, 4.4vw, 38px); }
+.app.land .stage > .card-wrap .zh { font-size: clamp(20px, 3.4vw, 30px); }
+/* 卡片里那行「掌握度 + 学过几次」搬去右栏了；卡片里再摆一遍就是重复 */
+.app.land .card .hint { display: none; }
+
+/* ── 右栏那块「这个词的账」 ── */
+.land-rail {
+  display: flex; flex-direction: column; gap: 5px;
+  min-height: 0; overflow-y: auto;
+  padding: 7px 10px; border-radius: 14px;
+  border: 1px solid var(--line2); background: var(--panel);
+  font-size: 11.5px; color: var(--dim); text-align: left;
+  scrollbar-width: none;
+}
+.land-rail::-webkit-scrollbar { display: none; }
+.land-rail .lr-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.land-rail .lr-n { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.land-rail .lr-n b { font-size: 17px; font-weight: 700; color: var(--acc); letter-spacing: -.3px; }
+.land-rail .lr-pct { font-size: 11px; color: var(--dim2); font-variant-numeric: tabular-nums; }
+.land-rail .lr-bar { height: 3px; border-radius: 999px; background: var(--barbg); overflow: hidden; }
+.land-rail .lr-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+.land-rail .lr-rows { display: flex; flex-wrap: wrap; gap: 1px 10px; }
+.land-rail .lr-row { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+/* 三样账之间点一下分隔（换成一行两行都看得出来是三条） */
+.land-rail .lr-row + .lr-row::before { content: "·"; color: var(--dim3); }
+.land-rail .lr-row span { font-size: 10.5px; color: var(--dim2); }
+.land-rail .lr-row b { font-size: 12px; font-weight: 600; color: var(--txt); font-variant-numeric: tabular-nums; }
+.land-rail .lr-link {
+  align-self: flex-start; margin-top: 2px; padding: 2px 7px; border-radius: 7px;
+  border: 1px dashed var(--line); background: transparent; color: var(--acc);
+  font: inherit; font-size: 10.5px; cursor: pointer;
+}
+.land-rail .lr-link:active { transform: scale(.97); }
+/* 「看中文 · 跟读」在横屏里是一排两颗，矮一点、别跟判定按钮抢高度 */
+.app.land .card-acts { gap: 8px; }
+.app.land .card-acts .act-btn { height: 40px; font-size: 13.5px; }
+
+/* ── 别的页面：横屏只「让地方」，不换排版 ── */
+/* 练习题 / 四选一：选项排两列，横屏一次看全四个 */
+.app.wide .ex-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 8px; }
+.app.wide .opts { grid-template-columns: 1fr 1fr; }
+/* 朗读 / 听力 / 对话：底下那排悬浮翻条收小，正文多点高度 */
+.app.wide .read-wrap { padding-bottom: 58px; }
+.app.wide .mod-nav { bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); padding: 0 14px; }
+.app.wide .nav-btn { width: 42px; height: 42px; font-size: 20px; }
+.app.wide .nav-n { padding: 5px 12px; font-size: 11.5px; }
+/* 练习题右上角那颗「📝 练习题 N / M」在横屏里离正文太近，缩一档，别压着题干 */
+.app.wide .exam-back { font-size: 10.5px; padding: 4px 9px; }
 
 
 
@@ -2370,6 +2551,7 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
     <button class="icon-btn" id="hdMore" title="更多">⋯</button>
     <!-- v3.0.0：四个入口从四个小图标改成带字的列表（图标 30px 太小，点不准也认不出） -->
     <div class="hd-menu" id="hdMenu">
+      <button class="hd-item" id="examJump"><span class="hi">📝</span><b>练习题</b><small>接着上次那题</small></button>
       <button class="hd-item" id="logTop"><span class="hi">📋</span><b>学习记录</b><small>每天背了哪些</small></button>
       <button class="hd-item" id="addTop"><span class="hi">📷</span><b>拍照加词</b><small>拍书页自动认</small></button>
       <button class="hd-item" id="themeBtn"><span class="hi" id="themeIco">☾</span><b>白天 / 夜间</b><small>跟着系统或手动</small></button>
@@ -5310,6 +5492,37 @@ window.WORDS = [
   { en: "lube oil", pos: "n.", ipa: "/luːb ɔɪl/", hom: "鲁布 · 阔伊尔", zh: "润滑油", phrase: "lube oil system, lube oil consumption", cat: "油与水" },
   { en: "lubricating", pos: "adj.", ipa: "/ˈluːbrɪkeɪtɪŋ/", hom: "鲁布-瑞凯停", zh: "润滑的", phrase: "lubricating oil, lubricating system", cat: "油与水" }
 ];
+
+  </script>
+<script>
+/* 巧记（v3.7.2 · 测试模块）
+   一条一句话，形式不固定：能拆就拆、能谐音就谐音、能讲故事就讲故事。
+
+   五条规矩（v3.7.1 / v3.7.2 按用户反馈定的，别破）：
+     1. **别每条都用同一个句式开头** —— 尤其别每条都先摆谐音再破折号，
+        十二个词一个模子，读三条就腻了（v3.7.2 用户原话：「不要每一个巧记都先说它的谐音」）；
+     2. 谐音**只在真帮得上忙时**用，而且要谐成**一句像人话的中文**（「憋了急」「死扳那」这种），
+        不是把音标再念一遍；用了就跟卡片那行对得上（卡片写瑟沃莫特，就别写涩沃-莫特）；
+     3. **不引入新的英文单词**：为懂一个词先记 tele / graph 这种，等于一个词变三个 ——
+        除非那个词他本来就会（steering / gear / life / boat 这种）；
+     4. 一个词**只留一个挂钩**，别叠解释；
+     5. **口语、动作、画面**，宁可糙一点；写成词典释义就失败（「还是有点生硬」）。
+
+   键是词库里的 en（小写），必须是词库里真有的词，否则不会出现在「巧记」那一层。 */
+window.MNE = {
+  "throttle": "油门被人一把掐住，气「嘶」一下就细了 —— 这就叫节流。",
+  "bilge": "比尔吉，听着像「憋了急」—— 舱底那摊憋着没处放的水，越憋越臭。",
+  "servomotor": "这词不用记：中文「伺服马达」本来就是照着它念的。",
+  "bridge": "老船的驾驶台就是一座横跨船宽的桥，所以到今天还叫 bridge。",
+  "hatch": "掀开舱盖那一下 —— 哈奇。",
+  "sump tank": "舱底那个泡着油的铁箱子，油先在里面转一圈再出去 —— 循环柜。",
+  "steering gear": "steering 是操舵，gear 是齿轮 —— 操舵的那套齿轮，舵机。",
+  "drain": "拽住塞子往上一摁，水顺着管子就下去了 —— 放残。",
+  "spanner": "死命扳那颗螺母，扳到手都酸 ——「死扳那」。",
+  "torque wrench": "拧到「咔」一声就是够了 —— 这扳手专管「拧多紧」。",
+  "lifeboat": "出事时唯一不跟着往下沉的那条船 —— 装命的。",
+  "telegraph": "船长在驾驶台「叮」一下，机舱那台机器就跳到「前进三」 —— 车钟。"
+};
 
   </script>
 <script>
@@ -9727,9 +9940,92 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "3.4.0";
-  const APP_DATE = "2026-11-30";
+  const APP_VERSION = "3.8.0";
+  const APP_DATE = "2026-12-01";
   const CHANGELOG = [
+    {
+      v: "3.8.0", d: "2026-12-01",
+      brief: "横屏换一套界面：左边卡片，右边一列按键",
+      fix: [],
+      add: [
+        "**横过来不再是竖屏放大**（用户：横屏使用率不高，只做高频功能；横屏可以换一套界面，变成一个独特的功能）：手机横过来、进「背单词 · 卡片」，页面变成一块**值班台** —— 左边整张卡片铺满（单词 / 音标 / 谐音 / 巧记），右边一列是大拇指够得到的按键台：「不认识 / 认识」竖着排成两条宽的，「看中文 · 跟读」在它们上面",
+        "**右栏顶上那块「这个词的账」**（横屏才有，竖屏没有）：第几个 / 百分比、掌握度几格、对错各几次、下次什么时候该复习；这个词写了巧记的，巧记也摆在这儿 —— 翻到背面照样看得见。横屏那行四格统计（掌握 / 今日 / 待复习 / 连续）就不再占一行了，信息和它重复",
+        "顶上一排排（模块 / 学新词·复习 / 筛选）只压高度不搬家，省下来的全给卡片；卡片里那行「掌握度 + 学过几次」也搬去右栏，横屏卡片里只留单词本身",
+        "**别的页面不换排版，只让地方**：练习题和四选一的选项在横屏里排成两列（一次能看全四个）；朗读 / 听力 / 对话 底下那排悬浮翻条收小、留白收窄，横屏那点高度全给正文",
+        "竖屏一个字没动：整个横屏那一套只在 `.app.wide`（窗口横着）时生效，「值班台」那两栏还要再加 `.app.land`（背单词 + 卡片模式才加）"
+      ]
+    },
+    {
+      v: "3.7.3", d: "2026-12-01",
+      brief: "巧记那一层挂上「测试功能 · 仅作演示」",
+      fix: [],
+      add: [
+        "进「巧记」这一层，顶上多一条虚线小横幅：**测试功能 · 当前仅作功能演示** —— 这 12 条只是巧记写法的样本，不是正式词库内容（用户要求注明）",
+        "「巧记」那颗胶囊的 title 也写上了「测试功能，当前仅作功能演示」"
+      ]
+    },
+    {
+      v: "3.7.2", d: "2026-12-01",
+      brief: "巧记 12 条换句式：不再条条先摆谐音",
+      fix: [
+        "上一版 12 条巧记有一半是「谐音 + 破折号 + 画面」，同一个模子读三条就腻（用户：「不要每一个巧记都先说它的谐音，有谐音的用谐音，能拆词的就拆词」）。这一版每条换一个路子：场景（throttle 掐油门）、一个字音（bilge 憋）、直接说破（servomotor 本来就是音译）、沿革（bridge 老船的桥）、动作（hatch、drain、spanner）、功能（torque wrench 拧到咔一声、lifeboat 装命的）",
+        "**steering gear** 上一版只讲 gear 是齿轮，把 steering 丢了 —— 现在两个都讲：steering 操舵 + gear 齿轮"
+      ],
+      add: []
+    },
+    {
+      v: "3.7.1", d: "2026-12-01",
+      brief: "巧记 12 条按「不引入新词、跟谐音一致」重写",
+      fix: [
+        "12 条巧记整批重写（用户逐条挑了毛病）：①**不许引入新英文单词** —— 以前 telegraph 写「tele 是远、graph 是写」，为了一个词先记两个词根，等于越背越多；②**谐音必须跟卡片上那行一模一样** —— 卡片写「瑟沃莫特」，巧记里写成「涩沃-莫特」就对不上了；③**gear 是齿轮**，不是「装置」；④**口语、动作、画面** —— 「死扳那」「憋了急」这种才挂得住，写成词典释义就是生硬"
+      ],
+      add: []
+    },
+    {
+      v: "3.7.0", d: "2026-12-01",
+      brief: "新增「巧记」测试层：一个词一句话",
+      fix: [],
+      add: [
+        "**背单词上面那排多了一个「巧记」**（学新词 / 复习 / 巧记）：只放写了巧记的词，一屏一个，卡片正面多一行「巧记」。先推 12 个打样：throttle 船的喉咙、bilge 憋着的水、servomotor 本来就是音译、bridge 老船的桥……",
+        "这一层按词库顺序走（不随机、不按掌握度排），判定跟别处一样记进这个词的曲线和记录",
+        "巧记数据在 `mne.js`（一个词一条一句话），改文案只动这一个文件；没写巧记的词不显示这一行，也不硬编",
+        "**动手之前先备份了 v3.6.0**：`_bak/v3.6.0/`（全部源码 + 回归脚本）+ `_bak/轮机背词-3.6.0-backup.zip`，回退步骤写在同一目录的 `回退说明.md` 里"
+      ]
+    },
+    {
+      v: "3.6.0", d: "2026-12-01",
+      brief: "修朗读单句不高亮 · 底部页码能点开跳条 / 看成绩",
+      fix: [
+        "朗读里点句尾那颗 🔊 念单句时，句子里的词一个都不亮 —— 根因是挂高亮的时候传错了元素（传的是那颗按钮，按钮里没有词）。现在挂在整句上，念到哪个词亮哪个词，跟「整段」一样",
+        "顺手把底部那个页码胶囊做成了按钮（以前是死的 span），点下去才知道它能点"
+      ],
+      add: [
+        "**底部页码能点开了**：朗读 / 听力 / 对话 / 练习题 底下那个「3 / 7」点一下弹出面板 —— 拖滑条、或点「第 1 条 / 上一条 / 下一条 / 最后」，直接跳过去",
+        "**面板里带这一章的成绩**：练习题给「已答 X / Y · 正确率 Z% · 答对/答错」（60% 以上绿、以下红）；朗读 / 听力 / 对话 给「本章几条 · 看过几条 · 播放几次 · 跟读或作答几次」",
+        "跳条会先把手头正在念的音掐掉，不会出现跳过去还在念上一条"
+      ]
+    },
+    {
+      v: "3.5.0", d: "2026-12-01",
+      brief: "练习题记住做到第几题 · 切节不再回到第 1 题",
+      fix: [
+        "点「第一节 / 第二节」那个按钮，以前一律被踹回那一节的第 1 题 —— 现在回到那一节自己上次做到的位置（每节各记一个）"
+      ],
+      add: [
+        "**练习题记位置了**：翻到第几题就记到第几题，切到朗读 / 听力 / 背单词 再回来、甚至退出软件重进，都还在那一题（本机存着，备份也带得走）",
+        "别的地方右下角多了一颗 **「📝 练习题 12 / 40」**：不在练习题页时它一直在，点一下直接跳回上次那一题；长按不用记路线，翻页按钮也是惯的那个",
+        "练习题工具条加了 **「⤒ 第 1 题」**：想从头再过一遍，一点就回到本节第一题（只是挪位置，不删作答记录）"
+      ]
+    },
+    {
+      v: "3.4.1", d: "2026-11-30",
+      brief: "修：点选项里的单词被当成选了这一项",
+      fix: [
+        "练习题里点选项**里面的单词**看翻译，会被当成选中了这一项（截图里点 generator 就把 D 选了、当场判错）。现在点词只弹查词条，不算作答 —— 判分只认点选项本身",
+        "答完的选项以前是 `disabled`，连里面的单词都点不动 —— 想回头查个词也查不了。现在改成「锁住但可点」：点词照常查，点选项本体只会提示一句「这题答过了」"
+      ],
+      add: []
+    },
     {
       v: "3.4.0", d: "2026-11-30",
       brief: "练习题也能听：题和选项分开念，音色跟朗读一样",
@@ -11053,6 +11349,11 @@ window.TALK = {
   /* 练习题（v3.3.0）：st.exam.pick = { "1#12": "B" } —— 只存选过的字母，对错每次按题库重算 */
   if (!st.exam || typeof st.exam !== "object" || Array.isArray(st.exam)) st.exam = { pick: {} };
   if (!st.exam.pick || typeof st.exam.pick !== "object" || Array.isArray(st.exam.pick)) st.exam.pick = {};
+  /* v3.5.0：记住「上次在哪一节、那一节做到第几题」——切模块、退出重进都接着来
+     pos = { ch: 上次在的节（sections 下标）, byCh: { 节id: 这一节做到的下标 } } */
+  if (!st.exam.pos || typeof st.exam.pos !== "object" || Array.isArray(st.exam.pos)) st.exam.pos = { ch: 0, byCh: {} };
+  if (typeof st.exam.pos.ch !== "number" || !(st.exam.pos.ch >= 0)) st.exam.pos.ch = 0;
+  if (!st.exam.pos.byCh || typeof st.exam.pos.byCh !== "object" || Array.isArray(st.exam.pos.byCh)) st.exam.pos.byCh = {};
   if (!st.rand || typeof st.rand !== "object" || !Array.isArray(st.rand.list)) st.rand = null;
   if (typeof st.noticeSeen !== "string") st.noticeSeen = "";
   if (!st.today || st.today.d !== todayStr()) st.today = { d: todayStr(), n: 0 };
@@ -11472,7 +11773,7 @@ window.TALK = {
      scope = new 只看没学过的（学新词）／old 只看学过的（复习）。
      它跟下面是两层：复习 + 错词 = 学过的词里错的那些。 */
   let scope = "new";
-  const SCOPE_LABEL = { new: "学新词", old: "复习" };
+  const SCOPE_LABEL = { new: "学新词", old: "复习", mne: "巧记" };
   /* 「随机 N」：从没学过的词里抽一批（v2.13.0）。
      v2.16.0 起这一批是「活着」的：
        · 点「随机」不会再重抽（原来点一下就换一批，人被踹回第 1 个）；
@@ -13256,8 +13557,7 @@ window.TALK = {
   /* 开屏页底部那一行：这一版改了什么（v3.0.3 起固定报大版本那句）。
      用户要求：开屏页这行写「3.0.0 大版本」那句，而不是每次热更的小修补 —— 所以这里不是取最新一条，
      而是取 BRIEF_VER 指定的那一条（找不到才退回最新）。改大版本时把 BRIEF_VER 一起挪。 */
-  const BRIEF_VER = "3.4.0";
-  function latestBrief() {
+  const BRIEF_VER = "3.8.0";  function latestBrief() {
     const hit = CHANGELOG.filter(function (c) { return c.v === BRIEF_VER && c.brief; })[0];
     const top = hit || (CHANGELOG[0] && CHANGELOG[0].brief ? CHANGELOG[0] : null);
     if (!top || !top.brief) return "";
@@ -13527,7 +13827,22 @@ window.TALK = {
   }
 
   function inScope(w) {
+    /* v3.7.0：巧记那一层只走「写了巧记」的词 —— 是一个小测试池，跟学新词 / 复习各走各的 */
+    if (scope === "mne") return !!mneOf(w.en);
     return scope === "old" ? isLearned(w) : !isLearned(w);
+  }
+
+  /* ── 巧记（v3.7.0）──────────────────────────────────────────
+     数据在 mne.js 的 window.MNE（键 = 词库里的 en 小写）。
+     一条一句话，拆词 / 谐音 / 故事都行；空着就不显示，不硬编（生硬比没有更糟）。 */
+  function mneOf(en) {
+    const M = window.MNE || {};
+    const raw = en == null ? "" : String(en);
+    const v = M[raw.toLowerCase()] || M[raw];
+    return typeof v === "string" ? v : "";
+  }
+  function mneWords() {
+    return WORDS.filter(function (w) { return !!mneOf(w.en) && !card(w.en).skip; });
   }
 
   function inFilter(w) {
@@ -13553,16 +13868,19 @@ window.TALK = {
   }
   function buildQueue() {
     const list = WORDS.filter(inFilter);
-    shuffle(list);
-    const t = now();
-    list.sort((x, y) => {
-      const a = card(x.en), b = card(y.en);
-      if (a.box !== b.box) return a.box - b.box;
-      const pa = a.due <= t ? 0 : 1, pb = b.due <= t ? 0 : 1;
-      if (pa !== pb) return pa - pb;
-      if ((a.wrong > 0) !== (b.wrong > 0)) return a.wrong > 0 ? -1 : 1;
-      return 0;
-    });
+    /* 巧记那一层：按词库顺序一个一个走（就十几个词，一屏一个，跳来跳去反而看不住） */
+    if (scope !== "mne") {
+      shuffle(list);
+      const t = now();
+      list.sort((x, y) => {
+        const a = card(x.en), b = card(y.en);
+        if (a.box !== b.box) return a.box - b.box;
+        const pa = a.due <= t ? 0 : 1, pb = b.due <= t ? 0 : 1;
+        if (pa !== pb) return pa - pb;
+        if ((a.wrong > 0) !== (b.wrong > 0)) return a.wrong > 0 ? -1 : 1;
+        return 0;
+      });
+    }
     queue = list; qpos = 0; finished = queue.length === 0;
     cardFlipped = false; quiz = null; spellState = null; listenState = null;
   }
@@ -14152,6 +14470,8 @@ window.TALK = {
      来源：教材配套《轮机英语朗读材料（中英对照）》PDF，解析脚本 _t/parse-materials.py。 */
   let readCh = 0;
   let readIdx = 0;             // 这一章里看到第几条（v2.12.0：一次只显示一条）
+  /* v3.6.0：最近一次「念这一句」挂高亮用的元素（回归里验它确实带着 .wd，不是那颗按钮） */
+  let readLastAnchor = null;
   const posByMod = {};         // "read|章名" -> 条目下标，切走再回来还在原处
 
   /* ── 四个模块统一的「一次一条 + 上一条 / 下一条」 ── */
@@ -14224,14 +14544,16 @@ window.TALK = {
     buzz("tap");
     if (mod === "read") { const it = ch.items[i]; if (it) sayReadPara(readCh, i, it.en, document.querySelector(".mt-en")); }
   }
-  /* 底部导航（v2.13.0 起是浮在页面上的两个圆按钮 + 中间进度胶囊） */
+  /* 底部导航（v2.13.0 起是浮在页面上的两个圆按钮 + 中间进度胶囊）
+     v3.6.0：中间那胶囊现在能点 —— 弹出面板可以拖、可以跳，还能看这一章的成绩 */
   function pagerHtml(mod, i, total) {
     const pct = total ? ((i + 1) / total) * 100 : 0;
     return '<div class="mod-nav" data-navmod="' + mod + '">'
       + '<button class="nav-btn" data-pg="prev" data-pmod="' + mod + '"' + (i <= 0 ? " disabled" : "")
       + ' aria-label="上一条">‹</button>'
-      + '<span class="nav-n">' + (i + 1) + " / " + total
-      + '<i class="nav-bar"><b style="width:' + pct.toFixed(1) + '%"></b></i></span>'
+      + '<button class="nav-n" data-pagenum="' + mod + '" title="点开：跳到第几条 / 看这一章的统计">'
+      + (i + 1) + " / " + total
+      + '<i class="nav-bar"><b style="width:' + pct.toFixed(1) + '%"></b></i></button>'
       + '<button class="nav-btn" data-pg="next" data-pmod="' + mod + '"' + (i >= total - 1 ? " disabled" : "")
       + ' aria-label="下一条">›</button>'
       + "</div>";
@@ -14969,6 +15291,39 @@ window.TALK = {
   let examIdx = 0;
   let examOnlyWrong = false;
 
+  /* ── 位置记忆（v3.5.0）──────────────────────────────────────────
+     以前切节 chip 一律把人踹回「本节第 1 题」，切模块 / 退出重进也从头再来。
+     现在每节各记一个「做到第几题」：切节回到那一节自己上次的位置，
+     启动时用 st.exam.pos 恢复，别的模块右下角还有一颗「📝 练习题 N / M」直接跳回来。 */
+  function examPosBox() {
+    if (!st.exam.pos || typeof st.exam.pos !== "object" || Array.isArray(st.exam.pos)) st.exam.pos = { ch: 0, byCh: {} };
+    if (!st.exam.pos.byCh || typeof st.exam.pos.byCh !== "object" || Array.isArray(st.exam.pos.byCh)) st.exam.pos.byCh = {};
+    return st.exam.pos;
+  }
+  function examPosOf(sec) {
+    if (!sec) return 0;
+    const v = examPosBox().byCh[String(sec.id)];
+    return typeof v === "number" && v >= 0 ? v : 0;
+  }
+  /* 「只看错题」是临时视图，不往记录里写位置 —— 免得错题模式把正常进度挤掉 */
+  function examSavePos() {
+    const box = examPosBox();
+    const sec = examSection(examCh);
+    box.ch = examCh;
+    if (sec && !examOnlyWrong) box.byCh[String(sec.id)] = examIdx;
+    save();
+  }
+  function examRestorePos() {
+    const E = examData();
+    const box = examPosBox();
+    const n = E ? E.sections.length : 0;
+    const ch = Number(box.ch);
+    /* 节号越界（老档 / 坏档 / 以后删过节）一律回第一节，不要夹到最后一节去 */
+    examCh = (n && ch >= 0 && ch < n) ? ch : 0;
+    examIdx = examPosOf(examSection(examCh));
+  }
+  examRestorePos();
+
   function examData() {
     const E = window.EXAM;
     if (!E || !Array.isArray(E.items) || !Array.isArray(E.sections) || !E.sections.length) return null;
@@ -15017,6 +15372,7 @@ window.TALK = {
     if (examPicked(it)) { toast("这题答过了 —— 想重来点「重做这一题」"); return; }
     st.exam.pick[examKey(it)] = letter;
     save();
+    examSavePos();
     const ok = letter === it.a;
     const sec = examSection(examCh);
     modMark("exam", (sec ? sec.name : "练习题") + "#" + it.n, "act");
@@ -15063,6 +15419,7 @@ window.TALK = {
     if (n < 0 || n >= list.length) { toast(dir < 0 ? "已经是第一题了" : "这一节的题走完了"); return; }
     examIdx = n;
     stopSaying();          // 跟朗读 / 听力 一个规矩：翻题先把上一题在念的掐掉
+    examSavePos();         // v3.5.0：翻到第几题就记到第几题
     buzz("tap");
     render();
     examAutoSpeak();       // 朗读方式=自动时，翻到新题就把题干念一遍
@@ -15122,10 +15479,14 @@ window.TALK = {
         else if (L === picked) cls += " wrong";
         else cls += " mute";
       }
+      /* 答过以后**不用 disabled**（v3.4.1）：disabled 的按钮连里面的单词都点不动，
+         而「点选项里的词查翻译」是这个模块最有用的动作。改成 aria-disabled + .locked，
+         点了会走到 examChoose 里那句「这题答过了」，不会重复判分。 */
+      const lock = done ? ' aria-disabled="true" data-locked="1"' : "";
       /* 每个选项右边一颗独立的 🔊：只念这一项。它不在选项按钮里 ——
-         选项答完会 disabled，放久了的那个按钮也就点不动了（v3.4.0） */
+         选项答完会锁住，旁边那颗照旧能点 */
       return '<div class="ex-opt-row">'
-        + '<button class="' + cls + '" data-exopt="' + L + '"' + (done ? " disabled" : "") + ">"
+        + '<button class="' + cls + '"' + lock + ' data-exopt="' + L + '">'
         + '<b class="ex-l">' + L + "</b>"
         + '<span class="ex-t">' + wordsHtml(t) + "</span>"
         + (done && L === it.a ? '<i class="ex-mk">✓</i>' : "")
@@ -15156,8 +15517,9 @@ window.TALK = {
     const pct = total ? ((examIdx + 1) / total) * 100 : 0;
     return '<div class="mod-nav">'
       + '<button class="nav-btn" data-expg="prev"' + (examIdx <= 0 ? " disabled" : "") + ' aria-label="上一题">‹</button>'
-      + '<span class="nav-n">' + (total ? examIdx + 1 : 0) + " / " + total
-      + '<i class="nav-bar"><b style="width:' + pct.toFixed(1) + '%"></b></i></span>'
+      + '<button class="nav-n" data-pagenum="exam" title="点开：跳到第几题 / 看这一节的正确率">'
+      + (total ? examIdx + 1 : 0) + " / " + total
+      + '<i class="nav-bar"><b style="width:' + pct.toFixed(1) + '%"></b></i></button>'
       + '<button class="nav-btn" data-expg="next"' + (examIdx >= total - 1 ? " disabled" : "") + ' aria-label="下一题">›</button>'
       + "</div>";
   }
@@ -15189,6 +15551,7 @@ window.TALK = {
       + '<button class="mini" data-exwhole="1" title="题干 + 四个选项，一句一句分开念">🔊 整题</button>'
       + '<button class="mini' + (examOnlyWrong ? " primary" : "") + '" data-exmode="1" title="只走做错的题">只看错题</button>'
       + '<button class="mini" data-exreset="sec" title="清掉这一节答过的记录">重做本节</button>'
+      + '<button class="mini" data-exfirst="1" title="回到这一节的第一题">⤒ 第 1 题</button>'
       + '<span class="hint">已答 ' + s1.done + " / " + s1.total + " · 正确率 " + rate + "%</span></div>"
       + '<div class="chips" id="examChips">' + chips + "</div>"
       + '<div class="mt-list">' + body + "</div>"
@@ -16325,7 +16688,9 @@ window.TALK = {
 
     const pin = scope === "old"
       ? [{ f: "all", n: total, label: "全部" }, { f: "错词", n: wrongN }, { f: "收藏", n: favN }, { f: "@mine", n: mineCount(), label: "自加" }]
-      : [{ f: "all", n: total, label: "全部" }, { f: "@mine", n: mineCount(), label: "自加" }, { f: "@rand", n: randPick ? randLeft() + "/" + randOrder.length : randSize(), label: "随机" }];
+      : scope === "mne"
+        ? [{ f: "all", n: total, label: "全部" }]
+        : [{ f: "all", n: total, label: "全部" }, { f: "@mine", n: mineCount(), label: "自加" }, { f: "@rand", n: randPick ? randLeft() + "/" + randOrder.length : randSize(), label: "随机" }];
     const PIN_F = { all: 1, "错词": 1, "收藏": 1, "@rand": 1, "@mine": 1, "@due": 1, "@lib": 1 };
     const dayNow = isDayFilter(filter);
     let catNow = "";
@@ -16422,11 +16787,15 @@ window.TALK = {
     const el = document.getElementById("scopes");
     if (!el) return;
     const live = WORDS.filter(function (w) { return !card(w.en).skip; });
-    let newN = 0, oldN = 0;
-    live.forEach(function (w) { if (isLearned(w)) oldN++; else newN++; });
-    el.innerHTML = ["new", "old"].map(function (k) {
-      const n = k === "new" ? newN : oldN;
-      return '<button class="' + (scope === k ? "on" : "") + '" data-scope="' + k + '">'
+    let newN = 0, oldN = 0, mneN = 0;
+    live.forEach(function (w) {
+      if (isLearned(w)) oldN++; else newN++;
+      if (mneOf(w.en)) mneN++;
+    });
+    el.innerHTML = ["new", "old", "mne"].map(function (k) {
+      const n = k === "new" ? newN : k === "old" ? oldN : mneN;
+      return '<button class="' + (scope === k ? "on" : "") + '" data-scope="' + k + '"'
+        + (k === "mne" ? ' title="巧记 · 测试功能，当前仅作功能演示"' : "") + ">"
         + SCOPE_LABEL[k] + '<span class="n">' + n + "</span></button>";
     }).join("");
   }
@@ -16599,6 +16968,181 @@ window.TALK = {
     el.innerHTML = '<span class="bc-ico">↩</span>回到第 ' + (qpos + 1) + " 个";
   }
 
+  /* 练习题那颗独立按钮（v3.5.0）：不在练习题页的时候浮在右下，
+     写着「📝 练习题 N / M」，点一下直接回到上次那一题（切模块、退出重进都还在）。
+     **背单词页不浮**：那一页底下整条是判定按钮，浮上去正好压住「认识」；
+     背单词里想跳用顶栏「⋯」菜单里那一项（同一个动作，`#examJump`）。 */
+  function renderExamBack() {
+    let el = document.getElementById("examBack");
+    const E = examData();
+    const show = !!E && area !== "exam" && area !== "word";
+    if (!show) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement("button");
+      el.id = "examBack";
+      el.className = "back-card exam-back";
+      el.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        stopSaying();
+        area = "exam";
+        examRestorePos();
+        render();
+        buzz("tap");
+        examAutoSpeak();
+      });
+      document.body.appendChild(el);
+    }
+    const sec = examSection(examCh);
+    const total = sec ? examAllOf(sec.id).length : 0;
+    const at = Math.min(total, examIdx + 1);
+    el.innerHTML = '<span class="bc-ico">📝</span>练习题 ' + at + " / " + total;
+    el.title = "回到练习题：" + (sec ? sec.name : "") + " 第 " + at + " 题";
+  }
+
+  /* 顶栏「⋯」里那一项（v3.5.0）：跟右下角那颗做同一件事，背单词页也能一键回练习题 */
+  function refreshExamJump() {
+    const b = document.getElementById("examJump");
+    if (!b) return;
+    const E = examData();
+    if (!E) { b.hidden = true; return; }
+    b.hidden = false;
+    const sec = examSection(examCh);
+    const total = sec ? examAllOf(sec.id).length : 0;
+    const at = Math.min(total, examIdx + 1);
+    const sm = b.querySelector("small");
+    if (sm) sm.textContent = "第 " + at + " / " + total + " 题";
+  }
+  function jumpToExam() {
+    stopSaying();
+    area = "exam";
+    examRestorePos();
+    render();
+    buzz("tap");
+    examAutoSpeak();
+  }
+
+  /* ══════════ 页码胶囊（v3.6.0）══════════
+     底下那个「3 / 7」原来只能看。现在点开是一张面板：拖滑条 / 点「第 1 条 · 上一条 · 下一条 · 最后一条」
+     直接跳，下面顺带把这一章的成绩摆出来 —— 练习题给正确率，朗读 / 听力 / 对话 给看过几条、播了几次、跟读/作答几次。 */
+  let pageSheetEl = null;
+  function pageChOf(mod) {
+    if (mod === "exam") {
+      const s = examSection(examCh);
+      return s ? { name: s.name, n: examAllOf(s.id).length } : { name: "", n: 0 };
+    }
+    const ch = modChapter(mod);
+    return ch ? { name: ch.name, n: ch.items.length } : { name: "", n: 0 };
+  }
+  function pageNowOf(mod) { return mod === "exam" ? examIdx : modIdx(mod); }
+  function pageUnitOf(mod) { return mod === "exam" ? "题" : "条"; }
+  function pageJump(mod, v) {
+    const ch = pageChOf(mod);
+    if (!ch.n) return;
+    const i = Math.max(0, Math.min(ch.n - 1, Number(v) || 0));
+    stopSaying();
+    if (mod === "exam") {
+      examIdx = i;
+      examSavePos();
+      render();
+      return;
+    }
+    setModIdx(mod, i);
+    markModSeen(mod);
+    saveModPos(mod);
+    render();
+  }
+
+  function pageStatHtml(mod) {
+    if (mod === "exam") {
+      const s = examSection(examCh);
+      const k = s ? examStats(s.id) : { done: 0, total: 0, right: 0, wrong: 0 };
+      const rate = k.done ? Math.round((k.right / k.done) * 100) : 0;
+      return '<div class="ps-stat">'
+        + '<div class="ps-row"><span>已答</span><b>' + k.done + " / " + k.total + "</b></div>"
+        + '<div class="ps-row"><span>正确率</span><b class="' + (k.done ? (rate >= 60 ? "ps-ok" : "ps-bad") : "") + '">'
+        + (k.done ? rate + "%" : "还没答") + "</b></div>"
+        + '<div class="ps-row"><span>答对 / 答错</span><b>' + k.right + " / " + k.wrong + "</b></div>"
+        + "</div>";
+    }
+    const ch = modChapter(mod);
+    if (!ch) return "";
+    const box = (st.mod && st.mod[mod]) || {};
+    const seen = Object.create(null);
+    let play = 0, act = 0;
+    Object.keys(box).forEach(function (d) {
+      const v = box[d] || {};
+      const keys = (v.v || []).filter(function (k) { return k.indexOf(ch.name + "#") === 0; });
+      keys.forEach(function (k) { seen[k] = 1; });
+      if (keys.length) { play += v.play || 0; act += v.act || 0; }
+    });
+    const actWord = mod === "read" ? "跟读" : "作答";
+    return '<div class="ps-stat">'
+      + '<div class="ps-row"><span>本章</span><b>' + ch.items.length + " 条</b></div>"
+      + '<div class="ps-row"><span>看过</span><b>' + Object.keys(seen).length + " 条</b></div>"
+      + '<div class="ps-row"><span>播放 / ' + actWord + "</span><b>" + play + " / " + act + "</b></div>"
+      + "</div>";
+  }
+
+  function pageSheetInner(mod) {
+    const ch = pageChOf(mod);
+    const i = pageNowOf(mod);
+    const unit = pageUnitOf(mod);
+    const label = mod === "exam" ? "练习题" : (MOD_LABEL[mod] || "");
+    return '<div class="ps-head"><b>' + esc(label) + " · " + esc(ch.name) + "</b></div>"
+      + '<div class="ps-big"><b>' + (i + 1) + "</b><span> / " + ch.n + " " + unit + "</span></div>"
+      + '<input class="ps-range" type="range" min="1" max="' + ch.n + '" step="1" value="' + (i + 1) + '"'
+      + ' aria-label="拖动跳到第几' + unit + '">'
+      + '<div class="ps-quick">'
+      + '<button class="mini" data-psgo="1">⏮ 第 1 ' + unit + "</button>"
+      + '<button class="mini" data-psgo="' + i + '">‹ 上一' + unit + "</button>"
+      + '<button class="mini" data-psgo="' + (i + 2) + '">下一' + unit + " ›</button>"
+      + '<button class="mini" data-psgo="' + ch.n + '">最后 ⏭</button>'
+      + "</div>"
+      + pageStatHtml(mod)
+      + '<button class="ps-close" id="psClose">关闭</button>';
+  }
+
+  function closePageSheet() {
+    if (!pageSheetEl) return;
+    const el = pageSheetEl;
+    pageSheetEl = null;
+    el.classList.remove("show");
+    window.setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 220);
+  }
+
+  function openPageSheet(mod) {
+    closePageSheet();
+    const ch = pageChOf(mod);
+    if (!ch.n) return;
+    const el = document.createElement("div");
+    el.className = "mask";
+    el.id = "pageSheet";
+    el.innerHTML = '<div class="sheet page-sheet" data-psmod="' + mod + '">' + pageSheetInner(mod) + "</div>";
+    document.body.appendChild(el);
+    window.setTimeout(function () { el.classList.add("show"); }, 10);
+    pageSheetEl = el;
+    buzz("tap");
+    el.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const g = e.target.closest ? e.target.closest("[data-psgo]") : null;
+      if (g) {
+        pageJump(mod, Number(g.dataset.psgo) - 1);
+        const box = el.querySelector(".page-sheet");
+        if (box) box.innerHTML = pageSheetInner(mod);
+        return;
+      }
+      if (e.target === el || (e.target.closest && e.target.closest("#psClose"))) closePageSheet();
+    });
+    /* 滑条：松手才跳（拖动过程中一直跳会把人晃晕），跳完面板里的数字跟着刷 */
+    el.addEventListener("change", function (e) {
+      const t = e.target;
+      if (!t || !t.classList || !t.classList.contains("ps-range")) return;
+      pageJump(mod, Number(t.value) - 1);
+      const box = el.querySelector(".page-sheet");
+      if (box) box.innerHTML = pageSheetInner(mod);
+    });
+  }
+
   function renderCard(el) {
     const w = cur(); const c = card(w.en);
     /* 词组（emergency fire pump 这种）把每个词拆开，点谁查谁；单个词还是点整张卡朗读 */
@@ -16612,6 +17156,12 @@ window.TALK = {
     const hom = (w.hom && st.showHom)
       ? '<div class="hom"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>"
       : "";
+    /* 巧记（v3.7.0）：一行就够，正面就摆出来 —— 想记住的时候是看它的，不是翻面以后。
+       巧记那一层里没写到的词，给一句空白提示，好知道是缺数据不是坏了。 */
+    const mneTxt = mneOf(w.en);
+    const mneLine = mneTxt
+      ? '<div class="mne"><span class="mne-tag">巧记</span>' + esc(mneTxt) + "</div>"
+      : (scope === "mne" ? '<div class="mne empty">这个词还没写巧记</div>' : "");
     /* 右上角只留三个（v2.36.0）：收藏 / 跟读（就地录，不开面板）/ 翻面。
        删除挪进长按那张卡片 —— 一天删不了几个词，没必要常驻占位置。 */
     /* 右上角只剩收藏（低频，位置高一点无所谓）；跟读 / 翻面搬到下面拇指够得到的地方（v2.40.0） */
@@ -16625,7 +17175,7 @@ window.TALK = {
       + '<span class="cat-tag">' + esc(w.cat || "") + "</span>"
       + '<div class="word' + (isPhrase ? " is-phrase" : "") + '">'
       + (isPhrase ? wordsHtml(w.en) : esc(w.en)) + "</div>"
-      + meta + hom
+      + meta + hom + mneLine
       + '<div class="hint">' + levelBar(c.box)
       /* 学过几次：判定过才有（v2.13.0） */
       + ((c.right || 0) + (c.wrong || 0) > 0 ? "&nbsp; 学过 " + ((c.right || 0) + (c.wrong || 0)) + " 次" : "")
@@ -16872,12 +17422,98 @@ window.TALK = {
       + '<div class="list" id="listBody">' + renderRows() + "</div>";
   }
 
+  /* 巧记那一层的「测试功能」横幅（v3.7.3）：只在 scope === "mne" 时插到 #stage 最前面。
+     用户要的是「注明测试功能、仅作演示」—— 说清楚这批只是写法样本，别当成正式词库内容。 */
+  function applyMneNote() {
+    const stEl = document.getElementById("stage");
+    if (!stEl) return;
+    const old = stEl.querySelector(".mne-note");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (area !== "word" || scope !== "mne") return;
+    const div = document.createElement("div");
+    div.className = "mne-note";
+    div.innerHTML = '<span class="mn-tag">测试功能</span>'
+      + "<span>当前仅作功能演示：这 " + mneWords().length
+      + " 条只是巧记写法的样本，不是正式词库内容</span>";
+    stEl.insertBefore(div, stEl.firstChild);
+  }
+
+  /* ══════════ 横屏「值班台」（v3.8.0） ══════════
+     用户：横屏使用率不高，只做高频功能；横屏可以换一套 UI，也就是说横屏下软件可以变成一个独特的功能。
+     所以横屏不做「竖屏等比放大」，改成两栏（只在「背单词 · 卡片」这一处 —— 一天点几十次的就是它）：
+       · 左：整张卡片铺满
+       · 右：一列按键台 —— 上「这个词的账」（第几个 / 掌握度 / 对错 / 下次复习 / 巧记）、
+             中「看中文 · 跟读」、下「不认识 / 认识」竖排两条宽的
+     别的页面不换排版，只让地方（选项排两列、悬浮翻条收小），规则全在 style.css 的 `.app.wide` / `.app.land` 里。
+     **这里只加一个类 + 插一块右栏**，不搬 DOM、不动队列 —— 竖屏的排版一个字节都不受影响。 */
+  const WIDE_MIN_W = 560;        // 窗口太窄不算横屏（分屏里窄得像竖屏，就别换脸了）
+  const WIDE_MAX_H = 560;        // 高度超过这个还是竖屏那套（桌面上把窗口拉宽不该变样）
+  const WIDE_RATIO = 1.2;        // 宽至少是高的 1.2 倍，才算「真的横过来了」
+
+  let wideOverride = null;       // 测试用：`__se.wide.set(900, 420)` 直接给尺寸（jsdom 里视口改不动）
+  function viewportSize() {
+    if (wideOverride) return wideOverride;
+    try {
+      return { w: window.innerWidth || 0, h: window.innerHeight || 0 };
+    } catch (e) { return { w: 0, h: 0 }; }
+  }
+  function wideNow() {
+    const s = viewportSize();
+    return s.w >= WIDE_MIN_W && s.h > 0 && s.h <= WIDE_MAX_H && s.w >= s.h * WIDE_RATIO;
+  }
+  /* 「值班台」两栏只在背单词的卡片模式里铺开：别的模式 / 空队列都还是原来那一套 */
+  function wideCardOn() {
+    return wideNow() && area === "word" && mode === "card" && !finished && !!cur();
+  }
+  /* 「下次什么时候复习」：判定过才写得出来，没判定过就照实说 */
+  function railDueText(c) {
+    if (!((c.right || 0) + (c.wrong || 0))) return "还没判定";
+    const d = Math.ceil(((c.due || 0) - now()) / DAY);
+    if (d <= 0) return "现在就该复习";
+    if (d === 1) return "明天";
+    return d + " 天后";
+  }
+  function applyWide() {
+    const app = document.querySelector(".app");
+    if (!app) return;
+    app.classList.toggle("wide", wideNow());
+    const stEl = document.getElementById("stage");
+    if (!stEl) { app.classList.remove("land"); return; }
+    const old = stEl.querySelector(".land-rail");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    const on = wideCardOn();
+    app.classList.toggle("land", on);
+    if (!on) return;
+    const w = cur(); const c = card(w.en);
+    const total = queue.length || 1;
+    const pct = Math.round(((qpos + 1) / total) * 100);
+    const div = document.createElement("div");
+    div.className = "land-rail";
+    div.innerHTML =
+      '<div class="lr-top"><span class="lr-n">第 <b>' + (qpos + 1) + "</b> / " + total + "</span>"
+      + '<span class="lr-pct">' + pct + "%</span></div>"
+      + '<div class="lr-bar"><i style="width:' + pct + '%"></i></div>'
+      + '<div class="lr-rows">'
+      + '<div class="lr-row"><span>掌握</span><b>' + (c.box || 0) + " / 5</b></div>"
+      + '<div class="lr-row"><span>对错</span><b>' + (c.right || 0) + " / " + (c.wrong || 0) + "</b></div>"
+      + '<div class="lr-row"><span>下次</span><b>' + esc(railDueText(c)) + "</b></div>"
+      + "</div>"
+      /* 横屏不摆底下那行小字（「第 N 个 · 左右滑翻词…」），但「放回学新词」这颗得跟着来，
+         不然横屏下这个动作就没了。卡片里的巧记已经在卡片正面，右栏不再重复一遍。 */
+      + (isLearned(w) ? '<button class="lr-link" data-act="reset-new">↺ 放回「学新词」</button>' : "");
+    stEl.insertBefore(div, stEl.firstChild);
+  }
+
   function render() {
     renderAreas();
     renderStats(); renderScopes(); renderChips(); renderTabs(); renderStage();
     applyRandBar();          // 「随机词库」那条横条（只在本页有随机批次时插到卡片上面）
     bindLibRows();
     renderBackCard();
+    renderExamBack();        // v3.5.0：别处那行「📝 练习题 N / M」
+    refreshExamJump();       // 顶栏「⋯」里那一项的小字
+    applyMneNote();          // v3.7.3：巧记那一层的「测试功能 · 仅作演示」
+    applyWide();             // v3.8.0：横屏「值班台」（竖屏什么都不会发生）
     applyFontScale();
     refreshRateLabels();
     updateSayBtn();          // v2.44.0：顶栏那个「自动 / 手动 / ⏸ 暂停」跟着状态走
@@ -17818,6 +18454,7 @@ window.TALK = {
     if (lj) { logJump(lj.dataset.logjump || ""); return; }
 
     if (t.closest("#logTop")) { openLog("word"); return; }
+    if (t.closest("#examJump")) { jumpToExam(); return; }   // v3.5.0：接着上次那题
     const oplog = t.closest("[data-act='open-log']");
     if (oplog) { openLog(oplog.dataset.mod || "word"); return; }
 
@@ -17825,13 +18462,23 @@ window.TALK = {
     /* 听力 / 对话：换章、展开答案、念一句 */
     /* 练习题（v3.3.0）：选选项 / 换节 / 翻题 / 只看错题 / 念题 / 重做 */
     const exOpt = t.closest("[data-exopt]");
-    if (exOpt) { examChoose(exOpt.dataset.exopt || ""); return; }
+    if (exOpt) {
+      /* v3.4.1：点选项**里面的单词**是查翻译，不是选这一项 ——
+         以前这一支排在最前面，点 generator 就把 D 选上了（用户报的就是这个） */
+      const wInOpt = t.closest(".wd");
+      const wInOptEn = wInOpt && wInOpt.getAttribute("data-w");
+      if (wInOptEn) { showWordPop(wInOptEn); buzz("tap"); return; }
+      examChoose(exOpt.dataset.exopt || "");
+      return;
+    }
     const exCh = t.closest("[data-exch]");
     if (exCh) {
       const to = Number(exCh.dataset.exch) || 0;
       if (to !== examCh) stopSaying();
       examCh = to;
-      examIdx = 0;
+      /* v3.5.0：切节回到这一节自己上次的位置，不再一律第 1 题 */
+      examIdx = examPosOf(examSection(examCh));
+      examSavePos();
       buzz("tap");
       render();
       examAutoSpeak();
@@ -17852,6 +18499,15 @@ window.TALK = {
       else examResetOne();
       return;
     }
+    /* v3.5.0：回到本节第 1 题（独立按钮，「重做本节」不会清进度，这颗也不会） */
+    if (t.closest("[data-exfirst]")) {
+      examIdx = 0;
+      examSavePos();
+      stopSaying();
+      buzz("tap");
+      render();
+      return;
+    }
     /* 练习题（v3.4.0）：三个喇叭各念各的 —— 整题 / 题干 / 单独一项 */
     if (t.closest("[data-exwhole]")) { examSayAll(); return; }
     const exOptSay = t.closest("[data-exopti]");
@@ -17861,6 +18517,9 @@ window.TALK = {
     /* 上一条 / 下一条（朗读 / 听力 / 对话 三个模块同一套） */
     const pg = t.closest("[data-pg]");
     if (pg) { moveMod(pg.dataset.pmod || "read", pg.dataset.pg === "prev" ? -1 : 1); return; }
+    /* v3.6.0：点底部的「3 / 7」弹出页码面板（也可以从练习题的 ⟨4 / 56⟩ 进） */
+    const pgNum = t.closest("[data-pagenum]");
+    if (pgNum) { openPageSheet(pgNum.dataset.pagenum || "read"); return; }
 
     const hch = t.closest("[data-hch]");
     if (hch) { gotoMod("audio", Number(hch.dataset.hch) || 0); return; }
@@ -17892,7 +18551,11 @@ window.TALK = {
       const it = ch && ch.items[Number(parts[0])];
       const list = it ? splitSent(it.en) : [];
       const s = list[Number(parts[1])];
-      if (s) sayReadSent(readCh, Number(parts[0]), Number(parts[1]), s, sent);
+      /* v3.6.0：高亮要挂在**整句**上 —— 以前传的是那颗 🔊 按钮，按钮里没有 .wd，
+         所以点句尾念的时候一个词都不亮（用户报的「部分地方不高亮」就是这一处） */
+      const anchor = (sent.closest && (sent.closest(".sent") || sent.closest(".rl-en"))) || sent.parentNode;
+      readLastAnchor = anchor;
+      if (s) sayReadSent(readCh, Number(parts[0]), Number(parts[1]), s, anchor);
       if (it) modMark("read", ch.name + "#" + (it.n || (Number(parts[0]) + 1)), "play");
       buzz("tap");
       return;
@@ -17987,7 +18650,8 @@ window.TALK = {
     /* 学新词 / 复习：换一层就是换队列，但两边各记各的位置 */
     const scBtn = t.closest("[data-scope]");
     if (scBtn) {
-      const next = scBtn.dataset.scope === "old" ? "old" : "new";
+      const want = scBtn.dataset.scope;
+      const next = want === "old" ? "old" : want === "mne" ? "mne" : "new";
       if (next === scope) { render(); return; }
       rememberPos();
       scope = next;
@@ -17995,9 +18659,11 @@ window.TALK = {
       /* v2.46.0：换层时把只属于另一层的筛选收掉。
          「随机」只属于学新词 —— 以前带着它切到复习，复习里就只剩那一批 20 个
          （用户看到的就是「复习只有今天学过的，昨天前天学过的不在」）；
-         「错词 / 收藏」只在复习里有，切回学新词时也一起收掉（收藏本身跨层，留着不影响）。 */
+         「错词 / 收藏」只在复习里有，切回学新词时也一起收掉（收藏本身跨层，留着不影响）。
+         v3.7.0：进「巧记」也一律回「全部」，那层就一个池子。 */
       if (scope === "old" && filter === "@rand") filter = "all";
       if (scope === "new" && (filter === "错词" || isDayFilter(filter))) filter = "all";
+      if (scope === "mne" && filter !== "all") filter = "all";
       buildQueue();
       const keep = posByFilter[posKey()];
       if (keep) {
@@ -18012,6 +18678,8 @@ window.TALK = {
         const n = learnedCount();
         const tN = todayLearnedCount();
         toast("复习：判定过的 " + n + " 个（含今天的 " + tN + " 个，再往前的也在）");
+      } else if (scope === "mne") {
+        toast("巧记：先放了 " + mneWords().length + " 个词在这儿试 —— 一个词一行巧记，看看顺不顺");
       } else {
         toast("学新词：还没判定过的 " + countNewWords() + " 个");
       }
@@ -20166,6 +20834,11 @@ window.TALK = {
   buildQueue();
   render();
 
+  /* v3.8.0 横屏：转屏 / 改窗口大小就重排一次 —— 只换布局和右栏内容，队列和位置一个都不动 */
+  window.addEventListener("resize", function () { applyWide(); });
+  window.addEventListener("orientationchange", function () { applyWide(); });
+  applyWide();
+
   window.__se = {
     get st() { return st; },
     /* v3.2.0：智能断句 / 中英配对 / 中文反查 —— 回归里直接验这几个纯函数 */
@@ -20195,8 +20868,26 @@ window.TALK = {
       key: examKey,
       /* 出声（v3.4.0）：三条路各自一个口子，回归里验「念的是哪一条音轨」 */
       say: { all: examSayAll, q: examSayQ, opt: examSayOpt, current: examSayQ },
-      au: { whole: auExam, q: auExamQ, opt: auExamOpt }
-    }, rebuild: rebuildWordlist, checkUpdate: checkUpdate, applyUpdate: applyUpdate,
+      au: { whole: auExam, q: auExamQ, opt: auExamOpt },
+      /* 位置记忆（v3.5.0）：saved() 看存了啥，restore() 按存的恢复 */
+      saved: function () { return JSON.parse(JSON.stringify(examPosBox())); },
+      restore: examRestorePos,
+      savePos: examSavePos
+    },
+    /* 页码面板（v3.6.0）：open / close / 直接跳 / 面板里那几行数字 */
+    page: {
+      open: openPageSheet,
+      close: closePageSheet,
+      jump: pageJump,
+      now: pageNowOf,
+      total: function (m) { return pageChOf(m || area).n; },
+      stat: function (m) { return pageStatHtml(m || area); },
+      sheet: function () { return pageSheetEl; }
+    },
+    /* v3.6.0：念一句时挂高亮的那个元素（必须带着 .wd，以前错传成按钮就一个词都不亮）。
+       挂在 `__se.hlAnchor` 上，别占用 `read` —— 那个键底下是跟读打分的测试口子 */
+    hlAnchor: function () { return readLastAnchor; },
+    rebuild: rebuildWordlist, checkUpdate: checkUpdate, applyUpdate: applyUpdate,
     pending: pendingUpdate, reset: function () { updPending = null; },
     version: APP_VERSION,
     theme: themeNow, setTheme: setTheme, sunTimes: sunTimes,
@@ -20289,6 +20980,21 @@ window.TALK = {
       done: sayDone
     },
     cur: function () { return cur(); },
+    /* 横屏（v3.8.0）：测试里 jsdom 的视口改不动，用 set(w, h) 直接给它一个尺寸；
+       `now()` 问「这算不算横屏」、`on()` 问「值班台铺开了没有」、`rail()` 拿右栏那一块的文字 */
+    wide: {
+      now: wideNow,
+      on: function () { const a = document.querySelector(".app"); return !!a && a.classList.contains("land"); },
+      cls: function () { const a = document.querySelector(".app"); return a ? a.className : ""; },
+      apply: applyWide,
+      set: function (wd, ht) {
+        if (typeof wd === "number" && typeof ht === "number") wideOverride = { w: wd, h: ht };
+        else wideOverride = null;
+        applyWide();
+      },
+      rail: function () { const r = document.querySelector("#stage .land-rail"); return r ? r.textContent : ""; },
+      due: function (en) { return railDueText(card(en)); }
+    },
     first: function () { if (queue.length) { qpos = 0; cardFlipped = false; render(); } },
     /* 拍照加词的测试口子：headless 里没法真开相机，就从这里塞图 */
     add: {
