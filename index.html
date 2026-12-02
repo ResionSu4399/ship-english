@@ -10072,9 +10072,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "3.12.0";
-  const APP_DATE = "2026-12-01";
+  const APP_VERSION = "3.12.1";
+  const APP_DATE = "2026-12-02";
   const CHANGELOG = [
+    {
+      v: "3.12.1", d: "2026-12-02",
+      brief: "修「这台手机没有语音识别服务」（要装壳 2.18.2）",
+      fix: [
+        "**问答作答的 🎤 在新一点的手机上一点就弹「这台手机没有语音识别服务」**：安卓 11 起有包可见性过滤，壳的清单只声明了识别**界面**那个 action、没声明识别**服务**的接口（`android.speech.RecognitionService`），系统就一直回答「没有这台服务」。这次清单补上，壳里也改成三层各查一遍（系统判断 / 识别服务 / 识别界面）：真有服务的走页面内识别；只有系统识别框的就退回去用它；两样都没有才提示「用键盘上的麦克风说，或者直接打字」"
+      ],
+      add: [
+        "这条**必须装壳 2.18.2** 才生效 —— 光热更页面不管用（识别能力在壳里）"
+      ]
+    },
     {
       v: "3.12.0", d: "2026-12-01",
       brief: "练习题标明题库到哪儿 · 巧记横幅更醒目",
@@ -16072,6 +16082,7 @@ window.TALK = {
     else if (state === "ready") asrSet("#asrTitle", "麦克风开了，说吧");
     else if (state === "speech") asrSet("#asrTitle", "在听…");
     else if (state === "end") asrSet("#asrTitle", "听完了，正在转文字…");
+    else if (state === "dialog") closeAsrPanel();   // 壳 2.18.2：这台机器只有系统那个识别框，让位给它
   };
 
   function askSpeech(cb) {
