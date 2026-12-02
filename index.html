@@ -2312,6 +2312,8 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .ex-q { font-size: 13.5px; line-height: 1.85; color: var(--txt); }
+/* v3.12.2：题干下面那句中文（「中文 开 / 关」管它，跟朗读那边一个规矩） */
+.ex-qzh { font-size: 11.5px; color: var(--dim2); line-height: 1.7; margin-top: 2px; }
 /* 题干里那条填空横线：给一点点强调，扫一眼就知道空在哪 */
 .ex-q .wd.plain { letter-spacing: .5px; }
 
@@ -2339,6 +2341,11 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
   background: var(--idxbg); color: var(--dim); margin-top: 1px;
 }
 .ex-opt .ex-t { flex: 1; min-width: 0; }
+/* 选项里的中文：英文下面一小行，跟着「中文 开 / 关」一起收放 */
+.ex-opt .ex-tzh {
+  display: block; font-style: normal; font-size: 11px; color: var(--dim2);
+  line-height: 1.5; margin-top: 2px;
+}
 .ex-opt .ex-mk { font-style: normal; font-size: 12px; color: var(--ok); flex: 0 0 auto; }
 .ex-opt .ex-mk.no { color: var(--bad); }
 /* 答完以后：对的绿描边，错的红描边，没选的两个淡下去。
@@ -5675,104 +5682,104 @@ window.EXAM = {
   ],
   items: [
     /* ── 第一节 船舶动力装置概述（p1–p5，40 题） ── */
-    { s: 1, n: 1, q: "Medium speed engines are used widely as ____ engines in most merchant cargo ships.", o: ["main", "electric power generation", "propulsion", "steam"], a: "B" },
-    { s: 1, n: 2, q: "The ____ engine is used for alternators and sometimes for main propulsion with a gearbox to provide a propeller speed of between 90 to 120 r/min.", o: ["four-stroke", "two-stroke", "slow speed", "reversible"], a: "A" },
-    { s: 1, n: 3, q: "The main operating characteristic of diesel engines which distinguishes them from other internal combustion engines is the ____.", o: ["method of supplying air", "cooling system", "method of igniting fuel", "valve operating mechanism"], a: "C" },
-    { s: 1, n: 4, q: "Since the burning or combustion takes place within the engine itself, the engine is known as ____.", o: ["a fire-tube boiler", "an internal combustion engine", "an external combustion engine", "an internal combustion generator"], a: "B" },
-    { s: 1, n: 5, q: "The slow speed diesel engines are tall to allow for long strokes which improve engine ____.", o: ["flexibility", "efficiency", "reliability", "controllable ability"], a: "B" },
-    { s: 1, n: 6, q: "Large, slow speed, two-stroke marine diesel engines offer the advantages of the following except ____.", o: ["burning poorer quality, cheaper fuel", "providing large power", "being reversible", "using less oil than medium speed engines"], a: "D" },
-    { s: 1, n: 7, q: "Where will the thrust forces from the propeller be transferred to through a thrust bearing?", o: ["The hull of the ship.", "The engine.", "The gear box.", "The crankshaft."], a: "A" },
-    { s: 1, n: 8, q: "If a diesel engine operates at about 700 r/min, the engine should be ____.", o: ["a slow speed diesel engine", "a high speed diesel engine", "a medium speed diesel engine", "none of the other is TRUE"], a: "C" },
-    { s: 1, n: 9, q: "Since most medium speed diesel engines are non-reversible, ____ is usually used to cater for astern thrust.", o: ["a reduction gear", "a controllable pitch propeller", "a fixed pitch propeller", "a clutch"], a: "B" },
-    { s: 1, n: 10, q: "Most medium speed diesel engines are ____, meaning that a controllable pitch propeller is usually employed to cater for astern thrust.", o: ["strong", "non-reversible", "controllable", "direct controlled"], a: "B" },
-    { s: 1, n: 11, q: "A slow speed or medium speed diesel engine is a high pressure propulsion plant with ____.", o: ["low temperature", "internal combustion", "spark plug", "gear box"], a: "B" },
-    { s: 1, n: 12, q: "The majority of ships around the world continue to be powered exclusively by ____.", o: ["steam engines", "diesel engines", "electric motors", "gas turbines"], a: "B" },
-    { s: 1, n: 13, q: "____ speed engines operate in speed ranges from 300 to 1,000 r/min.", o: ["Slow", "Medium", "High", "Dead slow"], a: "B" },
-    { s: 1, n: 14, q: "The thrust forces from the propeller will be transferred to ____ through a thrust bearing.", o: ["the hull of the ship", "the engine", "the gear box", "the crankshaft"], a: "A" },
-    { s: 1, n: 15, q: "The ____ engine usually be directly coupled to the propeller as the maximum efficiency of each can be matched at a suitable rotational speed.", o: ["slow speed two-stroke", "medium speed four-stroke", "medium speed two-stroke", "high speed four-stroke"], a: "A" },
-    { s: 1, n: 16, q: "The three largest categories of ships are container ships, ____ (for bulk goods such as grain, coal, ores, etc.) and tankers, which again can be divided into more precisely defined classes and types.", o: ["bulk carriers", "general cargo ships", "passenger ships", "reefers"], a: "A" },
-    { s: 1, n: 17, q: "The influence of frictional and residual resistances depends on how much of the hull is ____ the waterline, while the influence of air resistance depends on how much of the ship is ____ the waterline.", o: ["below; above", "below; below", "above; below", "above; above"], a: "A" },
-    { s: 1, n: 18, q: "The diesel engines have played an important role in the shipping industry because of their improved engine efficiencies and designs compared to other forms of propulsion such as steam or gas ____.", o: ["turbines", "engines", "machines", "mechanisms"], a: "A" },
-    { s: 1, n: 19, q: "The diesel engine is similar to the gasoline engine in that ____.", o: ["both of them are ignited by compressed air", "both of them are the forms of external combustion engines", "both of them have spark plugs", "the power is developed by the piston in the cylinder"], a: "D" },
-    { s: 1, n: 20, q: "Diesel engines are classified as reciprocating internal combustion engines because they ____.", o: ["use energy from fuel burned outside their cylinders", "burn fuel in a combustion chamber that moves back and forth", "burn fuel in a chamber where its energy moves a piston up and down", "a continuous combustion process to impart rotary motion to the pistons"], a: "C" },
-    { s: 1, n: 21, q: "____ allows the engines to be placed wherever is the most suitable, as they no longer have to be aligned with reduction gearing and shafting as is the case with conventional installations.", o: ["Diesel engine propulsion", "Electrical propulsion", "Steam engine propulsion", "Gas turbine propulsion"], a: "B" },
-    { s: 1, n: 22, q: "Owing to its ____, the slow speed cross-head diesel engine is widely used on board ship as a main engine.", o: ["smaller size and simple construction", "long life, lower cost and reliability", "easier operation and management", "simple construction and easier management"], a: "B" },
-    { s: 1, n: 23, q: "In the merchant ship, a propeller, in order to operate efficiently, must rotate ____.", o: ["at relatively slow speed", "at anticlockwise speed", "at relatively middle speed", "at clockwise speed"], a: "A" },
-    { s: 1, n: 24, q: "The slow speed diesel engine rotates at this slow speed and the crankshaft is thus ____ to the propeller shafting.", o: ["indirectly coupled", "driven", "geared", "directly coupled"], a: "D" },
-    { s: 1, n: 25, q: "The maintenance period of the engine depends principally on ____.", o: ["the working condition", "the engineer’s experience", "operational schedule", "the engine size"], a: "A" },
-    { s: 1, n: 26, q: "____ is/are used to provide a slow speed drive for the propeller shaft.", o: ["High speed diesel engines", "Medium speed diesel engines", "Steam turbines", "A gearbox"], a: "D" },
-    { s: 1, n: 27, q: "Of all types of commercial internal combustion engines now built, which one usually gives the best performance, and hence it is quite commonly used in marine applications, especially in larger sizes?", o: ["Steam engine.", "Gasoline engine.", "Gas turbine.", "Diesel engine."], a: "D" },
-    { s: 1, n: 28, q: "Today, the primary source of propeller power is the ____, and the power requirement and rate of revolution considerably depend on the ship’s hull formation and the propeller design.", o: ["diesel engine", "steam turbine", "gas turbine", "nuclear plant"], a: "A" },
-    { s: 1, n: 29, q: "Gas turbines differ from steam turbines in that ____ is used to turn a shaft.", o: ["gas rather than steam", "steam rather than gas", "fuel rather than steam", "steam rather than exhaust"], a: "A" },
-    { s: 1, n: 30, q: "Why are slow speed diesel engines especially tall?", o: ["Because in this way the piston can be withdrawn downwards.", "The engine can occupy larger space.", "The engine may have long strokes which improve engine efficiency.", "More maintenance is provided."], a: "C" },
-    { s: 1, n: 31, q: "What is the application of high speed diesel engines at sea? ①They are used for emergency power generation to small applications; ②They are used for electrical power generation on board ships driven by medium speed propulsion engines; ③They can be used on tugs, ferries and barges, etc. as main engines.", o: ["①②.", "②③.", "③.", "①②③."], a: "D" },
-    { s: 1, n: 32, q: "The diesel engine is a type of ____ which ignites the fuel by injecting it into hot, high pressure air in a combustion chamber.", o: ["internal combustion engine", "external combustion engine", "stirling cycle engine", "gas engine"], a: "A" },
-    { s: 1, n: 33, q: "The term ____ is used to denote a vehicle employed to transport goods and persons from one point to another over water.", o: ["train", "aircraft", "car", "ship"], a: "D" },
-    { s: 1, n: 34, q: "____ are used widely as electric power generation engines in most merchant ships.", o: ["Medium speed engines", "Slow speed engines", "High speed engines", "Four stoke engines"], a: "A" },
-    { s: 1, n: 35, q: "Among the following, which of the followings is not an internal combustion engine?", o: ["Diesel engine.", "Gas turbine.", "Steam turbine.", "Gasoline engine."], a: "C" },
-    { s: 1, n: 36, q: "For a marine diesel engine, ____ is the main important characteristic.", o: ["long life", "high cost", "slow maintenance", "reliability"], a: "D" },
-    { s: 1, n: 37, q: "The slow speed diesel engine requires no reduction gearbox between it and propeller. What does “it” mean?", o: ["Steering gear.", "Flying wheel.", "Diesel engine.", "Crankshaft."], a: "D" },
-    { s: 1, n: 38, q: "Ships can be divided into different categories, classes, and types according to ____. ①the nature of their cargo; ②the way the cargo is loaded/unloaded.", o: ["only ①", "only ②", "both ① and ②", "neither ① nor ②"], a: "C" },
-    { s: 1, n: 39, q: "Medium speed engines use ____ lube oil than slow speed engines.", o: ["more", "greater", "less", "fewer"], a: "C" },
-    { s: 1, n: 40, q: "Most often a variable-speed AC generator is attached to the ____ for efficient electric power generation.", o: ["engine-propeller shaft", "reduction gearbox", "piston", "connecting rod"], a: "A" },
+    { s: 1, n: 1, q: "Medium speed engines are used widely as ____ engines in most merchant cargo ships.", o: ["main", "electric power generation", "propulsion", "steam"], a: "B", qZh: "在大多数商船货船上，中速机被广泛用作 ____ 发动机。", oZh: ["主","发电","推进","蒸汽"] },
+    { s: 1, n: 2, q: "The ____ engine is used for alternators and sometimes for main propulsion with a gearbox to provide a propeller speed of between 90 to 120 r/min.", o: ["four-stroke", "two-stroke", "slow speed", "reversible"], a: "A", qZh: "这种 ____ 发动机用于带动交流发电机，有时也经减速齿轮箱作主推进，使螺旋桨转速在 90~120 r/min 之间。", oZh: ["四冲程","二冲程","低速","可倒转"] },
+    { s: 1, n: 3, q: "The main operating characteristic of diesel engines which distinguishes them from other internal combustion engines is the ____.", o: ["method of supplying air", "cooling system", "method of igniting fuel", "valve operating mechanism"], a: "C", qZh: "柴油机区别于其他内燃机的主要工作特性是 ____。", oZh: ["供气方式","冷却系统","点火（发火）方式","气阀传动机构"] },
+    { s: 1, n: 4, q: "Since the burning or combustion takes place within the engine itself, the engine is known as ____.", o: ["a fire-tube boiler", "an internal combustion engine", "an external combustion engine", "an internal combustion generator"], a: "B", qZh: "由于燃烧发生在发动机内部，这种发动机被称为 ____。", oZh: ["火管锅炉","内燃机","外燃机","内燃发电机"] },
+    { s: 1, n: 5, q: "The slow speed diesel engines are tall to allow for long strokes which improve engine ____.", o: ["flexibility", "efficiency", "reliability", "controllable ability"], a: "B", qZh: "低速柴油机做得很高，是为了获得长行程，从而提高发动机的 ____。", oZh: ["灵活性","效率","可靠性","可控性"] },
+    { s: 1, n: 6, q: "Large, slow speed, two-stroke marine diesel engines offer the advantages of the following except ____.", o: ["burning poorer quality, cheaper fuel", "providing large power", "being reversible", "using less oil than medium speed engines"], a: "D", qZh: "大型低速二冲程船用柴油机具有下列优点，除了 ____。", oZh: ["可燃用品质较差、价格较低的燃油","能提供大功率","可倒转","比中速机用油少"] },
+    { s: 1, n: 7, q: "Where will the thrust forces from the propeller be transferred to through a thrust bearing?", o: ["The hull of the ship.", "The engine.", "The gear box.", "The crankshaft."], a: "A", qZh: "螺旋桨产生的推力通过推力轴承传递到哪里？", oZh: ["船体","发动机","齿轮箱","曲轴"] },
+    { s: 1, n: 8, q: "If a diesel engine operates at about 700 r/min, the engine should be ____.", o: ["a slow speed diesel engine", "a high speed diesel engine", "a medium speed diesel engine", "none of the other is TRUE"], a: "C", qZh: "如果一台柴油机转速约为 700 r/min，它应该是 ____。", oZh: ["低速柴油机","高速柴油机","中速柴油机","以上都不对"] },
+    { s: 1, n: 9, q: "Since most medium speed diesel engines are non-reversible, ____ is usually used to cater for astern thrust.", o: ["a reduction gear", "a controllable pitch propeller", "a fixed pitch propeller", "a clutch"], a: "B", qZh: "由于大多数中速柴油机不可倒转，通常用 ____ 来满足倒车推力。", oZh: ["减速齿轮","可调螺距螺旋桨","定距螺旋桨","离合器"] },
+    { s: 1, n: 10, q: "Most medium speed diesel engines are ____, meaning that a controllable pitch propeller is usually employed to cater for astern thrust.", o: ["strong", "non-reversible", "controllable", "direct controlled"], a: "B", qZh: "大多数中速柴油机是 ____ 的，也就是说通常要用可调螺距螺旋桨来满足倒车推力。", oZh: ["强壮的","不可倒转的","可控的","直接控制的"] },
+    { s: 1, n: 11, q: "A slow speed or medium speed diesel engine is a high pressure propulsion plant with ____.", o: ["low temperature", "internal combustion", "spark plug", "gear box"], a: "B", qZh: "低速或中速柴油机是一种带 ____ 的高压推进装置。", oZh: ["低温","内燃","火花塞","齿轮箱"] },
+    { s: 1, n: 12, q: "The majority of ships around the world continue to be powered exclusively by ____.", o: ["steam engines", "diesel engines", "electric motors", "gas turbines"], a: "B", qZh: "世界上大多数船舶仍然完全靠 ____ 提供动力。", oZh: ["蒸汽机","柴油机","电动机","燃气轮机"] },
+    { s: 1, n: 13, q: "____ speed engines operate in speed ranges from 300 to 1,000 r/min.", o: ["Slow", "Medium", "High", "Dead slow"], a: "B", qZh: "____ 速机的工作转速范围是 300~1000 r/min。", oZh: ["低","中","高","极低"] },
+    { s: 1, n: 14, q: "The thrust forces from the propeller will be transferred to ____ through a thrust bearing.", o: ["the hull of the ship", "the engine", "the gear box", "the crankshaft"], a: "A", qZh: "螺旋桨产生的推力通过推力轴承传递给 ____。", oZh: ["船体","发动机","齿轮箱","曲轴"] },
+    { s: 1, n: 15, q: "The ____ engine usually be directly coupled to the propeller as the maximum efficiency of each can be matched at a suitable rotational speed.", o: ["slow speed two-stroke", "medium speed four-stroke", "medium speed two-stroke", "high speed four-stroke"], a: "A", qZh: "____ 发动机通常直接与螺旋桨相连，因为两者都能在合适的转速下达到最高效率。", oZh: ["低速二冲程","中速四冲程","中速二冲程","高速四冲程"] },
+    { s: 1, n: 16, q: "The three largest categories of ships are container ships, ____ (for bulk goods such as grain, coal, ores, etc.) and tankers, which again can be divided into more precisely defined classes and types.", o: ["bulk carriers", "general cargo ships", "passenger ships", "reefers"], a: "A", qZh: "船舶三大类分别是集装箱船、____（装粮食、煤炭、矿石等散货）和油船，它们又可再细分为更明确的类别和船型。", oZh: ["散货船","杂货船","客船","冷藏船"] },
+    { s: 1, n: 17, q: "The influence of frictional and residual resistances depends on how much of the hull is ____ the waterline, while the influence of air resistance depends on how much of the ship is ____ the waterline.", o: ["below; above", "below; below", "above; below", "above; above"], a: "A", qZh: "摩擦阻力和剩余阻力的影响取决于船体有多少位于水线 ____，而空气阻力的影响取决于船体有多少位于水线 ____。", oZh: ["以下；以上","以下；以下","以上；以下","以上；以上"] },
+    { s: 1, n: 18, q: "The diesel engines have played an important role in the shipping industry because of their improved engine efficiencies and designs compared to other forms of propulsion such as steam or gas ____.", o: ["turbines", "engines", "machines", "mechanisms"], a: "A", qZh: "柴油机在航运业中发挥了重要作用，因为与蒸汽或燃气 ____ 等其他推进形式相比，它的效率和设计不断改进。", oZh: ["涡轮","发动机","机械","机构"] },
+    { s: 1, n: 19, q: "The diesel engine is similar to the gasoline engine in that ____.", o: ["both of them are ignited by compressed air", "both of them are the forms of external combustion engines", "both of them have spark plugs", "the power is developed by the piston in the cylinder"], a: "D", qZh: "柴油机与汽油机的相似之处在于 ____。", oZh: ["两者都由压缩空气点火","两者都是外燃机","两者都有火花塞","动力都由气缸内的活塞产生"] },
+    { s: 1, n: 20, q: "Diesel engines are classified as reciprocating internal combustion engines because they ____.", o: ["use energy from fuel burned outside their cylinders", "burn fuel in a combustion chamber that moves back and forth", "burn fuel in a chamber where its energy moves a piston up and down", "a continuous combustion process to impart rotary motion to the pistons"], a: "C", qZh: "柴油机被归为往复式内燃机，是因为它们 ____。", oZh: ["利用在气缸外燃烧的燃料能量","在往复运动的燃烧室里燃烧燃料","在把燃料能量用来推动活塞上下运动的燃烧室里燃烧","连续燃烧使活塞产生旋转运动"] },
+    { s: 1, n: 21, q: "____ allows the engines to be placed wherever is the most suitable, as they no longer have to be aligned with reduction gearing and shafting as is the case with conventional installations.", o: ["Diesel engine propulsion", "Electrical propulsion", "Steam engine propulsion", "Gas turbine propulsion"], a: "B", qZh: "____ 让发动机可以布置在任何最合适的位置，因为它们不再像常规装置那样必须与减速齿轮和轴系对中。", oZh: ["柴油机推进","电力推进","蒸汽机推进","燃气轮机推进"] },
+    { s: 1, n: 22, q: "Owing to its ____, the slow speed cross-head diesel engine is widely used on board ship as a main engine.", o: ["smaller size and simple construction", "long life, lower cost and reliability", "easier operation and management", "simple construction and easier management"], a: "B", qZh: "由于其 ____，低速十字头柴油机被广泛用作船舶主机。", oZh: ["体积较小、结构简单","寿命长、成本低、可靠性高","操作和管理较容易","结构简单、管理方便"] },
+    { s: 1, n: 23, q: "In the merchant ship, a propeller, in order to operate efficiently, must rotate ____.", o: ["at relatively slow speed", "at anticlockwise speed", "at relatively middle speed", "at clockwise speed"], a: "A", qZh: "在商船上，螺旋桨要高效工作，必须 ____ 旋转。", oZh: ["以相对较低的转速","以逆时针方向","以相对中等的转速","以顺时针方向"] },
+    { s: 1, n: 24, q: "The slow speed diesel engine rotates at this slow speed and the crankshaft is thus ____ to the propeller shafting.", o: ["indirectly coupled", "driven", "geared", "directly coupled"], a: "D", qZh: "低速柴油机以这样低的转速旋转，因此曲轴与螺旋桨轴系 ____。", oZh: ["间接相连","被驱动","通过齿轮相连","直接相连"] },
+    { s: 1, n: 25, q: "The maintenance period of the engine depends principally on ____.", o: ["the working condition", "the engineer’s experience", "operational schedule", "the engine size"], a: "A", qZh: "发动机的维修周期主要取决于 ____。", oZh: ["工作状况","轮机员的经验","运行计划","发动机尺寸"] },
+    { s: 1, n: 26, q: "____ is/are used to provide a slow speed drive for the propeller shaft.", o: ["High speed diesel engines", "Medium speed diesel engines", "Steam turbines", "A gearbox"], a: "D", qZh: "____ 用于为螺旋桨轴提供低速驱动。", oZh: ["高速柴油机","中速柴油机","蒸汽轮机","齿轮箱"] },
+    { s: 1, n: 27, q: "Of all types of commercial internal combustion engines now built, which one usually gives the best performance, and hence it is quite commonly used in marine applications, especially in larger sizes?", o: ["Steam engine.", "Gasoline engine.", "Gas turbine.", "Diesel engine."], a: "D", qZh: "在目前制造的各种商用内燃机中，哪一种通常性能最好、因而在船舶上（尤其大功率）用得很普遍？", oZh: ["蒸汽机","汽油机","燃气轮机","柴油机"] },
+    { s: 1, n: 28, q: "Today, the primary source of propeller power is the ____, and the power requirement and rate of revolution considerably depend on the ship’s hull formation and the propeller design.", o: ["diesel engine", "steam turbine", "gas turbine", "nuclear plant"], a: "A", qZh: "如今螺旋桨动力的主要来源是 ____，其功率需求和转速很大程度上取决于船体型线与螺旋桨设计。", oZh: ["柴油机","蒸汽轮机","燃气轮机","核动力装置"] },
+    { s: 1, n: 29, q: "Gas turbines differ from steam turbines in that ____ is used to turn a shaft.", o: ["gas rather than steam", "steam rather than gas", "fuel rather than steam", "steam rather than exhaust"], a: "A", qZh: "燃气轮机与蒸汽轮机的不同之处在于，它是靠 ____ 驱动轴转动的。", oZh: ["燃气而不是蒸汽","蒸汽而不是燃气","燃油而不是蒸汽","蒸汽而不是排气"] },
+    { s: 1, n: 30, q: "Why are slow speed diesel engines especially tall?", o: ["Because in this way the piston can be withdrawn downwards.", "The engine can occupy larger space.", "The engine may have long strokes which improve engine efficiency.", "More maintenance is provided."], a: "C", qZh: "为什么低速柴油机特别高？", oZh: ["这样活塞可以从下面抽出","发动机能占更大空间","可以做成长行程，从而提高发动机效率","便于更多维修"] },
+    { s: 1, n: 31, q: "What is the application of high speed diesel engines at sea? ①They are used for emergency power generation to small applications; ②They are used for electrical power generation on board ships driven by medium speed propulsion engines; ③They can be used on tugs, ferries and barges, etc. as main engines.", o: ["①②.", "②③.", "③.", "①②③."], a: "D", qZh: "高速柴油机在船上的用途是什么？①用于从小型设备到应急发电；②用于由中速推进机驱动的船舶上发电；③可作为主机用于拖船、渡船和驳船等。", oZh: ["①②","②③","③","①②③"] },
+    { s: 1, n: 32, q: "The diesel engine is a type of ____ which ignites the fuel by injecting it into hot, high pressure air in a combustion chamber.", o: ["internal combustion engine", "external combustion engine", "stirling cycle engine", "gas engine"], a: "A", qZh: "柴油机是一种 ____，它把燃油喷入燃烧室内高温高压的空气中使其发火。", oZh: ["内燃机","外燃机","斯特林循环发动机","燃气发动机"] },
+    { s: 1, n: 33, q: "The term ____ is used to denote a vehicle employed to transport goods and persons from one point to another over water.", o: ["train", "aircraft", "car", "ship"], a: "D", qZh: "____ 这个词用来表示在水上把人和货物从一地运到另一地的运输工具。", oZh: ["火车","飞机","汽车","船"] },
+    { s: 1, n: 34, q: "____ are used widely as electric power generation engines in most merchant ships.", o: ["Medium speed engines", "Slow speed engines", "High speed engines", "Four stoke engines"], a: "A", qZh: "在大多数商船上，____ 被广泛用作发电原动机。", oZh: ["中速机","低速机","高速机","四冲程机"] },
+    { s: 1, n: 35, q: "Among the following, which of the followings is not an internal combustion engine?", o: ["Diesel engine.", "Gas turbine.", "Steam turbine.", "Gasoline engine."], a: "C", qZh: "下列哪一种不是内燃机？", oZh: ["柴油机","燃气轮机","蒸汽轮机","汽油机"] },
+    { s: 1, n: 36, q: "For a marine diesel engine, ____ is the main important characteristic.", o: ["long life", "high cost", "slow maintenance", "reliability"], a: "D", qZh: "对船用柴油机来说，____ 是最重要的特性。", oZh: ["寿命长","成本高","维修少","可靠性"] },
+    { s: 1, n: 37, q: "The slow speed diesel engine requires no reduction gearbox between it and propeller. What does “it” mean?", o: ["Steering gear.", "Flying wheel.", "Diesel engine.", "Crankshaft."], a: "D", qZh: "低速柴油机与螺旋桨之间不需要减速齿轮箱。这里的「它」指的是什么？", oZh: ["舵机","飞轮","柴油机","曲轴"] },
+    { s: 1, n: 38, q: "Ships can be divided into different categories, classes, and types according to ____. ①the nature of their cargo; ②the way the cargo is loaded/unloaded.", o: ["only ①", "only ②", "both ① and ②", "neither ① nor ②"], a: "C", qZh: "船舶可以按 ____ 分成不同的类别、等级和船型。①货物性质；②货物装卸方式。", oZh: ["只有①","只有②","①和②","①和②都不是"] },
+    { s: 1, n: 39, q: "Medium speed engines use ____ lube oil than slow speed engines.", o: ["more", "greater", "less", "fewer"], a: "C", qZh: "中速机比低速机用的滑油 ____。", oZh: ["更多","更大","较少","较少（用于可数）"] },
+    { s: 1, n: 40, q: "Most often a variable-speed AC generator is attached to the ____ for efficient electric power generation.", o: ["engine-propeller shaft", "reduction gearbox", "piston", "connecting rod"], a: "A", qZh: "为了高效发电，通常把变速交流发电机接在 ____ 上。", oZh: ["发动机-螺旋桨轴","减速齿轮箱","活塞","连杆"] },
 
     /* ── 第二节 船舶柴油机（p5–p13，1–56 题） ── */
-    { s: 2, n: 1, q: "A supercharged diesel engine, when compared to a similar naturally aspirated diesel engine, will develop an increase in ____.", o: ["ignition lag", "engine horsepower", "lube oil system pressure", "specific fuel consumption"], a: "B" },
-    { s: 2, n: 2, q: "Increasing the compression ratio of a diesel engine while maintaining the designed rate of fuel flow will result in ____.", o: ["increased horsepower", "reduced efficiency", "increased heat loss", "lower cylinder pressure"], a: "A" },
-    { s: 2, n: 3, q: "The average pressure exerted on a piston during each power stroke is termed ____.", o: ["indicated horsepower", "mean effective pressure", "exhaust back pressure", "compression pressure"], a: "B" },
-    { s: 2, n: 4, q: "Effective horsepower is the power developed by the ____ in the cylinder, but some of this is lost by friction within the engine.", o: ["crankshaft", "crank", "connecting rod", "piston"], a: "D" },
-    { s: 2, n: 5, q: "Maximum pressure readings should be taken when the engine is running on ____ as steadily as possible.", o: ["half load", "full load", "average load", "minimum load"], a: "B" },
-    { s: 2, n: 6, q: "For the diesel engine, the operation between two fuel oil injections is called a ____, which consists of a fixed sequence of events.", o: ["cycle", "period", "revolution", "circle"], a: "A" },
-    { s: 2, n: 7, q: "The abbreviation “MIP” stands for ____.", o: ["middle indicating pressure", "mean indicated pressure", "mean indicated pitch", "middle indicated power"], a: "B" },
-    { s: 2, n: 8, q: "Which of the listed conditions will affect the mean effective pressure mostly in the cylinders of a diesel engine?", o: ["TBN of the lubricating oil.", "Temperature of the lube oil.", "Completeness in the mixing of the fuel and air.", "Temperature of the sea water."], a: "C" },
-    { s: 2, n: 9, q: "If all other conditions such as bore, stroke, speed, and mean effective pressures are equal, a two-stroke/cycle diesel engine will develop approximately ____.", o: ["the same indicated horsepower as a four-stroke/cycle engine", "twice the indicated horsepower as a four-stroke/cycle engine", "one half the indicated horsepower as a four-stroke/cycle engine", "one power stroke for every two crankshaft revolutions"], a: "B" },
-    { s: 2, n: 10, q: "Which of the listed factors will indicate the most the ability of a fuel to ignite in a diesel engine?", o: ["Viscosity.", "Sulfur content.", "Pour point.", "Cetane number."], a: "D" },
-    { s: 2, n: 11, q: "The cetane number of a diesel fuel oil indicates its ____.", o: ["viscosity", "acid content", "heating value", "ignition quality"], a: "D" },
-    { s: 2, n: 12, q: "The cetane rating of diesel fuel is an indication of the ____.", o: ["ignition quality of the fuel", "calorific value of the fuel", "lash point of the fuel", "rate of fuel consumption"], a: "A" },
-    { s: 2, n: 13, q: "The ignition quality of diesel fuel oil is indicated by the ____.", o: ["specific gravity", "cetane number", "viscosity", "calorific value"], a: "B" },
-    { s: 2, n: 14, q: "The desirable properties of a marine fuel oil should include ____.", o: ["high flash point and high viscosity", "low flash point and high viscosity", "low heating value and high sulphur content", "high calorific value and low sulphur content"], a: "D" },
-    { s: 2, n: 15, q: "The term used to express the ignition quality of a particular fuel is ____.", o: ["cetane number", "octane number", "ignition index number", "volatility point"], a: "A" },
-    { s: 2, n: 16, q: "Which of the following represents the significance the fuel oil cetane number?", o: ["The cetane number has no affect on injection lag.", "The cetane number is an indication of the fuel’s viscosity.", "Ignition lag is reduced with fuels having a high cetane number.", "The cetane number is of little significance in the combustion process."], a: "C" },
-    { s: 2, n: 17, q: "The four-stroke cycle is so called because it takes ____ to complete the processes needed to convert the energy in the fuel into work.", o: ["two strokes of the piston", "four strokes of the piston", "one revolution of the crankshaft", "four revolutions of the crankshafts"], a: "B" },
-    { s: 2, n: 18, q: "In the suction stroke, the crankshaft is rotating clockwise and the piston is moving ____ the cylinder. The inlet valve is ____ and a fresh charge of air is being drawn or pushed into the cylinder by the turbocharger.", o: ["up; opened", "down; opened", "up; closed", "down; closed"], a: "B" },
-    { s: 2, n: 19, q: "A piston in a four-stroke/cycle diesel engine makes four strokes during each ____.", o: ["crankshaft revolution", "mechanical cycle of operation", "period of two combustion cycles", "cycle of two events"], a: "B" },
-    { s: 2, n: 20, q: "Which term describes piston pins having bearing surfaces in both the piston bosses and connecting rod eye?", o: ["Stationary.", "Full floating.", "Semi-floating.", "Free rolling."], a: "B" },
-    { s: 2, n: 21, q: "In a four-stroke/cycle diesel engine, after the completion of the power stroke, the piston will move ____.", o: ["up and draw in a fresh air charge", "down to burn off fuel", "down to compress the fuel air charge", "up and force out the exhaust gases"], a: "D" },
-    { s: 2, n: 22, q: "In a single acting, four-stroke/cycle diesel engine, the power impulse in an individual cylinder occurs ____.", o: ["once every crankshaft revolution", "once every two crankshaft revolutions", "once every piston stroke", "twice every piston stroke"], a: "B" },
-    { s: 2, n: 23, q: "In a four-stroke/cycle diesel engine the intake valves open ____.", o: ["before TDC and close after BDC", "after TDC and close after BDC", "before TDC and close before BDC", "after TDC and close before BDC"], a: "A" },
-    { s: 2, n: 24, q: "In a two-stroke/cycle diesel engine, the exhaust gases are expelled from the cylinder by the ____.", o: ["exhaust manifold", "valve bridge", "pressure of the fresh air charge", "valve adjusting gear"], a: "C" },
-    { s: 2, n: 25, q: "For an ordinary four-stroke diesel engine the exhaust valves close ____.", o: ["after TDC", "before TDC", "after BDC", "before BDC"], a: "A" },
-    { s: 2, n: 26, q: "For an ordinary four-stroke engine the exhaust valves open ____.", o: ["after TDC", "before TDC", "after BDC", "before BDC"], a: "D" },
-    { s: 2, n: 27, q: "For an ordinary modern marine four-stroke engine the inlet valves close ____.", o: ["after TDC", "before TDC", "after BDC", "before BDC"], a: "C" },
-    { s: 2, n: 28, q: "For an ordinary modern marine four-stroke engine the inlet valves open ____.", o: ["after TDC", "before TDC", "after BDC", "before BDC"], a: "B" },
-    { s: 2, n: 29, q: "In a four-stroke engines the camshaft rotates at ____.", o: ["half the engine rotational speed", "twice the engine rotational speed", "the engine rotational speed", "four times the engine rotational speed"], a: "A" },
-    { s: 2, n: 30, q: "In a two-stroke engine the camshaft rotates at ____ the engine rotational speed.", o: ["half", "twice", "the same speed as", "four times"], a: "C" },
-    { s: 2, n: 31, q: "The figure that the volume of air at BDC is divided by the volume of air at TDC is termed as ____.", o: ["ignition ratio", "power ratio", "compression ratio", "injection ratio"], a: "C" },
-    { s: 2, n: 32, q: "The period when both inlet valves and exhaust valves are open is referred to as ____.", o: ["valve loop", "valve uniflow", "valve overlap", "valve grinding"], a: "C" },
-    { s: 2, n: 33, q: "Fuel oil begins injection into the cylinder of a four-stroke/cycle diesel engine during the ____.", o: ["intake stroke", "exhaust stroke", "power stroke", "compression stroke"], a: "D" },
-    { s: 2, n: 34, q: "Which of the two events listed occurs simultaneously in a two-stroke/cycle diesel engine?", o: ["Exhaust and scavenging.", "Scavenging and compression.", "Ignition and expansion.", "Exhaust and compression."], a: "A" },
-    { s: 2, n: 35, q: "During which of the listed piston strokes of a four-stroke/cycle diesel engine, is the piston moving downward?", o: ["Intake stroke.", "Compression stroke.", "Exhaust stroke.", "Pumping stroke."], a: "A" },
-    { s: 2, n: 36, q: "The time between injection and ignition of the fuel is known as ____.", o: ["turbulence lag", "after burning ratio", "pre-ignition lag", "ignition delay"], a: "D" },
-    { s: 2, n: 37, q: "Turbulence in a diesel engine cylinder is of major importance in providing ____.", o: ["proper fuel metering", "complete fuel/air mixing", "minimal fuel penetration", "proper fuel timing"], a: "B" },
-    { s: 2, n: 38, q: "During ____ the air in the cylinder is compressed.", o: ["the suction stroke", "the compression stroke", "the expansion stroke", "the exhaust stroke"], a: "B" },
-    { s: 2, n: 39, q: "During ____ the gases are driven out of the cylinder by the piston.", o: ["the suction stroke", "the compression stroke", "the expansion stroke", "the exhaust stroke"], a: "D" },
-    { s: 2, n: 40, q: "During ____ air is drawn into the cylinder.", o: ["the suction stroke", "the compression stroke", "the expansion stroke", "the exhaust stroke"], a: "A" },
-    { s: 2, n: 41, q: "During ____ fuel is injected and burnt.", o: ["the exhaust stroke", "the power stroke", "the suction stroke", "the compression stroke"], a: "B" },
-    { s: 2, n: 42, q: "In the two-stroke engine, each revolution of ____ makes one power or working stroke.", o: ["the turning gear", "the turbocharger", "the crankshaft", "the compressor"], a: "C" },
-    { s: 2, n: 43, q: "The events of each of the four-stroke cycle diesel engine are suction, compression, expansion and exhaust. Starting with the piston ____ the cylinder, the suction stroke is performed as the piston moves down.", o: ["in the middle of", "in the down proceed of", "at the top of", "at the bottom of"], a: "C" },
-    { s: 2, n: 44, q: "The events of each of the ____ diesel engine are suction, compression, expansion and exhaust. Starting with the piston at the top of the cylinder, the suction stroke is performed as the piston moves down.", o: ["all kinds of", "two-stroke", "four-stroke", "slow speed"], a: "C" },
-    { s: 2, n: 45, q: "In the case of a naturally aspirated engine the amount of fuel that can be burnt is limited by the mass of air drawn into the cylinder during the ____.", o: ["expansion stroke", "suction stroke", "compression stroke", "exhaust stroke"], a: "B" },
-    { s: 2, n: 46, q: "Fuel injection begins during the ____ stroke, before the piston reaches top dead center.", o: ["expansion", "suction", "compression", "exhaust"], a: "C" },
-    { s: 2, n: 47, q: "Fuel injection begins during the compression stroke, before the piston reaches ____.", o: ["top center", "bottom center", "TDC", "BDC"], a: "C" },
-    { s: 2, n: 48, q: "At the end of the ____ period the cut-off of fuel oil must be sharp and complete.", o: ["injection", "combustion", "exhaust", "scavenging"], a: "A" },
-    { s: 2, n: 49, q: "The droplets must penetrate far enough into the combustion space ____ that they are evenly distributed.", o: ["to find", "to understand", "to check", "to ensure"], a: "D" },
-    { s: 2, n: 50, q: "The diesel engine is a type of ____.", o: ["turbine engine", "gas turbine", "steam engine", "internal combustion engine"], a: "D" },
-    { s: 2, n: 51, q: "In the diesel engine, just before TDC fuel is injected into the cylinder through ____.", o: ["the common rail system", "the fuel high pressure pump", "the fuel injector", "the fuel injection pump"], a: "C" },
-    { s: 2, n: 52, q: "In the four-stroke engine, it takes ____ to make one power stroke.", o: ["one propulsion", "two propulsions", "two revolutions", "one revolution"], a: "C" },
-    { s: 2, n: 53, q: "A charge of fresh air is drawn or pumped into the engine cylinder and then ____ by the moving piston to very high pressure.", o: ["suctioned", "compressed", "exhausted", "expanded"], a: "B" },
-    { s: 2, n: 54, q: "The two-stroke cycle engine, with one working or power stroke every revolution, will, theoretically, develop twice ____ of a four-stroke engine of the same swept volume.", o: ["the ability", "the distance", "the power", "the size"], a: "C" },
-    { s: 2, n: 55, q: "During suction stroke the ____ valve keeps open and a charge of air is drawn into the cylinder.", o: ["exhaust", "inlet", "safety", "relief"], a: "B" },
-    { s: 2, n: 56, q: "On coming into contact with the hot air, the fuel ignites, causing a rapid rise in pressure which drives the piston downwards on the ____ stroke.", o: ["induction", "compression", "expansion", "exhaust"], a: "C" }
+    { s: 2, n: 1, q: "A supercharged diesel engine, when compared to a similar naturally aspirated diesel engine, will develop an increase in ____.", o: ["ignition lag", "engine horsepower", "lube oil system pressure", "specific fuel consumption"], a: "B", qZh: "与自然吸气的同类柴油机相比，增压柴油机的 ____ 会提高。", oZh: ["着火延迟","发动机功率","滑油系统压力","燃油消耗率"] },
+    { s: 2, n: 2, q: "Increasing the compression ratio of a diesel engine while maintaining the designed rate of fuel flow will result in ____.", o: ["increased horsepower", "reduced efficiency", "increased heat loss", "lower cylinder pressure"], a: "A", qZh: "在保持设计燃油流量不变的情况下提高柴油机压缩比，会导致 ____。", oZh: ["功率增加","效率降低","热损失增加","缸内压力降低"] },
+    { s: 2, n: 3, q: "The average pressure exerted on a piston during each power stroke is termed ____.", o: ["indicated horsepower", "mean effective pressure", "exhaust back pressure", "compression pressure"], a: "B", qZh: "每个做功冲程中作用在活塞上的平均压力称为 ____。", oZh: ["指示功率","平均有效压力","排气背压","压缩压力"] },
+    { s: 2, n: 4, q: "Effective horsepower is the power developed by the ____ in the cylinder, but some of this is lost by friction within the engine.", o: ["crankshaft", "crank", "connecting rod", "piston"], a: "D", qZh: "有效功率是 ____ 在气缸中发出的功率，其中一部分被发动机内部摩擦损失掉。", oZh: ["曲轴","曲柄","连杆","活塞"] },
+    { s: 2, n: 5, q: "Maximum pressure readings should be taken when the engine is running on ____ as steadily as possible.", o: ["half load", "full load", "average load", "minimum load"], a: "B", qZh: "最大压力读数应在发动机尽可能稳定地在 ____ 下运行时读取。", oZh: ["半负荷","全负荷","平均负荷","最小负荷"] },
+    { s: 2, n: 6, q: "For the diesel engine, the operation between two fuel oil injections is called a ____, which consists of a fixed sequence of events.", o: ["cycle", "period", "revolution", "circle"], a: "A", qZh: "对柴油机来说，两次喷油之间的工作过程称为一个 ____，它由固定顺序的事件组成。", oZh: ["循环","时期","转","圆圈"] },
+    { s: 2, n: 7, q: "The abbreviation “MIP” stands for ____.", o: ["middle indicating pressure", "mean indicated pressure", "mean indicated pitch", "middle indicated power"], a: "B", qZh: "缩写「MIP」表示 ____。", oZh: ["中部指示压力","平均指示压力","平均指示螺距","中部指示功率"] },
+    { s: 2, n: 8, q: "Which of the listed conditions will affect the mean effective pressure mostly in the cylinders of a diesel engine?", o: ["TBN of the lubricating oil.", "Temperature of the lube oil.", "Completeness in the mixing of the fuel and air.", "Temperature of the sea water."], a: "C", qZh: "下列哪个条件对柴油机气缸平均有效压力影响最大？", oZh: ["滑油总碱值","滑油温度","燃油与空气混合的完全程度","海水温度"] },
+    { s: 2, n: 9, q: "If all other conditions such as bore, stroke, speed, and mean effective pressures are equal, a two-stroke/cycle diesel engine will develop approximately ____.", o: ["the same indicated horsepower as a four-stroke/cycle engine", "twice the indicated horsepower as a four-stroke/cycle engine", "one half the indicated horsepower as a four-stroke/cycle engine", "one power stroke for every two crankshaft revolutions"], a: "B", qZh: "若缸径、行程、转速和平均有效压力等其他条件都相同，二冲程柴油机大约会发出 ____。", oZh: ["与四冲程相同的指示功率","四冲程两倍的指示功率","四冲程一半的指示功率","每两转一个做功冲程"] },
+    { s: 2, n: 10, q: "Which of the listed factors will indicate the most the ability of a fuel to ignite in a diesel engine?", o: ["Viscosity.", "Sulfur content.", "Pour point.", "Cetane number."], a: "D", qZh: "下列哪个因素最能反映燃油在柴油机中的发火能力？", oZh: ["粘度","含硫量","倾点","十六烷值"] },
+    { s: 2, n: 11, q: "The cetane number of a diesel fuel oil indicates its ____.", o: ["viscosity", "acid content", "heating value", "ignition quality"], a: "D", qZh: "柴油的十六烷值表示它的 ____。", oZh: ["粘度","酸值","热值","发火质量"] },
+    { s: 2, n: 12, q: "The cetane rating of diesel fuel is an indication of the ____.", o: ["ignition quality of the fuel", "calorific value of the fuel", "lash point of the fuel", "rate of fuel consumption"], a: "A", qZh: "柴油的十六烷值是 ____ 的指标。", oZh: ["燃油发火质量","燃油热值","燃油闪点","燃油消耗率"] },
+    { s: 2, n: 13, q: "The ignition quality of diesel fuel oil is indicated by the ____.", o: ["specific gravity", "cetane number", "viscosity", "calorific value"], a: "B", qZh: "柴油的发火质量由 ____ 表示。", oZh: ["比重","十六烷值","粘度","热值"] },
+    { s: 2, n: 14, q: "The desirable properties of a marine fuel oil should include ____.", o: ["high flash point and high viscosity", "low flash point and high viscosity", "low heating value and high sulphur content", "high calorific value and low sulphur content"], a: "D", qZh: "船用燃油的理想特性应包括 ____。", oZh: ["高闪点和高粘度","低闪点和高粘度","低热值和高含硫量","高热值和低含硫量"] },
+    { s: 2, n: 15, q: "The term used to express the ignition quality of a particular fuel is ____.", o: ["cetane number", "octane number", "ignition index number", "volatility point"], a: "A", qZh: "用来表示某种燃油发火质量的术语是 ____。", oZh: ["十六烷值","辛烷值","发火指数","挥发点"] },
+    { s: 2, n: 16, q: "Which of the following represents the significance the fuel oil cetane number?", o: ["The cetane number has no affect on injection lag.", "The cetane number is an indication of the fuel’s viscosity.", "Ignition lag is reduced with fuels having a high cetane number.", "The cetane number is of little significance in the combustion process."], a: "C", qZh: "下列哪项说明了燃油十六烷值的意义？", oZh: ["十六烷值对着火延迟没有影响","十六烷值表示燃油的粘度","十六烷值高的燃油着火延迟更短","十六烷值在燃烧过程中意义不大"] },
+    { s: 2, n: 17, q: "The four-stroke cycle is so called because it takes ____ to complete the processes needed to convert the energy in the fuel into work.", o: ["two strokes of the piston", "four strokes of the piston", "one revolution of the crankshaft", "four revolutions of the crankshafts"], a: "B", qZh: "四冲程循环之所以这样叫，是因为完成把燃料能量转化为功所需的过程需要 ____。", oZh: ["活塞两个冲程","活塞四个冲程","曲轴转一圈","曲轴转四圈"] },
+    { s: 2, n: 18, q: "In the suction stroke, the crankshaft is rotating clockwise and the piston is moving ____ the cylinder. The inlet valve is ____ and a fresh charge of air is being drawn or pushed into the cylinder by the turbocharger.", o: ["up; opened", "down; opened", "up; closed", "down; closed"], a: "B", qZh: "在吸气冲程中，曲轴顺时针旋转，活塞向 ____ 运动，进气阀 ____，新鲜空气被涡轮增压器吸入或压入气缸。", oZh: ["上；打开","下；打开","上；关闭","下；关闭"] },
+    { s: 2, n: 19, q: "A piston in a four-stroke/cycle diesel engine makes four strokes during each ____.", o: ["crankshaft revolution", "mechanical cycle of operation", "period of two combustion cycles", "cycle of two events"], a: "B", qZh: "四冲程柴油机的活塞在每个 ____ 中走四个冲程。", oZh: ["曲轴转一圈","机械工作循环","两个燃烧循环的期间","两个事件的循环"] },
+    { s: 2, n: 20, q: "Which term describes piston pins having bearing surfaces in both the piston bosses and connecting rod eye?", o: ["Stationary.", "Full floating.", "Semi-floating.", "Free rolling."], a: "B", qZh: "哪个术语描述活塞销在活塞销座和连杆小头中都有轴承面的结构？", oZh: ["固定式","全浮式","半浮式","自由滚动式"] },
+    { s: 2, n: 21, q: "In a four-stroke/cycle diesel engine, after the completion of the power stroke, the piston will move ____.", o: ["up and draw in a fresh air charge", "down to burn off fuel", "down to compress the fuel air charge", "up and force out the exhaust gases"], a: "D", qZh: "在四冲程柴油机中，做功冲程结束后，活塞将 ____。", oZh: ["上行吸入新鲜空气","下行烧掉燃油","下行压缩混合气","上行排出废气"] },
+    { s: 2, n: 22, q: "In a single acting, four-stroke/cycle diesel engine, the power impulse in an individual cylinder occurs ____.", o: ["once every crankshaft revolution", "once every two crankshaft revolutions", "once every piston stroke", "twice every piston stroke"], a: "B", qZh: "在单作用四冲程柴油机中，单个气缸的做功冲程发生在 ____。", oZh: ["每转一次","每两转一次","每个冲程一次","每个冲程两次"] },
+    { s: 2, n: 23, q: "In a four-stroke/cycle diesel engine the intake valves open ____.", o: ["before TDC and close after BDC", "after TDC and close after BDC", "before TDC and close before BDC", "after TDC and close before BDC"], a: "A", qZh: "四冲程柴油机的进气阀在 ____ 开启。", oZh: ["上止点前开、下止点后关","上止点后开、下止点后关","上止点前开、下止点前关","上止点后开、下止点前关"] },
+    { s: 2, n: 24, q: "In a two-stroke/cycle diesel engine, the exhaust gases are expelled from the cylinder by the ____.", o: ["exhaust manifold", "valve bridge", "pressure of the fresh air charge", "valve adjusting gear"], a: "C", qZh: "在二冲程柴油机中，废气是靠 ____ 排出气缸的。", oZh: ["排气总管","阀桥","新鲜空气的压力","气阀调整机构"] },
+    { s: 2, n: 25, q: "For an ordinary four-stroke diesel engine the exhaust valves close ____.", o: ["after TDC", "before TDC", "after BDC", "before BDC"], a: "A", qZh: "对普通四冲程柴油机，排气阀在 ____ 关闭。", oZh: ["上止点后","上止点前","下止点后","下止点前"] },
+    { s: 2, n: 26, q: "For an ordinary four-stroke engine the exhaust valves open ____.", o: ["after TDC", "before TDC", "after BDC", "before BDC"], a: "D", qZh: "对普通四冲程柴油机，排气阀在 ____ 开启。", oZh: ["上止点后","上止点前","下止点后","下止点前"] },
+    { s: 2, n: 27, q: "For an ordinary modern marine four-stroke engine the inlet valves close ____.", o: ["after TDC", "before TDC", "after BDC", "before BDC"], a: "C", qZh: "对普通现代船用四冲程柴油机，进气阀在 ____ 关闭。", oZh: ["上止点后","上止点前","下止点后","下止点前"] },
+    { s: 2, n: 28, q: "For an ordinary modern marine four-stroke engine the inlet valves open ____.", o: ["after TDC", "before TDC", "after BDC", "before BDC"], a: "B", qZh: "对普通现代船用四冲程柴油机，进气阀在 ____ 开启。", oZh: ["上止点后","上止点前","下止点后","下止点前"] },
+    { s: 2, n: 29, q: "In a four-stroke engines the camshaft rotates at ____.", o: ["half the engine rotational speed", "twice the engine rotational speed", "the engine rotational speed", "four times the engine rotational speed"], a: "A", qZh: "四冲程发动机中，凸轮轴以 ____ 旋转。", oZh: ["发动机转速的一半","发动机转速的两倍","与发动机相同的转速","发动机转速的四倍"] },
+    { s: 2, n: 30, q: "In a two-stroke engine the camshaft rotates at ____ the engine rotational speed.", o: ["half", "twice", "the same speed as", "four times"], a: "C", qZh: "二冲程发动机中，凸轮轴以 ____ 发动机转速旋转。", oZh: ["一半","两倍","相同的速度（与发动机同速）","四倍"] },
+    { s: 2, n: 31, q: "The figure that the volume of air at BDC is divided by the volume of air at TDC is termed as ____.", o: ["ignition ratio", "power ratio", "compression ratio", "injection ratio"], a: "C", qZh: "下止点时的空气容积除以上止点时的空气容积，这个比值称为 ____。", oZh: ["着火比","功率比","压缩比","喷射比"] },
+    { s: 2, n: 32, q: "The period when both inlet valves and exhaust valves are open is referred to as ____.", o: ["valve loop", "valve uniflow", "valve overlap", "valve grinding"], a: "C", qZh: "进、排气阀同时开启的这段时间称为 ____。", oZh: ["气阀环","气阀单向流","气阀重叠","气阀研磨"] },
+    { s: 2, n: 33, q: "Fuel oil begins injection into the cylinder of a four-stroke/cycle diesel engine during the ____.", o: ["intake stroke", "exhaust stroke", "power stroke", "compression stroke"], a: "D", qZh: "四冲程柴油机在 ____ 期间开始向气缸喷油。", oZh: ["进气冲程","排气冲程","做功冲程","压缩冲程"] },
+    { s: 2, n: 34, q: "Which of the two events listed occurs simultaneously in a two-stroke/cycle diesel engine?", o: ["Exhaust and scavenging.", "Scavenging and compression.", "Ignition and expansion.", "Exhaust and compression."], a: "A", qZh: "二冲程柴油机中，下列哪两个过程同时发生？", oZh: ["排气与扫气","扫气与压缩","发火与膨胀","排气与压缩"] },
+    { s: 2, n: 35, q: "During which of the listed piston strokes of a four-stroke/cycle diesel engine, is the piston moving downward?", o: ["Intake stroke.", "Compression stroke.", "Exhaust stroke.", "Pumping stroke."], a: "A", qZh: "四冲程柴油机中，在哪个活塞冲程里活塞向下运动？", oZh: ["进气冲程","压缩冲程","排气冲程","泵气冲程"] },
+    { s: 2, n: 36, q: "The time between injection and ignition of the fuel is known as ____.", o: ["turbulence lag", "after burning ratio", "pre-ignition lag", "ignition delay"], a: "D", qZh: "从喷油到发火之间的时间称为 ____。", oZh: ["湍流延迟","后燃比","预着火延迟","着火延迟"] },
+    { s: 2, n: 37, q: "Turbulence in a diesel engine cylinder is of major importance in providing ____.", o: ["proper fuel metering", "complete fuel/air mixing", "minimal fuel penetration", "proper fuel timing"], a: "B", qZh: "柴油机气缸内的湍流对提供 ____ 非常重要。", oZh: ["适当的燃油计量","完全的油气混合","最小的燃油贯穿","适当的喷油定时"] },
+    { s: 2, n: 38, q: "During ____ the air in the cylinder is compressed.", o: ["the suction stroke", "the compression stroke", "the expansion stroke", "the exhaust stroke"], a: "B", qZh: "在 ____ 期间，缸内空气被压缩。", oZh: ["吸气冲程","压缩冲程","膨胀冲程","排气冲程"] },
+    { s: 2, n: 39, q: "During ____ the gases are driven out of the cylinder by the piston.", o: ["the suction stroke", "the compression stroke", "the expansion stroke", "the exhaust stroke"], a: "D", qZh: "在 ____ 期间，气体被活塞驱出气缸。", oZh: ["吸气冲程","压缩冲程","膨胀冲程","排气冲程"] },
+    { s: 2, n: 40, q: "During ____ air is drawn into the cylinder.", o: ["the suction stroke", "the compression stroke", "the expansion stroke", "the exhaust stroke"], a: "A", qZh: "在 ____ 期间，空气被吸入气缸。", oZh: ["吸气冲程","压缩冲程","膨胀冲程","排气冲程"] },
+    { s: 2, n: 41, q: "During ____ fuel is injected and burnt.", o: ["the exhaust stroke", "the power stroke", "the suction stroke", "the compression stroke"], a: "B", qZh: "在 ____ 期间，燃油被喷入并燃烧。", oZh: ["排气冲程","做功冲程","吸气冲程","压缩冲程"] },
+    { s: 2, n: 42, q: "In the two-stroke engine, each revolution of ____ makes one power or working stroke.", o: ["the turning gear", "the turbocharger", "the crankshaft", "the compressor"], a: "C", qZh: "在二冲程发动机中，____ 每转一圈产生一个做功冲程。", oZh: ["盘车机","涡轮增压器","曲轴","压气机"] },
+    { s: 2, n: 43, q: "The events of each of the four-stroke cycle diesel engine are suction, compression, expansion and exhaust. Starting with the piston ____ the cylinder, the suction stroke is performed as the piston moves down.", o: ["in the middle of", "in the down proceed of", "at the top of", "at the bottom of"], a: "C", qZh: "四冲程柴油机的各过程是吸气、压缩、膨胀和排气。活塞从 ____ 气缸开始，向下运动时完成吸气冲程。", oZh: ["气缸中部","气缸下行途中","气缸顶部","气缸底部"] },
+    { s: 2, n: 44, q: "The events of each of the ____ diesel engine are suction, compression, expansion and exhaust. Starting with the piston at the top of the cylinder, the suction stroke is performed as the piston moves down.", o: ["all kinds of", "two-stroke", "four-stroke", "slow speed"], a: "C", qZh: "____ 柴油机的各过程是吸气、压缩、膨胀和排气。活塞从气缸顶部开始，向下运动时完成吸气冲程。", oZh: ["各种","二冲程","四冲程","低速"] },
+    { s: 2, n: 45, q: "In the case of a naturally aspirated engine the amount of fuel that can be burnt is limited by the mass of air drawn into the cylinder during the ____.", o: ["expansion stroke", "suction stroke", "compression stroke", "exhaust stroke"], a: "B", qZh: "对自然吸气式发动机，可燃烧的燃油量受 ____ 期间吸入气缸的空气质量限制。", oZh: ["膨胀冲程","吸气冲程","压缩冲程","排气冲程"] },
+    { s: 2, n: 46, q: "Fuel injection begins during the ____ stroke, before the piston reaches top dead center.", o: ["expansion", "suction", "compression", "exhaust"], a: "C", qZh: "喷油在 ____ 冲程、活塞到达上止点之前开始。", oZh: ["膨胀","吸气","压缩","排气"] },
+    { s: 2, n: 47, q: "Fuel injection begins during the compression stroke, before the piston reaches ____.", o: ["top center", "bottom center", "TDC", "BDC"], a: "C", qZh: "喷油在压缩冲程中、活塞到达 ____ 之前开始。", oZh: ["上止点","下止点","上止点（TDC）","下止点（BDC）"] },
+    { s: 2, n: 48, q: "At the end of the ____ period the cut-off of fuel oil must be sharp and complete.", o: ["injection", "combustion", "exhaust", "scavenging"], a: "A", qZh: "在 ____ 阶段结束时，燃油的切断必须干脆彻底。", oZh: ["喷射","燃烧","排气","扫气"] },
+    { s: 2, n: 49, q: "The droplets must penetrate far enough into the combustion space ____ that they are evenly distributed.", o: ["to find", "to understand", "to check", "to ensure"], a: "D", qZh: "油雾必须足够深地穿入燃烧室，____ 它们分布均匀。", oZh: ["以便发现","以便理解","以便检查","以确保"] },
+    { s: 2, n: 50, q: "The diesel engine is a type of ____.", o: ["turbine engine", "gas turbine", "steam engine", "internal combustion engine"], a: "D", qZh: "柴油机是一种 ____。", oZh: ["涡轮机","燃气轮机","蒸汽机","内燃机"] },
+    { s: 2, n: 51, q: "In the diesel engine, just before TDC fuel is injected into the cylinder through ____.", o: ["the common rail system", "the fuel high pressure pump", "the fuel injector", "the fuel injection pump"], a: "C", qZh: "柴油机中，在上止点前燃油通过 ____ 喷入气缸。", oZh: ["共轨系统","燃油高压泵","喷油器","喷油泵"] },
+    { s: 2, n: 52, q: "In the four-stroke engine, it takes ____ to make one power stroke.", o: ["one propulsion", "two propulsions", "two revolutions", "one revolution"], a: "C", qZh: "四冲程发动机中，产生一个做功冲程需要 ____。", oZh: ["一次推进","两次推进","两转","一转"] },
+    { s: 2, n: 53, q: "A charge of fresh air is drawn or pumped into the engine cylinder and then ____ by the moving piston to very high pressure.", o: ["suctioned", "compressed", "exhausted", "expanded"], a: "B", qZh: "新鲜空气被吸入或压入气缸，然后被运动着的活塞 ____ 到很高的压力。", oZh: ["抽吸","压缩","排出","膨胀"] },
+    { s: 2, n: 54, q: "The two-stroke cycle engine, with one working or power stroke every revolution, will, theoretically, develop twice ____ of a four-stroke engine of the same swept volume.", o: ["the ability", "the distance", "the power", "the size"], a: "C", qZh: "二冲程发动机每转一个做功冲程，理论上会发出同扫气容积四冲程机两倍的 ____。", oZh: ["能力","距离","功率","尺寸"] },
+    { s: 2, n: 55, q: "During suction stroke the ____ valve keeps open and a charge of air is drawn into the cylinder.", o: ["exhaust", "inlet", "safety", "relief"], a: "B", qZh: "吸气冲程中 ____ 阀保持开启，空气被吸入气缸。", oZh: ["排气","进气","安全","泄放"] },
+    { s: 2, n: 56, q: "On coming into contact with the hot air, the fuel ignites, causing a rapid rise in pressure which drives the piston downwards on the ____ stroke.", o: ["induction", "compression", "expansion", "exhaust"], a: "C", qZh: "燃油与高温空气一接触就发火，压力迅速升高，推动活塞向下完成 ____ 冲程。", oZh: ["进气","压缩","膨胀","排气"] }
   ]
 };
 
@@ -10072,9 +10079,20 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "3.12.1";
+  const APP_VERSION = "3.12.2";
   const APP_DATE = "2026-12-02";
   const CHANGELOG = [
+    {
+      v: "3.12.2", d: "2026-12-02",
+      brief: "练习 / 对话的中文也能自己开合，练习题补了中文",
+      fix: [
+        "**问答题没有中文开关**：题目下面那句中文以前一直摊着，练英文时挡眼睛。现在卡片右上多一颗「中文 开 / 关」，跟朗读那颗一个规矩 —— 关掉就只剩英文题，参考答案里的中文也一起收起来（`st.qaZh`）"
+      ],
+      add: [
+        "**练习题补上中文对照（96 道全配）**：题干一句中文、四个选项各一句中文，小字排在英文下面；顶上同样有一颗「中文 开 / 关」（`st.examZh`），关掉就是纯英文题面。译文底稿在 `_t/exam-zh.json`，`node _t/apply-exam-zh.js` 写回 `exam.js` 的 `qZh` / `oZh`，缺一条脚本就报错，不会只进半套",
+        "听力（`st.hearZh`）、口述题（`st.talkZh`）本来就有这颗按钮，这次四块页面长得一样：中文 开 / 关，各记各的"
+      ]
+    },
     {
       v: "3.12.1", d: "2026-12-02",
       brief: "修「这台手机没有语音识别服务」（要装壳 2.18.2）",
@@ -15735,6 +15753,9 @@ window.TALK = {
 
   function examItemHtml(sec, it, i, total) {
     const picked = examPicked(it);
+    /* v3.12.2：中文对照跟朗读一个规矩 —— 默认开，点一下关掉只看英文（题干 + 四个选项各自的译文） */
+    const zhOn = st.examZh !== false;
+    const oZh = (zhOn && it.oZh) ? it.oZh : [];
     const done = !!picked;
     const ok = done && picked === it.a;
     const opts = (it.o || []).map(function (t, j) {
@@ -15754,7 +15775,8 @@ window.TALK = {
       return '<div class="ex-opt-row">'
         + '<button class="' + cls + '"' + lock + ' data-exopt="' + L + '">'
         + '<b class="ex-l">' + L + "</b>"
-        + '<span class="ex-t">' + wordsHtml(t) + "</span>"
+        + '<span class="ex-t">' + wordsHtml(t)
+        + (oZh[j] ? '<i class="ex-tzh">' + esc(oZh[j]) + "</i>" : "") + "</span>"
         + (done && L === it.a ? '<i class="ex-mk">✓</i>' : "")
         + (done && L === picked && !ok ? '<i class="ex-mk no">✗</i>' : "")
         + "</button>"
@@ -15772,8 +15794,11 @@ window.TALK = {
     return '<div class="ex-item">'
       + '<div class="ex-head"><span class="mt-n">' + it.n + "</span>"
       + '<span class="ex-sec">' + esc(sec ? sec.name : "") + "</span>"
+      + '<button class="mini' + (zhOn ? " primary" : "") + '" data-act="exam-zh" title="题干和选项各带一句中文，看惯了英文就关掉">'
+      + "中文 " + (zhOn ? "开" : "关") + "</button>"
       + '<button class="mini" data-exsay="1" title="只念题干">🔊 念题</button></div>'
       + '<div class="ex-q">' + wordsHtml(it.q || "") + "</div>"
+      + (zhOn && it.qZh ? '<div class="ex-qzh">' + zhHtml(it.qZh) + "</div>" : "")
       + '<div class="ex-opts">' + opts + "</div>"
       + res
       + "</div>";
@@ -16193,9 +16218,10 @@ window.TALK = {
   }
 
   /* 参考答案那块（初次渲染和「展开答案」共用一份 —— 以前两处写法不一样，展开后断行就没了） */
-  function qaAnswerHtml(it) {
+  function qaAnswerHtml(it, zhOn) {
+    const showZh = !!zhOn;
     return '<div class="talk-a">' + sentsHtml(it.a || "", true)
-      + (it.aZh ? '<div class="talk-azh">' + zhHtml(it.aZh) + "</div>" : "") + "</div>";
+      + (showZh && it.aZh ? '<div class="talk-azh">' + zhHtml(it.aZh) + "</div>" : "") + "</div>";
   }
 
   function talkItemHtml(ch, it, i) {
@@ -16213,11 +16239,15 @@ window.TALK = {
         + '<div class="talk-en paired">' + speechBodyHtml(it, i) + "</div>"
         + "</div>";
     }
+    /* v3.12.2：问答也补上「中文 开 / 关」—— 题目的中文译文和参考答案的中文一起收放 */
+    const qaZh = st.qaZh !== false;
     return '<div class="talk-item" data-qakey="' + talkTab + "#" + ch.name + "#" + i + '">'
       + '<div class="mt-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
+      + '<button class="mini' + (qaZh ? " primary" : "") + '" data-act="qa-zh" title="题目的中文译文也能关掉，只看英文">'
+      + "中文 " + (qaZh ? "开" : "关") + "</button>"
       + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊 问</button></div>'
       + '<div class="talk-q">' + sentsHtml(it.q || "", true) + "</div>"
-      + (it.qZh ? '<div class="talk-qzh">' + zhHtml(it.qZh) + "</div>" : "")
+      + (qaZh && it.qZh ? '<div class="talk-qzh">' + zhHtml(it.qZh) + "</div>" : "")
       + '<div class="qa-box">'
       + '<textarea class="qa-in" data-qi="' + i + '" rows="2" placeholder="先自己答：打字，或者点右边的 🎤 说出来">'
       + esc(qaDraft[talkTab + "#" + ch.name + "#" + i] || "") + "</textarea>"
@@ -16229,7 +16259,7 @@ window.TALK = {
       + "</div>"
       + '<div class="qa-res" id="qaRes-' + i + '"></div>'
       + "</div>"
-      + (open ? qaAnswerHtml(it) : "")
+      + (open ? qaAnswerHtml(it, qaZh) : "")
       + "</div>";
   }
 
@@ -16376,6 +16406,15 @@ window.TALK = {
       toast(st.talkZh ? "中文打开：一句英文下面跟这句的中文" : "中文关掉，只看英文");
       return;
     }
+    /* v3.12.2：问答的中文开关（题目的译文 + 参考答案的译文一起收放） */
+    if (a === "qa-zh") {
+      st.qaZh = st.qaZh === false;
+      save();
+      render();
+      buzz("tap");
+      toast(st.qaZh ? "中文打开：题目下面跟一句中文" : "中文关掉，只看英文题");
+      return;
+    }
     if (a === "talk-tab") {
       /* 两个 tab 各记各的位置：切过去就回到那个 tab 上次停的地方 */
       const next = btn.dataset.tab || "speech";
@@ -16452,7 +16491,7 @@ window.TALK = {
         const div = document.createElement("div");
         div.className = "talk-a";
         div.innerHTML = wordsHtml(it.a || "")
-          + (it.aZh ? '<div class="talk-azh">' + esc(it.aZh) + "</div>" : "");
+          + (st.qaZh !== false && it.aZh ? '<div class="talk-azh">' + esc(it.aZh) + "</div>" : "");
         item.appendChild(div);
       }
       btn.textContent = talkOpen[k] ? "收起答案" : "参考答案";
@@ -18829,6 +18868,13 @@ window.TALK = {
 
     const mt = t.closest("[data-act^='mt-']");
     if (mt) { handleReadAct(mt); return; }
+    /* 练习题：题干 + 选项的中文对照开 / 关（v3.12.2，跟朗读那颗一个规矩） */
+    if (t.closest('[data-act="exam-zh"]')) {
+      st.examZh = st.examZh === false;
+      save(); render(); buzz("tap");
+      toast(st.examZh ? "中文打开：题干和选项各配一句中文" : "中文关掉，只看英文");
+      return;
+    }
     /* 朗读：中文对照开 / 关（v3.0.0） */
     if (t.closest('[data-act="read-zh"]')) {
       st.readZh = st.readZh === false;
