@@ -10086,9 +10086,32 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "3.12.3";
+  const APP_VERSION = "4.0.0";
   const APP_DATE = "2026-12-03";
   const CHANGELOG = [
+    {
+      v: "4.0.0", d: "2026-12-03",
+      brief: "版本号合并成一个：页面和安装包同一套号",
+      add: [
+        "以前是两套号（页面 3.x / 安装包 2.x），看个号还得先分清哪个是哪个。现在**只有一个号**：页面和安装包都叫 4.x.y，设置里只显示这一个；两个数不一致，就说明手机上那个包该换了",
+        "执行标准也收成一处：安装包的版本号**从 `app.js` 的 `APP_VERSION` 自动算**（`4.0.0` → versionCode `40000`），不再手工改三四个地方，也就不会漏改",
+        "改页面照旧热更、不用装包；只有动了相机 / 录音 / 通知这类系统能力才重打安装包，那一版的号跟着一起走"
+      ],
+      fix: [
+        "顺带把上一版（自动检测）的收尾做齐：点 🎤 连不上时壳自己在后台挨个试，试通了直接接着听"
+      ]
+    },
+    {
+      v: "3.12.4", d: "2026-12-03",
+      brief: "语音识别改成全自动：连不上就自己试，试通了自己接着听（要装壳 2.18.4）",
+      add: [
+        "**不再需要手动诊断**：第一次点 🎤 时，壳会在后台把「系统默认 / 每个识别服务点名 / 系统识别框」挨个真连一遍（收到「准备就绪」才算通，每个最多 4.5 秒），挑到能用的就**直接接着开始听**，并记在手机上（`SharedPreferences asrMode`），以后点 🎤 一步到位。面板上会显示「正在找这台手机的识别服务…」和每一行进度",
+        "记着的方式哪天失效了（系统升级 / 服务被禁），点 🎤 会自己清掉重测，不用用户发现"
+      ],
+      fix: [
+        "设置里那块「语音识别 · 诊断」改成 **「重新检测」**：平时不需要点；结果（结论 / 用了哪个 / 逐条通不通）还是能「复制」发过来，只有想排查的时候才用"
+      ]
+    },
     {
       v: "3.12.3", d: "2026-12-03",
       brief: "语音识别：放开包可见性 + 点名连服务 + 一条诊断（要装壳 2.18.3）",
@@ -13068,8 +13091,8 @@ window.TALK = {
     }
     const content = safeContentVersion();
     const app = safeAppVersion();
-    // 「内容可以单独更新、外壳偶尔才换」这件事写明白，省得看两个版本号犯迷糊
-    sub.textContent = "内容包 · 外壳 " + (app || "?") + "（两个号不同是正常的）";
+    /* v4.0.0：只有一个版本号了 —— 页面和外壳同一套号，别再让人猜哪个是哪个 */
+    sub.textContent = "v" + APP_VERSION + (app && app !== APP_VERSION ? "（手机上的安装包还是 " + app + "，点「检查更新」装一次就同号）" : " · 已是最新这版");
     const p = pendingUpdate();
     if (go) {
       go.textContent = p ? "更新到 v" + p.v : "检查更新";
@@ -13784,7 +13807,7 @@ window.TALK = {
   /* 开屏页底部那一行：这一版改了什么（v3.0.3 起固定报大版本那句）。
      用户要求：开屏页这行写「3.0.0 大版本」那句，而不是每次热更的小修补 —— 所以这里不是取最新一条，
      而是取 BRIEF_VER 指定的那一条（找不到才退回最新）。改大版本时把 BRIEF_VER 一起挪。 */
-  const BRIEF_VER = "3.12.0";  function latestBrief() {
+  const BRIEF_VER = "4.0.0";  function latestBrief() {
     const hit = CHANGELOG.filter(function (c) { return c.v === BRIEF_VER && c.brief; })[0];
     const top = hit || (CHANGELOG[0] && CHANGELOG[0].brief ? CHANGELOG[0] : null);
     if (!top || !top.brief) return "";
@@ -16136,6 +16159,8 @@ window.TALK = {
     /* 新壳：页面内录，自己停 */
     if (typeof window.AndroidAsr.listenInline === "function") {
       openAsrPanel();
+      asrSet("#asrTitle", "正在准备…");
+      asrSet("#asrLive", "第一次用会先找一下这台手机能用哪种识别，找到就直接开始");
       try {
         window.AndroidAsr.listenInline();
       } catch (e) {
@@ -16151,6 +16176,38 @@ window.TALK = {
       cb("");
     }
   }
+
+  /* v3.12.4：自动检测（壳 2.18.4）—— 点 🎤 时壳会自己在后台把识别方式挨个试一遍，
+     页面只负责把进度显示出来；试通了壳会直接接着听，用户只按了一下按钮。 */
+  let asrLastReport = "";
+  window.__asrProbe = function (text) {
+    const t = String(text || "");
+    asrLastReport += (asrLastReport ? "\n" : "") + t;
+    if (asrPanelEl) {
+      asrSet("#asrTitle", "正在找这台手机的识别服务…");
+      asrSet("#asrLive", t);
+      return;
+    }
+    const box = document.getElementById("asrDiagBox");
+    if (box && box.style.display !== "none") box.textContent = asrLastReport;
+  };
+  window.__asrFixDone = function (json) {
+    let d = null;
+    try { d = JSON.parse(json); } catch (e) { d = null; }
+    if (!d) return;
+    const L = [];
+    L.push("结论：" + (d.verdict || ""));
+    L.push("记下的方式：" + (d.mode || "无"));
+    L.push("识别服务 " + (d.services === undefined ? "?" : d.services) + " 个 · 系统识别框 " + (d.dialog ? "有" : "没有"));
+    (d.tried || []).forEach((x) => L.push("  " + (x.ok ? "✓ " : "× ") + x.c + "：" + x.why));
+    L.push("麦克风权限 " + (d.mic ? "有" : "没有") + " · 版本 " + (d.app || "?") + " · Android " + (d.rel || "?") + " · " + (d.model || ""));
+    asrLastReport = L.join("\n");
+    const box = document.getElementById("asrDiagBox");
+    if (box) { box.style.display = "block"; box.textContent = asrLastReport; }
+    const cp = document.getElementById("asrDiagCopy");
+    if (cp) cp.style.display = "inline-flex";
+    if (d.verdict) toast(String(d.verdict));
+  };
 
   window.__asrResult = function (text) {
     closeAsrPanel();
@@ -19378,13 +19435,14 @@ window.TALK = {
       + '<div id="updAdv" style="display:none">'
       + '<input class="url-input" id="updUrl" autocomplete="off" spellcheck="false">'
       + '<div class="mini-btns"><button class="mini" id="updApkDo">只下安装包</button></div>'
-      + '<div class="hint" style="margin-top:8px">上面大字是这一页内容的版本，随时热更 —— 打开 App 发现新内容会自动装好，不用点；'
-      + "「外壳」是装在手机上的那个 apk，只有改动到相机/录音/通知这类系统能力时才会跟着变，换壳才需要手动点「更新」。两个号不同是正常的。</div>"
+      + '<div class="hint" style="margin-top:8px">只有一个版本号（现在 v' + APP_VERSION + "）：页面和安装包同一个号。改了页面就热更；只有动了相机 / 录音 / 通知这类系统能力才需要装一次安装包，那一版的号跟着一起走。"
+      + "上面两个号不一致的时候，说明手机上那个包该换了。</div>"
       + "</div></div>"
 
-      // 语音识别 · 诊断（v3.12.3）：点 🎤 报「没有识别服务」时，先看这台手机到底有什么
-      + '<div class="set-row" style="display:block"><div class="lab">语音识别 · 诊断<small>点 🎤 报「没有识别服务」的时候用：把手机里能看见的识别服务、识别界面、语音引擎列出来</small></div>'
-      + '<div class="mini-btns"><button class="mini" id="asrDiag">诊断</button>'
+      // 语音识别（v3.12.4）：默认全自动 —— 点 🎤 连不上，壳自己会把能试的方式挨个试一遍并记住
+      + '<div class="set-row" style="display:block"><div class="lab">语音识别 <span class="hint tag">自动</span>'
+      + '<small>点 🎤 连不上的话，壳会自己在后台把「默认 / 每个识别服务 / 系统识别框」挨个试一遍，能用的那个记住，下次直接用。不用你操作；这颗按钮只是「想再测一次」</small></div>'
+      + '<div class="mini-btns"><button class="mini" id="asrDiag">重新检测</button>'
       + '<button class="mini" id="asrDiagCopy" style="display:none">复制</button></div>'
       + '<pre class="asr-diag" id="asrDiagBox" style="display:none"></pre></div>'
 
@@ -19758,6 +19816,20 @@ window.TALK = {
       const box = mask.querySelector("#asrDiagBox");
       const cp = mask.querySelector("#asrDiagCopy");
       if (!box) return;
+      /* 壳 2.18.4：让壳自己重测一遍（结果从 __asrProbe / __asrFixDone 回来） */
+      if (window.AndroidAsr && typeof window.AndroidAsr.autoFix === "function") {
+        asrLastReport = "";
+        box.style.display = "block";
+        box.textContent = "正在挨个试…每个最多等 4.5 秒，通了会自动记住";
+        if (cp) cp.style.display = "none";
+        try {
+          if (typeof window.AndroidAsr.reDetect === "function") window.AndroidAsr.reDetect();
+          else window.AndroidAsr.autoFix();
+        } catch (e) {
+          box.textContent = "叫不动外壳：" + e;
+        }
+        return;
+      }
       let txt;
       if (window.AndroidAsr && typeof window.AndroidAsr.diag === "function") {
         let d = null;
@@ -19778,17 +19850,17 @@ window.TALK = {
         L.push("能看见的包 " + d.pkgs + " 个（几百算正常）");
         txt = L.join("\n");
       } else {
-        txt = "这个外壳没有诊断接口 —— 要装壳 2.18.3 才有（现在这版壳比它老）";
+        txt = "这个包太老了，没有自动检测接口 —— 点上面「检查更新」装一次 4.0.0 以上的安装包";
       }
       box.style.display = "block";
       box.textContent = txt;
+      asrLastReport = txt;
       if (cp) cp.style.display = "inline-flex";
-      toast("读完了，点「复制」发过来");
     });
     mask.querySelector("#asrDiagCopy").addEventListener("click", () => {
       const box = mask.querySelector("#asrDiagBox");
-      const t = box ? box.textContent : "";
-      if (!t) { toast("先点「诊断」"); return; }
+      const t = (box && box.textContent) || asrLastReport;
+      if (!t) { toast("先点「重新检测」"); return; }
       if (window.AndroidTTS && typeof window.AndroidTTS.copy === "function") {
         try { window.AndroidTTS.copy(t); toast("复制好了"); return; } catch (e) { /* 往下退 */ }
       }
