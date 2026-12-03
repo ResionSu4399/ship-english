@@ -1881,6 +1881,13 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 .asr-main:disabled { opacity: .6; }
 .asr-main:active { transform: scale(.99); }
+/* v3.12.3：设置里那块「语音识别 · 诊断」的结果框 */
+.asr-diag {
+  margin: 8px 0 0; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--toolbg); color: var(--dim); font-size: 11.5px; line-height: 1.7;
+  white-space: pre-wrap; word-break: break-all; max-height: 240px; overflow: auto;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
 .asr-cancel {
   padding: 10px 12px; border-radius: 12px;
   border: 1px solid var(--line); background: transparent; color: var(--dim);
@@ -10079,9 +10086,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "3.12.2";
-  const APP_DATE = "2026-12-02";
+  const APP_VERSION = "3.12.3";
+  const APP_DATE = "2026-12-03";
   const CHANGELOG = [
+    {
+      v: "3.12.3", d: "2026-12-03",
+      brief: "语音识别：放开包可见性 + 点名连服务 + 一条诊断（要装壳 2.18.3）",
+      fix: [
+        "**vivo X200s / 一加 15 还是弹「没有语音识别服务」** —— 光补 `<queries>` 不够：这两家的 ROM 里，有的机型根本没给第三方 App 留识别服务，有的留了但只认**显式包名**。壳 2.18.3 三处一起改：①清单加 `QUERY_ALL_PACKAGES`（自己装着用的 App，不受上架限制），让「有没有识别服务 / 装了哪个引擎」问得出来；②识别不再只让系统挑默认那个，默认连不上就把手机里**每个识别服务点名试一遍**（`SpeechRecognizer.createSpeechRecognizer(ctx, ComponentName)`）；③失败提示改成「没找到语音识别服务 —— 用键盘上的麦克风说，或者直接打字（设置 → 更多设置 → 语音识别 · 诊断 可以看这台手机有什么）」"
+      ],
+      add: [
+        "**设置 → 更多设置 → 语音识别 · 诊断**：点一下列出外壳版本 / 安卓版本 / 机型 / 麦克风权限 / 系统判断 / 识别服务清单 / 识别界面清单 / 有没有装 Google、讯飞、搜狗、百度、vivo、OPPO、小爱这些引擎 / 能看见的包数，右边直接「复制」发过来 —— 不用再猜"
+      ]
+    },
     {
       v: "3.12.2", d: "2026-12-02",
       brief: "练习 / 对话的中文也能自己开合，练习题补了中文",
@@ -19365,6 +19382,12 @@ window.TALK = {
       + "「外壳」是装在手机上的那个 apk，只有改动到相机/录音/通知这类系统能力时才会跟着变，换壳才需要手动点「更新」。两个号不同是正常的。</div>"
       + "</div></div>"
 
+      // 语音识别 · 诊断（v3.12.3）：点 🎤 报「没有识别服务」时，先看这台手机到底有什么
+      + '<div class="set-row" style="display:block"><div class="lab">语音识别 · 诊断<small>点 🎤 报「没有识别服务」的时候用：把手机里能看见的识别服务、识别界面、语音引擎列出来</small></div>'
+      + '<div class="mini-btns"><button class="mini" id="asrDiag">诊断</button>'
+      + '<button class="mini" id="asrDiagCopy" style="display:none">复制</button></div>'
+      + '<pre class="asr-diag" id="asrDiagBox" style="display:none"></pre></div>'
+
       // 关于
       + '<div class="set-row" style="display:block">'
       + '<div class="lab">版本<small id="verLine">v' + APP_VERSION + " · " + APP_DATE + "</small></div>"
@@ -19729,6 +19752,47 @@ window.TALK = {
       bk.focus();
       bk.setSelectionRange(0, bk.value.length);
       toast("生成了，点「复制」带走");
+    });
+
+    mask.querySelector("#asrDiag").addEventListener("click", () => {
+      const box = mask.querySelector("#asrDiagBox");
+      const cp = mask.querySelector("#asrDiagCopy");
+      if (!box) return;
+      let txt;
+      if (window.AndroidAsr && typeof window.AndroidAsr.diag === "function") {
+        let d = null;
+        try { d = JSON.parse(window.AndroidAsr.diag()); } catch (e) { d = null; }
+        if (!d) { box.style.display = "block"; box.textContent = "诊断接口回了看不懂的东西"; return; }
+        if (d.err) { box.style.display = "block"; box.textContent = "诊断出错：" + d.err; return; }
+        const L = [];
+        L.push("外壳 " + (d.app || "?") + " · Android " + (d.rel || "?") + "（sdk " + d.sdk + "）");
+        L.push("机型 " + (d.manufacturer || d.brand || "") + " " + (d.model || ""));
+        L.push("麦克风权限 " + (d.mic ? "有" : "没有"));
+        L.push("系统说能识别 " + (d.avail ? "是" : "否"));
+        const svc = d.services || [], act = d.activities || [];
+        L.push("识别服务 " + svc.length + " 个");
+        svc.forEach((s) => L.push("  · " + s));
+        L.push("识别界面 " + act.length + " 个");
+        act.forEach((s) => L.push("  · " + s));
+        L.push("语音引擎：" + (d.engines || []).join(" · "));
+        L.push("能看见的包 " + d.pkgs + " 个（几百算正常）");
+        txt = L.join("\n");
+      } else {
+        txt = "这个外壳没有诊断接口 —— 要装壳 2.18.3 才有（现在这版壳比它老）";
+      }
+      box.style.display = "block";
+      box.textContent = txt;
+      if (cp) cp.style.display = "inline-flex";
+      toast("读完了，点「复制」发过来");
+    });
+    mask.querySelector("#asrDiagCopy").addEventListener("click", () => {
+      const box = mask.querySelector("#asrDiagBox");
+      const t = box ? box.textContent : "";
+      if (!t) { toast("先点「诊断」"); return; }
+      if (window.AndroidTTS && typeof window.AndroidTTS.copy === "function") {
+        try { window.AndroidTTS.copy(t); toast("复制好了"); return; } catch (e) { /* 往下退 */ }
+      }
+      toast("复制不了，长按框里那段全选复制");
     });
 
     mask.querySelector("#copyProg").addEventListener("click", () => {
