@@ -2472,6 +2472,39 @@ body.wide .tipbar .tb-s { white-space: nowrap; overflow: hidden; text-overflow: 
 }
 .ps-close:active { transform: scale(.99); }
 
+/* ══════════ v4.9.0 练习题的题目总览（色块网格） ══════════
+   用户：「练习题应该支持显示哪些题做了哪些题没做，哪些题正确哪些题错误，可以用色块表示，
+   并且支持选择后跳转任意题目和一键跳转到最前序的未做题」 */
+.ps-grid-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  margin: 12px 0 8px; font-size: 12.5px; color: var(--dim);
+}
+.ps-legend { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--dim2); }
+.ps-legend i {
+  width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-left: 6px;
+  border: 1px solid var(--line);
+}
+.ps-legend i.ok { background: var(--ok); border-color: transparent; }
+.ps-legend i.no { background: var(--bad); border-color: transparent; }
+.ps-legend i.todo { background: var(--seg-bg); }
+.ex-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: 6px; max-height: 34vh; overflow-y: auto; padding: 2px 0 4px;
+}
+.exg {
+  padding: 6px 0; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--seg-bg); color: var(--dim2);
+  font: inherit; font-size: 11.5px; font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: transform .12s, background .12s;
+}
+.exg:active { transform: scale(.94); }
+.exg.ok { background: var(--ok); border-color: transparent; color: #fff; }
+.exg.no { background: var(--bad); border-color: transparent; color: #fff; }
+.exg.todo { color: var(--dim2); }
+.exg.cur { box-shadow: 0 0 0 2px var(--acc); border-color: transparent; }
+.ps-first-todo { width: 100%; justify-content: center; margin: 10px 0 4px; }
+.ps-all-done { margin: 10px 0 4px; font-size: 12px; color: var(--ok); text-align: center; }
+
 /* ══════════ v3.9.0 横屏 · 全局适配 ══════════
    用户拿真机截图来：「重做横屏交互，全局适配」—— v3.8.0 只改了背单词那一页，
    朗读 / 听力 / 对话 / 练习题 / 开屏页 横过来还是被压掉一半，底下那条悬浮翻条还盖着正文。
@@ -10561,9 +10594,20 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.8.1";
+  const APP_VERSION = "4.9.0";
   const APP_DATE = "2026-12-07";
   const CHANGELOG = [
+    {
+      v: "4.9.0", d: "2026-12-07",
+      brief: "练习题加了「题目总览」：色块看对错、点块跳题、一键跳到最前面没做的",
+      add: [
+        "**题目总览（色块）**：练习题底下那粒「5 / 40」点开，页码面板里多了一整片题号色块 —— **绿＝答对、红＝答错、灰＝还没做**，当前这道带一圈高亮；上面一行图例顺手写着「对多少 / 错多少 / 没做多少」",
+        "**点哪块跳哪题**：点一个色块直接就落到那一题，面板自己收起",
+        "**一键跳到最前面那道没做的**：面板底部那颗「⤓ 跳到最前面那道没做的（第 N 题）」，接着往下做题不用再滑着找；这一节都做完了会写「这一节的题都做过了 ✓」",
+        "「只看错题」开着的时候，总览里就是错题那一摞（标题会注明），点哪块跳哪块",
+        "题目一多（第二节现在 206 道）色块区自己滚，最多占屏幕三成多高，不把下面的正确率挤没"
+      ]
+    },
     {
       v: "4.8.1", d: "2026-12-07",
       brief: "「习题单词」改名「拓展单词」—— 它不止来自练习题",
@@ -18224,6 +18268,32 @@ window.TALK = {
     render();
   }
 
+  /* v4.9.0：练习题的「题目总览」—— 一节所有题的色块：绿＝答对、红＝答错、灰＝还没做。
+     点哪块跳哪题；还带一颗「跳到最前面那道没做的」。只在练习题（mod === "exam"）里摆。 */
+  function examGridHtml() {
+    const sec = examSection(examCh);
+    if (!sec) return "";
+    const list = examList();            // 「只看错题」时就是错题那一摞，下标跟 examIdx 对得上
+    let ok = 0, no = 0, todo = 0;
+    let firstTodo = -1;
+    const cells = list.map(function (it, i) {
+      const p = examPicked(it);
+      const cls = !p ? "todo" : (p === it.a ? "ok" : "no");
+      if (cls === "ok") ok++; else if (cls === "no") no++; else { todo++; if (firstTodo < 0) firstTodo = i; }
+      return '<button class="exg ' + cls + (i === examIdx ? " cur" : "") + '" data-exg="' + i + '"'
+        + ' title="第 ' + it.n + " 题 · " + (cls === "todo" ? "没做" : cls === "ok" ? "答对" : "答错") + '">'
+        + it.n + "</button>";
+    }).join("");
+    return '<div class="ps-grid-head"><span>题目总览' + (examOnlyWrong ? "（只看错题）" : "") + "</span>"
+      + '<span class="ps-legend"><i class="ok"></i>对 ' + ok + '<i class="no"></i>错 ' + no
+      + '<i class="todo"></i>没做 ' + todo + "</span></div>"
+      + '<div class="ex-grid">' + cells + "</div>"
+      + (firstTodo >= 0
+        ? '<button class="mini ps-first-todo" data-exfirsttodo="' + firstTodo + '">⤓ 跳到最前面那道没做的（第 '
+          + list[firstTodo].n + " 题）</button>"
+        : '<div class="ps-all-done">这一节的题都做过了 ✓</div>');
+  }
+
   function pageStatHtml(mod) {
     if (mod === "exam") {
       const s = examSection(examCh);
@@ -18270,6 +18340,7 @@ window.TALK = {
       + '<button class="mini" data-psgo="' + (i + 2) + '">下一' + unit + " ›</button>"
       + '<button class="mini" data-psgo="' + ch.n + '">最后 ⏭</button>'
       + "</div>"
+      + (mod === "exam" ? examGridHtml() : "")
       + pageStatHtml(mod)
       + '<button class="ps-close" id="psClose">关闭</button>';
   }
@@ -18296,6 +18367,11 @@ window.TALK = {
     buzz("tap");
     el.addEventListener("click", function (e) {
       e.stopPropagation();
+      /* v4.9.0：题号色块 / 「跳到最前面没做的」—— 点了直接跳到那一题并收起面板 */
+      const cell = e.target.closest ? e.target.closest("[data-exg]") : null;
+      if (cell) { pageJump("exam", Number(cell.dataset.exg)); closePageSheet(); return; }
+      const ft = e.target.closest ? e.target.closest("[data-exfirsttodo]") : null;
+      if (ft) { pageJump("exam", Number(ft.dataset.exfirsttodo)); closePageSheet(); return; }
       const g = e.target.closest ? e.target.closest("[data-psgo]") : null;
       if (g) {
         pageJump(mod, Number(g.dataset.psgo) - 1);
