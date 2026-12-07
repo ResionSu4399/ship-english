@@ -1004,6 +1004,16 @@ textarea.imp {
 .lib-row .en { font-weight: 620; font-size: 13.5px; color: var(--txt); }
 .lib-row .ipa { color: var(--dim2); font-size: 11px; margin-left: 6px; }
 .lib-row .zh { color: var(--dim); font-size: 12px; margin-top: 2px; }
+/* v4.2.0：词从哪来 —— 行内一个小标签（教材 / 习题 / 自加），来源 chips 那条统计行 */
+.lib-src {
+  display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 6px;
+  border: 1px solid var(--line); color: var(--dim2); font-size: 10px; line-height: 15px;
+  vertical-align: 1px; letter-spacing: .02em;
+}
+.lib-src.book { color: var(--acc); border-color: rgba(53, 224, 201, .45); }
+.lib-src.self { color: #d8a05a; border-color: rgba(216, 160, 90, .45); }
+.lib-src-line { font-size: 11.5px; color: var(--dim2); }
+.chip.src { font-weight: 600; }
 .lib-row .lv { margin-top: 3px; }
 .lib-row.off { opacity: .45; }
 .lib-row .mini { flex: 0 0 auto; }
@@ -5636,7 +5646,91 @@ window.WORDS = [
   // ── 十九、燃烧与滑油（补进燃烧换气 / 主机） ─────────────────────
   { en: "carbon deposit", pos: "n.", ipa: "/ˈkɑːbən dɪˈpɒzɪt/", hom: "卡本 · 迪波-齐特", zh: "积碳；碳渣", phrase: "remove the carbon deposit", cat: "燃烧换气" },
   { en: "lube oil", pos: "n.", ipa: "/luːb ɔɪl/", hom: "鲁布 · 阔伊尔", zh: "润滑油", phrase: "lube oil system, lube oil consumption", cat: "油与水" },
-  { en: "lubricating", pos: "adj.", ipa: "/ˈluːbrɪkeɪtɪŋ/", hom: "鲁布-瑞凯停", zh: "润滑的", phrase: "lubricating oil, lubricating system", cat: "油与水" }
+  { en: "lubricating", pos: "adj.", ipa: "/ˈluːbrɪkeɪtɪŋ/", hom: "鲁布-瑞凯停", zh: "润滑的", phrase: "lubricating oil, lubricating system", cat: "油与水" },
+
+  // ── 二十、练习题里捞出来的词（v4.2.0，src: "exam"） ─────────────────
+  // 做法：把 exam.js 那 96 道题的题干 + 四个选项全扫一遍，词库里没有、又确实是术语或常用的，补进来
+  // （重跑核对用 `node _t/extract-exam-words.js`）。**没补的**：屈折变化（used / begins / drawn / taken）、
+  // 纯功能词（rather / usually / once / same）、拼写变体（sulfur = sulphur）。
+  // src 是「这词从哪来」：exam 习题内 / book 教材 /（自加词不写在这个文件，见 st.custom）
+  { en: "two-stroke", pos: "adj.", ipa: "/ˈtuː strəʊk/", hom: "图 · 斯特罗克", zh: "二冲程的", phrase: "a two-stroke cycle engine 二冲程循环发动机", cat: "主机", src: "exam" },
+  { en: "four-stroke", pos: "adj.", ipa: "/ˈfɔː strəʊk/", hom: "佛 · 斯特罗克", zh: "四冲程的", phrase: "the four-stroke engine is used for alternators", cat: "主机", src: "exam" },
+  { en: "cylinder", pos: "n.", ipa: "/ˈsɪlɪndər/", hom: "西林德", zh: "气缸", phrase: "cylinder cover / cylinder number", cat: "主机", src: "exam" },
+  { en: "piston pin", pos: "n.", ipa: "/ˈpɪstən pɪn/", hom: "皮斯腾 · 平", zh: "活塞销", phrase: "floating piston pin 浮动式活塞销", cat: "主机", src: "exam" },
+  { en: "crankcase", pos: "n.", ipa: "/ˈkræŋkkeɪs/", hom: "克兰克 · 凯斯", zh: "曲轴箱", phrase: "crankcase explosion / crankcase door", cat: "主机", src: "exam" },
+  { en: "crank", pos: "n.", ipa: "/kræŋk/", hom: "克兰克", zh: "曲柄", phrase: "crank angle / crank throw 曲柄半径", cat: "主机", src: "exam" },
+  { en: "flywheel", pos: "n.", ipa: "/ˈflaɪwiːl/", hom: "弗莱 · 唯尔", zh: "飞轮", phrase: "flywheel and turning gear", cat: "主机", src: "exam" },
+  { en: "shafting", pos: "n.", ipa: "/ˈʃɑːftɪŋ/", hom: "夏夫停", zh: "轴系", phrase: "shafting arrangement 轴系布置", cat: "主机", src: "exam" },
+  { en: "shaft", pos: "n.", ipa: "/ʃɑːft/", hom: "夏夫特", zh: "轴", phrase: "intermediate shaft / tail shaft 中间轴 / 尾轴", cat: "主机", src: "exam" },
+  { en: "gearbox", pos: "n.", ipa: "/ˈɡɪəbɒks/", hom: "吉尔 · 波克斯", zh: "齿轮箱", phrase: "with a gearbox to provide a propeller speed of …", cat: "主机", src: "exam" },
+  { en: "thrust", pos: "n.", ipa: "/θrʌst/", hom: "思拉斯特", zh: "推力", phrase: "astern thrust 倒车推力 / thrust force", cat: "主机", src: "exam" },
+  { en: "thrust bearing", pos: "n.", ipa: "/θrʌst ˈbeərɪŋ/", hom: "思拉斯特 · 贝额令", zh: "推力轴承", phrase: "the thrust is transferred to the hull through a thrust bearing", cat: "主机", src: "exam" },
+  { en: "propeller", pos: "n.", ipa: "/prəˈpelər/", hom: "普若-佩勒", zh: "螺旋桨", phrase: "propeller shaft / propeller efficiency", cat: "主机", src: "exam" },
+  { en: "fixed pitch propeller", pos: "n.", ipa: "/fɪkst pɪtʃ prəˈpelər/", hom: "菲克斯特 · 皮奇 · 普若佩勒", zh: "定距螺旋桨", phrase: "fixed pitch propeller 定距桨（对着 controllable pitch propeller 记）", cat: "主机", src: "exam" },
+  { en: "external combustion engine", pos: "n.", ipa: "/ɪkˈstɜːnl kəmˈbʌstʃən ˈendʒɪn/", hom: "伊克斯-特恩 · 康巴斯辰 · 恩金", zh: "外燃机", phrase: "a steam engine is an external combustion engine", cat: "主机", src: "exam" },
+  { en: "slow speed engine", pos: "n.", ipa: "/sləʊ spiːd ˈendʒɪn/", hom: "斯洛 · 斯皮德 · 恩金", zh: "低速机", phrase: "slow speed two-stroke engine", cat: "主机", src: "exam" },
+  { en: "medium speed engine", pos: "n.", ipa: "/ˈmiːdiəm spiːd ˈendʒɪn/", hom: "米迪姆 · 斯皮德 · 恩金", zh: "中速机", phrase: "medium speed four-stroke engine 300–1000 r/min", cat: "主机", src: "exam" },
+  { en: "high speed engine", pos: "n.", ipa: "/haɪ spiːd ˈendʒɪn/", hom: "海 · 斯皮德 · 恩金", zh: "高速机", phrase: "high speed diesel engine", cat: "主机", src: "exam" },
+  { en: "non-reversible", pos: "adj.", ipa: "/nɒn rɪˈvɜːsəbl/", hom: "囊 · 瑞-沃瑟波", zh: "不可倒转的", phrase: "most medium speed engines are non-reversible", cat: "主机", src: "exam" },
+  { en: "stationary", pos: "adj.", ipa: "/ˈsteɪʃənəri/", hom: "斯泰-申纳瑞", zh: "固定的", phrase: "stationary parts of the engine 固定部件", cat: "主机", src: "exam" },
+  { en: "direct drive", pos: "n.", ipa: "/dəˈrekt draɪv/", hom: "迪-瑞克特 · 拽夫", zh: "直接传动", phrase: "directly coupled to the propeller 直接与螺旋桨相连", cat: "主机", src: "exam" },
+  { en: "construction", pos: "n.", ipa: "/kənˈstrʌkʃən/", hom: "肯斯-特拉克申", zh: "结构；构造", phrase: "construction of the engine 发动机结构", cat: "主机", src: "exam" },
+  { en: "mechanism", pos: "n.", ipa: "/ˈmekənɪzəm/", hom: "麦肯-尼泽姆", zh: "机构", phrase: "valve operating mechanism 气阀传动机构", cat: "主机", src: "exam" },
+  { en: "mechanical", pos: "adj.", ipa: "/mɪˈkænɪkl/", hom: "米-坎尼扣", zh: "机械的", phrase: "mechanical efficiency 机械效率", cat: "主机", src: "exam" },
+  { en: "motion", pos: "n.", ipa: "/ˈməʊʃən/", hom: "莫申", zh: "运动", phrase: "reciprocating motion 往复运动", cat: "主机", src: "exam" },
+  { en: "back and forth", pos: "adv.", ipa: "/bæk ənd fɔːθ/", hom: "拜克 · 安德 · 佛斯", zh: "来回地；往复地", phrase: "moves back and forth in the cylinder", cat: "主机", src: "exam" },
+  { en: "rotary", pos: "adj.", ipa: "/ˈrəʊtəri/", hom: "若-特瑞", zh: "旋转式的", phrase: "rotary pump / rotary motion", cat: "辅机管系", src: "exam" },
+  { en: "valve lash", pos: "n.", ipa: "/vælv læʃ/", hom: "瓦尔夫 · 拉什", zh: "气阀间隙", phrase: "adjust the valve lash 调整气阀间隙", cat: "主机", src: "exam" },
+  { en: "combustion chamber", pos: "n.", ipa: "/kəmˈbʌstʃən ˈtʃeɪmbər/", hom: "康巴斯辰 · 切姆伯", zh: "燃烧室", phrase: "combustion chamber volume", cat: "燃烧换气", src: "exam" },
+  { en: "spark plug", pos: "n.", ipa: "/spɑːk plʌɡ/", hom: "斯帕克 · 普拉格", zh: "火花塞", phrase: "spark plug ignition 火花塞点火", cat: "燃烧换气", src: "exam" },
+  { en: "expansion", pos: "n.", ipa: "/ɪkˈspænʃən/", hom: "伊克斯-潘申", zh: "膨胀", phrase: "expansion of the gases 燃气膨胀", cat: "燃烧换气", src: "exam" },
+  { en: "pre-ignition", pos: "n.", ipa: "/priː ɪɡˈnɪʃən/", hom: "普瑞 · 伊格-尼申", zh: "早燃；提前着火", phrase: "pre-ignition may cause knocking", cat: "燃烧换气", src: "exam" },
+  { en: "calorific value", pos: "n.", ipa: "/ˌkæləˈrɪfɪk ˈvæljuː/", hom: "卡勒-瑞菲克 · 瓦柳", zh: "发热值", phrase: "calorific value of the fuel 燃油发热值", cat: "燃烧换气", src: "exam" },
+  { en: "indicated horsepower", pos: "n.", ipa: "/ˈɪndɪkeɪtɪd ˈhɔːspaʊər/", hom: "印迪-凯提德 · 豪斯-泡尔", zh: "指示马力（功率）", phrase: "indicated horsepower from the indicator diagram", cat: "燃烧换气", src: "exam" },
+  { en: "TDC", pos: "n.", ipa: "/ˌtiː diː ˈsiː/", hom: "提 · 迪 · 西", zh: "上止点（top dead center）", phrase: "the piston is at TDC 活塞在上止点", cat: "燃烧换气", src: "exam" },
+  { en: "BDC", pos: "n.", ipa: "/ˌbiː diː ˈsiː/", hom: "比 · 迪 · 西", zh: "下止点（bottom dead center）", phrase: "the piston is at BDC 活塞在下止点", cat: "燃烧换气", src: "exam" },
+  { en: "MIP", pos: "n.", ipa: "/ˌem aɪ ˈpiː/", hom: "艾姆 · 艾 · 皮", zh: "平均指示压力（mean indicated pressure）", phrase: "MIP is taken from the indicator diagram", cat: "燃烧换气", src: "exam" },
+  { en: "swept volume", pos: "n.", ipa: "/swept ˈvɒljuːm/", hom: "斯维普特 · 沃柳姆", zh: "扫气容积；排量", phrase: "twice the power of a four-stroke engine of the same swept volume", cat: "燃烧换气", src: "exam" },
+  { en: "inlet", pos: "n.", ipa: "/ˈɪnlet/", hom: "印-莱特", zh: "进口；进气口", phrase: "air inlet / inlet valve", cat: "燃烧换气", src: "exam" },
+  { en: "burn", pos: "v.", ipa: "/bɜːn/", hom: "伯恩", zh: "燃烧（动词）", phrase: "burn the fuel completely 把油完全烧掉", cat: "燃烧换气", src: "exam" },
+  { en: "energy", pos: "n.", ipa: "/ˈenədʒi/", hom: "艾纳-吉", zh: "能量", phrase: "heat energy is turned into mechanical work", cat: "燃烧换气", src: "exam" },
+  { en: "common rail", pos: "n.", ipa: "/ˈkɒmən reɪl/", hom: "康蒙 · 瑞尔", zh: "共轨", phrase: "common rail fuel injection 共轨喷油", cat: "燃烧换气", src: "exam" },
+  { en: "metering", pos: "n.", ipa: "/ˈmiːtərɪŋ/", hom: "米特-令", zh: "计量", phrase: "fuel metering device 燃油计量装置", cat: "燃烧换气", src: "exam" },
+  { en: "timing", pos: "n.", ipa: "/ˈtaɪmɪŋ/", hom: "泰明", zh: "定时", phrase: "injection timing 喷油定时", cat: "燃烧换气", src: "exam" },
+  { en: "impulse", pos: "n.", ipa: "/ˈɪmpʌls/", hom: "印帕尔斯", zh: "冲动", phrase: "impulse turbine 冲动式涡轮", cat: "燃烧换气", src: "exam" },
+  { en: "friction", pos: "n.", ipa: "/ˈfrɪkʃən/", hom: "弗瑞克申", zh: "摩擦", phrase: "friction loss 摩擦损失", cat: "主机", src: "exam" },
+  { en: "fuel consumption", pos: "n.", ipa: "/ˈfjuːəl kənˈsʌmpʃən/", hom: "菲尤尔 · 肯萨姆普申", zh: "燃油消耗量", phrase: "fuel consumption per hour 每小时耗油量", cat: "油与水", src: "exam" },
+  { en: "specific fuel consumption", pos: "n.", ipa: "/spəˈsɪfɪk ˈfjuːəl kənˈsʌmpʃən/", hom: "斯佩-西菲克 · 菲尤尔 · 肯萨姆普申", zh: "比油耗（单位功率耗油率）", phrase: "specific fuel consumption in g/kW·h", cat: "油与水", src: "exam" },
+  { en: "pour point", pos: "n.", ipa: "/pɔːr pɔɪnt/", hom: "泡尔 · 泡因特", zh: "倾点", phrase: "pour point of the fuel oil 燃油倾点", cat: "油与水", src: "exam" },
+  { en: "flash point", pos: "n.", ipa: "/flæʃ pɔɪnt/", hom: "弗拉什 · 泡因特", zh: "闪点", phrase: "the flash point of diesel oil", cat: "油与水", src: "exam" },
+  { en: "octane number", pos: "n.", ipa: "/ˈɒkteɪn ˈnʌmbər/", hom: "奥克-泰恩 · 南伯", zh: "辛烷值", phrase: "octane number of gasoline", cat: "油与水", src: "exam" },
+  { en: "volatility", pos: "n.", ipa: "/ˌvɒləˈtɪləti/", hom: "沃勒-提勒提", zh: "挥发性", phrase: "volatility of the fuel", cat: "油与水", src: "exam" },
+  { en: "TBN", pos: "n.", ipa: "/ˌtiː biː ˈen/", hom: "提 · 比 · 恩", zh: "总碱值（total base number）", phrase: "TBN of the lube oil 滑油总碱值", cat: "油与水", src: "exam" },
+  { en: "acid", pos: "n.", ipa: "/ˈæsɪd/", hom: "阿西德", zh: "酸", phrase: "sulphuric acid 硫酸", cat: "油与水", src: "exam" },
+  { en: "cooling system", pos: "n.", ipa: "/ˈkuːlɪŋ ˈsɪstəm/", hom: "库令 · 西斯腾", zh: "冷却系统", phrase: "fresh water cooling system", cat: "油与水", src: "exam" },
+  { en: "gravity", pos: "n.", ipa: "/ˈɡrævəti/", hom: "格拉-沃提", zh: "重力", phrase: "gravity tank 重力柜", cat: "油与水", src: "exam" },
+  { en: "properties", pos: "n.", ipa: "/ˈprɒpətiz/", hom: "普若-帕提兹", zh: "性质；特性", phrase: "properties of the fuel", cat: "油与水", src: "exam" },
+  { en: "generator", pos: "n.", ipa: "/ˈdʒenəreɪtər/", hom: "杰纳-瑞特", zh: "发电机", phrase: "the engine drives the generator 带动发电机", cat: "电气防污", src: "exam" },
+  { en: "variable speed", pos: "n.", ipa: "/ˈveəriəbl spiːd/", hom: "维额瑞波 · 斯皮德", zh: "变速", phrase: "variable speed engine 变速机", cat: "调速控制", src: "exam" },
+  { en: "process", pos: "n.", ipa: "/ˈprəʊses/", hom: "普若-塞斯", zh: "过程", phrase: "the working process of the engine", cat: "船舶与通用", src: "exam" },
+  { en: "rate", pos: "n.", ipa: "/reɪt/", hom: "瑞特", zh: "率；速率", phrase: "flow rate 流量 / compression rate", cat: "船舶与通用", src: "exam" },
+  { en: "average", pos: "adj.", ipa: "/ˈævərɪdʒ/", hom: "阿沃-瑞吉", zh: "平均的", phrase: "average pressure 平均压力", cat: "船舶与通用", src: "exam" },
+  { en: "maximum", pos: "adj.", ipa: "/ˈmæksɪməm/", hom: "麦克西-莫姆", zh: "最大的", phrase: "maximum efficiency 最高效率", cat: "船舶与通用", src: "exam" },
+  { en: "minimum", pos: "adj.", ipa: "/ˈmɪnɪməm/", hom: "米尼-莫姆", zh: "最小的", phrase: "minimum speed 最低转速", cat: "船舶与通用", src: "exam" },
+  { en: "size", pos: "n.", ipa: "/saɪz/", hom: "赛兹", zh: "尺寸；大小", phrase: "engine size 发动机尺寸", cat: "船舶与通用", src: "exam" },
+  { en: "flexibility", pos: "n.", ipa: "/ˌfleksəˈbɪləti/", hom: "弗莱克-瑟-比勒提", zh: "灵活性", phrase: "improve engine flexibility 提高机动性", cat: "船舶与通用", src: "exam" },
+  { en: "waterline", pos: "n.", ipa: "/ˈwɔːtəlaɪn/", hom: "沃特-莱恩", zh: "水线", phrase: "below / above the waterline", cat: "船舶与通用", src: "exam" },
+  { en: "residual resistance", pos: "n.", ipa: "/rɪˈzɪdjuəl rɪˈzɪstəns/", hom: "瑞-齐久额 · 瑞-齐斯腾斯", zh: "剩余阻力", phrase: "frictional and residual resistance", cat: "船舶与通用", src: "exam" },
+  { en: "passenger ship", pos: "n.", ipa: "/ˈpæsɪndʒər ʃɪp/", hom: "帕辛-杰 · 希普", zh: "客船", phrase: "container ships, bulk carriers and passenger ships", cat: "船舶与通用", src: "exam" },
+  { en: "coal", pos: "n.", ipa: "/kəʊl/", hom: "扣尔", zh: "煤", phrase: "grain, coal and ores 谷物、煤和矿石", cat: "船舶与通用", src: "exam" },
+  { en: "grain", pos: "n.", ipa: "/ɡreɪn/", hom: "格瑞恩", zh: "谷物", phrase: "grain cargo 谷物货", cat: "船舶与通用", src: "exam" },
+  { en: "ore", pos: "n.", ipa: "/ɔːr/", hom: "奥尔", zh: "矿石", phrase: "ore carrier 矿砂船", cat: "船舶与通用", src: "exam" },
+  { en: "on board", pos: "adv.", ipa: "/ɒn bɔːd/", hom: "昂 · 波德", zh: "在船上", phrase: "the engine room on board 船上的机舱", cat: "船舶与通用", src: "exam" },
+  { en: "at sea", pos: "adv.", ipa: "/ət siː/", hom: "阿特 · 西", zh: "在海上", phrase: "at sea the main engine runs continuously", cat: "船舶与通用", src: "exam" },
+  { en: "clockwise", pos: "adv.", ipa: "/ˈklɒkwaɪz/", hom: "克洛克-外兹", zh: "顺时针（地）", phrase: "turn clockwise 顺时针转", cat: "船舶与通用", src: "exam" },
+  { en: "anticlockwise", pos: "adv.", ipa: "/ˌæntiˈklɒkwaɪz/", hom: "安提-克洛克外兹", zh: "逆时针（地）", phrase: "turn anticlockwise 逆时针转", cat: "船舶与通用", src: "exam" },
+  { en: "develop", pos: "v.", ipa: "/dɪˈveləp/", hom: "迪-维勒普", zh: "产生；发出（功率）", phrase: "develop twice the power 发出两倍的功率", cat: "船舶与通用", src: "exam" },
+  { en: "operate", pos: "v.", ipa: "/ˈɒpəreɪt/", hom: "奥珀-瑞特", zh: "运转；操作", phrase: "operate at about 700 r/min", cat: "船舶与通用", src: "exam" }
 ];
 
   </script>
@@ -10086,9 +10180,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.1.2";
-  const APP_DATE = "2026-12-03";
+  const APP_VERSION = "4.2.0";
+  const APP_DATE = "2026-12-07";
   const CHANGELOG = [
+    {
+      v: "4.2.0", d: "2026-12-07",
+      brief: "词库按来源分四档，练习题里又捞了 78 个新词",
+      add: [
+        "**词库按「词从哪来」分四档**：词库页顶上那排变成 **总词库 / 教材单词 / 习题内单词 / 自己添加**（后面才是原先的主题分类）。每一行中文后面跟一个小标签，写清这个词是「教材」「习题」还是「自加」",
+        "**从练习题里补了 78 个词**（词库 520 → **598**）：把 96 道题的题干 + 四个选项全扫了一遍，词库里没有、又确实是术语或常用的补进来 —— two-stroke / four-stroke / TDC / BDC / MIP / swept volume / combustion chamber / thrust bearing / crankcase / flywheel / shafting / gearbox / pour point / flash point / octane number / TBN / common rail / specific fuel consumption / fixed pitch propeller / external combustion engine … 音标和谐音都补齐了",
+        "**没补的也说清楚**：屈折变化（used / begins / drawn）、纯功能词（rather / usually / once）、拼写变体（sulfur = sulphur）不进词库 —— 要核对就用 `node _t/extract-exam-words.js` 重扫一遍",
+        "**词库标题也改了**：上面那两个 tab 从「教材词库 / 我的新词本」改成「**总词库** / 我的新词本」，因为现在这一份不只有教材的词"
+      ]
+    },
     {
       v: "4.1.2", d: "2026-12-03",
       brief: "系统识别一报错就记住「这台手机走讯飞」，下次一步到位",
@@ -14177,6 +14281,27 @@ window.TALK = {
     return live.filter(inScope).length;
   }
 
+  /* ── 词的来源（v4.2.0）：总词库按「这个词从哪来」分四档 ─────────────────
+     all  总词库       —— 全部（教材 + 习题 + 自加，就是一个总数）
+     book 教材单词     —— words.js 里写了 src: "book" 的（书末词表 / 教材 New Words 收进来的）
+     exam 习题内单词   —— words.js 里 src: "exam" 的；**没写 src 的老词也归这一档**，
+                           因为现在这 520 个本来就是照练习题里出现的词收的
+     self 自己添加的   —— st.custom 里那些（拍照加词 / 手输 / 分享导入），与词条本身重名也算自加
+     判定顺序：先看自加（自加的同名条会顶掉教材那条显示），再看 src。 */
+  const SRC_LABEL = { all: "总词库", book: "教材单词", exam: "习题内单词", self: "自己添加" };
+  const SRC_TAG = { book: "教材", exam: "习题", self: "自加" };
+  function srcOf(w) {
+    const en = typeof w === "string" ? w : (w && w.en) || "";
+    if (isMine(en)) return "self";
+    const s = w && typeof w === "object" ? w.src : "";
+    return s === "book" ? "book" : "exam";
+  }
+  function srcCounts() {
+    const c = { all: WORDS.length, book: 0, exam: 0, self: 0 };
+    WORDS.forEach(function (w) { c[srcOf(w)]++; });
+    return c;
+  }
+
   function inScope(w) {
     /* v3.7.0：巧记那一层只走「写了巧记」的词 —— 是一个小测试池，跟学新词 / 复习各走各的 */
     if (scope === "mne") return !!mneOf(w.en);
@@ -14524,8 +14649,11 @@ window.TALK = {
       return goneRows().map(function (g) { return { __gone: 1, en: g.en, zh: g.zh, cat: g.cat, own: g.own }; });
     }
     const q = libQ.trim().toLowerCase();
+    /* v4.2.0：__book / __exam / __self 三个来源筛（"all" 就是总词库，不用单独判） */
+    const bySrc = libCat === "__book" || libCat === "__exam" || libCat === "__self" ? libCat.slice(2) : "";
     return WORDS.filter(function (w) {
-      if (libCat !== "all" && (w.cat || "未分类") !== libCat) return false;
+      if (bySrc && srcOf(w) !== bySrc) return false;
+      if (libCat !== "all" && !bySrc && (w.cat || "未分类") !== libCat) return false;
       if (!q) return true;
       return String(w.en || "").toLowerCase().indexOf(q) >= 0
         || String(w.zh || "").toLowerCase().indexOf(q) >= 0
@@ -14553,7 +14681,7 @@ window.TALK = {
       + (w.ipa ? '<span class="ipa">' + esc(w.ipa) + "</span>" : "")
       + (libSel ? "" : '<button class="lib-say" data-act="lib-say" data-en="' + esc(w.en) + '" title="念这个单词">🔊</button>')
       + "</div>"
-      + '<div class="zh">' + esc(w.zh || "") + "</div>"
+      + '<div class="zh">' + esc(w.zh || "") + '<span class="lib-src ' + srcOf(w) + '">' + esc(SRC_TAG[srcOf(w)] || "") + "</span></div>"
       + levelBar(c.box) + "</div>"
       + (libSel
         ? ""
@@ -14566,8 +14694,16 @@ window.TALK = {
     const offN = WORDS.filter(function (w) { return card(w.en).skip; }).length;
     const rows = libFilterRows();
     const cm = cats();
+    const sc = srcCounts();
+    /* v4.2.0：第一排先按「词从哪来」分四档（总词库 / 教材单词 / 习题内单词 / 自己添加），
+       后面才是原先的主题分类 —— 两套口径互不干扰，选来源时不再叠加分类 */
+    const srcChip = function (key, cls) {
+      return '<button class="chip src' + (libCat === cls ? " on" : "") + '" data-libcat="' + cls + '">'
+        + esc(SRC_LABEL[key]) + '<span class="n">' + sc[key] + "</span></button>";
+    };
     const chips = '<div class="chips" id="libCats">'
-      + '<button class="chip' + (libCat === "all" ? " on" : "") + '" data-libcat="all">全部<span class="n">' + all + "</span></button>"
+      + '<button class="chip src' + (libCat === "all" ? " on" : "") + '" data-libcat="all">总词库<span class="n">' + all + "</span></button>"
+      + srcChip("book", "__book") + srcChip("exam", "__exam") + srcChip("self", "__self")
       + (goneCount()
         ? '<button class="chip' + (libCat === "__gone" ? " on" : "") + '" data-libcat="__gone">已删除<span class="n">' + goneCount() + "</span></button>"
         : "")
@@ -14576,12 +14712,17 @@ window.TALK = {
           + esc(k) + '<span class="n">' + cm[k] + "</span></button>";
       }).join("")
       + "</div>";
+    const srcLine = libCat === "all"
+      ? "教材 " + sc.book + " · 习题 " + sc.exam + " · 自加 " + sc.self
+      : "筛的是「" + (SRC_LABEL[libCat.slice(2)] || libCat) + "」";
     return '<div class="lib-wrap">'
-      + '<div class="lib-intro">教材全词表 —— 点单词听发音，<b>长按</b>出菜单（编辑 / 移出 / 删除）；不想背的点「移出」，它不进队列。</div>'
+      + '<div class="lib-intro">总词库 —— 点单词听发音，<b>长按</b>出菜单（编辑 / 移出 / 删除）；'
+      + "上面一排按来源分：<b>总词库 / 教材单词 / 习题内单词 / 自己添加</b>，后面才是主题分类。</div>"
       + '<div class="lib-stat"><span>全表 <b>' + all + "</b></span>"
       + "<span>在背 <b>" + (all - offN) + "</b></span>"
       + "<span>已移出 <b>" + offN + "</b></span>"
       + "<span>筛出 <b>" + rows.length + "</b></span></div>"
+      + '<div class="lib-src-line">' + esc(srcLine) + "</div>"
       + '<div class="search-box"><input type="search" id="libSearch" class="search-input"'
       + ' placeholder="搜英文 / 中文 / 音标" value="' + esc(libQ) + '" autocomplete="off" spellcheck="false"></div>'
       + chips
@@ -14608,7 +14749,7 @@ window.TALK = {
       + '<span class="hint">拍完先落在「我的新词本」，核对干净再一键进单词表</span>'
       + "</div>"
       + '<div class="lib-tabs">'
-      + '<button class="' + (bankTab === "lib" ? "on" : "") + '" data-act="lib-tab" data-tab="lib">教材词库</button>'
+      + '<button class="' + (bankTab === "lib" ? "on" : "") + '" data-act="lib-tab" data-tab="lib">总词库</button>'
       + '<button class="' + (bankTab === "draft" ? "on" : "") + '" data-act="lib-tab" data-tab="draft">我的新词本</button>'
       + "</div>"
       + (bankTab === "draft" ? renderBanks() : renderLib());
@@ -21409,6 +21550,13 @@ window.TALK = {
     fx: { buzz: buzz, beep: beep, last: function () { return { haptic: lastBuzzKind, sound: lastBeepKind, at: buzzAt }; } },
     /* v2.34.0：任何词都能删（教材那条只是记进 st.gone，原数据不动），词库页能恢复 */
     gone: { has: isGone, count: goneCount, list: goneRows, del: deleteWord, back: restoreWord },
+    /* v4.2.0：总词库按来源分四档（总词库 / 教材单词 / 习题内单词 / 自己添加）—— 测试口子 */
+    libSrc: {
+      of: srcOf,
+      counts: srcCounts,
+      tag: function (key) { return SRC_TAG[key] || ""; },
+      label: function (key) { return SRC_LABEL[key] || ""; }
+    },
     resetToNew: resetToNew,
     back: goBack,
     /* 加自己的词（v2.33.0）：一行怎么拆、面板、保存 —— 测试口子 */
