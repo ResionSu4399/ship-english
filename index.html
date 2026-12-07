@@ -10561,9 +10561,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.8.0";
+  const APP_VERSION = "4.8.1";
   const APP_DATE = "2026-12-07";
   const CHANGELOG = [
+    {
+      v: "4.8.1", d: "2026-12-07",
+      brief: "「习题单词」改名「拓展单词」—— 它不止来自练习题",
+      fix: [
+        "**改个名字**：你提醒得对 —— 那一档里的词其实是从**朗读 / 对话 / 听力材料**、**刷题软件**、**学校纸质题库**里摘出来的，不只是练习题，叫「习题单词」把来源说窄了。现在统一叫「**拓展单词**」（教材单词表以外、从各种练习与题库里补进来的词），行内小标签写「拓展」",
+        "四处一起改了：总词库页的来源 chip、词库统计行、背单词「筛选 ▾」里那一档、词库页顶上那句说明；说明里也把真实来源写清楚了",
+        "内部数据口径没动（还是 `src: \"exam\"` 那套），只是界面上的说法换了"
+      ]
+    },
     {
       v: "4.8.0", d: "2026-12-07",
       brief: "练习题补到 246 道（第二节 111–206，p23–p37）",
@@ -14796,8 +14805,8 @@ window.TALK = {
                            因为现在这 520 个本来就是照练习题里出现的词收的
      self 自己添加的   —— st.custom 里那些（拍照加词 / 手输 / 分享导入），与词条本身重名也算自加
      判定顺序：先看自加（自加的同名条会顶掉教材那条显示），再看 src。 */
-  const SRC_LABEL = { all: "总词库", book: "教材单词", exam: "习题单词", self: "自加单词" };
-  const SRC_TAG = { book: "教材", exam: "习题", self: "自加" };
+  const SRC_LABEL = { all: "总词库", book: "教材单词", exam: "拓展单词", self: "自加单词" };
+  const SRC_TAG = { book: "教材", exam: "拓展", self: "自加" };
   function srcOf(w) {
     /* 传字符串（en）也行：先去 WORDS 里把词条找出来，不然 src 字段读不到 */
     let it = w;
@@ -15288,11 +15297,12 @@ window.TALK = {
       }).join("")
       + "</div>";
     const srcLine = libCat === "all"
-      ? "教材 " + sc.book + " · 习题 " + sc.exam + " · 自加 " + sc.self
+      ? "教材 " + sc.book + " · 拓展 " + sc.exam + " · 自加 " + sc.self
       : isLessonFilter(libCat) ? "课次：" + lessonName(libCat.slice(1))
         : "筛的是「" + (SRC_LABEL[libCat.slice(2)] || libCat) + "」";    return '<div class="lib-wrap">'
       + '<div class="lib-intro">总词库 —— 点单词听发音，<b>长按</b>出菜单（编辑 / 移出 / 删除）；'
-      + "上面一排按来源分：<b>总词库 / 教材单词 / 习题单词 / 自加单词</b>，换行那几个是<b>主题</b>（书上的章节）。</div>"
+      + "上面一排按来源分：<b>总词库 / 教材单词 / 拓展单词 / 自加单词</b>，换行那几个是<b>主题</b>（书上的章节）。"
+      + "「拓展单词」＝教材单词表以外、从朗读 / 对话 / 听力材料、刷题软件和学校纸质题库里摘出来的词。</div>"
       + '<div class="lib-stat"><span>全表 <b>' + all + "</b></span>"
       + "<span>在背 <b>" + (all - offN) + "</b></span>"
       + "<span>已移出 <b>" + offN + "</b></span>"
@@ -17796,7 +17806,7 @@ window.TALK = {
     if (filter === "@due") return "待复习";
     if (filter === "@rand") return "随机";
     if (filter === "@book") return "教材单词";
-    if (filter === "@exam") return "习题单词";
+    if (filter === "@exam") return "拓展单词";
     if (filter === "@mine") return "自加单词";
     if (isLessonFilter(filter)) return lessonName(filter.slice(1));
     if (filter === "all") return "全部";
@@ -17821,7 +17831,7 @@ window.TALK = {
     /* 全部 / 来源三档是「看哪些词」，错词 / 收藏 / 随机是另一回事，但都排一起点一次就到 */
     const SRC_PINS = [
       { f: "@book", n: srcN.book, label: "教材单词" },
-      { f: "@exam", n: srcN.exam, label: "习题单词" },
+      { f: "@exam", n: srcN.exam, label: "拓展单词" },
       { f: "@mine", n: srcN.self, label: "自加单词" }
     ];
     const pin = scope === "old"
