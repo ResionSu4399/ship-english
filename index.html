@@ -10236,9 +10236,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.4.1";
+  const APP_VERSION = "4.4.2";
   const APP_DATE = "2026-12-07";
   const CHANGELOG = [
+    {
+      v: "4.4.2", d: "2026-12-07",
+      brief: "主题收成五个大类；课次只在「教材单词」下面才露出来",
+      add: [
+        "**主题从 12 类收成 5 个大类**：**主机**（主机 + 燃烧换气）、**辅机**（辅机管系 + 锅炉与蒸汽 + 油与水 + 制冷空调）、**电气与自动化**（电气防污 + 调速控制）、**船舶与甲板**（船舶与通用 + 甲板机械）、**轮机管理**（法规安全 + 修船工具）—— 一屏就摆得下，不用再横着翻",
+        "**课次（Unit 1 · L1 / L2 / L3）只在「教材单词」这一档下面出现**：词库页选中「教材单词」（或已经选着某一课）才多那一行；背单词那边也要先把来源切到「教材单词」，点「主题 ▾」才看得到课次",
+        "细节分类没删：词条里还是写着「燃烧换气」「锅炉与蒸汽」这些明细，加词、编辑词条照旧；只是筛选按大类走",
+        "「自加」不再重复出现在主题里 —— 它是来源，上面那排已经有了"
+      ]
+    },
     {
       v: "4.4.1", d: "2026-12-07",
       brief: "教材单词按「单元 · 课」分了：Unit 1 的 L1 / L2 / L3 各自一组",
@@ -14329,6 +14339,34 @@ window.TALK = {
     WORDS.forEach((w) => { m[w.cat || "未分类"] = (m[w.cat || "未分类"] || 0) + 1; });
     return m;
   };
+  /* ── 主题大分类（v4.4.2，用户：「主题里的分类多且乱，优化一下，分成主机、辅机、电气、自动化、
+     船舶管理几个大类，或者凭你感觉」）—— 明细 12 类合成 5 个大类：
+        主机            = 主机 + 燃烧换气
+        辅机            = 辅机管系 + 锅炉与蒸汽 + 油与水 + 制冷空调
+        电气与自动化    = 电气防污 + 调速控制
+        船舶与甲板      = 船舶与通用 + 甲板机械
+        轮机管理        = 法规安全 + 修船工具
+     词条的 cat 一个字都没动（加词面板、词条编辑、词库里还是写着明细），这里只是多一层「归类」。 */
+  const CAT_GROUP = {
+    "主机": "主机", "燃烧换气": "主机",
+    "辅机管系": "辅机", "锅炉与蒸汽": "辅机", "油与水": "辅机", "制冷空调": "辅机",
+    "电气防污": "电气与自动化", "调速控制": "电气与自动化",
+    "船舶与通用": "船舶与甲板", "甲板机械": "船舶与甲板",
+    "法规安全": "轮机管理", "修船工具": "轮机管理"
+  };
+  const GROUP_ORDER = ["主机", "辅机", "电气与自动化", "船舶与甲板", "轮机管理"];
+  function groupOf(w) {
+    const k = (w && w.cat) || "未分类";
+    return CAT_GROUP[k] || "";          // 自加 / 未分类 不进主题（自加在「来源」里已经有一档）
+  }
+  function groups(list) {
+    const m = {};
+    (list || WORDS).forEach(function (w) {
+      const g = groupOf(w);
+      if (g) m[g] = (m[g] || 0) + 1;
+    });
+    return m;
+  }
   /* 词库里挑出来临时背的一批（点「背这些」时填） */
   let pickMap = null;
 
@@ -14463,6 +14501,7 @@ window.TALK = {
       return d < dayKey(2);                   // 更早：前天以前（没有 lg 的老档也归这儿）
     }
     if (isLessonFilter(filter)) return lessonOf(w) === filter.slice(1);     // 教材按课次（v4.4.1）
+    if (GROUP_ORDER.indexOf(filter) >= 0) return groupOf(w) === filter;      // 主题大类（v4.4.2）
     if (filter === "@book" || filter === "@exam") return srcOf(w) === filter.slice(1);   // 按来源：教材 / 习题（v4.4.0）
     if (filter === "@mine") return isMine(w.en);          // 只看「自己加的」词（v2.24.0，放在 inScope 之后才按层分）
     if (filter === "@rand") return !!(randPick && randPick[w.en]);
@@ -14825,17 +14864,19 @@ window.TALK = {
     const all = WORDS.length;
     const offN = WORDS.filter(function (w) { return card(w.en).skip; }).length;
     const rows = libFilterRows();
-    const cm = cats();
+    const cm = groups();
     const sc = srcCounts();
-    /* v4.2.0：第一排先按「词从哪来」分四档（总词库 / 教材单词 / 习题内单词 / 自己添加），
-       后面才是原先的主题分类 —— 两套口径互不干扰，选来源时不再叠加分类 */
+    /* v4.2.0：第一排先按「词从哪来」分四档（总词库 / 教材单词 / 习题单词 / 自加单词），
+       后面才是主题 —— 两套口径互不干扰，选来源时不再叠加 */
     const srcChip = function (key, cls) {
       return '<button class="chip src' + (libCat === cls ? " on" : "") + '" data-libcat="' + cls + '">'
         + esc(SRC_LABEL[key]) + '<span class="n">' + sc[key] + "</span></button>";
     };
-    /* v4.4.1：教材词再按课次分一行（书上每课 New Words 页脚手写的 Unit / Lesson） */
+    /* v4.4.1：教材词按课次分一行（书上每课 New Words 页脚手写的 Unit / Lesson）。
+       v4.4.2：这一行只在「教材单词 / 某个课次」下才出现 —— 课次是教材的目录，挂在外面没意义 */
     const lm = lessonCounts(WORDS);
     const lk = lessonKeys(lm);
+    const showLesson = libCat === "__book" || isLessonFilter(libCat);
     const chips = '<div class="chips" id="libCats">'
       + '<button class="chip src' + (libCat === "all" ? " on" : "") + '" data-libcat="all">总词库<span class="n">' + all + "</span></button>"
       + srcChip("book", "__book") + srcChip("exam", "__exam") + srcChip("self", "__self")
@@ -14845,16 +14886,16 @@ window.TALK = {
       + (goneCount()
         ? '<button class="chip' + (libCat === "__gone" ? " on" : "") + '" data-libcat="__gone">已删除<span class="n">' + goneCount() + "</span></button>"
         : "")
-      + (lk.length
+      + (showLesson && lk.length
         ? '<span class="chips-lab">课次（教材）</span>'
           + lk.map(function (k) {
             return '<button class="chip' + (libCat === "@" + k ? " on" : "") + '" data-libcat="@' + k + '">'
               + esc(lessonName(k)) + '<span class="n">' + lm[k] + "</span></button>";
           }).join("")
         : "")
-      /* v4.4.0：来源那一排到此为止，下面换行写「主题」—— 两套口径分开摆，不再是混在一排里的 14 个 chip */
+      /* v4.4.0：来源那一排到此为止，下面换行写「主题」—— 两套口径分开摆 */
       + '<span class="chips-lab">主题</span>'
-      + Object.keys(cm).map(function (k) {
+      + GROUP_ORDER.filter(function (k) { return cm[k]; }).map(function (k) {
         return '<button class="chip' + (libCat === k ? " on" : "") + '" data-libcat="' + esc(k) + '">'
           + esc(k) + '<span class="n">' + cm[k] + "</span></button>";
       }).join("")
@@ -15929,6 +15970,10 @@ window.TALK = {
   let examCh = 0;
   let examIdx = 0;
   let examOnlyWrong = false;
+  /* v4.4.2：这一次打开 App 里进过练习题没有 —— 决定右下角那颗「📝 练习题 N / M」浮不浮。
+     用户原话：「刚才并没有做练习题，他提示我回到练习题」：那颗按钮的语义是「回到你刚才那儿」，
+     没去过就别摆；位置本身还存着（顶栏「⋯」→ 练习题 一直在，随时能接着做）。 */
+  let examTouched = false;
 
   /* ── 位置记忆（v3.5.0）──────────────────────────────────────────
      以前切节 chip 一律把人踹回「本节第 1 题」，切模块 / 退出重进也从头再来。
@@ -16171,6 +16216,7 @@ window.TALK = {
   }
 
   function renderExam() {
+    examTouched = true;      // 这回真进到练习题页了（v4.4.2：右下角那颗才浮出来）
     const E = examData();
     if (!E) {
       return '<div class="done-card"><div class="big">📝</div><h2>题库还没装进来</h2>'
@@ -17376,11 +17422,8 @@ window.TALK = {
        而且都按当前这一层（学新词 / 复习）算 —— 切到复习时「全部」就是学过的总数。 */
     const live = WORDS.filter(function (w) { return !card(w.en).skip; });
     const scoped = live.filter(inScope);
-    const c = {};
-    scoped.forEach(function (w) {
-      const k = w.cat || "未分类";
-      c[k] = (c[k] || 0) + 1;
-    });
+    /* v4.4.2：主题按 5 个大类数（明细 cat 只留在词条里） */
+    const c = groups(scoped);
     const total = scoped.length;
     const wrongN = scoped.filter((w) => card(w.en).wrong > 0 && card(w.en).box < 4).length;
     const favN = scoped.filter((w) => card(w.en).fav).length;
@@ -17486,10 +17529,12 @@ window.TALK = {
         }).join("")
         + "</div>";
     }
-    /* 教材词按「课次」（v4.4.1）：他拍的书上每课 New Words 页脚写着 Unit / Lesson */
+    /* 教材词按「课次」（v4.4.1）：他拍的书上每课 New Words 页脚写着 Unit / Lesson。
+       v4.4.2：只在「教材单词」这一档下才摆 —— 课次是教材的目录，别处用不上 */
+    const showLesson = filter === "@book" || isLessonFilter(filter);
     const lm = lessonCounts(scoped);
     const lk = lessonKeys(lm);
-    if (lk.length) {
+    if (showLesson && lk.length) {
       cs += '<div class="cats-head"><span>按课次背（教材）</span>'
         + '<span class="hint">书上每课 New Words 那一页 · 已录 ' + lk.length + " 课</span></div>"
         + '<div class="cats-cloud">'
@@ -17500,9 +17545,9 @@ window.TALK = {
         + "</div>";
     }
     cs += '<div class="cats-head"><span>按主题背</span>'
-      + '<span class="hint">' + Object.keys(c).length + " 类（书上的章节主题）· 按来源筛去左边「筛选」</span></div>"
+      + '<span class="hint">五个大类 · 明细分类去词库里看</span></div>'
       + '<div class="cats-cloud">';
-    Object.keys(c).forEach((k) => {
+    GROUP_ORDER.filter(function (k) { return c[k]; }).forEach((k) => {
       cs += '<button class="chip sm' + (filter === k ? " on" : "") + '" data-f="' + esc(k) + '">'
         + esc(k) + '<span class="n">' + c[k] + "</span></button>";
     });
@@ -17707,7 +17752,8 @@ window.TALK = {
   function renderExamBack() {
     let el = document.getElementById("examBack");
     const E = examData();
-    const show = !!E && area !== "exam" && area !== "word";
+    /* v4.4.2：还要「这一次进过练习题」才浮 —— 没碰过练习题就别拿一颗按钮催人回去 */
+    const show = !!E && examTouched && area !== "exam" && area !== "word";
     if (!show) { if (el) el.remove(); return; }
     if (!el) {
       el = document.createElement("button");
@@ -17715,12 +17761,8 @@ window.TALK = {
       el.className = "back-card exam-back";
       el.addEventListener("click", function (ev) {
         ev.stopPropagation();
-        stopSaying();
-        area = "exam";
-        examRestorePos();
-        render();
-        buzz("tap");
-        examAutoSpeak();
+        examTouched = true;
+        jumpToExam();
       });
       document.body.appendChild(el);
     }
@@ -17746,6 +17788,7 @@ window.TALK = {
   }
   function jumpToExam() {
     stopSaying();
+    examTouched = true;
     area = "exam";
     examRestorePos();
     render();
@@ -21742,6 +21785,8 @@ window.TALK = {
       /* v4.4.1：教材词按课次（u/l 字段） */
       lesson: { of: lessonOf, name: lessonName, counts: lessonCounts, keys: lessonKeys, is: isLessonFilter }
     },
+    /* v4.4.2：主题五个大类（明细 cat 还在词条里，这里只是归类那层） */
+    topic: { of: groupOf, groups: groups, order: GROUP_ORDER, map: CAT_GROUP },
     resetToNew: resetToNew,
     back: goBack,
     /* 加自己的词（v2.33.0）：一行怎么拆、面板、保存 —— 测试口子 */
