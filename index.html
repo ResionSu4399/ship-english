@@ -952,6 +952,8 @@ textarea.imp {
   padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 99;
   box-shadow: 0 12px 34px var(--shadowdeep); transition: opacity .28s;
 }
+/* 录音条抬着的时候，提示往上让一格（条高 127px） */
+.toast.over-asr { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
 
 .foot { text-align: center; font-size: 11px; color: var(--dim3); padding-top: 4px; font-variant-numeric: tabular-nums; }
 .foot .ver { color: var(--acc); opacity: .7; }
@@ -1853,21 +1855,34 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .qa-res:not(:empty), .qa-hint:not([hidden]) { animation: fadeUp .18s ease-out; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-/* ══════════ v3.0.5：语音作答面板（页面自己画，不再用系统那个灰白框） ══════════ */
-.asr-mask { align-items: flex-end; padding: 0; }
+/* ══════════ v3.0.5：语音作答面板（页面自己画，不再用系统那个灰白框） ══════════
+   v4.10.0：以前那张卡片半屏高、还把整页压暗模糊一层，题和选项全被盖住；
+   现在只剩贴底的一条细条（约 120px）：一行状态 + 两行实时文字 + 电平 + 两粒按钮，
+   遮罩不再压暗、不挡点击，写着题的那半个屏幕一直看得见。 */
+.asr-mask {
+  align-items: flex-end; padding: 0;
+  background: transparent; backdrop-filter: none;
+  pointer-events: none;
+}
+.asr-mask.show { animation: asrIn .16s ease-out; }
+@keyframes asrIn { from { opacity: 0; } to { opacity: 1; } }
 .asr-card {
+  pointer-events: auto;
   width: 100%; max-width: 520px; margin: 0 auto;
-  padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px));
-  border-radius: 20px 20px 0 0;
-  background: var(--sheet-bg); border: 1px solid var(--line); border-top-width: 0;
-  box-shadow: 0 -18px 40px var(--shadowdeep);
-  display: flex; flex-direction: column; align-items: stretch; gap: 10px;
-  transform: translateY(14px); opacity: 0; transition: transform .18s ease-out, opacity .18s;
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px));
+  border-radius: 16px 16px 0 0;
+  background: var(--sheet-bg); border: 1px solid var(--line); border-bottom: 0;
+  box-shadow: 0 -10px 26px var(--shadowdeep);
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+  transform: translateY(10px); opacity: 0; transition: transform .16s ease-out, opacity .16s;
 }
 .asr-mask.show .asr-card { transform: none; opacity: 1; }
-/* 顶上那个红点：呼吸一下，表示在听 */
+/* 第一行：红点 + 状态 + 右边那句提示（不再单独占一行） */
+.asr-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
+/* 那个红点：呼吸一下，表示在听 */
 .asr-dot {
-  width: 10px; height: 10px; border-radius: 50%; margin: 0 auto 2px;
+  flex: 0 0 auto;
+  width: 8px; height: 8px; border-radius: 50%; margin: 0;
   background: var(--bad); box-shadow: 0 0 0 0 rgba(255, 92, 110, .55);
   animation: asrPulse 1.6s ease-out infinite;
 }
@@ -1876,24 +1891,31 @@ html, body { max-width: 100%; overflow-x: hidden; }
   70% { box-shadow: 0 0 0 14px rgba(255, 92, 110, 0); }
   100% { box-shadow: 0 0 0 0 rgba(255, 92, 110, 0); }
 }
-.asr-title { text-align: center; font-size: 13px; color: var(--dim2); letter-spacing: .4px; }
+.asr-title {
+  flex: 0 1 auto; min-width: 0;
+  font-size: 12px; color: var(--dim2); letter-spacing: .3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .asr-live {
-  min-height: 62px; max-height: 132px; overflow-y: auto;
-  padding: 12px 13px; border-radius: 12px;
+  min-height: 0; max-height: 44px; overflow-y: auto;
+  padding: 5px 10px; border-radius: 9px;
   background: var(--panel); border: 1px solid var(--line);
-  font-size: 15px; line-height: 1.55; color: var(--txt);
+  font-size: 13.5px; line-height: 1.55; color: var(--txt);
   word-break: break-word;
 }
-.asr-live:empty::before { content: "说出来就行…"; color: var(--dim3); }
-.asr-bar { height: 6px; border-radius: 999px; background: var(--barbg, rgba(255,255,255,.08)); overflow: hidden; }
+.asr-live:empty::before { content: "说出来就行，不会自己停…"; color: var(--dim3); }
+.asr-bar { height: 4px; border-radius: 999px; background: var(--barbg, rgba(255,255,255,.08)); overflow: hidden; }
 .asr-bar i {
   display: block; height: 100%; width: 4%; border-radius: 999px;
   background: linear-gradient(90deg, var(--acc), var(--acc2));
   transition: width .12s linear;
 }
+/* 按钮并排一行：主按钮自己撑满，取消只占一小截 */
+.asr-acts { display: flex; align-items: stretch; gap: 8px; }
 .asr-main {
-  padding: 14px 12px; border-radius: 14px; border: 0;
-  background: var(--acc); color: #06231f; font: inherit; font-size: 15.5px; font-weight: 700;
+  flex: 1 1 auto; min-width: 0;
+  padding: 9px 12px; border-radius: 11px; border: 0;
+  background: var(--acc); color: #06231f; font: inherit; font-size: 14px; font-weight: 700;
   cursor: pointer;
 }
 .asr-main:disabled { opacity: .6; }
@@ -1906,11 +1928,16 @@ html, body { max-width: 100%; overflow-x: hidden; }
   font-family: ui-monospace, Menlo, Consolas, monospace;
 }
 .asr-cancel {
-  padding: 10px 12px; border-radius: 12px;
+  flex: 0 0 auto;
+  padding: 0 14px; border-radius: 11px;
   border: 1px solid var(--line); background: transparent; color: var(--dim);
-  font: inherit; font-size: 13px; cursor: pointer;
+  font: inherit; font-size: 12.5px; cursor: pointer;
 }
-.asr-hint { text-align: center; font-size: 10.5px; color: var(--dim3); }
+.asr-hint {
+  flex: 0 0 auto; margin-left: auto;
+  font-size: 9.5px; color: var(--dim3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .mt-en.paired { display: block; }
 .mt-en.paired .rl { display: block; margin: 0 0 7px; }
 .mt-en.paired .rl-en { display: block; }
@@ -10653,9 +10680,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.9.2";
+  const APP_VERSION = "4.10.0";
   const APP_DATE = "2026-12-07";
   const CHANGELOG = [
+    {
+      v: "4.10.0", d: "2026-12-07",
+      brief: "语音作答面板收成贴底一条细条，不再遮住后面的题",
+      fix: [
+        "**语音作答（问答 / 听力点 🎤）的界面重做**：以前那张卡片半屏高、还把整页压暗模糊一层，正在答的题和选项全被盖住；现在只剩**贴底一条 127px 的细条**（约 15% 屏高）—— 一行「红点 + 在听… + 提示」、两行实时文字、一条电平、并排的「说完了，填入 / 取消」，后面那道题从题干到作答框整片都还看得见",
+        "遮罩**不再压暗、不再挡点击**：录音条抬起时还能看题、划页面；红点从 10px 收到 8px 挪到第一行，提示那句「不会自己停」也并进第一行，不再单独占一行",
+        "点 🎤 时那句「说完先看一眼，改对了再提交」以前是浮在面板上的小气泡，正好压住「取消」按钮 —— 现在写进面板第一行右侧"
+      ]
+    },
     {
       v: "4.9.2", d: "2026-12-07",
       brief: "按书后参考答案把第一章的答案全核过一遍，改了 10 处",
@@ -13728,7 +13764,8 @@ window.TALK = {
   }
   function toast(msg) {
     const d = document.createElement("div");
-    d.className = "toast";
+    /* v4.10.0：录音条抬起时，提示往上抬一格，别压住「说完了 / 取消」（以前正好盖在按钮上） */
+    d.className = "toast" + (document.getElementById("asrPanel") ? " over-asr" : "");
     d.textContent = msg;
     document.body.appendChild(d);
     setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 320); }, 1500);
@@ -16985,14 +17022,19 @@ window.TALK = {
     const el = document.createElement("div");
     el.className = "mask asr-mask";
     el.id = "asrPanel";
+    /* v4.10.0：从「占半屏的弹层」收成贴底的一条细条 —— 面板抬起时后面的题还看得见 */
     el.innerHTML = '<div class="asr-card">'
-      + '<div class="asr-dot"></div>'
-      + '<div class="asr-title" id="asrTitle">正在听你说…</div>'
+      + '<div class="asr-head">'
+      + '<span class="asr-dot"></span>'
+      + '<span class="asr-title" id="asrTitle">正在听你说…</span>'
+      + '<span class="asr-hint">说完看一眼前面的字，改对了再提交</span>'
+      + "</div>"
       + '<div class="asr-live" id="asrLive">说出来就行，说完按下面的按钮</div>'
       + '<div class="asr-bar"><i id="asrLvl"></i></div>'
+      + '<div class="asr-acts">'
       + '<button class="asr-main" id="asrStop">说完了，填入</button>'
       + '<button class="asr-cancel" id="asrCancel">取消</button>'
-      + '<div class="asr-hint">不会自己停 —— 说多久都行，按「说完了」才收尾</div>'
+      + "</div>"
       + "</div>";
     document.body.appendChild(el);
     window.setTimeout(function () { el.classList.add("show"); }, 10);
@@ -17040,7 +17082,7 @@ window.TALK = {
     if (typeof window.AndroidAsr.listenInline === "function") {
       openAsrPanel();
       asrSet("#asrTitle", "正在准备…");
-      asrSet("#asrLive", "第一次用会先找一下这台手机能用哪种识别，找到就直接开始");
+      asrSet("#asrLive", "第一次用会先找这台手机能用哪种识别，找到就开始");
       try {
         window.AndroidAsr.listenInline();
       } catch (e) {
@@ -17284,7 +17326,7 @@ window.TALK = {
         if (box) box.innerHTML = "";
         return;
       }
-      toast("说完先看一眼，改对了再提交");
+      /* v4.10.0：提示并进面板那行小字，不再用浮层压住按钮 */
       askSpeech(function (text) {
         if (!text) return;
         const el = document.querySelector(sel);
@@ -17424,7 +17466,7 @@ window.TALK = {
     }
     if (a === "qa-mic") {
       const key = talkTab + "#" + ch.name + "#" + i;
-      toast("说完先看一眼，改对了再提交");
+      /* v4.10.0：这句提示原来浮在面板上面、正好压住「取消」，改成写进面板自己那行小字 */
       askSpeech(function (text) {
         if (!text) return;
         const el = document.querySelector('[data-qakey="' + key + '"] .qa-in');
