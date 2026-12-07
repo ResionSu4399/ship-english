@@ -1014,6 +1014,13 @@ textarea.imp {
 .lib-src.self { color: #d8a05a; border-color: rgba(216, 160, 90, .45); }
 .lib-src-line { font-size: 11.5px; color: var(--dim2); }
 .chip.src { font-weight: 600; }
+/* v4.4.0：来源那一排后面换行，先立一个字当「主题」的小标题（不是按钮，点不动） */
+#libCats { flex-wrap: wrap; overflow-x: visible; }      /* 词库这排本来就短，直接换行更好读，不用横滑 */
+.chips-lab {
+  flex: 0 0 100%; display: block; margin: 4px 0 -2px; padding: 0 2px;
+  font-size: 11px; color: var(--dim2); letter-spacing: .06em;
+}
+.chips-lab::after { content: ""; display: inline-block; width: 0; }
 .lib-row .lv { margin-top: 3px; }
 .lib-row.off { opacity: .45; }
 .lib-row .mini { flex: 0 0 auto; }
@@ -10229,9 +10236,20 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.3.0";
+  const APP_VERSION = "4.4.0";
   const APP_DATE = "2026-12-07";
   const CHANGELOG = [
+    {
+      v: "4.4.0", d: "2026-12-07",
+      brief: "筛选按「来源」重排：全部 / 教材 / 习题 / 自加，主题单独一个按钮",
+      add: [
+        "**「全部」跟「分类」不再打架**：以前两个按钮里都有一个「全部」，数字还一样，不知道该点哪个。现在 —— 「**筛选 ▾**」里是 **全部 / 教材单词 / 习题单词 / 自加单词 / 错词 / 收藏 / 随机**（全部＝这一层的所有词，后面三个是按来源切），右边那个按钮改名「**主题 ▾**」，只管书上的 13 个章节主题（主机 / 燃烧换气 / 锅炉与蒸汽…），**里面不再摆「全部」**；只有你已经选着某个主题时，才多一颗「不限（取消主题）」",
+        "**学新词里就是全部词**：教材 + 习题 + 自加全都在同一个池子里（现在 学新词 498 + 复习 144 = 642，一个不漏），按来源筛只是「从这一层里挑一类看」，不影响谁进池子",
+        "**总词库页也重排了**：第一行 **总词库 / 教材单词 / 习题单词 / 自加单词 / 已移出 / 已删除**（都带数），底下一行才是「**主题**」那 13 个 —— 两套口径分行摆，不再混在一排里挤 14 个 chip",
+        "**新增「已移出」入口**：以前「移出背词范围」的词只能在列表里一行一行翻，现在词库页顶部一颗「已移出 N」，点开就是全部被移出的，想加回一批也在这儿批量加",
+        "顺手把「自己添加」的叫法统一成「**自加单词**」，跟卡片上那个小标签一致"
+      ]
+    },
     {
       v: "4.3.0", d: "2026-12-07",
       brief: "教材单词进库了（Unit 1 前三课），跟习题里的词逐条对过、以书为准",
@@ -14347,7 +14365,7 @@ window.TALK = {
                            因为现在这 520 个本来就是照练习题里出现的词收的
      self 自己添加的   —— st.custom 里那些（拍照加词 / 手输 / 分享导入），与词条本身重名也算自加
      判定顺序：先看自加（自加的同名条会顶掉教材那条显示），再看 src。 */
-  const SRC_LABEL = { all: "总词库", book: "教材单词", exam: "习题内单词", self: "自己添加" };
+  const SRC_LABEL = { all: "总词库", book: "教材单词", exam: "习题单词", self: "自加单词" };
   const SRC_TAG = { book: "教材", exam: "习题", self: "自加" };
   function srcOf(w) {
     /* 传字符串（en）也行：先去 WORDS 里把词条找出来，不然 src 字段读不到 */
@@ -14401,6 +14419,7 @@ window.TALK = {
       if (filter === "@d2") return d === dayKey(2);
       return d < dayKey(2);                   // 更早：前天以前（没有 lg 的老档也归这儿）
     }
+    if (filter === "@book" || filter === "@exam") return srcOf(w) === filter.slice(1);   // 按来源：教材 / 习题（v4.4.0）
     if (filter === "@mine") return isMine(w.en);          // 只看「自己加的」词（v2.24.0，放在 inScope 之后才按层分）
     if (filter === "@rand") return !!(randPick && randPick[w.en]);
     if (filter === "all") return true;
@@ -14714,11 +14733,13 @@ window.TALK = {
       return goneRows().map(function (g) { return { __gone: 1, en: g.en, zh: g.zh, cat: g.cat, own: g.own }; });
     }
     const q = libQ.trim().toLowerCase();
-    /* v4.2.0：__book / __exam / __self 三个来源筛（"all" 就是总词库，不用单独判） */
+    /* v4.2.0：__book / __exam / __self 三个来源筛（"all" 就是总词库，不用单独判）；
+       v4.4.0 加了 __off＝已移出背词范围的那些（以前只能一行一行看，找不到全貌） */
     const bySrc = libCat === "__book" || libCat === "__exam" || libCat === "__self" ? libCat.slice(2) : "";
     return WORDS.filter(function (w) {
-      if (bySrc && srcOf(w) !== bySrc) return false;
-      if (libCat !== "all" && !bySrc && (w.cat || "未分类") !== libCat) return false;
+      if (libCat === "__off") { if (!card(w.en).skip) return false; }
+      else if (bySrc && srcOf(w) !== bySrc) return false;
+      else if (libCat !== "all" && !bySrc && (w.cat || "未分类") !== libCat) return false;
       if (!q) return true;
       return String(w.en || "").toLowerCase().indexOf(q) >= 0
         || String(w.zh || "").toLowerCase().indexOf(q) >= 0
@@ -14769,9 +14790,14 @@ window.TALK = {
     const chips = '<div class="chips" id="libCats">'
       + '<button class="chip src' + (libCat === "all" ? " on" : "") + '" data-libcat="all">总词库<span class="n">' + all + "</span></button>"
       + srcChip("book", "__book") + srcChip("exam", "__exam") + srcChip("self", "__self")
+      + (offN
+        ? '<button class="chip' + (libCat === "__off" ? " on" : "") + '" data-libcat="__off">已移出<span class="n">' + offN + "</span></button>"
+        : "")
       + (goneCount()
         ? '<button class="chip' + (libCat === "__gone" ? " on" : "") + '" data-libcat="__gone">已删除<span class="n">' + goneCount() + "</span></button>"
         : "")
+      /* v4.4.0：来源那一排到此为止，下面换行写「主题」—— 两套口径分开摆，不再是混在一排里的 14 个 chip */
+      + '<span class="chips-lab">主题</span>'
       + Object.keys(cm).map(function (k) {
         return '<button class="chip' + (libCat === k ? " on" : "") + '" data-libcat="' + esc(k) + '">'
           + esc(k) + '<span class="n">' + cm[k] + "</span></button>";
@@ -14779,10 +14805,9 @@ window.TALK = {
       + "</div>";
     const srcLine = libCat === "all"
       ? "教材 " + sc.book + " · 习题 " + sc.exam + " · 自加 " + sc.self
-      : "筛的是「" + (SRC_LABEL[libCat.slice(2)] || libCat) + "」";
-    return '<div class="lib-wrap">'
+      : "筛的是「" + (SRC_LABEL[libCat.slice(2)] || libCat) + "」";    return '<div class="lib-wrap">'
       + '<div class="lib-intro">总词库 —— 点单词听发音，<b>长按</b>出菜单（编辑 / 移出 / 删除）；'
-      + "上面一排按来源分：<b>总词库 / 教材单词 / 习题内单词 / 自己添加</b>，后面才是主题分类。</div>"
+      + "上面一排按来源分：<b>总词库 / 教材单词 / 习题单词 / 自加单词</b>，换行那几个是<b>主题</b>（书上的章节）。</div>"
       + '<div class="lib-stat"><span>全表 <b>' + all + "</b></span>"
       + "<span>在背 <b>" + (all - offN) + "</b></span>"
       + "<span>已移出 <b>" + offN + "</b></span>"
@@ -17280,7 +17305,9 @@ window.TALK = {
     if (filter === "@lib") return "词库选集";
     if (filter === "@due") return "待复习";
     if (filter === "@rand") return "随机";
-    if (filter === "@mine") return "自加";
+    if (filter === "@book") return "教材单词";
+    if (filter === "@exam") return "习题单词";
+    if (filter === "@mine") return "自加单词";
     if (filter === "all") return "全部";
     if (isDayFilter(filter)) return dayLabel();
     return filter;
@@ -17299,13 +17326,23 @@ window.TALK = {
     const total = scoped.length;
     const wrongN = scoped.filter((w) => card(w.en).wrong > 0 && card(w.en).box < 4).length;
     const favN = scoped.filter((w) => card(w.en).fav).length;
+    /* 按来源分三档（v4.4.0）：教材单词 / 习题单词 / 自加单词 —— 跟总词库页同一套口径 */
+    const srcN = { book: 0, exam: 0, self: 0 };
+    scoped.forEach(function (w) { srcN[srcOf(w)]++; });
 
+    /* 全部 / 来源三档是「看哪些词」，错词 / 收藏 / 随机是另一回事，但都排一起点一次就到 */
+    const SRC_PINS = [
+      { f: "@book", n: srcN.book, label: "教材单词" },
+      { f: "@exam", n: srcN.exam, label: "习题单词" },
+      { f: "@mine", n: srcN.self, label: "自加单词" }
+    ];
     const pin = scope === "old"
-      ? [{ f: "all", n: total, label: "全部" }, { f: "错词", n: wrongN }, { f: "收藏", n: favN }, { f: "@mine", n: mineCount(), label: "自加" }]
+      ? [{ f: "all", n: total, label: "全部" }].concat(SRC_PINS, [{ f: "错词", n: wrongN }, { f: "收藏", n: favN }])
       : scope === "mne"
         ? [{ f: "all", n: total, label: "全部" }]
-        : [{ f: "all", n: total, label: "全部" }, { f: "@mine", n: mineCount(), label: "自加" }, { f: "@rand", n: randPick ? randLeft() + "/" + randOrder.length : randSize(), label: "随机" }];
-    const PIN_F = { all: 1, "错词": 1, "收藏": 1, "@rand": 1, "@mine": 1, "@due": 1, "@lib": 1 };
+        : [{ f: "all", n: total, label: "全部" }].concat(SRC_PINS,
+          [{ f: "@rand", n: randPick ? randLeft() + "/" + randOrder.length : randSize(), label: "随机" }]);
+    const PIN_F = { all: 1, "错词": 1, "收藏": 1, "@rand": 1, "@mine": 1, "@due": 1, "@lib": 1, "@book": 1, "@exam": 1 };
     const dayNow = isDayFilter(filter);
     let catNow = "";
     if (filter === "@due") catNow = "待复习";
@@ -17318,7 +17355,9 @@ window.TALK = {
     if (fBtnNum) {
       const n = filter === "收藏" ? favN
         : filter === "错词" ? wrongN
-        : filter === "@mine" ? mineCount()
+        : filter === "@mine" ? srcN.self
+        : filter === "@book" ? srcN.book
+        : filter === "@exam" ? srcN.exam
         : filter === "@lib" ? (pickMap ? Object.keys(pickMap).length : 0)
         : filter === "@rand" ? randLeft()
         : dayNow ? dayCounts()[filter === "@d0" ? "d0" : filter === "@d1" ? "d1" : filter === "@d2" ? "d2" : "old"]
@@ -17330,12 +17369,13 @@ window.TALK = {
     const catBtnEl = $("#catBtn");
     if (catBtnEl) {
       catBtnEl.classList.toggle("on", !!catNow);
-      catBtnEl.innerHTML = (catNow ? esc(catNow) : "分类") + '<span class="car">▾</span>';
+      /* v4.4.0：这个按钮只管「主题」（书上章节那 13 类），来源在左边「筛选」里，两个不再打架 */
+      catBtnEl.innerHTML = (catNow ? esc(catNow) : "主题") + '<span class="car">▾</span>';
     }
 
     /* ── 浮层内容 ── */
     let html = '<div class="cats-head"><span>看哪些词</span>'
-      + '<span class="hint">点一个就只看这一类，再点「全部」回到全部</span></div>'
+      + '<span class="hint">全部 = 这一层的所有词；教材 / 习题 / 自加 是按来源切</span></div>'
       + '<div class="cats-cloud">';
     if (filter === "@lib" && pickMap) {
       const n = Object.keys(pickMap).length;
@@ -17380,10 +17420,11 @@ window.TALK = {
         }).join("")
         + "</div>";
     }
-    cs += '<div class="cats-head"><span>按分类背</span>'
-      + '<span class="hint">' + Object.keys(c).length + " 类 · 点一个就开始</span></div>"
+    cs += '<div class="cats-head"><span>按主题背</span>'
+      + '<span class="hint">' + Object.keys(c).length + " 类（书上的章节主题）· 按来源筛去左边「筛选」</span></div>"
       + '<div class="cats-cloud">'
-      + '<button class="chip sm' + (!catNow ? " on" : "") + '" data-f="all">全部<span class="n">' + total + "</span></button>";
+      /* 已经选着某个主题时，才给一颗「不限」——平时不摆，免得和左边那个「全部」重复 */
+      + (catNow ? '<button class="chip sm" data-f="all">不限（取消主题）</button>' : "");
     Object.keys(c).forEach((k) => {
       cs += '<button class="chip sm' + (filter === k ? " on" : "") + '" data-f="' + esc(k) + '">'
         + esc(k) + '<span class="n">' + c[k] + "</span></button>";
