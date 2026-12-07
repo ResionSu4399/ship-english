@@ -10411,9 +10411,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.6.0";
+  const APP_VERSION = "4.6.1";
   const APP_DATE = "2026-12-07";
   const CHANGELOG = [
+    {
+      v: "4.6.1", d: "2026-12-07",
+      brief: "修：词库里点「辅机 / 电气与自动化 / 船舶与甲板 / 轮机管理」筛出 0 个",
+      fix: [
+        "**词库页点主题筛出 0 个词**（你截图那个）：上一版把 12 个明细分类并成五个大类，`inFilter()`（背单词那套）改对了，**词库页那条筛选用的是明细分类**，所以只有「主机」碰巧对得上，另外四个一律「没有匹配的词」",
+        "现在 `libFilterRows()` 里也按大类判（`groupOf(w) === 点的那一类`），五个大类逐个点过：主机 212 / 辅机 204 / 电气与自动化 88 / 船舶与甲板 189 / 轮机管理 115，行数都对得上、不再空页",
+        "回归里钉了两条：词库页五个大类逐个点（行数 + 不许出「没有匹配的词」）、背单词里五个大类逐个筛（队列长度对得上）"
+      ]
+    },
     {
       v: "4.6.0", d: "2026-12-07",
       brief: "L7–L11 也进来了，Unit 1 十一课全录完，词库 808",
@@ -15021,11 +15030,15 @@ window.TALK = {
        v4.4.0 加了 __off＝已移出背词范围的那些（以前只能一行一行看，找不到全貌） */
     const bySrc = libCat === "__book" || libCat === "__exam" || libCat === "__self" ? libCat.slice(2) : "";
     const isLesson = isLessonFilter(libCat);
+    /* v4.6.1 修的：主题五个大类也得在这里判一次 —— 上一版只在 inFilter() 里加了，词库里点「辅机 / 电气与自动化 /
+       船舶与甲板 / 轮机管理」全筛出 0 个（「主机」没事，因为明细里本来就有个同名分类） */
+    const isGroup = GROUP_ORDER.indexOf(libCat) >= 0;
     return WORDS.filter(function (w) {
       if (libCat === "__off") { if (!card(w.en).skip) return false; }
       else if (isLesson) { if (lessonOf(w) !== libCat.slice(1)) return false; }
       else if (bySrc && srcOf(w) !== bySrc) return false;
-      else if (libCat !== "all" && !bySrc && (w.cat || "未分类") !== libCat) return false;
+      else if (isGroup) { if (groupOf(w) !== libCat) return false; }
+      else if (!bySrc && libCat !== "all" && (w.cat || "未分类") !== libCat) return false;
       if (!q) return true;
       return String(w.en || "").toLowerCase().indexOf(q) >= 0
         || String(w.zh || "").toLowerCase().indexOf(q) >= 0
