@@ -1267,12 +1267,19 @@ body.wp-on .mt-list { padding-bottom: 120px; }
   margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line);
   font-size: 13px; color: var(--acc); line-height: 1.7;
 }
-.ls-q .q-tag, .ls-a .q-tag {
+.ls-q .q-tag, .ls-a .q-tag, .ans-head .q-tag {
   display: inline-block; min-width: 15px; text-align: center; font-size: 10px; font-weight: 700;
   border-radius: 4px; padding: 0 4px; margin-right: 6px; background: var(--acc-soft); color: var(--acc);
 }
 .ls-a { margin-top: 8px; font-size: 13px; color: var(--txt); line-height: 1.7; }
 .ls-a .q-tag.a { background: rgba(56, 214, 127, .15); color: var(--ok); }
+/* 参考答案的小标题行：左边 A，右边「🔊 听答案」（v4.10.1） */
+.ans-head { display: flex; align-items: center; margin-bottom: 2px; }
+.ans-head .q-tag.a { background: rgba(56, 214, 127, .15); color: var(--ok); }
+.ans-head .ans-say {
+  margin-left: auto; padding: 2px 9px; font-size: 11px; line-height: 1.5;
+}
+.ans-head .ans-say:active { transform: scale(.96); }
 .talk-title { flex: 1; font-size: 13px; font-weight: 620; color: var(--txt); }
 .talk-en { font-size: 13.5px; line-height: 1.85; color: var(--txt); margin-top: 6px; }
 .talk-zh {
@@ -10680,7 +10687,7 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.10.0";
+  const APP_VERSION = "4.10.1";
   const APP_DATE = "2026-12-07";
   const CHANGELOG = [
     {
@@ -16096,6 +16103,34 @@ window.TALK = {
   let wordPopRaw = "";
   const dictCache = {};      // 查过的在线释义（英文原文 → 中文），省得来回请求
 
+  /* 词库里没有、在线词典又爱瞎猜的缩写 —— 有道把 CCS 解释成「碳捕集与封存 / 联合参谋部」，
+     可教材里问的是「你的船入的是哪个船级社」。这几条在本地先查，查到就不联网。
+     只收跟这本教材相关的：船级社、公约、机舱值班。 */
+  const ABBR_ZH = {
+    ccs: "中国船级社（China Classification Society）",
+    nk: "日本船级社（ClassNK）",
+    lr: "英国劳氏船级社（Lloyd's Register）",
+    abs: "美国船级社（American Bureau of Shipping）",
+    dnv: "挪威船级社（DNV）",
+    bv: "法国船级社（Bureau Veritas）",
+    kr: "韩国船级社（Korean Register）",
+    rina: "意大利船级社（RINA）",
+    imo: "国际海事组织（International Maritime Organization）",
+    solas: "国际海上人命安全公约（SOLAS）",
+    marpol: "国际防止船舶造成污染公约（MARPOL）",
+    stcw: "海员培训、发证和值班标准国际公约（STCW）",
+    psc: "港口国监督（Port State Control）",
+    ism: "国际安全管理规则（ISM Code）",
+    isps: "国际船舶和港口设施保安规则（ISPS Code）",
+    eta: "预计到达时间（Estimated Time of Arrival）",
+    etd: "预计离港时间（Estimated Time of Departure）",
+    ecr: "集控室（Engine Control Room）",
+    ums: "无人机舱（Unattended Machinery Space）"
+  };
+  function abbrZh(word) {
+    return ABBR_ZH[String(word || "").trim().toLowerCase()] || "";
+  }
+
   function closeWordPop() {
     if (wordPopEl) wordPopEl.classList.remove("show");
     document.body.classList.remove("wp-on");
@@ -16392,7 +16427,7 @@ window.TALK = {
     return fillIpa((st.custom || []).filter(function (w) { return w && w.en && !w.ipa; }), done);
   }
 
-  function paintWordPop(raw, exp, pending) {
+  function paintWordPop(raw, exp, pending, local) {
     const hit = lookupWord(raw);
     const show = function (s) { return esc(s); };
     let html = '<div class="wp-main"><b>' + show(hit ? hit.en : raw) + "</b></div>";
@@ -16408,7 +16443,7 @@ window.TALK = {
       html += '<div class="wp-zh dim">词库里没有，正在查词典…</div>';
     } else if (exp) {
       html += '<div class="wp-zh">' + show(exp) + "</div>";
-      html += '<div class="wp-ph">在线词典 · 没进词库</div>';
+      html += '<div class="wp-ph">' + (local ? "常用缩写 · 没进词库" : "在线词典 · 没进词库") + "</div>";
     } else {
       html += '<div class="wp-zh dim">词库里没有，词典也没查到（可能没网）</div>';
     }
@@ -16490,13 +16525,24 @@ window.TALK = {
     const hit = lookupWord(raw);
     if (hit || Object.prototype.hasOwnProperty.call(dictCache, raw)) {
       paintWordPop(raw, dictCache[raw] || "", false);
-    } else {
-      paintWordPop(raw, "", true);
-      askDict(raw, function (exp) {
-        if (wordPopRaw !== raw) return;   // 已经点别的词了，别覆盖
-        paintWordPop(raw, exp, false);
-      });
+      return paintWordPopOpen();
     }
+    /* 本地缩写表（CCS 这类）：查到了就用它，不联网 —— 有道给的释义在这本教材里是错的 */
+    const ab = abbrZh(raw);
+    if (ab) {
+      dictCache[raw] = ab;
+      paintWordPop(raw, ab, false, true);
+      return paintWordPopOpen();
+    }
+    paintWordPop(raw, "", true);
+    askDict(raw, function (exp) {
+      if (wordPopRaw !== raw) return;   // 已经点别的词了，别覆盖
+      paintWordPop(raw, exp, false);
+    });
+    paintWordPopOpen();
+  }
+  function paintWordPopOpen() {
+    if (!wordPopEl) return;
     wordPopEl.classList.add("show");
     document.body.classList.add("wp-on");
   }
@@ -16866,7 +16912,7 @@ window.TALK = {
           + "</div>"
         : "")
       + (open
-        ? '<div class="ls-a"><span class="q-tag a">A</span>' + sentsHtml(it.a || "", true)
+        ? '<div class="ls-a">' + ansHeadHtml(i, "ls-ansay") + sentsHtml(it.a || "", true)
           + (it.aZh && zhOn ? '<div class="ls-zh">' + zhHtml(it.aZh) + "</div>" : "") + "</div>"
         : "")
       + "</div>";
@@ -17213,11 +17259,23 @@ window.TALK = {
     }).join("");
   }
 
+  /* 参考答案的那一行小标题：左边 A，右边一颗「🔊 听答案」
+     （v4.10.1：之前答案只有字，没有出声的地方 —— 点单词才念一个词，整句没处听） */
+  function ansHeadHtml(i, act) {
+    return '<div class="ans-head"><span class="q-tag a">A</span>'
+      + '<button class="mini ans-say" data-act="' + (act || "ans-say") + '" data-i="' + i
+      + '" title="把参考答案念一遍">🔊 听答案</button></div>';
+  }
+
   /* 参考答案那块（初次渲染和「展开答案」共用一份 —— 以前两处写法不一样，展开后断行就没了） */
-  function qaAnswerHtml(it, zhOn) {
+  function qaAnswerInner(it, zhOn, i) {
     const showZh = !!zhOn;
-    return '<div class="talk-a">' + sentsHtml(it.a || "", true)
-      + (showZh && it.aZh ? '<div class="talk-azh">' + zhHtml(it.aZh) + "</div>" : "") + "</div>";
+    return ansHeadHtml(i)
+      + sentsHtml(it.a || "", true)
+      + (showZh && it.aZh ? '<div class="talk-azh">' + zhHtml(it.aZh) + "</div>" : "");
+  }
+  function qaAnswerHtml(it, zhOn, i) {
+    return '<div class="talk-a">' + qaAnswerInner(it, zhOn, i) + "</div>";
   }
 
   function talkItemHtml(ch, it, i) {
@@ -17255,7 +17313,7 @@ window.TALK = {
       + "</div>"
       + '<div class="qa-res" id="qaRes-' + i + '"></div>'
       + "</div>"
-      + (open ? qaAnswerHtml(it, qaZh) : "")
+      + (open ? qaAnswerHtml(it, qaZh, i) : "")
       + "</div>";
   }
 
@@ -17302,6 +17360,16 @@ window.TALK = {
     if (!it) return;
     const a = btn.dataset.act;
     const key = ch.name + "#" + (it.n || (i + 1));
+
+    /* 参考答案出声（v4.10.1）：答案只有字的时候没处听，点单词也只念一个词 */
+    if (a === "ls-ansay") {
+      const t = String(it.a || "").trim();
+      if (!t) { toast("这一条没有参考答案"); return; }
+      modMark("audio", key, "play");
+      speak(t);
+      buzz("tap");
+      return;
+    }
 
     /* 理解题作答：打字 / 说出来 → 提交 → 按实词覆盖率给分（跟对话的问答题同一套） */
     if (a === "hqa-submit" || a === "hqa-clear" || a === "hqa-mic") {
@@ -17382,7 +17450,7 @@ window.TALK = {
       if (hearOpen[key] && item) {
         const div = document.createElement("div");
         div.className = "ls-a";
-        div.innerHTML = '<span class="q-tag a">A</span>' + wordsHtml(it.a || "")
+        div.innerHTML = ansHeadHtml(i, "ls-ansay") + sentsHtml(it.a || "", true)
           + (it.aZh ? '<div class="ls-zh">' + esc(it.aZh) + "</div>" : "");
         item.appendChild(div);
       }
@@ -17435,6 +17503,15 @@ window.TALK = {
     const it = ch.items[i];
     if (!it) return;
     const tKey = ch.name + "#" + (it.n || (i + 1));
+    /* 参考答案出声（v4.10.1）：问答的答案以前只能看，点单词只念一个词 */
+    if (a === "ans-say") {
+      const t = String(it.a || "").trim();
+      if (!t) { toast("这一题没有参考答案"); return; }
+      modMark("talk", tKey, "play");
+      speak(t);
+      buzz("tap");
+      return;
+    }
     /* 口述题：点句尾 🔊 只念这一句（v3.2.0，音轨是 t/s4-<章>-<条>-<句>.mp3） */
     if (a === "talk-sent") {
       const j = Number(btn.dataset.j);
@@ -17486,8 +17563,7 @@ window.TALK = {
       if (talkOpen[k] && item) {
         const div = document.createElement("div");
         div.className = "talk-a";
-        div.innerHTML = wordsHtml(it.a || "")
-          + (st.qaZh !== false && it.aZh ? '<div class="talk-azh">' + esc(it.aZh) + "</div>" : "");
+        div.innerHTML = qaAnswerInner(it, st.qaZh !== false, i);
         item.appendChild(div);
       }
       btn.textContent = talkOpen[k] ? "收起答案" : "参考答案";
@@ -20611,15 +20687,21 @@ window.TALK = {
       (e.fix || []).forEach(function (t) {
         items += '<li><b class="log-tag fix">修复</b>' + esc(t) + "</li>";
       });
-      return '<div class="log-item' + (e.v === APP_VERSION ? " cur" : "") + '">'
+      return '<div class="log-item' + (e.v === curLogVer() ? " cur" : "") + '">'
         + '<div class="log-v">v' + esc(e.v) + "<span>" + esc(e.d) + "</span></div>"
         + (items ? '<ul class="log-list">' + items + "</ul>" : "")
         + "</div>";
     }
 
+    /* 哪一版算「当前位置」：有对应日志就标它；热补丁不写日志时标最新那条，
+       别让设置页一处高亮都没有（v4.10.1 起） */
+    function curLogVer() {
+      const has = CHANGELOG.some(function (c) { return c.v === APP_VERSION; });
+      return has ? APP_VERSION : ((CHANGELOG[0] && CHANGELOG[0].v) || "");
+    }
+
     /* 更新日志只摊开最近三版，更早的收起来 —— 一屏能看完 */
-    function renderLog() {
-      const head = CHANGELOG.slice(0, 3);
+    function renderLog() {      const head = CHANGELOG.slice(0, 3);
       const rest = CHANGELOG.slice(3);
       logBox.innerHTML = '<div class="log">' + head.map(logItem).join("")
         + (rest.length
