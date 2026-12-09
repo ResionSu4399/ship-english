@@ -10743,9 +10743,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.10.9";
+  const APP_VERSION = "4.11.0";
   const APP_DATE = "2026-12-09";
   const CHANGELOG = [
+    {
+      v: "4.11.0", d: "2026-12-09",
+      brief: "复习里能按「认识 / 不认识」筛了",
+      add: [
+        "**复习层的筛选多一档「认识」**：原来只有「错词」，现在点「筛选 ▾」是 **全部 / 教材单词 / 拓展单词 / 自加单词 / 不认识 / 认识 / 收藏**",
+        "判定时记下**最近一次**的结果（`c.last`）；老档没有这个字段，就按「错过的先算不认识、只答对过算认识」推一个，下次一判定就归正",
+        "「错词」这颗按钮的标签改成**不认识**（内部还是同一个筛子，老数据不用迁移）",
+        "浮层顶上那句说明也补了：认识 / 不认识 按最近一次判定算"
+      ]
+    },
     {
       v: "4.10.9", d: "2026-12-09",
       brief: "词库按「课本 → 现行标准」统一了译名 / 拼写；背法那一行不再压住下面的按钮",
@@ -15080,6 +15090,15 @@ window.TALK = {
     const c = card(w.en);
     return (c.right || 0) + (c.wrong || 0) > 0;
   }
+  /* 最近一次判定是什么（v4.11.0）：新档存 c.last；老档没有就按对错次数推一个，
+     两个都有的（以前错过后又答对）按「至少错过的先当不认识」处理，下次判定就归正了。 */
+  function lastJudged(c) {
+    if (c && (c.last === "right" || c.last === "wrong")) return c.last;
+    if (!c) return "";
+    if (c.wrong > 0) return "wrong";
+    if (c.right > 0) return "right";
+    return "";
+  }
   /* 复习池有几个（移出背词范围的不算，因为它们不背了） */
   function learnedCount() {
     return WORDS.filter(function (w) { return !card(w.en).skip && isLearned(w); }).length;
@@ -15208,7 +15227,8 @@ window.TALK = {
     if (filter === "@mine") return isMine(w.en);          // 只看「自己加的」词（v2.24.0，放在 inScope 之后才按层分）
     if (filter === "@rand") return !!(randPick && randPick[w.en]);
     if (filter === "all") return true;
-    if (filter === "错词") return c.wrong > 0 && c.box < 4;
+    if (filter === "错词") return lastJudged(c) === "wrong";   // 标签写「不认识」
+    if (filter === "认识") return lastJudged(c) === "right";
     return (w.cat || "未分类") === filter;
   }
   function buildQueue() {
@@ -15257,6 +15277,8 @@ window.TALK = {
     /* v2.46.2：记下「最后一次判定的日子」—— 复习里「今天 / 昨天 / 前天 / 更早」按它分。
        以前按学习记录里最后一次露面分，结果左右滑一下就把昨天学过的词挪到了今天（用户抓到的）。 */
     c.lg = todayStr();
+    /* v4.11.0：记下「最近一次判定」—— 复习里能按「认识 / 不认识」筛（以前只有错词） */
+    c.last = ok ? "right" : "wrong";
     if (ok) {
       c.right++;
       c.box = Math.min(5, c.box + 1);
@@ -18202,6 +18224,8 @@ window.TALK = {
     if (filter === "@mine") return "自加单词";
     if (isLessonFilter(filter)) return lessonName(filter.slice(1));
     if (filter === "all") return "全部";
+    if (filter === "错词") return "不认识";
+    if (filter === "认识") return "认识";
     if (isDayFilter(filter)) return dayLabel();
     return filter;
   }
@@ -18214,7 +18238,8 @@ window.TALK = {
     /* v4.4.2：主题按 5 个大类数（明细 cat 只留在词条里） */
     const c = groups(scoped);
     const total = scoped.length;
-    const wrongN = scoped.filter((w) => card(w.en).wrong > 0 && card(w.en).box < 4).length;
+    const wrongN = scoped.filter((w) => lastJudged(card(w.en)) === "wrong").length;
+    const rightN = scoped.filter((w) => lastJudged(card(w.en)) === "right").length;
     const favN = scoped.filter((w) => card(w.en).fav).length;
     /* 按来源分三档（v4.4.0）：教材单词 / 习题单词 / 自加单词 —— 跟总词库页同一套口径 */
     const srcN = { book: 0, exam: 0, self: 0 };
@@ -18227,12 +18252,13 @@ window.TALK = {
       { f: "@mine", n: srcN.self, label: "自加单词" }
     ];
     const pin = scope === "old"
-      ? [{ f: "all", n: total, label: "全部" }].concat(SRC_PINS, [{ f: "错词", n: wrongN }, { f: "收藏", n: favN }])
+      ? [{ f: "all", n: total, label: "全部" }].concat(SRC_PINS,
+        [{ f: "错词", n: wrongN, label: "不认识" }, { f: "认识", n: rightN, label: "认识" }, { f: "收藏", n: favN }])
       : scope === "mne"
         ? [{ f: "all", n: total, label: "全部" }]
         : [{ f: "all", n: total, label: "全部" }].concat(SRC_PINS,
           [{ f: "@rand", n: randPick ? randLeft() + "/" + randOrder.length : randSize(), label: "随机" }]);
-    const PIN_F = { all: 1, "错词": 1, "收藏": 1, "@rand": 1, "@mine": 1, "@due": 1, "@lib": 1, "@book": 1, "@exam": 1 };
+    const PIN_F = { all: 1, "错词": 1, "认识": 1, "收藏": 1, "@rand": 1, "@mine": 1, "@due": 1, "@lib": 1, "@book": 1, "@exam": 1 };
     const dayNow = isDayFilter(filter);
     let catNow = "";
     if (filter === "@due") catNow = "待复习";
@@ -18246,6 +18272,7 @@ window.TALK = {
     if (fBtnNum) {
       const n = filter === "收藏" ? favN
         : filter === "错词" ? wrongN
+        : filter === "认识" ? rightN
         : filter === "@mine" ? srcN.self
         : filter === "@book" ? srcN.book
         : filter === "@exam" ? srcN.exam
@@ -18267,7 +18294,7 @@ window.TALK = {
 
     /* ── 浮层内容 ── */
     let html = '<div class="cats-head"><span>看哪些词</span>'
-      + '<span class="hint">全部 = 这一层的所有词；教材 / 习题 / 自加 是按来源切</span></div>'
+      + '<span class="hint">全部 = 这一层的所有词；教材 / 习题 / 自加 按来源切；认识 / 不认识 按最近一次判定</span></div>'
       + '<div class="cats-cloud">';
     if (filter === "@lib" && pickMap) {
       const n = Object.keys(pickMap).length;
