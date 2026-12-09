@@ -8822,7 +8822,7 @@ window.TALK = {
      "n": 12,
      "q": "How do you make your maintenance schedules?",
      "qZh": "你如何制定维护保养计划？",
-     "a": "It is based on ship’s planed maintenance system and the machinery running hours records.",
+     "a": "It is based on ship’s planned maintenance system and the machinery running hours records.",
      "aZh": "依据船舶计划保养系统以及设备运转小时记录。"
     },
     {
@@ -10743,9 +10743,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.12.0";
+  const APP_VERSION = "4.12.1";
   const APP_DATE = "2026-12-09";
   const CHANGELOG = [
+    {
+      v: "4.12.1", d: "2026-12-09",
+      brief: "改了两处英文：planned 拼写、v/v 念成 valve",
+      fix: [
+        "问答 第一章第 12 道：`planed` → **`planned`**（计划保养系统 planned maintenance system；这是原书的笔误，`planned` 在整份参考答案里出现 0 次）",
+        "问答里 5 道题的 `v/v` **朗读时念成 valve**（v/v 是 valve 的行业缩写，原书这么写的、不算拼错；但直接念会被读成「v per v」，所以只在音轨那一层还原成词，页面上仍然显示 v/v，跟书本一致）",
+        "对应的答案音轨重做（含英式那 6 条），文件名没动，靠 `AUDIO_FIX` 换 `?v=4a` 让手机重下这几条"
+      ]
+    },
     {
       v: "4.12.0", d: "2026-12-09",
       brief: "发音能切美式 / 英式，单词和整段全跟着换",
@@ -13564,7 +13573,21 @@ window.TALK = {
     "qa/5-28.mp3": "3b",    // MARPOL 那句 + 去掉多余括号
     "qa/5-29.mp3": "3b",    // ILO → Labour
     "qa/5-30.mp3": "3b",    // DOC 单数
-    "qa/5-47.mp3": "3b"     // ISPS 全称大小写
+    "qa/5-47.mp3": "3b",    // ISPS 全称大小写
+    /* v4.12.1：两条内容改了（都只动音频、不动文件名，见坑 45）——
+       qa/0-11 planed → planned；qa/1-4 · 1-39 · 1-40 · 2-12 · 4-2 的 v/v 念成 valve */
+    "qa/0-11.mp3": "4a",
+    "qa/1-4.mp3": "4a",
+    "qa/1-39.mp3": "4a",
+    "qa/1-40.mp3": "4a",
+    "qa/2-12.mp3": "4a",
+    "qa/4-2.mp3": "4a",
+    "qa-uk/0-11.mp3": "4a",
+    "qa-uk/1-4.mp3": "4a",
+    "qa-uk/1-39.mp3": "4a",
+    "qa-uk/1-40.mp3": "4a",
+    "qa-uk/2-12.mp3": "4a",
+    "qa-uk/4-2.mp3": "4a"
   };
   const AUDIO_FIX_DIR = {
     "r/1-": "3c",   // 第二章：删掉 PDF 切出来的空段，后面整章前移一位
