@@ -10687,7 +10687,7 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.10.1";
+  const APP_VERSION = "4.10.2";
   const APP_DATE = "2026-12-07";
   const CHANGELOG = [
     {
@@ -13600,6 +13600,14 @@ window.TALK = {
     } catch (e) { return false; }
   }
   window.__ttsFail = function (text) { speak(text || ""); };
+  /* 没有预生成音轨的一段话（比如问答 / 听力的参考答案）：先走壳的在线音色（跟音轨同一个嗓子），
+     壳没有 playTts 或者没网再由 __ttsFail 退回系统朗读（v4.10.2） */
+  function sayPlain(t) {
+    const text = String(t || "").trim();
+    if (!text) return;
+    if (sayNeural(text)) return;
+    speak(text);
+  }
   function sayWord(en) {
     sayAudio(auWord(en), function () {
       if (sayNeural(en)) return;
@@ -17263,7 +17271,7 @@ window.TALK = {
      （v4.10.1：之前答案只有字，没有出声的地方 —— 点单词才念一个词，整句没处听） */
   function ansHeadHtml(i, act) {
     return '<div class="ans-head"><span class="q-tag a">A</span>'
-      + '<button class="mini ans-say" data-act="' + (act || "ans-say") + '" data-i="' + i
+      + '<button class="mini ans-say" data-act="' + (act || "qa-ansay") + '" data-i="' + i
       + '" title="把参考答案念一遍">🔊 听答案</button></div>';
   }
 
@@ -17366,7 +17374,7 @@ window.TALK = {
       const t = String(it.a || "").trim();
       if (!t) { toast("这一条没有参考答案"); return; }
       modMark("audio", key, "play");
-      speak(t);
+      sayPlain(t);
       buzz("tap");
       return;
     }
@@ -17503,12 +17511,14 @@ window.TALK = {
     const it = ch.items[i];
     if (!it) return;
     const tKey = ch.name + "#" + (it.n || (i + 1));
-    /* 参考答案出声（v4.10.1）：问答的答案以前只能看，点单词只念一个词 */
-    if (a === "ans-say") {
+    /* 参考答案出声（v4.10.1）：答案以前只能看，点单词也只念一个词。
+       动作名必须以 qa- / talk- 开头 —— 点击分发是按前缀路由的（见 handleClick 那段），
+       v4.10.1 第一版叫 "ans-say"，谁都不认，点了没声音，v4.10.2 改成 qa-ansay。 */
+    if (a === "qa-ansay") {
       const t = String(it.a || "").trim();
       if (!t) { toast("这一题没有参考答案"); return; }
       modMark("talk", tKey, "play");
-      speak(t);
+      sayPlain(t);
       buzz("tap");
       return;
     }
