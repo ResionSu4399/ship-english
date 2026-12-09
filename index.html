@@ -10743,9 +10743,21 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.11.0";
+  const APP_VERSION = "4.12.0";
   const APP_DATE = "2026-12-09";
   const CHANGELOG = [
+    {
+      v: "4.12.0", d: "2026-12-09",
+      brief: "发音能切美式 / 英式，单词和整段全跟着换",
+      add: [
+        "**设置 → 学习 → 发音口音**：**美式 / 英式** 两档。点一下当场念一遍当前这个词，换没换一听就知道",
+        "**全局适配**：单词、朗读（整段 + 单句）、听力（整条 + 单句 + 题干）、口述、问答、问答答案、练习题 —— 全套内容都按口音取音轨。选着哪一档，整本材料就是那一档的腔",
+        "英式是单独一套音轨：`w-uk/` 单词 846 条、`r-uk/` 朗读 494、`l-uk/` 听力 476、`t-uk/` 口述 507、`q-uk/` 问答 280、`qa-uk/` 答案 280、`e-uk/` 练习题 576，跟美式同一套 24kbps 单声道、同一批微软神经音色（Sonia / Ryan）",
+        "某一条还没生成也**不会哑**：先退回美式那一条，美式也没有才用手机自带的朗读引擎（顺手把它语种换成 en-GB，装不上就退回美式并提示一句）",
+        "口音跟着备份走（导出里多一个 `accent` 字段），换手机不用重设",
+        "离线语音包仍然只算美式那一套（不进 zip）；切到英式后哪一条放过就下哪一条，之后一样离线"
+      ]
+    },
     {
       v: "4.11.0", d: "2026-12-09",
       brief: "复习里能按「认识 / 不认识」筛了",
@@ -12447,6 +12459,7 @@ window.TALK = {
   const fresh = () => ({
     perDay: 20, autoSpeak: false, sound: true, showHom: true, spellHint: "first", ttsRate: 0.88, haptic: true,
     dir: "en2zh",            // v4.10.6：背单词的正面 = 英文（默认）/ 中文（反向：看中文想英文）
+    accent: "us",            // v4.12.0：发音口音 —— us 美式 / uk 英式 / in 印度 / jp 日式
     randSize: 0,             // 「随机 N」抽多少个（0 = 跟每日目标走）
     rand: null,              // 当前这一批随机词（v2.16.0）：{ size, list:[en…] }，学完一个少一个，不会被点一下打散
     theme: "auto",          // 开屏页没有开关了（v2.10.1 起固定每次打开都出，splashOn 这个字段退休）
@@ -12477,6 +12490,8 @@ window.TALK = {
   if (!st.gone || typeof st.gone !== "object" || Array.isArray(st.gone)) st.gone = {};
   if (typeof st.showHom !== "boolean") st.showHom = true;
   if (typeof st.ttsRate !== "number" || !(st.ttsRate > 0)) st.ttsRate = 0.88;
+  /* v4.12.0：发音口音。老档没有这一项就是美式（以前只有它） */
+  if (["us", "uk"].indexOf(st.accent) < 0) st.accent = "us";
   if (["none", "first", "length"].indexOf(st.spellHint) < 0) st.spellHint = "first";
   if (["auto", "sun", "light", "dark"].indexOf(st.theme) < 0) st.theme = "auto";
   st.fsGlobal = (typeof st.fsGlobal === "number" && st.fsGlobal > 0) ? Math.max(0.8, Math.min(1.4, st.fsGlobal)) : 1;
@@ -13076,6 +13091,10 @@ window.TALK = {
 
   function audioInventory() {
     if (audInvCache) return audInvCache;
+    /* v4.13.0：这份清单**永远按美式算** —— 离线语音包只塞原目录，多口音音轨不进 zip，
+       手机上切到哪一档就按需从 Pages 取那一条（accentPin 把 auDir 钉在 us 上） */
+    accentPin = "us";
+    try {
     const g = { w: [], r: [], l: [], t: [], q: [] };
     WORDS.forEach(function (w) { const k = auWord(w.en); if (k) g.w.push(k); });
     (window.MATERIALS || []).filter(function (c) { return c && c.items && c.items.length; }).forEach(function (c, ci) {
@@ -13112,6 +13131,9 @@ window.TALK = {
     }
     audInvCache = g;
     return g;
+    } finally {
+      accentPin = "";
+    }
   }
 
   function audioAllKeys(groups) {
@@ -13485,8 +13507,12 @@ window.TALK = {
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US"; u.rate = st.ttsRate; u.pitch = Math.max(0.5, Math.min(1.6, p));
-      const v = voices.find((x) => /^en[-_]US/i.test(x.lang)) || voices.find((x) => /^en/i.test(x.lang));
+      /* v4.12.0：网页版也跟着口音走（能不能真的换腔看系统里有没有那一档的语音） */
+      const lang = accentInfo(st.accent).lang;
+      u.lang = lang; u.rate = st.ttsRate; u.pitch = Math.max(0.5, Math.min(1.6, p));
+      const want = lang.replace("_", "-").toLowerCase();
+      const v = voices.find((x) => x.lang && x.lang.replace("_", "-").toLowerCase().indexOf(want.slice(0, 5)) === 0)
+        || voices.find((x) => /^en[-_]US/i.test(x.lang)) || voices.find((x) => /^en/i.test(x.lang));
       if (v) u.voice = v;
       u.onend = function () { sayDone(); };
       u.onerror = function () { sayDone(); };
@@ -13553,29 +13579,84 @@ window.TALK = {
     return AUDIO_FIX[f] || AUDIO_VER;
   }
   function auUrl(file) { return auBase() + file + "?v=" + audioVer(file); }
-  function auWord(en) { const s = wordSlug(en); return s ? "w/" + s + ".mp3" : ""; }
-  function auRead(c, i) { return "r/" + c + "-" + i + ".mp3"; }
-  function auReadSent(c, i, j) { return "r/" + c + "-" + i + "-" + j + ".mp3"; }
-  function auHear(c, i) { return "l/" + c + "-" + i + ".mp3"; }
-  function auHearLine(c, i, who) { return "l/" + c + "-" + i + (who === "S2" ? "-2" : "-1") + ".mp3"; }
-  function auHearQ(c, i) { return "l/" + c + "-" + i + "-q.mp3"; }
+
+  /* ══════════ 发音口音（v4.12.0） ══════════
+     单词音轨按口音分目录：w/ 美式（老的那一批，Aria）、w-uk/ 英式、w-in/ 印度、w-jp/ 日式（日语嗓音念英文）。
+     **只有单词分口音**：朗读 / 听力 / 口述 / 问答 / 练习题 那些整段音轨还是原来那套 ——
+     5000 多条乘四档体积翻四倍，没那个必要。词不在多口音目录里就退回壳的 TTS，
+     顺手把它的 locale 换成这一档（装没装那个语音包由壳自己回答）。 */
+  const ACCENTS = [
+    { key: "us", name: "美式", dir: "w", lang: "en-US", tip: "标准美音" },
+    { key: "uk", name: "英式", dir: "w-uk", lang: "en-GB", tip: "英国腔" }
+  ];
+  function accentInfo(k) {
+    const key = String(k || st.accent || "us");
+    for (let i = 0; i < ACCENTS.length; i++) if (ACCENTS[i].key === key) return ACCENTS[i];
+    return ACCENTS[0];
+  }
+  /* 这一档的单词音轨目录（美式就是老的 w/，一个字节都没动） */
+  function accentWordDir(k) { return accentInfo(k).dir; }
+  /* 让壳把兜底 TTS 的语种换掉；老壳没有 setLocale 就什么都不发 */
+  function applyAccent() {
+    const a = accentInfo(st.accent);
+    if (window.AndroidTTS && typeof window.AndroidTTS.setLocale === "function") {
+      try { window.AndroidTTS.setLocale(a.lang); } catch (e) { /* ignore */ }
+    }
+  }
+  /* 壳装没装这一档的语音包，它自己会回调（页面只负责提示一句） */
+  window.__ttsLangOk = function () { };
+  window.__ttsLangFail = function (tag) {
+    const a = accentInfo(st.accent);
+    if (a.lang === tag) toast(a.name + "语音包这台手机没装，没有音轨的词会退回美式朗读");
+  };
+  function auWordIn(en, k) {
+    const s = wordSlug(en);
+    if (!s) return "";
+    return accentWordDir(accentPin || k || st.accent) + "/" + s + ".mp3";
+  }
+  function auWord(en) { return auWordIn(en, st.accent); }
+
+  /* ══════════ 整段内容也分口音（v4.13.0） ══════════
+     朗读 / 听力 / 口述 / 问答 / 练习题 的音轨按口音分目录：美式还是老目录（r/ l/ t/ q/ qa/ e/），
+     其余加后缀（r-uk/ l-uk/ …）。**哪一档没生成就不硬来**：放不出来的时候 auFallbackFile()
+     把地址回退成美式那一条（音轨总比系统朗读强），见 sayAudio 的 fb。
+     accentPin 是给 audioInventory() 用的钉子 —— 离线语音包的清单永远按美式算，
+     多口音音轨不进 zip、只按需取。 */
+  let accentPin = "";
+  function auDir(base) {
+    const k = accentPin || accentInfo(st.accent).key;
+    return k === "us" ? base : base + "-" + k;
+  }
+  /* r-uk/1-2.mp3 → r/1-2.mp3；本来就是美式就返回空 */
+  function auFallbackFile(file) {
+    const k = accentInfo(st.accent).key;
+    if (k === "us" || !file) return "";
+    const p = file.indexOf("-" + k + "/");
+    if (p < 0) return "";
+    return file.slice(0, p) + "/" + file.slice(p + k.length + 2);
+  }
+  function auRead(c, i) { return auDir("r") + "/" + c + "-" + i + ".mp3"; }
+  function auReadSent(c, i, j) { return auDir("r") + "/" + c + "-" + i + "-" + j + ".mp3"; }
+  function auHear(c, i) { return auDir("l") + "/" + c + "-" + i + ".mp3"; }
+  function auHearLine(c, i, who) { return auDir("l") + "/" + c + "-" + i + (who === "S2" ? "-2" : "-1") + ".mp3"; }
+  function auHearQ(c, i) { return auDir("l") + "/" + c + "-" + i + "-q.mp3"; }
   /* 口述（t）在 v3.2.0 重新解析过：条目数 83 → 89，下标整体移位 ——
      文件名前面加一个 s4 前缀，免得壳里缓存的旧 t/0-0.mp3 接着放（音轨版本号一升就全量重下，
      44 MB 的离线包白装一次）。q/ 没动，问答还是老文件名。 */
-  const TALK_AU = "t/s4-";
-  function auTalk(tab, c, i) { return (tab === "speech" ? TALK_AU : "q/") + c + "-" + i + ".mp3"; }
-  function auTalkSent(c, i, j) { return TALK_AU + c + "-" + i + "-" + j + ".mp3"; }
+  function TALK_AU() { return auDir("t") + "/s4-"; }
+  function auTalk(tab, c, i) { return (tab === "speech" ? TALK_AU() : auDir("q") + "/") + c + "-" + i + ".mp3"; }
+  function auTalkSent(c, i, j) { return TALK_AU() + c + "-" + i + "-" + j + ".mp3"; }
   /* 问答「参考答案」的音轨（v4.10.3）：qa/<章>-<条>.mp3 + 同名 json 逐词时间戳，
      跟口述 / 朗读同一个嗓子，长答案也能逐词高亮（以前只有字，点「听答案」落到系统朗读） */
-  function auAns(c, i) { return "qa/" + c + "-" + i + ".mp3"; }
+  function auAns(c, i) { return auDir("qa") + "/" + c + "-" + i + ".mp3"; }
   /* 练习题（v3.4.0）：一条题 6 个文件，音色跟朗读 / 口述 / 问答 同一个嗓子。
      e/<节>-<题>.mp3   整题：题干 + A/B/C/D，中间留 0.6s 静音（听感是一句一句分开的）
      e/<节>-<题>-q.mp3 只题干
      e/<节>-<题>-1..4.mp3 单独一项，念成「A. main」
      新开一个 e/ 目录，不动 AUDIO_VER（老缓存没人引用，也不逼人重下整个离线包）。 */
-  function auExam(s, n) { return "e/" + s + "-" + n + ".mp3"; }
-  function auExamQ(s, n) { return "e/" + s + "-" + n + "-q.mp3"; }
-  function auExamOpt(s, n, i) { return "e/" + s + "-" + n + "-" + (i + 1) + ".mp3"; }
+  function auExam(s, n) { return auDir("e") + "/" + s + "-" + n + ".mp3"; }
+  function auExamQ(s, n) { return auDir("e") + "/" + s + "-" + n + "-q.mp3"; }
+  function auExamOpt(s, n, i) { return auDir("e") + "/" + s + "-" + n + "-" + (i + 1) + ".mp3"; }
 
   let auEl = null;
   let auTick = 0;      // 每次换文件 +1，避免上一条的 onerror 把下一条顶回 TTS
@@ -13596,7 +13677,13 @@ window.TALK = {
 
   /* 放一条做好的音；放不出来（老壳 / 网页预览 / 文件还没生成）就退回 TTS，一路兜到底 */
   function sayAudio(file, fallback, anchor) {
-    const fb = function () { if (typeof fallback === "function") fallback(); };
+    /* v4.13.0：整段音轨也分口音了。这一档没生成 / 放不出来，先把地址退回美式那一条
+       （音轨再怎么说也比系统朗读强），美式也没有才落到 fallback() */
+    const fb = function () {
+      const alt = auFallbackFile(file);
+      if (alt) { sayAudio(alt, fallback, anchor); return; }
+      if (typeof fallback === "function") fallback();
+    };
     if (!file) { fb(); return; }
     if (window.AndroidAudio && typeof window.AndroidAudio.play === "function") {
       try {
@@ -20618,6 +20705,11 @@ window.TALK = {
       + '<div class="seg" id="setSpeakMode"><button data-v="off">手动</button><button data-v="on">自动</button></div></div>'
       + '<div class="set-row"><div class="lab">发音速度<small id="rateVal">0.88×</small></div>'
       + '<input type="range" id="setRate" min="0.6" max="1.2" step="0.04"></div>'
+      /* v4.12.0：口音 —— 只影响单词朗读；整段朗读 / 听力 / 口述 还是原来那套合成音轨 */
+      + '<div class="set-row" style="display:block"><div class="lab">发音口音<small id="accentTip">单词和整段都用这一档念</small></div>'
+      + '<div class="seg" id="setAccent" style="margin-top:9px">'
+      + ACCENTS.map(function (a) { return '<button data-v="' + a.key + '">' + a.name + "</button>"; }).join("")
+      + "</div></div>"
       + '<div class="set-row"><div class="lab">拼写提示<small>提示越少越接近「真会写」</small></div>'
       + '<div class="seg" id="setSpellHint"><button data-v="none">无</button><button data-v="first">首字母</button><button data-v="length">+长度</button></div></div>'
       + '<div class="set-row"><div class="lab">今日进度<small>重新数今天背了多少</small></div>'
@@ -20864,6 +20956,32 @@ window.TALK = {
         save(); applyFontScale(); refreshFsSegs(mask); buzz("tap");
       });
     }
+    /* 发音口音（v4.12.0）：点一下当场念一遍当前词，换没换一听就知道 */
+    const acSeg = mask.querySelector("#setAccent");
+    const paintAccent = function () {
+      if (!acSeg) return;
+      Array.prototype.forEach.call(acSeg.querySelectorAll("button[data-v]"), function (b) {
+        b.classList.toggle("on", b.getAttribute("data-v") === st.accent);
+      });
+      const tip = mask.querySelector("#accentTip");
+      if (tip) {
+        const a = accentInfo(st.accent);
+        tip.textContent = "现在：" + a.name + " · " + a.tip + "（单词 · 朗读 · 听力 · 口述 · 练习题 全跟着换）";
+      }
+    };
+    if (acSeg) {
+      acSeg.addEventListener("click", function (e) {
+        const b = e.target.closest("button[data-v]");
+        if (!b) return;
+        const k = b.getAttribute("data-v");
+        if (!/^(us|uk)$/.test(k)) return;
+        st.accent = k;
+        save(); applyAccent(); paintAccent(); buzz("tap");
+        const w = cur();
+        sayWord(w ? w.en : "engine");
+      });
+    }
+    paintAccent();
     refreshFsSegs(mask);
     applyTheme();
 
@@ -21184,6 +21302,7 @@ window.TALK = {
         if (typeof merged.showHom !== "boolean") merged.showHom = true;
         if (["none", "first", "length"].indexOf(merged.spellHint) < 0) merged.spellHint = "first";
         if (["auto", "sun", "light", "dark"].indexOf(merged.theme) < 0) merged.theme = "auto";
+        if (["us", "uk"].indexOf(merged.accent) < 0) merged.accent = "us";
         delete merged.splashOn;   // 开屏页固定开，老备份里的 false 不再生效
         if (!merged.today || merged.today.d !== todayStr()) merged.today = { d: todayStr(), n: 0 };
         st = merged;
@@ -21213,6 +21332,7 @@ window.TALK = {
           perDay: st.perDay, autoSpeak: st.autoSpeak,
           sound: st.sound, showHom: st.showHom, spellHint: st.spellHint,
           theme: st.theme, ttsRate: st.ttsRate, haptic: st.haptic,
+          accent: st.accent,
           updateUrl: st.updateUrl
         };
         st = fresh();
@@ -22465,6 +22585,7 @@ window.TALK = {
   } catch (e) { storageOK = false; }
 
   rebuildWordlist();
+  applyAccent();            // v4.12.0：把存着的口音告诉壳（兜底 TTS 的语种跟着换）
   normalizeRand();          // 「随机 N」那一批（v2.16.0）：关掉再开还在
   /* v2.46.2：老档的卡上没有「最后一次判定的日子」，按学习记录补一次，
      之后「今天 / 昨天 / 前天 / 更早」就只跟着判定走，滑动不再改归属 */
@@ -22571,6 +22692,20 @@ window.TALK = {
 
   window.__se = {
     get st() { return st; },
+    /* 发音口音（v4.12.0）：now() 现在哪一档 / dir() 音轨目录 / word() 这个词的音轨路径 / set() 换档 */
+    accent: {
+      list: function () { return ACCENTS.map(function (a) { return a.key; }); },
+      now: function () { return st.accent; },
+      of: accentInfo,
+      dir: accentWordDir,
+      word: auWordIn,
+      /* 整段音轨的口子（v4.13.0）：验「朗读 / 听力 / 口述 / 练习题 也按口音换目录」 */
+      au: { read: auRead, readSent: auReadSent, hear: auHear, hearLine: auHearLine, talk: auTalk, ans: auAns, exam: auExam, fallback: auFallbackFile },
+      set: function (k) {
+        if (["us", "uk"].indexOf(k) < 0) return false;
+        st.accent = k; save(); applyAccent(); return true;
+      }
+    },
     /* v3.2.0：智能断句 / 中英配对 / 中文反查 —— 回归里直接验这几个纯函数 */
     text: {
       s1: splitSent, s2: splitSent2, pair: pairSents, zh: zhHtml, zhLook: zhLookup,
