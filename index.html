@@ -10687,7 +10687,7 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.10.2";
+  const APP_VERSION = "4.10.3";
   const APP_DATE = "2026-12-07";
   const CHANGELOG = [
     {
@@ -13011,7 +13011,7 @@ window.TALK = {
     return out;
   }
 
-  const audPack = { running: false, base: 0, baseFail: 0, done: 0, total: 0, failed: 0, eatEnd: false, label: "", have: 0, allTotal: 0, bytes: 0, wantBanner: false, zipMod: "", zipGot: 0, zipTotal: 0, zipLeft: [], zipTries: {}, zipTimer: 0 };
+  const audPack = { running: false, base: 0, baseFail: 0, done: 0, total: 0, failed: 0, eatEnd: false, label: "", have: 0, allTotal: 0, bytes: 0, wantBanner: false, zipMod: "", zipGot: 0, zipTotal: 0, zipLeft: [], zipTries: {}, zipTimer: 0, zipN: 0 };
   let packQueue = [];
 
   /* 壳 2.6.0 起：每 5 条回一次（整章预热也走这个回调，那时候 running=false 就不显示）。
@@ -13059,9 +13059,12 @@ window.TALK = {
     if (audPack.running) {
       if (audPack.zipMod) {
         const g = audPack.zipGot / 1048576, t = audPack.zipTotal / 1048576;
-        info.textContent = "正在下" + (AUD_LABEL[audPack.zipMod] || audPack.zipMod) + "："
+        /* v4.10.3：整包是一块一块下的，进度数字会在模块之间「跳」——
+           前面加「第 2/5 个模块」，就不会被当成卡住／重来 */
+        const idx = audPack.zipN ? "第 " + Math.min(audPack.zipN, audPack.zipN - audPack.zipLeft.length) + "/" + audPack.zipN + " 个模块 · " : "";
+        info.textContent = "正在下" + idx + (AUD_LABEL[audPack.zipMod] || audPack.zipMod) + "："
           + g.toFixed(1) + (t > 0 ? " / " + t.toFixed(1) : "") + " MB"
-          + (audPack.zipLeft.length ? "（还有 " + audPack.zipLeft.length + " 个模块）" : "");
+          + (audPack.zipLeft.length ? "（后面还有 " + audPack.zipLeft.length + " 个）" : "");
       } else {
         info.textContent = "正在下" + audPack.label + "：" + audPack.done + " / " + audPack.total + " 条"
           + (audPack.failed ? "（失败 " + audPack.failed + "）" : "");
@@ -13236,6 +13239,7 @@ window.TALK = {
       audPack.zipGot = 0; audPack.zipTotal = 0; audPack.zipMod = "";
       audPack.zipTries = {};
       audPack.zipLeft = (groups && groups.length ? groups : ["w", "l", "t", "q", "r"]).slice();
+      audPack.zipN = audPack.zipLeft.length;
       audPack.label = (groups && groups.length && groups.length < 5)
         ? groups.map(function (g) { return AUD_LABEL[g]; }).join("+") : "全部";
       refreshPackUI();
@@ -13422,6 +13426,9 @@ window.TALK = {
   const TALK_AU = "t/s4-";
   function auTalk(tab, c, i) { return (tab === "speech" ? TALK_AU : "q/") + c + "-" + i + ".mp3"; }
   function auTalkSent(c, i, j) { return TALK_AU + c + "-" + i + "-" + j + ".mp3"; }
+  /* 问答「参考答案」的音轨（v4.10.3）：qa/<章>-<条>.mp3 + 同名 json 逐词时间戳，
+     跟口述 / 朗读同一个嗓子，长答案也能逐词高亮（以前只有字，点「听答案」落到系统朗读） */
+  function auAns(c, i) { return "qa/" + c + "-" + i + ".mp3"; }
   /* 练习题（v3.4.0）：一条题 6 个文件，音色跟朗读 / 口述 / 问答 同一个嗓子。
      e/<节>-<题>.mp3   整题：题干 + A/B/C/D，中间留 0.6s 静音（听感是一句一句分开的）
      e/<节>-<题>-q.mp3 只题干
@@ -17518,7 +17525,8 @@ window.TALK = {
       const t = String(it.a || "").trim();
       if (!t) { toast("这一题没有参考答案"); return; }
       modMark("talk", tKey, "play");
-      sayPlain(t);
+      /* 有预生成音轨就放音轨（音色统一、还能逐词高亮）；没有才退回在线音色 / 系统朗读 */
+      sayAudio(auAns(talkCh, i), function () { sayPlain(t); }, btn.closest(".talk-a"));
       buzz("tap");
       return;
     }
@@ -17535,7 +17543,9 @@ window.TALK = {
     }
     if (a === "talk-play") {
       modMark("talk", tKey, "play");
-      sayTalk(talkTab, talkCh, i, talkTab === "speech" ? it.en : it.q, btn.closest(".talk-item")); buzz("tap"); return;
+      /* v4.10.3：高亮只圈自己那块 —— 以前 anchor 是整张卡片，念题干时连答案里的词也一路亮下去 */
+      const anchor = talkTab === "speech" ? btn.closest(".talk-en") : btn.closest(".talk-q");
+      sayTalk(talkTab, talkCh, i, talkTab === "speech" ? it.en : it.q, anchor); buzz("tap"); return;
     }
     if (a === "talk-read") {
       modMark("talk", tKey, "act");
