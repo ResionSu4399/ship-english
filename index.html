@@ -397,22 +397,23 @@ html { zoom: var(--fs-global, 1); }
   max-width: 96%; word-break: break-word;
 }
 .word.backword { font-size: clamp(24px, 5.8vw, 38px); }
-/* 背单词那排最后的「英→中 / 中→英」：跟 学新词/复习/巧记 一样高，但不抢它们的分量 */
-.scopes .dir-btn {
-  flex: 0 0 auto; margin-left: auto; padding: 0 11px;
-  font-size: 11.5px; letter-spacing: .5px; font-weight: 600;
-  border-style: dashed; border-color: var(--line2);
-  background: transparent; color: var(--dim2);
-  -webkit-tap-highlight-color: transparent;
+/* 背法（v4.10.8）：学新词那一排下面单独一行，两格分段开关 —— 一看就是「选模式」，不是「看翻译」 */
+.dirbar {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 0 8px; padding: 0 2px;
 }
-.scopes .dir-btn.on { color: var(--acc); border-color: rgba(53, 224, 201, .5); background: var(--acc-soft); }
-.scopes .dir-btn:active { transform: scale(.96); }
-/* 卡片右上角那颗：圆的放不下「中→英」，改成小胶囊 */
-.card-tools .tool-btn.dir-tool {
-  width: auto; min-width: 40px; padding: 0 9px; border-radius: 999px;
-  font-size: 11.5px; font-weight: 650; letter-spacing: -.2px; white-space: nowrap;
+.dirbar-lab { font-size: 11px; color: var(--dim3); letter-spacing: .5px; margin-right: 2px; }
+.dirbar button {
+  flex: 0 0 auto; padding: 4px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--dim);
+  font: inherit; font-size: 11.5px; letter-spacing: .3px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: .15s;
 }
-.card-tools .tool-btn.dir-tool.on { color: var(--acc); border-color: rgba(53, 224, 201, .5); background: var(--acc-soft); }
+.dirbar button.on {
+  color: var(--acc); font-weight: 650;
+  border-color: rgba(53, 224, 201, .5); background: var(--acc-soft);
+}
+.dirbar button:active { transform: scale(.97); }
 .pos { font-size: 12.5px; color: var(--acc2); font-style: italic; opacity: .8; }
 .meta-line {
   display: flex; align-items: baseline; justify-content: center; gap: 9px; flex-wrap: wrap;
@@ -2856,6 +2857,7 @@ body.wide .sp-brief .sp-quote { margin-top: 8px; }
       </button>
       <button class="chip cat-btn" id="catBtn" title="按分类挑">分类<span class="car">▾</span></button>
     </div>
+    <div class="dirbar" id="dirbar"></div>
     <div class="chips cats" id="chips"></div>
     <div class="chips cats" id="cats"></div>
   </div>
@@ -6055,7 +6057,45 @@ window.WORDS = [
   { en: "torque", pos: "n.", ipa: "/tɔːk/", hom: "托克", zh: "扭矩", phrase: "torque of the shaft 轴的扭矩", cat: "主机", src: "book", u: 1, l: 11 },
   { en: "hub", pos: "n.", ipa: "/hʌb/", hom: "哈布", zh: "毂；轮毂", phrase: "propeller hub 螺旋桨毂", cat: "主机", src: "book", u: 1, l: 11 },
   { en: "engage", pos: "v.", ipa: "/ɪnˈɡeɪdʒ/", hom: "印-盖吉", zh: "啮合；接合", phrase: "engage the clutch 合上离合器", cat: "主机", src: "book", u: 1, l: 11 },
-
+  { en: "port", pos: "n.", ipa: "/pˈɔːrt/", hom: "普奥尔特", zh: "左舷", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "midship", pos: "n.", ipa: "/ˈmɪdʃɪp/", hom: "姆伊德什伊普", zh: "舯部（船中）", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "freeboard", pos: "n.", ipa: "/ˈfriːbɔːd/", hom: "夫尔伊布奥德", zh: "干舷", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "heel", pos: "n.", ipa: "/hiːl/", hom: "赫伊尔", zh: "瞬时横倾", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "aft", pos: "adv.", ipa: "/ˈæft/", hom: "艾夫特", zh: "向船尾；后部", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "fore peak", pos: "n.", ipa: "/fɔː piːk/", hom: "夫奥 · 普伊克", zh: "艏尖舱", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "after peak", pos: "n.", ipa: "/ˈɑːftə piːk/", hom: "啊夫特厄 · 普伊克", zh: "艉尖舱", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "suction", pos: "n.", ipa: "/sˈʌkʃən/", hom: "斯阿克什厄恩", zh: "吸口；吸入", phrase: "", cat: "辅机管系", src: "exam" },
+  { en: "outlet", pos: "n.", ipa: "/ˈaʊtlˌet/", hom: "奥特尔埃特", zh: "出口", phrase: "", cat: "辅机管系", src: "exam" },
+  { en: "ballast", pos: "n.", ipa: "/bˈæləst/", hom: "布艾尔厄斯特", zh: "压载", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "sea water", pos: "n.", ipa: "/siː ˈwɔːtə/", hom: "斯伊 · 乌奥特厄", zh: "海水", phrase: "", cat: "油与水", src: "exam" },
+  { en: "alternating current", pos: "n.", ipa: "/ˈɔːltəneɪtɪŋ ˈkʌrənt/", hom: "奥尔特厄恩埃特伊昂 · 克阿尔厄恩特", zh: "交流电", phrase: "", cat: "电气防污", src: "exam" },
+  { en: "direct current", pos: "n.", ipa: "/dəˈrekt ˈkʌrənt/", hom: "德厄尔埃克特 · 克阿尔厄恩特", zh: "直流电", phrase: "", cat: "电气防污", src: "exam" },
+  { en: "series", pos: "n.", ipa: "/ˈsɪəriːz/", hom: "斯伊厄尔伊兹", zh: "串联", phrase: "", cat: "电气防污", src: "exam" },
+  { en: "air cooler", pos: "n.", ipa: "/eə ˈkuːlə/", hom: "埃厄 · 克乌尔厄", zh: "空气冷却器", phrase: "", cat: "辅机管系", src: "exam" },
+  { en: "anchor", pos: "n.", ipa: "/ˈæŋkɜːr/", hom: "艾昂克厄尔", zh: "锚", phrase: "", cat: "甲板机械", src: "exam" },
+  { en: "mooring line", pos: "n.", ipa: "/ˈmʊərɪŋ laɪn/", hom: "姆乌厄尔伊昂 · 尔艾恩", zh: "缆绳", phrase: "", cat: "甲板机械", src: "exam" },
+  { en: "engine room", pos: "n.", ipa: "/ˈendʒɪn ruːm/", hom: "埃恩吉伊恩 · 尔乌姆", zh: "机舱", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "cabin", pos: "n.", ipa: "/kˈæbən/", hom: "克艾布厄恩", zh: "舱室", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "tank", pos: "n.", ipa: "/tˈæŋk/", hom: "特艾昂克", zh: "舱柜", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "pipe", pos: "n.", ipa: "/pˈaɪp/", hom: "普艾普", zh: "管路", phrase: "", cat: "辅机管系", src: "exam" },
+  { en: "heater", pos: "n.", ipa: "/ˈhiːtə/", hom: "赫伊特厄", zh: "加热器", phrase: "", cat: "油与水", src: "exam" },
+  { en: "fan", pos: "n.", ipa: "/fæn/", hom: "夫艾恩", zh: "风机", phrase: "", cat: "辅机管系", src: "exam" },
+  { en: "blower", pos: "n.", ipa: "/blˈoʊɜːr/", hom: "布尔欧厄尔", zh: "鼓风机", phrase: "", cat: "辅机管系", src: "exam" },
+  { en: "nozzle", pos: "n.", ipa: "/nˈɑːzəl/", hom: "恩啊兹厄尔", zh: "喷嘴", phrase: "", cat: "主机", src: "exam" },
+  { en: "injector", pos: "n.", ipa: "/ɪnˈdʒektə/", hom: "伊恩吉埃克特厄", zh: "喷油器", phrase: "", cat: "主机", src: "exam" },
+  { en: "alarm", pos: "n.", ipa: "/əlˈɑːrm/", hom: "厄尔啊尔姆", zh: "报警", phrase: "", cat: "电气防污", src: "exam" },
+  { en: "switch", pos: "n.", ipa: "/swˈɪtʃ/", hom: "斯乌伊奇", zh: "开关", phrase: "", cat: "电气防污", src: "exam" },
+  { en: "fuse", pos: "n.", ipa: "/fjuːz/", hom: "夫伊乌兹", zh: "保险丝", phrase: "", cat: "电气防污", src: "exam" },
+  { en: "relay", pos: "n.", ipa: "/ˈriːleɪ/", hom: "尔伊尔埃", zh: "继电器", phrase: "", cat: "电气防污", src: "exam" },
+  { en: "battery", pos: "n.", ipa: "/bˈætɜːriː/", hom: "布艾特厄尔伊", zh: "蓄电池", phrase: "", cat: "电气防污", src: "exam" },
+  { en: "anchorage", pos: "n.", ipa: "/ˈæŋkɜːrədʒ/", hom: "艾昂克厄尔厄吉", zh: "锚地", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "tide", pos: "n.", ipa: "/taɪd/", hom: "特艾德", zh: "潮汐", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "gross tonnage", pos: "n.", ipa: "/ɡrəʊs ˈtʌnɪdʒ/", hom: "尔厄乌斯 · 特阿恩伊吉", zh: "总吨位", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "net tonnage", pos: "n.", ipa: "/net ˈtʌnɪdʒ/", hom: "恩埃特 · 特阿恩伊吉", zh: "净吨位", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "flag", pos: "n.", ipa: "/flæɡ/", hom: "夫尔艾", zh: "船旗；旗", phrase: "", cat: "法规安全", src: "exam" },
+  { en: "loading", pos: "n.", ipa: "/ˈləʊdɪŋ/", hom: "尔厄乌德伊昂", zh: "装载", phrase: "", cat: "船舶与通用", src: "exam" },
+  { en: "left-hand propeller", pos: "n.", ipa: "/left hænd prəˈpelə/", hom: "尔埃夫特 · 赫艾恩德 · 普尔厄普埃尔厄", zh: "左旋螺旋桨", phrase: "", cat: "主机", src: "exam" },
+  { en: "right-hand propeller", pos: "n.", ipa: "/raɪt hænd prəˈpelə/", hom: "尔艾特 · 赫艾恩德 · 普尔厄普埃尔厄", zh: "右旋螺旋桨", phrase: "", cat: "主机", src: "exam" }
 ];
 
   </script>
@@ -10701,9 +10741,29 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.10.6";
+  const APP_VERSION = "4.10.8";
   const APP_DATE = "2026-12-09";
   const CHANGELOG = [
+    {
+      v: "4.10.8", d: "2026-12-09",
+      brief: "「背法」从卡片角上那颗小胶囊改成单独一行两格开关",
+      fix: [
+        "**英→中 / 中→英 挪出卡片**：原来贴在卡片右上角、挨着「看中文」，第一次用会当成「看翻译」的按钮。现在摆在「学新词 / 复习 / 巧记」下面**单独一行**，左边写「背法」，右边两格 **英 → 中 ｜ 中 → 英**，当前那格亮着 —— 一眼看得出是在选模式，不是在翻面",
+        "两格都是**直接点选**（不再靠「点一下切过去」），点哪格就是哪格；卡片右上角恢复成只剩 ☆ 收藏",
+        "只在「卡片」模式露出来：切到选择 / 拼写 / 听音 / 列表时这一行自动收起"
+      ]
+    },
+    {
+      v: "4.10.7", d: "2026-12-09",
+      brief: "补了 39 个对照 / 关联词（左舷右舷、艏艉尖舱、吸口出口、交流直流这一批）",
+      add: [
+        "**词库 808 → 847**：把「有上没下、有左没右」那类对照词补齐 —— **port 左舷**（右舷 starboard 本来就有）、**aft 向船尾**、**midship 舯部**、**fore peak 艏尖舱 / after peak 艉尖舱**、**freeboard 干舷**、**heel 瞬时横倾**（跟 list 长期横倾分开）",
+        "管路与机舱一批：**suction 吸口**（discharge 排出口已有）、**outlet 出口**（inlet 已有）、**tank 舱柜 / pipe 管路 / cabin 舱室 / engine room 机舱 / sea water 海水 / ballast 压载**",
+        "电气一批：**alternating current 交流电 / direct current 直流电 / series 串联**（parallel 已有）、**switch 开关 / fuse 保险丝 / relay 继电器 / battery 蓄电池 / alarm 报警**",
+        "甲板与总体：**anchor 锚 / mooring line 缆绳 / anchorage 锚地 / tide 潮汐 / gross tonnage 总吨 / net tonnage 净吨 / flag 船旗 / loading 装载**；螺旋桨 **left-hand / right-hand propeller 左旋 / 右旋桨**",
+        "这批都记在「拓展单词」来源下（不是教材课次），音标按离线音标包 + 手工校正，谐音按同一套规则排，单词音轨也一起补了"
+      ]
+    },
     {
       v: "4.10.6", d: "2026-12-09",
       brief: "背单词能反过来背了：看中文想英文，一键切换",
@@ -18289,6 +18349,19 @@ window.TALK = {
         + (k === "mne" ? ' title="巧记 · 测试功能，当前仅作功能演示"' : "") + ">"
         + SCOPE_LABEL[k] + '<span class="n">' + n + "</span></button>";
     }).join("");
+
+    /* v4.10.8：背法（英→中 / 中→英）单独一行做成两格的分段开关 ——
+       之前那颗「英→中」小胶囊贴在卡片右上角，看着像「看翻译」的按钮，第一次用会误以为是翻面。 */
+    const bar = document.getElementById("dirbar");
+    if (bar) {
+      const on = mode === "card";
+      bar.style.display = on ? "" : "none";
+      if (on) {
+        bar.innerHTML = '<span class="dirbar-lab">背法</span>'
+          + '<button class="' + (st.dir === "en2zh" ? "on" : "") + '" data-act="dir" data-dir="en2zh">英 → 中</button>'
+          + '<button class="' + (st.dir === "zh2en" ? "on" : "") + '" data-act="dir" data-dir="zh2en">中 → 英</button>';
+      }
+    }
   }
 
   function renderTabs() {
@@ -18685,12 +18758,8 @@ window.TALK = {
       : (scope === "mne" ? '<div class="mne empty">这个词还没写巧记</div>' : "");
     /* 右上角只留三个（v2.36.0）：收藏 / 跟读（就地录，不开面板）/ 翻面。
        删除挪进长按那张卡片 —— 一天删不了几个词，没必要常驻占位置。 */
-    /* 右上角只剩收藏（低频，位置高一点无所谓）；跟读 / 翻面搬到下面拇指够得到的地方（v2.40.0）
-       v4.10.6：那颗「英→中 / 中→英」放在收藏左边 —— 背单词页一点就整套换方向 */
+    /* 右上角只剩收藏（低频，位置高一点无所谓）；跟读 / 翻面搬到下面拇指够得到的地方（v2.40.0） */
     const tools = '<div class="card-tools">'
-      + '<button class="tool-btn dir-tool' + (st.dir === "zh2en" ? " on" : "") + '" data-act="dir"'
-      + ' title="背单词方向：现在' + (st.dir === "zh2en" ? "看中文想英文" : "看英文想中文") + "，点一下换\">"
-      + (st.dir === "zh2en" ? "中→英" : "英→中") + "</button>"
       + '<button class="tool-btn' + (c.fav ? " on" : "") + '" data-act="fav" title="收藏 / 取消收藏">' + (c.fav ? "★" : "☆") + "</button>"
       + "</div>";
     /* v4.10.6：反向模式（看中文想英文）—— 正面摆中文，背面才是英文 + 音标 + 谐音 */
@@ -20406,14 +20475,14 @@ window.TALK = {
         if (st.dir === "zh2en" && !cardFlipped) { toggleCard(); return; }
         const w = cur(); if (w) sayWord(w.en); return;
       }
-      /* 背单词正 / 反转换（v4.10.6）：看英文想中文 ↔ 看中文想英文，一键全局 */
+      /* 背法（v4.10.8）：上面那两格分段开关点过来的，直接定到哪一格 */
       if (a === "dir") {
-        st.dir = st.dir === "zh2en" ? "en2zh" : "zh2en";
+        const want = act.dataset.dir;
+        st.dir = (want === "en2zh" || want === "zh2en") ? want : (st.dir === "zh2en" ? "en2zh" : "zh2en");
         cardFlipped = false;
         save();
         render();
         buzz("tap");
-        toast(st.dir === "zh2en" ? "现在看中文，想英文" : "现在看英文，想中文");
         return;
       }
       if (a === "yes") { grade(true); advance(); return; }
