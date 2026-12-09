@@ -10743,9 +10743,17 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.13.1";
+  const APP_VERSION = "4.13.2";
   const APP_DATE = "2026-12-09";
   const CHANGELOG = [
+    {
+      v: "4.13.2", d: "2026-12-09",
+      brief: "v/v 能点开看解释了；改过的答案音轨这次真换掉了",
+      fix: [
+        "**v/v 现在能点**：原来它被拆成 `v` / `v` 两截、两截都不到 2 个字母，点不动。现在整段当一个词，点开写「阀（valve 的行业缩写，进气阀 inlet v/v、排气阀 exhaust v/v…）」",
+        "**改过的 6 条答案音轨换了文件名（`-v2`）**：上一版是挂 `AUDIO_FIX` 换 `?v=`，但壳的本地缓存按路径算（`audioCacheFile()` 会把 `?v=` 剥掉），所以手机上照放缓存里的旧文件 —— 这就是「v/v 还是念 v per v」的原因。这次换名字，壳一定重下"
+      ]
+    },
     {
       v: "4.13.1", d: "2026-12-09",
       brief: "MAN / B&W / Sulzer 这些船机牌子点开有正经解释了",
@@ -13592,21 +13600,10 @@ window.TALK = {
     "qa/5-28.mp3": "3b",    // MARPOL 那句 + 去掉多余括号
     "qa/5-29.mp3": "3b",    // ILO → Labour
     "qa/5-30.mp3": "3b",    // DOC 单数
-    "qa/5-47.mp3": "3b",    // ISPS 全称大小写
-    /* v4.12.1：两条内容改了（都只动音频、不动文件名，见坑 45）——
-       qa/0-11 planed → planned；qa/1-4 · 1-39 · 1-40 · 2-12 · 4-2 的 v/v 念成 valve */
-    "qa/0-11.mp3": "4a",
-    "qa/1-4.mp3": "4a",
-    "qa/1-39.mp3": "4a",
-    "qa/1-40.mp3": "4a",
-    "qa/2-12.mp3": "4a",
-    "qa/4-2.mp3": "4a",
-    "qa-uk/0-11.mp3": "4a",
-    "qa-uk/1-4.mp3": "4a",
-    "qa-uk/1-39.mp3": "4a",
-    "qa-uk/1-40.mp3": "4a",
-    "qa-uk/2-12.mp3": "4a",
-    "qa-uk/4-2.mp3": "4a"
+    "qa/5-47.mp3": "3b"     // ISPS 全称大小写
+    /* ⚠ v4.13.2 起**别再靠这里改内容**：壳的本地缓存按路径算，`audioCacheFile()` 会把 ?v= 剥掉，
+       所以挂了新版本串也只有页面里那条 <audio> 会重下，壳照放缓存里的旧文件（这次 qa 那 6 条就是
+       这么"改了没生效"）。要换内容就换文件名 —— 见 auAns 那边的 `ANS_RENAMED`。 */
   };
   const AUDIO_FIX_DIR = {
     "r/1-": "3c",   // 第二章：删掉 PDF 切出来的空段，后面整章前移一位
@@ -13689,8 +13686,15 @@ window.TALK = {
   function auTalk(tab, c, i) { return (tab === "speech" ? TALK_AU() : auDir("q") + "/") + c + "-" + i + ".mp3"; }
   function auTalkSent(c, i, j) { return TALK_AU() + c + "-" + i + "-" + j + ".mp3"; }
   /* 问答「参考答案」的音轨（v4.10.3）：qa/<章>-<条>.mp3 + 同名 json 逐词时间戳，
-     跟口述 / 朗读同一个嗓子，长答案也能逐词高亮（以前只有字，点「听答案」落到系统朗读） */
-  function auAns(c, i) { return auDir("qa") + "/" + c + "-" + i + ".mp3"; }
+     跟口述 / 朗读同一个嗓子，长答案也能逐词高亮（以前只有字，点「听答案」落到系统朗读）。
+     **v4.13.2：改过内容的条目换文件名（加 -v2）** —— 壳的本地缓存是按路径算的，
+     `audioCacheFile()` 会把 `?v=` 剥掉（MainActivity 里），所以挂 AUDIO_FIX 对壳根本不管用，
+     手机上照放缓存里的旧文件。要真让内容换掉，只能换文件名（坑 45 的老规矩）。 */
+  const ANS_RENAMED = { "0-11": 2, "1-4": 2, "1-39": 2, "1-40": 2, "2-12": 2, "4-2": 2 };
+  function auAns(c, i) {
+    const k = c + "-" + i;
+    return auDir("qa") + "/" + k + (ANS_RENAMED[k] ? "-v" + ANS_RENAMED[k] : "") + ".mp3";
+  }
   /* 练习题（v3.4.0）：一条题 6 个文件，音色跟朗读 / 口述 / 问答 同一个嗓子。
      e/<节>-<题>.mp3   整题：题干 + A/B/C/D，中间留 0.6s 静音（听感是一句一句分开的）
      e/<节>-<题>-q.mp3 只题干
@@ -16263,14 +16267,15 @@ window.TALK = {
     const src = String(sentence || "");
     let out = "";
     let last = 0;
-    /* v4.13.1：词里允许夹一个 & —— 不然「B&W」「R&D」会被拆成 B / W 两截，
-       两截都只有 1 个字母、都不给点，B&W 这种牌子就查不到了 */
-    const re = /[A-Za-z0-9][A-Za-z0-9'-]*(?:&[A-Za-z0-9][A-Za-z0-9'-]*)*/g;
+    /* v4.13.1：词里允许夹一个 & —— 不然「B&W」「R&D」会被拆成 B / W 两截，两截都点不动。
+       v4.13.2：再认「单字母/单字母」这种缩写（v/v = valve、a/b、w/o），整段当一个词，
+       跟音轨里念成 valve 的那一个词也对得上。 */
+    const re = /[A-Za-z]\/[A-Za-z](?![A-Za-z0-9-])|[A-Za-z0-9][A-Za-z0-9'-]*(?:&[A-Za-z0-9][A-Za-z0-9'-]*)*/g;
     let m;
     while ((m = re.exec(src))) {
       if (m.index > last) out += esc(src.slice(last, m.index));
       const core = m[0];
-      const clickable = /^[A-Za-z][A-Za-z&'-]*$/.test(core) && core.length >= 2;
+      const clickable = /^[A-Za-z][A-Za-z&'\/-]*$/.test(core) && core.length >= 2;
       out += '<span class="wd' + (clickable ? "" : " plain") + '"'
         + (clickable ? ' data-w="' + esc(core) + '"' : "") + ">" + esc(core) + "</span>";
       last = m.index + core.length;
@@ -16447,7 +16452,10 @@ window.TALK = {
     "Sulzer": "苏尔寿（Sulzer，瑞士柴油机厂；RTA 系列低速机 2015 年起归 WinGD）",
     "Wartsila": "瓦锡兰（Wärtsilä，芬兰船用柴油机 / 双燃料机厂商）",
     "Yanmar": "洋马（Yanmar，日本柴油机厂，常见于发电柴油机）",
-    "WinGD": "温特图尔燃气与柴油机公司（Winterthur Gas & Diesel，原 Sulzer 低速机业务）"
+    "WinGD": "温特图尔燃气与柴油机公司（Winterthur Gas & Diesel，原 Sulzer 低速机业务）",
+    /* v4.13.2：轮机文件里 valve 常写成 v/v（原书 8 处都这么写），点它得给得出解释 */
+    "v/v": "阀（valve 的行业缩写，进气阀 inlet v/v、排气阀 exhaust v/v、蒸汽阀 steam v/v、转换阀 change-over v/v）",
+    "V/V": "阀（valve 的行业缩写，进气阀 inlet v/v、排气阀 exhaust v/v、蒸汽阀 steam v/v、转换阀 change-over v/v）"
   };
   /* 先按原样查（区分大小写：MAN / B&W / Sulzer 这种专名），查不到再按小写查普通缩写 */
   function abbrZh(word) {
