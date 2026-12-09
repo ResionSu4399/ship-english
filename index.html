@@ -10743,9 +10743,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.13.0";
+  const APP_VERSION = "4.13.1";
   const APP_DATE = "2026-12-09";
   const CHANGELOG = [
+    {
+      v: "4.13.1", d: "2026-12-09",
+      brief: "MAN / B&W / Sulzer 这些船机牌子点开有正经解释了",
+      fix: [
+        "点 `MAN` 原来弹的是「adj. 强制性的，义务的」（在线词典按普通英文单词解的）—— 现在本地先认：**MAN = MAN Energy Solutions（原名 MAN B&W，船用低速机品牌）**",
+        "`B&W` = **Burmeister & Wain**（丹麦船用柴油机厂，并入 MAN 后合称 MAN B&W）；顺带补了 **Sulzer / Wartsila / Yanmar / WinGD**",
+        "「B&W」这种夹 & 的写法原来被拆成 B / W 两截，两截都不到 2 个字母、都点不动 —— 现在词里允许夹一个 &，整段能点",
+        "**只认大写**：`MAN` 是牌子，小写的 `man` 还是「男人」，不抢普通词的释义"
+      ]
+    },
     {
       v: "4.13.0", d: "2026-12-09",
       brief: "缩写一律标全拼；改正 SMS 的中文",
@@ -16253,12 +16263,14 @@ window.TALK = {
     const src = String(sentence || "");
     let out = "";
     let last = 0;
-    const re = /[A-Za-z0-9][A-Za-z0-9'-]*/g;
+    /* v4.13.1：词里允许夹一个 & —— 不然「B&W」「R&D」会被拆成 B / W 两截，
+       两截都只有 1 个字母、都不给点，B&W 这种牌子就查不到了 */
+    const re = /[A-Za-z0-9][A-Za-z0-9'-]*(?:&[A-Za-z0-9][A-Za-z0-9'-]*)*/g;
     let m;
     while ((m = re.exec(src))) {
       if (m.index > last) out += esc(src.slice(last, m.index));
       const core = m[0];
-      const clickable = /^[A-Za-z][A-Za-z'-]*$/.test(core) && core.length >= 2;
+      const clickable = /^[A-Za-z][A-Za-z&'-]*$/.test(core) && core.length >= 2;
       out += '<span class="wd' + (clickable ? "" : " plain") + '"'
         + (clickable ? ' data-w="' + esc(core) + '"' : "") + ">" + esc(core) + "</span>";
       last = m.index + core.length;
@@ -16426,10 +16438,22 @@ window.TALK = {
     sfoc: "单位燃油消耗率（Specific Fuel Oil Consumption）",
     bhp: "制动马力（Brake Horse Power）",
     odme: "排油监控设备（Oil Discharge Monitoring Equipment）",
-    ows: "油水分离器（Oily Water Separator）"
+    ows: "油水分离器（Oily Water Separator）",
+    /* v4.13.1：船用柴油机那几个牌子。**只认大写写法** —— 「MAN」是牌子，
+       小写的 man 还是「男人 / 强制性的」那个普通词，别把人带偏（见 abbrZh 的 exact 分支） */
+    "MAN": "曼恩（MAN Energy Solutions，原名 MAN B&W；船用低速柴油机品牌）",
+    "MAN B&W": "曼恩 B&W（MAN B&W Diesel，丹麦 Burmeister & Wain 并入 MAN 后的合称，现叫 MAN Energy Solutions）",
+    "B&W": "伯迈斯特·韦恩（Burmeister & Wain，丹麦船用柴油机厂；并入 MAN 后合称 MAN B&W）",
+    "Sulzer": "苏尔寿（Sulzer，瑞士柴油机厂；RTA 系列低速机 2015 年起归 WinGD）",
+    "Wartsila": "瓦锡兰（Wärtsilä，芬兰船用柴油机 / 双燃料机厂商）",
+    "Yanmar": "洋马（Yanmar，日本柴油机厂，常见于发电柴油机）",
+    "WinGD": "温特图尔燃气与柴油机公司（Winterthur Gas & Diesel，原 Sulzer 低速机业务）"
   };
+  /* 先按原样查（区分大小写：MAN / B&W / Sulzer 这种专名），查不到再按小写查普通缩写 */
   function abbrZh(word) {
-    return ABBR_ZH[String(word || "").trim().toLowerCase()] || "";
+    const raw = String(word || "").trim();
+    if (ABBR_ZH[raw]) return ABBR_ZH[raw];
+    return ABBR_ZH[raw.toLowerCase()] || "";
   }
 
   function closeWordPop() {
