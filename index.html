@@ -391,6 +391,28 @@ html { zoom: var(--fs-global, 1); }
   font-size: clamp(26px, 6.4vw, 40px); font-weight: 640; line-height: 1.22;
   letter-spacing: -.4px; word-break: break-word;
 }
+/* 反向模式（v4.10.6）：正面摆中文 / 背面摆英文，字号跟着各自的字宽走 */
+.zh.zhword {
+  font-size: clamp(26px, 6.2vw, 40px); font-weight: 640; line-height: 1.35;
+  max-width: 96%; word-break: break-word;
+}
+.word.backword { font-size: clamp(24px, 5.8vw, 38px); }
+/* 背单词那排最后的「英→中 / 中→英」：跟 学新词/复习/巧记 一样高，但不抢它们的分量 */
+.scopes .dir-btn {
+  flex: 0 0 auto; margin-left: auto; padding: 0 11px;
+  font-size: 11.5px; letter-spacing: .5px; font-weight: 600;
+  border-style: dashed; border-color: var(--line2);
+  background: transparent; color: var(--dim2);
+  -webkit-tap-highlight-color: transparent;
+}
+.scopes .dir-btn.on { color: var(--acc); border-color: rgba(53, 224, 201, .5); background: var(--acc-soft); }
+.scopes .dir-btn:active { transform: scale(.96); }
+/* 卡片右上角那颗：圆的放不下「中→英」，改成小胶囊 */
+.card-tools .tool-btn.dir-tool {
+  width: auto; min-width: 40px; padding: 0 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 650; letter-spacing: -.2px; white-space: nowrap;
+}
+.card-tools .tool-btn.dir-tool.on { color: var(--acc); border-color: rgba(53, 224, 201, .5); background: var(--acc-soft); }
 .pos { font-size: 12.5px; color: var(--acc2); font-style: italic; opacity: .8; }
 .meta-line {
   display: flex; align-items: baseline; justify-content: center; gap: 9px; flex-wrap: wrap;
@@ -10679,9 +10701,19 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.10.5";
-  const APP_DATE = "2026-12-07";
+  const APP_VERSION = "4.10.6";
+  const APP_DATE = "2026-12-09";
   const CHANGELOG = [
+    {
+      v: "4.10.6", d: "2026-12-09",
+      brief: "背单词能反过来背了：看中文想英文，一键切换",
+      add: [
+        "**背单词页多一颗「英→中 / 中→英」**（卡片右上角、收藏左边）：默认还是看英文想中文；点一下整套反过来 —— **正面摆中文、背面才是英文 + 音标 + 谐音**",
+        "反向模式下**点卡片是翻到英文**，不会一张嘴就念出答案；「朗读方式：自动」也只在翻到英文那一面才出声",
+        "正反方向**记在设置里**，退出重进、切模块回来都还是你上次选的那一面",
+        "判定（认识 / 不认识）、跟读、左右滑翻词、复习分档这些照旧，跟方向无关"
+      ]
+    },
     {
       v: "4.10.0", d: "2026-12-07",
       brief: "语音作答面板收成贴底一条细条，不再遮住后面的题",
@@ -12329,6 +12361,7 @@ window.TALK = {
 
   const fresh = () => ({
     perDay: 20, autoSpeak: false, sound: true, showHom: true, spellHint: "first", ttsRate: 0.88, haptic: true,
+    dir: "en2zh",            // v4.10.6：背单词的正面 = 英文（默认）/ 中文（反向：看中文想英文）
     randSize: 0,             // 「随机 N」抽多少个（0 = 跟每日目标走）
     rand: null,              // 当前这一批随机词（v2.16.0）：{ size, list:[en…] }，学完一个少一个，不会被点一下打散
     theme: "auto",          // 开屏页没有开关了（v2.10.1 起固定每次打开都出，splashOn 这个字段退休）
@@ -15249,6 +15282,8 @@ window.TALK = {
     return true;
   }
   function autoSpeakCurrent() {
+    /* v4.10.6：反向模式（看中文想英文）正面是中文，翻到背面（英文）才念 —— 不然一张嘴就把答案说了 */
+    if (st.dir === "zh2en" && !cardFlipped) return;
     if (st.autoSpeak && mode === "card" && cur()) speakWhenVisible(cur().en);
   }
 
@@ -18650,18 +18685,25 @@ window.TALK = {
       : (scope === "mne" ? '<div class="mne empty">这个词还没写巧记</div>' : "");
     /* 右上角只留三个（v2.36.0）：收藏 / 跟读（就地录，不开面板）/ 翻面。
        删除挪进长按那张卡片 —— 一天删不了几个词，没必要常驻占位置。 */
-    /* 右上角只剩收藏（低频，位置高一点无所谓）；跟读 / 翻面搬到下面拇指够得到的地方（v2.40.0） */
+    /* 右上角只剩收藏（低频，位置高一点无所谓）；跟读 / 翻面搬到下面拇指够得到的地方（v2.40.0）
+       v4.10.6：那颗「英→中 / 中→英」放在收藏左边 —— 背单词页一点就整套换方向 */
     const tools = '<div class="card-tools">'
+      + '<button class="tool-btn dir-tool' + (st.dir === "zh2en" ? " on" : "") + '" data-act="dir"'
+      + ' title="背单词方向：现在' + (st.dir === "zh2en" ? "看中文想英文" : "看英文想中文") + "，点一下换\">"
+      + (st.dir === "zh2en" ? "中→英" : "英→中") + "</button>"
       + '<button class="tool-btn' + (c.fav ? " on" : "") + '" data-act="fav" title="收藏 / 取消收藏">' + (c.fav ? "★" : "☆") + "</button>"
       + "</div>";
+    /* v4.10.6：反向模式（看中文想英文）—— 正面摆中文，背面才是英文 + 音标 + 谐音 */
+    const reverse = st.dir === "zh2en";
+    const enBlock = '<div class="word' + (isPhrase ? " is-phrase" : "") + (reverse ? " backword" : "") + '">'
+      + (isPhrase ? wordsHtml(w.en) : esc(w.en)) + "</div>" + meta + hom + mneLine;
+    const zhBlock = '<div class="zh' + (reverse ? " zhword" : "") + '">' + zhHtml(w.zh) + "</div>";
     el.innerHTML =
       '<div class="card-wrap"><div class="card' + (cardFlipped ? " flipped" : "") + '" data-act="speak">'
       + '<div class="face front">'
       + tools
       + '<span class="cat-tag">' + esc(w.cat || "") + "</span>"
-      + '<div class="word' + (isPhrase ? " is-phrase" : "") + '">'
-      + (isPhrase ? wordsHtml(w.en) : esc(w.en)) + "</div>"
-      + meta + hom + mneLine
+      + (reverse ? zhBlock : enBlock)
       + '<div class="hint">' + levelBar(c.box)
       /* 学过几次：判定过才有（v2.13.0） */
       + ((c.right || 0) + (c.wrong || 0) > 0 ? "&nbsp; 学过 " + ((c.right || 0) + (c.wrong || 0)) + " 次" : "")
@@ -18680,13 +18722,16 @@ window.TALK = {
       + '<div class="face back">'
       + tools
       + '<span class="cat-tag">' + esc(w.cat || "") + "</span>"
-      + '<div class="zh">' + zhHtml(w.zh) + "</div>"
-      + (w.phrase ? '<div class="phrase">' + wordsHtml(w.phrase) + "</div>" : "")
-      + (w.ipa ? '<div class="back-word">' + esc(w.ipa) + "</div>" : "")
-      + (w.hom && st.showHom ? '<div class="hom small"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>" : "")
+      + (reverse ? enBlock
+        : zhBlock
+          + (w.phrase ? '<div class="phrase">' + wordsHtml(w.phrase) + "</div>" : "")
+          + (w.ipa ? '<div class="back-word">' + esc(w.ipa) + "</div>" : "")
+          + (w.hom && st.showHom ? '<div class="hom small"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>" : ""))
       + "</div></div></div>"
       + '<div class="card-acts">'
-      + '<button class="act-btn" data-act="flip">' + (cardFlipped ? "看英文" : "看中文") + '<span class="kbd">空格</span></button>'
+      + '<button class="act-btn" data-act="flip">'
+      + (reverse ? (cardFlipped ? "看中文" : "看英文") : (cardFlipped ? "看英文" : "看中文"))
+      + '<span class="kbd">空格</span></button>'
       + '<button class="act-btn rec-btn" data-act="card-read">🎤 跟读</button>'
       + "</div>"
       + '<div class="actions">'
@@ -18694,7 +18739,7 @@ window.TALK = {
       + '<button class="btn ok" data-act="yes">认识 <span class="kbd">2</span></button>'
       + "</div>"
       + '<div class="hint" style="text-align:center;margin-top:12px">第 ' + (qpos + 1) + " / " + queue.length
-      + " 个 · 左右滑翻词，1/2 判定 · 点单词朗读"
+      + " 个 · 左右滑翻词，1/2 判定 · " + (reverse ? "点卡片翻到英文" : "点单词朗读")
       /* 复习里：学过的词能一键放回新词（v2.13.0） */
       + (isLearned(w) ? '<br><button class="link-btn" data-act="reset-new" id="resetNew">↺ 放回「学新词」</button>' : "")
       + "</div>";
@@ -20356,7 +20401,21 @@ window.TALK = {
       /* 卡片上的跟读：点一下开录、再点一下停（v2.36.0，不弹面板） */
       if (a === "card-read") { startCardRead(); return; }
       if (a === "card-read-play") { playRead(); return; }
-      if (a === "speak") { const w = cur(); if (w) sayWord(w.en); return; }
+      if (a === "speak") {
+        /* v4.10.6：反向模式下正面是中文，点卡片先翻到英文 —— 别一张嘴就把答案念出来 */
+        if (st.dir === "zh2en" && !cardFlipped) { toggleCard(); return; }
+        const w = cur(); if (w) sayWord(w.en); return;
+      }
+      /* 背单词正 / 反转换（v4.10.6）：看英文想中文 ↔ 看中文想英文，一键全局 */
+      if (a === "dir") {
+        st.dir = st.dir === "zh2en" ? "en2zh" : "zh2en";
+        cardFlipped = false;
+        save();
+        render();
+        buzz("tap");
+        toast(st.dir === "zh2en" ? "现在看中文，想英文" : "现在看英文，想中文");
+        return;
+      }
       if (a === "yes") { grade(true); advance(); return; }
       if (a === "no") { grade(false); advance(); return; }
       if (a === "next") { advance(); return; }
