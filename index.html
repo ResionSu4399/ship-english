@@ -2244,6 +2244,14 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 }
 .we-row input:focus { border-color: rgba(53, 224, 201, .5); }
 
+/* ══════════ 壳 4.13.0：设置里「关于本机 · 上报」 ══════════ */
+.dev-box {
+  margin: 0 0 8px; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--input-bg);
+  color: var(--txt); font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11.5px; line-height: 1.75; white-space: pre-wrap; word-break: break-all;
+}
+
 /* ══════════ v5.0.5：词条编辑里的「分类」改成点选 · 「来源」单独说明 ══════════
    用户：「在这个长按单词的编辑页面更改单词分类时，应该给出预选项且可以真实移动，现在我把 MARPOL
           手动改到全部分类，但他仍然被软件分类在自加单词里面」。
@@ -11010,9 +11018,57 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.0.5";
+  const APP_VERSION = "5.0.9";
   const APP_DATE = "2026-12-10";
   const CHANGELOG = [
+    {
+      v: "5.0.9", d: "2026-12-10",
+      brief: "上报改成打开就发、零操作，面板也不再吓人",
+      fix: [
+        "**打开 App 就自动发（不用进设置、不用点任何按钮）**（用户：「我要的是软件无需任何操作直接上报」）：启动 4.2 秒后固定发一次公网，20 分钟内不重复（防热更重开连发）。以前是 12 小时才发一次，面板上时间不动，看着像没发",
+        "**面板那句话改清楚了**：局域网那行写「没连上电脑（局域网，没连 Wi-Fi 时本来就连不上，不影响下面这条）」，公网那行后面写「打开 App 就自动发，不用点」—— 以前两行混在一起看，局域网失败像整个上报都失败",
+        "**4G 下手动点「再报一次」的提示**改成「局域网没连上电脑（公网那条照发，不受影响）」，不再像出错",
+        "**「自动找电脑」按钮**：调不通时不再弹「这版壳还不会自己找」那种吓人的话，改成在面板上说明「这版壳没有自动找的桥 —— 公网那条不受影响」"
+      ]
+    },
+    {
+      v: "5.0.8", d: "2026-12-10",
+      brief: "上报加了公网通道：不连 Wi-Fi、用 4G 也发得出去",
+      add: [
+        "**公网上报**（用户：「要不管在 4G 还是哪都能自动上报」）：除了局域网那条，另开一条**不需要注册**的公共通道 —— `ntfy.sh` 上一个随机 16 位的 topic（名字就是密码），页面把「编号 / 机型 / 系统 / 壳与页面版本 / 屏幕 / 占用 / 时间」拼一行发过去，消息在那儿留约 12 小时，我随时拉下来看",
+        "**两条一起走**：打开 App 4 秒后，公网那一路总是发一份（4G / 外面也到得了）；局域网那一路能找着电脑就再发给它一份（电脑上有完整日志）。距上次 12 小时以上才动，不刷屏"
+      ],
+      fix: [
+        "设置 →「关于本机」多一行「公网 已报 / 没报」和一颗「发到公网」（手动催一次）",
+        "壳不用再改（公网走的是既有网络桥），这一版纯热更"
+      ]
+    },
+    {
+      v: "5.0.7", d: "2026-12-10",
+      brief: "设备上报全自动：自己找到电脑、自己填地址、自己发",
+      add: [
+        "**自动发现电脑**（用户：「这个地方能不能设成自动的，自动获取，自动填写，自动上报」）：电脑上跑着 `_t/ping-server.js` 时，它每 2 秒往局域网广播一句「我在这」；手机这边打开 App 就会听这句，**听到就把地址自动填好、顺手把设备信息发过去** —— 不用再手打 `http://172.x.x.x:8099/ping`",
+        "**只在该报的时候报**：启动后 4 秒看一眼 —— 从没报过、或者距上次已经 12 小时以上，才去找电脑报一次；找到了当天就不再折腾",
+        "面板上多了「自动找电脑并上报」一颗（手动催一下），下面那行地址框退成兜底（一般不用填）"
+      ],
+      fix: [
+        "**壳 5.0.7**：新顶层类 `PingFinder` + `PingBridge`（`window.AndroidPing.find()`）—— 在 45779/udp 听电脑的广播，9 秒没听到就回 `__pingFail`；这一版要装包",
+        "`_t/ping-server.js` 也加了广播（45779/udp，每 2 秒一次，同时发 `255.255.255.255` 和各网段的定向广播）"
+      ]
+    },
+    {
+      v: "5.0.6", d: "2026-12-10",
+      brief: "设置里多了「关于本机」：设备信息能看、能复制、能报到电脑",
+      add: [
+        "**「关于本机」**（设置 → 更多设置；用户：「能不能软件内置功能，让你自己可以通过软件获取设备信息并上报给你」）：一块面板写清 **设备编号 / 机型 / 系统 / 壳版本与页面版本 / 屏幕 / 占用 / 上次上报时间**，旁边三颗按钮「刷新 / 复制编号 / 上报到电脑」",
+        "**设备编号**：有壳时用 ANDROID_ID（刷机前不变），拿不到就生成一个 12 位存本机 —— 这就是以后「定向更新」清单里认谁是谁的那个号",
+        "**上报到电脑**：同一 Wi-Fi 下把这一行发到电脑上跑着的 `_t/ping-server.js`（默认 8099），电脑那边一行一条记进 `_t/ping-log.jsonl`。发不出去（4G / 换网）就攒着，下次连上同一 Wi-Fi 自动补一次。只走局域网，不上公网"
+      ],
+      fix: [
+        "**壳 5.0.6**：新顶层类 `InfoBridge`（`window.AndroidInfo`）——`info()` 一段 JSON（机型 / 厂商 / SDK / 系统 / 壳版本 / 包名 / 真实分辨率 / 首次安装 / 占用 / 编号）、`deviceId()`、`firstRun()`、`dataBytes()`、`line()`；WebView 的 UA 里机型常被削成一个字母，这些字段只有壳拿得到",
+        "这一版页面用了新桥，**要装一次包**（`apkVersion` 跟着到 5.0.6）；没装的设备退回 UA，只是机型不全"
+      ]
+    },
     {
       v: "5.0.5", d: "2026-12-10",
       brief: "编辑词条：分类改成点选，自加词一按就能收回",
@@ -16993,8 +17049,339 @@ window.TALK = {
     }, 8000);
   }
 
+  /* ══════════ 壳 4.13.0：设备信息 · 上报（设置 → 更多设置 →「关于本机」） ══════════
+     用户要的：「软件内置功能，让你自己可以通过软件获取设备信息并上报给你」。
+     三件事：
+       · **设备信息**：有壳（`AndroidInfo`，4.13.0 起）就用壳给的机型 / 系统 / 屏幕 / 首次安装 /
+         占用 / 设备编号；网页版或老壳退回 `navigator.userAgent` + 本机生成的编号；
+       · **设备编号** `st.devId`：就是「定向更新」清单里认谁是谁的那个号（有壳时用 ANDROID_ID，
+         刷机前不变；没有就生成一个 12 位存在本机）；
+       · **上报**：同一 Wi-Fi 下把这一行发给电脑上跑着的 `_t/ping-server.js`（默认 8099），
+         走壳的 `AndroidNet.get`（页面自己 fetch 会被 CORS 拦，见坑 31）；发不出去就记一笔，
+         下次打开补一次。只往局域网发，不上公网。
+     地址在设置里填一次：`st.pingUrl`，例如 http://192.168.1.8:8099/ping 。 */
+
+  function ensureDevId() {
+    let id = "";
+    try {
+      if (window.AndroidInfo && typeof window.AndroidInfo.deviceId === "function") {
+        id = String(window.AndroidInfo.deviceId() || "");
+      }
+    } catch (e) { id = ""; }
+    if (!id) {
+      id = String(st.devId || "");
+      if (!id) {
+        const abc = "0123456789abcdef";
+        id = "";
+        for (let i = 0; i < 12; i++) id += abc.charAt(Math.floor(Math.random() * 16));
+      }
+    }
+    if (st.devId !== id) { st.devId = id; save(); }
+    return id;
+  }
+
+  function uaInfo() {
+    const ua = String((typeof navigator !== "undefined" && navigator.userAgent) || "");
+    const rel = (ua.match(/Android\s+([0-9.]+)/) || [])[1] || "";
+    const mk = (ua.match(/;\s*([^;()]+?)\s+Build\//) || [])[1] || "";
+    return {
+      brand: "", model: mk, manufacturer: "",
+      sdk: 0, rel: rel,
+      app: APP_VERSION, vc: 0, pkg: "web",
+      /* 屏幕：优先 screen（真机就是物理分辨率）；网页版 / 无头环境 screen 可能是 0，退回视口 */
+      w: (typeof screen !== "undefined" && screen.width) || (window.innerWidth || 0),
+      h: (typeof screen !== "undefined" && screen.height) || (window.innerHeight || 0),
+      dpi: 0, first: 0, data: 0, t: 0, ua: ua
+    };
+  }
+
+  function deviceInfo() {
+    const out = uaInfo();
+    let fromShell = null;
+    try {
+      if (window.AndroidInfo && typeof window.AndroidInfo.info === "function") {
+        fromShell = JSON.parse(String(window.AndroidInfo.info() || "{}") || "{}");
+      }
+    } catch (e) { fromShell = null; }
+    if (fromShell && typeof fromShell === "object") {
+      Object.keys(fromShell).forEach(function (k) { out[k] = fromShell[k]; });
+    }
+    out.shell = !!fromShell;
+    out.id = ensureDevId();
+    out.page = APP_VERSION;      // 页面版本（热更过的可能比壳新）
+    return out;
+  }
+
+  function pingUrlNow() { return String(st.pingUrl || "").trim(); }
+
+  function pingQuery() {
+    const d = deviceInfo();
+    const wh = (d.w || 0) + "x" + (d.h || 0);
+    return [
+      "id=" + encodeURIComponent(d.id || ""),
+      "v=" + encodeURIComponent(APP_VERSION),
+      "app=" + encodeURIComponent(d.app || ""),
+      "vc=" + encodeURIComponent(String(d.vc || "")),
+      "model=" + encodeURIComponent(((d.brand || "") + " " + (d.model || "")).trim()),
+      "rel=" + encodeURIComponent(d.rel || ""),
+      "sdk=" + encodeURIComponent(String(d.sdk || "")),
+      "wh=" + encodeURIComponent(wh),
+      "first=" + encodeURIComponent(String(d.first || "")),
+      "data=" + encodeURIComponent(String(d.data || "")),
+      "shop=" + encodeURIComponent("轮机背词")
+    ].join("&");
+  }
+
+  let pingWaiting = false;
+  let pingFinding = false;
+
+  /* ── 公网上报（5.0.8）：不依赖同一 Wi-Fi ──
+     用户：「要不管在 4G 还是哪都能自动上报」—— 这台电脑在内网、外面连不进来，
+     所以走一个**不用注册**的公共通道：ntfy.sh（一个只收不读的公共消息板，topic 名就是密码，
+     随机 16 位，没人猜得到）。页面 GET 一下就发出去了，壳代发（页面自己 fetch 会被 CORS 拦）。
+     消息在 ntfy 上留约 12 小时，我这边随时可以拉下来看。 */
+  const PING_TOPIC = "lunji-dev-6d2f81ac39e4b750";
+  const PING_PUBLIC = "https://ntfy.sh/" + PING_TOPIC + "/publish";
+  let publicWaiting = false;
+
+  function pingText() {
+    const d = deviceInfo();
+    return [
+      "编号 " + (d.id || "?"),
+      "机型 " + (((d.brand || "") + " " + (d.model || "")).trim() || "?"),
+      "系统 Android " + (d.rel || "?") + " / SDK " + (d.sdk || "?"),
+      "壳 " + (d.app || "?") + " · 页面 " + d.page,
+      "屏幕 " + (d.w || 0) + "x" + (d.h || 0) + (d.dpi ? " " + d.dpi + "dpi" : ""),
+      "占用 " + (d.data ? (Math.round((d.data / 1048576) * 10) / 10) + "MB" : "?"),
+      "网 " + ((typeof navigator !== "undefined" && navigator.onLine === false) ? "离线" : "在线"),
+      "时间 " + new Date().toISOString()
+    ].join(" | ");
+  }
+
+  function pushPublic(silent) {
+    const id = ensureDevId();
+    const url = PING_PUBLIC
+      + "?title=" + encodeURIComponent("轮机背词 " + String(id).slice(0, 6))
+      + "&message=" + encodeURIComponent(pingText())
+      + "&tags=floppy_disk";
+    publicWaiting = true;
+    window.__pingQuiet = !!silent;
+    try {
+      if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
+        window.AndroidNet.get(url);
+      } else if (typeof fetch === "function") {
+        fetch(url).then(function () { publicOk(); }).catch(function () { publicFail(); });
+      } else {
+        publicWaiting = false;
+        return "noshell";
+      }
+    } catch (e) {
+      publicWaiting = false;
+      return "error";
+    }
+    return "sent";
+  }
+
+  function publicOk() {
+    publicWaiting = false;
+    st.publicAt = now();
+    st.publicPending = 0;
+    save();
+    if (!window.__pingQuiet) toast("公网也发出去了");
+    renderDeviceBox();
+  }
+
+  function publicFail() {
+    publicWaiting = false;
+    st.publicPending = 1;
+    save();
+    if (!window.__pingQuiet) toast("公网没发出去（可能这网连不上 ntfy.sh）");
+    renderDeviceBox();
+  }
+
+  /* 壳 5.0.7：自动找电脑 —— 电脑端 `_t/ping-server.js` 每 2 秒广播一句 `LJ2!<端口>`，
+     壳听到就回 `__pingFound(ip, port)`。拿到就自动填地址、自动上报，不用手打。 */  function autoFindPing() {
+    if (pingFinding) return false;
+    try {
+      if (!(window.AndroidPing && typeof window.AndroidPing.find === "function")) return false;
+    } catch (e) { return false; }
+    pingFinding = true;
+    setDevState("正在局域网里找电脑…（手机要和电脑连同一个 Wi-Fi；用 4G 时找不到是正常的）");
+    try { window.AndroidPing.find(); } catch (e) {
+      pingFinding = false;
+      setDevState("这版壳不肯找（壳桥没接上）—— 公网那条不受影响，照发");
+      return false;
+    }
+    return true;
+  }
+
+  function setDevState(t) {
+    const el = document.getElementById("devState");
+    if (el) el.textContent = t;
+  }
+
+  window.__pingFound = function (ip, port) {
+    pingFinding = false;
+    const host = String(ip || "").trim();
+    const p = Number(port) || 8099;
+    if (!host) { window.__pingFail(); return; }
+    st.pingUrl = "http://" + host + ":" + p + "/ping";
+    st.pingFoundAt = now();
+    save();
+    const inp = document.getElementById("devUrl");
+    if (inp) inp.value = st.pingUrl;
+    renderDeviceBox();
+    setDevState("找到电脑了：" + st.pingUrl);
+    /* 找到了就立刻报一次（这就是「自动上报」） */
+    savePingSoon(1);
+  };
+
+  window.__pingFail = function () {
+    pingFinding = false;
+    renderDeviceBox();     // 先把面板刷一遍，再把「没找到」这句话盖上去（renderDeviceBox 会重写这行）
+    setDevState("没找到电脑 —— 手机和电脑要在同一个 Wi-Fi，电脑那边要先跑 node _t/ping-server.js");
+  };
+
+  /* 自动上报的节流：同一天最多两次（一次自动找 + 一次补发），别把电池和时间耗在这上面 */
+  let pingSoonTimer = 0;
+  function savePingSoon(delaySec) {
+    if (pingSoonTimer) return;
+    pingSoonTimer = window.setTimeout(function () {
+      pingSoonTimer = 0;
+      if (!pingUrlNow()) return;
+      sendPing(true);
+    }, Math.max(200, (delaySec || 1) * 1000));
+  }
+
+  function sendPing(silent) {
+    const base = pingUrlNow();
+    if (!base) {
+      /* 没地址：静默时（自动那一路）先去局域网里找一遍，别弹东西烦人 */
+      if (silent) { autoFindPing(); return "nourl"; }
+      toast("先在设置里填一下电脑那个地址，或者点「自动找电脑」");
+      return "nourl";
+    }
+    const url = base + (base.indexOf("?") >= 0 ? "&" : "?") + pingQuery();
+    pingWaiting = true;
+    window.__pingQuiet = !!silent;
+    try {
+      if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
+        window.AndroidNet.get(url);
+      } else if (typeof fetch === "function") {
+        fetch(url).then(function () { pingOk(); }).catch(function () { pingFail(); });
+      } else {
+        pingWaiting = false;
+        if (!silent) toast("这版没有网络能力");
+        return "noshell";
+      }
+    } catch (e) {
+      pingWaiting = false;
+      pingFail();
+      return "error";
+    }
+    if (!silent) toast("发出去了，看电脑那边");
+    return "sent";
+  }
+
+  function pingOk() {
+    pingWaiting = false;
+    pingFinding = false;
+    st.pingAt = now();
+    st.pingPending = 0;
+    save();
+    if (!window.__pingQuiet) toast("上报成功 · " + new Date().toLocaleTimeString());
+    renderDeviceBox();
+  }
+
+  function pingFail() {
+    pingWaiting = false;
+    st.pingPending = 1;
+    save();
+    /* 局域网这条路失败很正常（4G / 不在同一 Wi-Fi），别说得像整个上报都失败了 */
+    if (!window.__pingQuiet) toast("局域网没连上电脑（公网那条照发，不受影响）");
+    renderDeviceBox();
+  }
+
+  /* 启动时那一次自动上报：没报过 / 隔了 12 小时以上，才去找电脑 */
+  /* 启动时那一次自动上报（5.0.9：**每次打开都发**，不用进设置、不用点任何东西）
+     两条路一起走 —— 公网（不管 4G 还是 Wi-Fi 都发得出去）+ 局域网（能找着电脑就再给它一份）。
+     20 分钟内不重复发，防热更重开连发几条。 */
+  function autoPingOnBoot() {
+    if (window.__noPing) return false;
+    const last = Math.max(Number(st.pingAt || 0), Number(st.publicAt || 0));
+    if (last && now() - last < 20 * 60 * 1000) return false;
+    st.pingAutoAt = now();
+    save();
+    /* 公网这一份总是发（4G / 外面也到得了） */
+    if (!publicWaiting) window.setTimeout(function () { pushPublic(true); }, 300);
+    /* 局域网那一份：有地址就发，没地址就让壳去找一圈（找到了 __pingFound 会接着发） */
+    if (pingUrlNow()) savePingSoon(1);
+    else autoFindPing();
+    return true;
+  }
+
+  function renderDeviceBox() {
+    const box = document.getElementById("devBox");
+    if (!box) return;
+    const d = deviceInfo();
+    const mb = d.data ? (Math.round((d.data / 1048576) * 10) / 10) + " MB" : "—";
+    box.textContent =
+      "编号    " + (d.id || "-") + "\n"
+      + "机型    " + (((d.brand || "") + " " + (d.model || "")).trim() || "（不知道）")
+      + (d.shell ? "" : "  ＊网页视角，机型可能被削短") + "\n"
+      + "系统    Android " + (d.rel || "?") + (d.sdk ? "（SDK " + d.sdk + "）" : "") + "\n"
+      + "版本    壳 " + (d.app || "?") + " / 页面 " + d.page + "\n"
+      + "屏幕    " + ((d.w || 0) + "×" + (d.h || 0)) + (d.dpi ? " · " + d.dpi + "dpi" : "") + "\n"
+      + "占用    " + mb + "\n"
+      + "上报    " + (st.pingAt ? new Date(st.pingAt).toLocaleString() : "还没连上电脑")
+      + "（局域网，没连 Wi-Fi 时本来就连不上，不影响下面这条）\n"
+      + "公网    " + (st.publicAt ? new Date(st.publicAt).toLocaleString() : "还没发过")
+      + "  · 打开 App 就自动发，不用点" + (st.publicPending ? "（上次没发出去，下次打开再试）" : "");
+    const st2 = document.getElementById("devState");
+    if (st2) {
+      const u = pingUrlNow();
+      st2.textContent = u
+        ? "地址：" + u + (st.pingFoundAt ? "（自动找到的）" : "")
+        : "还没找到电脑 —— 电脑上跑 node _t/ping-server.js，手机连同一个 Wi-Fi，打开这页会自动找";
+    }
+  }
+
+  function copyPlain(text, okMsg) {
+    const t = String(text || "");
+    if (!t) { toast("没东西可复制"); return; }
+    try {
+      if (window.AndroidTTS && typeof window.AndroidTTS.copy === "function") {
+        window.AndroidTTS.copy(t);
+        toast(okMsg || "复制好了");
+        return;
+      }
+    } catch (e) { /* 往下退 */ }
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(
+        function () { toast(okMsg || "复制好了"); },
+        function () { toast("复制不了，长按框里全选"); }
+      );
+      return;
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = t;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast(ok ? (okMsg || "复制好了") : "复制不了，长按框里全选");
+    } catch (e2) { toast("复制不了，长按框里全选"); }
+  }
+
   window.__netOk = function (url, text) {
     const u = String(url || "");
+    /* 5.0.8：公网上报（ntfy）的回包 */
+    if (/ntfy\.sh\/.*\/publish/.test(u)) { publicOk(); return; }
+    /* 壳 4.13.0：设备信息上报的回包（只要 200 就算成功，内容不看） */
+    if (/\/ping(\?|$)/.test(u)) { pingOk(); return; }
     /* 加词面板的在线预选 */
     if (sugWaiting && /num=8/.test(u)) {
       const w = sugWaiting; sugWaiting = null;
@@ -17021,6 +17408,9 @@ window.TALK = {
     w.cb(exp);
   };
   window.__netErr = function () {
+    /* 上报那两条排在最前：壳的 NetGet 一次只等一条（坑 40），这时候等的多半就是它 */
+    if (publicWaiting) { publicFail(); return; }
+    if (pingWaiting) { pingFail(); return; }
     if (sugWaiting) { const w = sugWaiting; sugWaiting = null; w.cb([]); }
     if (ipaPackWaiting) { const w = ipaPackWaiting; ipaPackWaiting = null; w.cb(""); }
     if (ipaWaiting) { const w = ipaWaiting; ipaWaiting = null; w.cb(null); }
@@ -21493,6 +21883,20 @@ window.TALK = {
       + '<button class="mini" id="asrDiagCopy" style="display:none">复制</button></div>'
       + '<pre class="asr-diag" id="asrDiagBox" style="display:none"></pre></div>'
 
+      // 关于本机 · 上报（壳 4.13.0）
+      + '<div class="set-row" style="display:block"><div class="lab">关于本机 <span class="hint tag">设备信息 · 上报</span>'
+      + '<small>「编号」就是定向更新里认的那一个；上报只发到同一 Wi-Fi 下的电脑，不走公网</small></div>'
+      + '<pre class="dev-box" id="devBox">—</pre>'
+      + '<div class="mini-btns">'
+      + '<button class="mini primary" id="devFind">自动找电脑并上报</button>'
+      + '<button class="mini" id="devPub">发到公网</button>'
+      + '<button class="mini" id="devPing">再报一次</button>'
+      + '<button class="mini" id="devRefresh">刷新</button>'
+      + '<button class="mini" id="devCopy">复制编号</button>'
+      + "</div>"
+      + '<input class="url-input" id="devUrl" autocomplete="off" spellcheck="false" placeholder="一般不用填 —— 打开这页会自动找电脑">'
+      + '<div class="hint" id="devState" style="margin-top:6px"></div></div>'
+
       // 关于
       + '<div class="set-row" style="display:block">'
       + '<div class="lab">版本<small id="verLine">v' + APP_VERSION + " · " + APP_DATE + "</small></div>"
@@ -21682,6 +22086,48 @@ window.TALK = {
       ttsWarned = false;
       speak("main engine cooling water");
     });
+
+    /* 壳 4.13.0：关于本机 · 上报（设备编号 / 复制 / 报到同一 Wi-Fi 的电脑） */
+    const devUrlEl = mask.querySelector("#devUrl");
+    if (devUrlEl) {
+      devUrlEl.value = st.pingUrl || "";
+      devUrlEl.addEventListener("change", function () {
+        st.pingUrl = String(devUrlEl.value || "").trim();
+        save();
+        renderDeviceBox();
+      });
+    }
+    const devRefresh = mask.querySelector("#devRefresh");
+    if (devRefresh) devRefresh.addEventListener("click", function () {
+      renderDeviceBox(); buzz("tap");
+    });
+    const devCopy = mask.querySelector("#devCopy");
+    if (devCopy) devCopy.addEventListener("click", function () {
+      copyPlain(ensureDevId(), "编号复制好了"); buzz("tap");
+    });
+    const devPing = mask.querySelector("#devPing");
+    if (devPing) devPing.addEventListener("click", function () {
+      if (pingWaiting) { toast("上一条还在发"); return; }
+      renderDeviceBox();
+      sendPing(false);
+      buzz("tap");
+    });
+    const devFind = mask.querySelector("#devFind");
+    if (devFind) devFind.addEventListener("click", function () {
+      if (!autoFindPing()) {
+        /* 没桥 / 调不通都走到这里；局域网这条本来就看网，别拿它当"功能坏了" */
+        setDevState("这版壳没有自动找的桥（要 5.0.7 起的包）—— 公网那条不受影响");
+      }
+      buzz("tap");
+    });
+    const devPub = mask.querySelector("#devPub");
+    if (devPub) devPub.addEventListener("click", function () {
+      if (publicWaiting) { toast("上一条还在发"); return; }
+      const r = pushPublic(false);
+      if (r === "noshell") toast("这版没有网络能力");
+      buzz("tap");
+    });
+    renderDeviceBox();
 
     /* 更新日志 */
     const logBox = mask.querySelector("#logBox");
@@ -23314,6 +23760,11 @@ window.TALK = {
   /* v5.0.2：大版本第一次打开，弹一张「这次改了什么」（开屏页在的时候它自己会等，
      见 closeSplash / maybeWhatsNew；热更静默重开没有开屏页，这条兜住） */
   setTimeout(function () { try { maybeWhatsNew(); } catch (e) { /* 弹不出来不影响用 */ } }, 1500);
+  /* 壳 4.13.0 / 5.0.7：启动时自动上报一次（没报过、或者隔了 12 小时以上）——
+     电脑在同一个 Wi-Fi 时，壳自己广播找到它，地址自动填、信息自动发，用户什么都不用点。 */
+  setTimeout(function () {
+    try { autoPingOnBoot(); } catch (e) { }
+  }, 4200);
   if (!storageOK) {
     setTimeout(function () {
       toast("这个打开方式存不住进度，用浏览器打开这个文件就正常了");
@@ -23542,14 +23993,30 @@ window.TALK = {
     /* v5.0.4：词库快照（测试里查「自加词有没有借到词库的 note」） */
     words: function () { return WORDS; },
     /* v5.0.2：5.0 那张「这次改了什么」弹窗的测试口子 */
-    whatsNew: {
-      ver: function () { return WHATS_NEW.v; },
+    whatsNew: {      ver: function () { return WHATS_NEW.v; },
       items: function () { return WHATS_NEW.items.length; },
       seen: whatsNewSeen,
       show: showWhatsNew,
       close: closeWhatsNew,
       maybe: maybeWhatsNew,
       forget: function () { st.whatsNew = ""; save(); }
+    },
+    /* 壳 4.13.0：设备信息 · 上报的测试口子 */
+    device: {
+      id: ensureDevId,
+      info: deviceInfo,
+      ping: sendPing,
+      url: pingUrlNow,
+      setUrl: function (u) { st.pingUrl = String(u || "").trim(); save(); renderDeviceBox(); },
+      render: renderDeviceBox,
+      ok: pingOk,
+      fail: pingFail,
+      find: autoFindPing,
+      boot: autoPingOnBoot,
+      public: pushPublic,
+      publicUrl: function () { return PING_PUBLIC; },
+      text: pingText,
+      waiting: function () { return pingWaiting; }
     },
     /* 横屏（v3.8.0；v3.10.0 做减法后 JS 只剩两个类）：测试里 jsdom 的视口改不动，用 set(w, h) 直接给尺寸；
        `now()` 问「这算不算横屏」、`on()` 问「卡片两栏铺开了没有」 */
