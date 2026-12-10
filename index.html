@@ -2244,6 +2244,42 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 }
 .we-row input:focus { border-color: rgba(53, 224, 201, .5); }
 
+/* ══════════ v5.0.5：词条编辑里的「分类」改成点选 · 「来源」单独说明 ══════════
+   用户：「在这个长按单词的编辑页面更改单词分类时，应该给出预选项且可以真实移动，现在我把 MARPOL
+          手动改到全部分类，但他仍然被软件分类在自加单词里面」。
+   两件事分开：
+     · **分类**（`cat`）只决定它落在「主题」哪个大类里，所以只能从那 12 个明细里挑（点选，不再手打，
+       免得存进「全部」这种筛选名）；挑不着就「不分类」；
+     · **来源**（教材 / 拓展 / 自加）看的是「这条在不在 st.custom 里」，分类改不动它 ——
+       自加的那条会盖住词库同名那条，要回词库那条只能「收回自加」，那颗按钮就在这一行。 */
+.we-catrow { align-items: flex-start; }
+.we-catrow > span { padding-top: 7px; }
+.we-cats { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.we-cat {
+  padding: 6px 10px; border-radius: 9px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel); color: var(--dim);
+  font: inherit; font-size: 12px; line-height: 1.2;
+  transition: background .14s, color .14s, border-color .14s, transform .12s;
+}
+.we-cat:active { transform: scale(.96); }
+.we-cat.on {
+  background: var(--acc-soft); color: var(--acc);
+  border-color: rgba(53, 224, 201, .45); font-weight: 600;
+}
+.we-srcrow { align-items: flex-start; }
+.we-srcrow > span { padding-top: 3px; }
+.we-src { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+.we-src > b {
+  font-size: 11.5px; font-weight: 650; letter-spacing: .3px;
+  padding: 1px 7px; border-radius: 6px;
+  border: 1px solid var(--line); color: var(--dim2);
+}
+.we-src > b.self { color: var(--warn); border-color: rgba(255, 200, 87, .5); background: rgba(255, 200, 87, .1); }
+.we-src > b.book { color: var(--acc); border-color: rgba(53, 224, 201, .4); background: var(--acc-soft); }
+.we-src > small { font-size: 11.5px; line-height: 1.6; color: var(--dim2); }
+.we-src .mini { margin-top: 2px; }
+
+
 /* ══════════ v2.36.0 卡片跟读就地录 + 右上角三个按钮 ══════════ */
 .card-tools { gap: 14px; }
 .card-tools .tool-btn { width: 40px; height: 40px; font-size: 17px; }
@@ -10974,9 +11010,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.0.4";
+  const APP_VERSION = "5.0.5";
   const APP_DATE = "2026-12-10";
   const CHANGELOG = [
+    {
+      v: "5.0.5", d: "2026-12-10",
+      brief: "编辑词条：分类改成点选，自加词一按就能收回",
+      fix: [
+        "**「分类」改成点选**（用户：「在这个长按单词的编辑页面更改单词分类时，应该给出预选项且可以真实移动，现在我把 MARPOL 手动改到全部分类，但他仍然被软件分类在自加单词里面」）：原来那格是自由输入，存进去的「全部」其实是个筛选名、根本不是分类。现在给 12 个明细分类（主机 / 燃烧换气 / 辅机管系 / 锅炉与蒸汽 / 油与水 / 制冷空调 / 电气防污 / 调速控制 / 船舶与通用 / 甲板机械 / 法规安全 / 修船工具）+「不分类」，点哪个是哪个，没法再打出无效值",
+        "**「来源」单独一行写明白**：分类只决定它落在「主题」哪个大类里，**改分类动不了「教材 / 拓展 / 自加」这一档** —— 那一档看的是「这条在不在自加里」。编辑面板现在把来源标出来，并写清为什么分类动不了它",
+        "**「收回自加」按钮**：自加的那条会盖住词库里同名那条（MARPOL 就是这么看不见说明的）。这条是从词库抄来的、被自己改过，面板上就多一颗「收回自加」，一按就从自加里摘掉、用回词库那条（他自己的中文不要了才按）"
+      ]
+    },
     {
       v: "5.0.4", d: "2026-12-10",
       brief: "自己加的词也带上了「缩写怎么来的」那行说明",
@@ -15609,6 +15654,9 @@ window.TALK = {
     "法规安全": "轮机管理", "修船工具": "轮机管理"
   };
   const GROUP_ORDER = ["主机", "辅机", "电气与自动化", "船舶与甲板", "轮机管理"];
+  /* v5.0.5：词条编辑面板里「分类」那一排可点的胶囊就用这 12 个明细（不许再手打 ——
+     有人打成「全部」，那是筛选名不是分类，存进去只会变成「未分类」）。 */
+  const CAT_LIST = Object.keys(CAT_GROUP);
   function groupOf(w) {
     const k = (w && w.cat) || "未分类";
     return CAT_GROUP[k] || "";          // 自加 / 未分类 不进主题（自加在「来源」里已经有一档）
@@ -20245,14 +20293,38 @@ window.TALK = {
     closeWordEdit();
     const live = WORDS.filter(function (w) { return w && w.en === en; })[0] || {};
     const own = findCustomWord(en);
+    const base = baseWordOf(en);
     const cur0 = own || live;
+    /* v5.0.5：用户「把 MARPOL 手动改到全部分类，但他仍然被软件分类在自加单词里面」——
+       根因是「分类」和「来源」是两件事：分类（cat）只进主题筛选，来源（自加 / 教材 / 拓展）
+       看的是「这条在不在 st.custom 里」。所以分类改成点选，另外把来源单独摆一行写明白，
+       自加且词库也有同名那条时，给一颗「收回自加」，一按就回到词库那条。 */
+    const curCat = String(cur0.cat || "").trim();
+    const catKnown = CAT_LIST.indexOf(curCat) >= 0;
+    const srcKey = own ? "self" : (live.src === "book" ? "book" : "exam");
+    const srcNote = srcKey === "self"
+      ? (base ? "这条是你自己加的，现在把词库里同名那条盖住了；分类动不了这一档 —— 要回词库那条就点右边「收回自加」"
+        : "这条是你自己加的，词库里没有同名的；分类动不了这一档")
+      : (srcKey === "book" ? "教材单词表里的词（分类怎么改都还在「教材单词」这一档）"
+        : "从朗读 / 听力 / 练习题材料里摘的拓展词（分类怎么改都还在「拓展单词」这一档）");
     const el = document.createElement("div");
     el.className = "mask";
     el.id = "wordEdit";
     el.innerHTML = '<div class="sheet wm-sheet">'
       + '<div class="wm-head"><b>' + esc(en) + "</b><span>改完只有你看得到；教材原词条不动</span></div>"
       + '<label class="we-row"><span>中文</span><input id="weZh" value="' + esc(cur0.zh || "") + '" autocomplete="off"></label>'
-      + '<label class="we-row"><span>分类</span><input id="weCat" value="' + esc(cur0.cat || "") + '" autocomplete="off" placeholder="自加"></label>'
+      + '<div class="we-row we-catrow"><span>分类</span><div class="we-cats" id="weCats">'
+      + CAT_LIST.map(function (c) {
+        return '<button type="button" class="we-cat' + (c === curCat ? " on" : "") + '" data-cat="' + esc(c) + '">' + esc(c) + "</button>";
+      }).join("")
+      + '<button type="button" class="we-cat' + (catKnown ? "" : " on") + '" data-cat="">不分类</button>'
+      + "</div></div>"
+      + '<input id="weCat" type="hidden" value="' + esc(catKnown ? curCat : "") + '">'
+      + '<div class="we-row we-srcrow"><span>来源</span><div class="we-src">'
+      + '<b class="' + srcKey + '">' + (srcKey === "self" ? "自加" : srcKey === "book" ? "教材" : "拓展") + "</b>"
+      + '<small>' + esc(srcNote) + "</small>"
+      + (srcKey === "self" && base ? '<button type="button" class="mini" data-we="unown">收回自加</button>' : "")
+      + "</div></div>"
       + '<label class="we-row"><span>音标</span><input id="weIpa" value="' + esc(cur0.ipa || "") + '" autocomplete="off" placeholder="/…/"></label>'
       + '<label class="we-row"><span>谐音</span><input id="weHom" value="' + esc(cur0.hom || "") + '" autocomplete="off"></label>'
       + '<div class="mini-btns" style="margin-top:12px">'
@@ -20263,24 +20335,56 @@ window.TALK = {
     window.setTimeout(function () { el.classList.add("show"); }, 10);
     wordEditEl = el;
     const read = function (id) { const n = el.querySelector(id); return n ? String(n.value || "").trim() : ""; };
-    el.addEventListener("click", function (e) { e.stopPropagation(); if (e.target === el) closeWordEdit(); });
+    el.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (e.target === el) { closeWordEdit(); return; }
+      const pick = e.target.closest && e.target.closest(".we-cat");
+      if (pick) {
+        Array.prototype.forEach.call(el.querySelectorAll(".we-cat"), function (x) {
+          x.classList.toggle("on", x === pick);
+        });
+        const hid = el.querySelector("#weCat");
+        if (hid) hid.value = pick.dataset.cat || "";
+        buzz("tap");
+        return;
+      }
+      if (e.target.closest && e.target.closest('[data-we="unown"]')) { unownWord(en); return; }
+    });
     el.querySelector("#weCancel").addEventListener("click", closeWordEdit);
     el.querySelector("#weSave").addEventListener("click", function () {
       saveWordEdit(en, { zh: read("#weZh"), cat: read("#weCat"), ipa: read("#weIpa"), hom: read("#weHom") });
       closeWordEdit();
     });
   }
+
+  /* v5.0.5：把这条自加词收回（只用词库里那条）—— 用户「按了分类还是自加」真正的解法 */
+  function unownWord(en) {
+    if (!baseWordOf(en)) { toast("词库里没有同名的词，收回了就没了"); return false; }
+    const k = String(en).toLowerCase();
+    const before = (st.custom || []).length;
+    st.custom = (st.custom || []).filter(function (w) {
+      return !w || String(w.en).toLowerCase() !== k;
+    });
+    if ((st.custom || []).length === before) { toast("这一条本来就不在自加里"); return false; }
+    closeWordEdit();
+    save(); rebuildWordlist(); rebuildKeepAt(en); render();
+    buzz("done");
+    toast("收回去了：这个词用回词库那条");
+    return true;
+  }
   function saveWordEdit(en, f) {
     let own = findCustomWord(en);
     const base = baseWordOf(en);
     const live = WORDS.filter(function (w) { return w && w.en === en; })[0] || {};
+    /* v5.0.5：分类只认那 12 个（或空），传进来什么就存什么 —— 「不分类」不再被兜回旧值 */
+    const catIn = (f.cat == null) ? undefined : String(f.cat).trim();
     if (!own) {
       own = {
         en: en,
         pos: live.pos || (base && base.pos) || "n.",
         zh: String(f.zh || live.zh || "").trim() || en,
         phrase: live.phrase || "",
-        cat: String(f.cat || "").trim() || "自加",
+        cat: catIn === undefined ? ((base && base.cat) || "") : catIn,
         ipa: String(f.ipa || "").trim(),
         hom: String(f.hom || "").trim()
       };
@@ -20288,7 +20392,7 @@ window.TALK = {
       st.custom.push(own);
     } else {
       if (f.zh) own.zh = f.zh;
-      own.cat = String(f.cat || "").trim() || own.cat || "自加";
+      own.cat = catIn === undefined ? (own.cat || "") : catIn;
       own.ipa = String(f.ipa || "").trim();
       own.hom = String(f.hom || "").trim();
     }
@@ -23369,7 +23473,7 @@ window.TALK = {
       barOpen: function () { return !!document.querySelector("#stage .rand-bar"); }
     },
     /* 长按卡片那个「这个词」的小卡片（v2.35.0） */
-    wordMenu: { open: openWordMenu, close: closeWordMenu, edit: openWordEdit, own: adoptWord, skip: toggleSkipWord },
+    wordMenu: { open: openWordMenu, close: closeWordMenu, edit: openWordEdit, own: adoptWord, skip: toggleSkipWord, unown: unownWord },
     /* 共享词包（v2.37.0）：自加的词压成一段码；有壳还能同一 Wi-Fi 直传 */
     share: { make: makeShareCode, parse: parseShareCode, preview: sharePreview, merge: mergeShare, open: openSharePanel, close: closeSharePanel, got: shareOpenWith, link: shareLink },
     read: { panel: openReadPanel, close: closeReadPanel, card: startCardRead, stop: stopRead, play: playRead, calc: readScoreCalc, state: function () { return { inline: rd.inline, rec: rd.rec }; } },
