@@ -2413,6 +2413,13 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 .zw { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .zw:active { background: var(--acc-soft); border-radius: 3px; }
 
+/* 中文里夹的英文（全称 / 缩写，v5.1.0）：也是能点开查翻译的词。
+   中文行里平时不描边，但得让人看得出「这一串能点」—— 一条很淡的虚线下划就够，
+   跟正文里 .wd 的 hover 那套一致，别做成链接蓝。 */
+.wd.zhen { border-bottom: 1px dotted var(--line2); }
+.wd.zhen:hover { border-bottom-color: rgba(53, 224, 201, .55); }
+.zh .wd.zhen { border-bottom-color: rgba(53, 224, 201, .35); }
+
 /* 中文反查的弹条：一个碎片 → 对得上的几个英文词 */
 .word-pop .wp-tag {
   font-size: 10px; color: var(--dim3); border: 1px solid var(--line);
@@ -11018,9 +11025,22 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.0.9";
-  const APP_DATE = "2026-12-10";
+  const APP_VERSION = "5.1.0";
+  const APP_DATE = "2026-12-11";
   const CHANGELOG = [
+    {
+      v: "5.1.0", d: "2026-12-11",
+      brief: "翻译里的英文全名也能点开查词了，凡是有单词的地方都能点",
+      add: [
+        "**中文里的英文全称、缩写也能单独点**（用户：「翻译里的英文全名也应该能单独点单词看翻译，任何有单词的地方都应该可以点他看翻译，全局适配」）：卡片背面「国际船舶和港口设施保安规则（**International Ship and Port Facility Security Code**）」括号里那一长串，以前是一整块死字，现在一个词一个词都能点开看音标、中文、念法；中文里夹英文的地方全都这样（朗读 / 听力 / 口述 / 问答 / 练习题的中文对照、词库里那个中文、学过那页的记录）",
+        "**词条那张查词条里也能接着点下去**：查到的中文、那行「缩写怎么缩出来的」小字、例句，里面的英文词一样点得动"
+      ],
+      fix: [
+        "中文里的英文给一条很淡的虚线下划，看得出能点；纯中文一个字没变（还是原来那套中文反查）",
+        "练习题「选择题」模式的题干是故意不给点的：4 个选项就是英文词，中文题干一点就能反查出答案，等于送分",
+        "翻译里夹的英文走的是**同一套拆词规则**（`B&W` / `v/v` 这种整段当一个词），跟英文正文一致"
+      ]
+    },
     {
       v: "5.0.9", d: "2026-12-10",
       brief: "上报改成打开就发、零操作，面板也不再吓人",
@@ -16213,7 +16233,7 @@ window.TALK = {
       /* 已删除的：一条一个「恢复」（v2.34.0） */
       return '<div class="lib-row off gone-row">'
         + '<div class="grow"><div><span class="en">' + esc(w.en) + "</span></div>"
-        + '<div class="zh">' + esc(w.zh || "") + (w.cat ? " · " + esc(w.cat) : "") + (w.own ? " · 自加" : " · 教材") + "</div></div>"
+        + '<div class="zh">' + zhHtml(w.zh || "") + (w.cat ? " · " + esc(w.cat) : "") + (w.own ? " · 自加" : " · 教材") + "</div></div>"
         + '<button class="mini" data-act="lib-restore" data-en="' + esc(w.en) + '">恢复</button>'
         + "</div>";
     }
@@ -16228,7 +16248,7 @@ window.TALK = {
       + (w.ipa ? '<span class="ipa">' + esc(w.ipa) + "</span>" : "")
       + (libSel ? "" : '<button class="lib-say" data-act="lib-say" data-en="' + esc(w.en) + '" title="念这个单词">🔊</button>')
       + "</div>"
-      + '<div class="zh">' + esc(w.zh || "") + '<span class="lib-src ' + srcOf(w) + '">' + esc(SRC_TAG[srcOf(w)] || "") + "</span></div>"
+      + '<div class="zh">' + zhHtml(w.zh || "") + '<span class="lib-src ' + srcOf(w) + '">' + esc(SRC_TAG[srcOf(w)] || "") + "</span></div>"
       + levelBar(c.box) + "</div>"
       + (libSel
         ? ""
@@ -16837,9 +16857,8 @@ window.TALK = {
     return set;
   }
 
-  function zhHtml(text) {
-    const src = String(text || "");
-    if (!src) return "";
+  /* 纯中文那一段：最长匹配拆成 .zw（一个碎片点了反查英文），认不出来的字原样留着 */
+  function zhPlain(src) {
     const D = zhDict();
     let out = "";
     let i = 0;
@@ -16858,6 +16877,33 @@ window.TALK = {
         i++;
       }
     }
+    return out;
+  }
+
+  /* 中文里夹的英文（全称 / 缩写）也要能单独点开查翻译（v5.1.0）——
+     用户原话：「翻译里的英文全名也应该能单独点单词看翻译，任何有单词的地方都应该可以点他看翻译」。
+     以前这段英文在 zhHtml 里是一字一字 esc 出来的死字，点不动：
+     「国际船舶和港口设施保安规则（International Ship and Port Facility Security Code）」
+     括号里那一长串只能干看着。现在英文段交给 wordsHtml（拆词规则跟英文正文一模一样，
+     data-w 一挂上，全局那条 .wd 分支就接得住），纯中文段还是 zhPlain。
+     顺手给这些词挂 .zhen（中文里英文的虚线提示），不然看不出能点。 */
+  const ZH_EN_RE = /[A-Za-z]\/[A-Za-z](?![A-Za-z0-9-])|[A-Za-z0-9][A-Za-z0-9'-]*(?:&[A-Za-z0-9][A-Za-z0-9'-]*)*/g;
+
+  function zhHtml(text) {
+    const src = String(text || "");
+    if (!src) return "";
+    if (!/[A-Za-z]/.test(src)) return zhPlain(src);   // 没有英文就走老路，一个字节都不变
+    let out = "";
+    let last = 0;
+    let m;
+    ZH_EN_RE.lastIndex = 0;
+    while ((m = ZH_EN_RE.exec(src))) {
+      if (m.index > last) out += zhPlain(src.slice(last, m.index));
+      /* 只有真能查词的那一截才带 .zhen（class="wd" 就是可点，class="wd plain" 是数字 / 单字母） */
+      out += wordsHtml(m[0]).replace('class="wd"', 'class="wd zhen"');
+      last = m.index + m[0].length;
+    }
+    if (last < src.length) out += zhPlain(src.slice(last));
     return out;
   }
 
@@ -17617,13 +17663,14 @@ window.TALK = {
         + (hit.ipa ? '<span class="wp-ipa">' + show(hit.ipa) + "</span>" : "")
         + (hit.hom ? '<span class="wp-hom">谐音 ' + show(hit.hom) + "</span>" : "")
         + "</div>";
-      html += '<div class="wp-zh">' + show(hit.zh || "") + "</div>";
-      if (hit.note) html += '<div class="wp-note">' + show(hit.note) + "</div>";
-      if (hit.phrase) html += '<div class="wp-ph">' + show(hit.phrase) + "</div>";
+      /* v5.1.0：词条里的中文（含括号里的英文全称）、那行小字、例句 都能接着点下去 */
+      html += '<div class="wp-zh">' + zhHtml(hit.zh || "") + "</div>";
+      if (hit.note) html += '<div class="wp-note">' + zhHtml(hit.note) + "</div>";
+      if (hit.phrase) html += '<div class="wp-ph">' + wordsHtml(hit.phrase) + "</div>";
     } else if (pending) {
       html += '<div class="wp-zh dim">词库里没有，正在查词典…</div>';
     } else if (exp) {
-      html += '<div class="wp-zh">' + show(exp) + "</div>";
+      html += '<div class="wp-zh">' + zhHtml(exp) + "</div>";   // 缩写那条也带英文全称，照样能点
       html += '<div class="wp-ph">' + (local ? "常用缩写 · 没进词库" : "在线词典 · 没进词库") + "</div>";
     } else {
       html += '<div class="wp-zh dim">词库里没有，词典也没查到（可能没网）</div>';
@@ -18850,7 +18897,7 @@ window.TALK = {
       const c = card(w.en);
       return '<div class="sp-row"><div class="grow">'
         + '<div class="en">' + esc(w.en) + "</div>"
-        + '<div class="zh">' + esc(w.zh || "") + "</div></div>"
+        + '<div class="zh">' + zhHtml(w.zh || "") + "</div></div>"
         + levelBar(c.box)
         + (kind === "due" ? "" : '<button class="mini" data-sp="reset" data-en="' + esc(w.en) + '">重学</button>')
         + "</div>";
@@ -19051,7 +19098,7 @@ window.TALK = {
         /* 只滑过、一次都没判定的词：照实标出来（它不算「学过」，不进复习） */
         const unjudged = (c.right || 0) + (c.wrong || 0) === 0;
         return '<button class="lw' + (unjudged ? " nv" : "") + '" data-learn-word="' + esc(en) + '"><b>' + esc(w.en) + "</b>"
-          + (w.zh ? "<span>" + esc(w.zh) + "</span>" : "")
+          + (w.zh ? "<span>" + zhHtml(w.zh) + "</span>" : "")
           + (unjudged ? '<i class="nv-tag">只滑过</i>' : "")
           + "</button>";
       }).join("");
@@ -19848,7 +19895,7 @@ window.TALK = {
       + '<span class="cat-tag">' + esc(w.cat || "") + "</span>"
       + (reverse ? enBlock
         : zhBlock
-          + (w.note ? '<div class="wnote">' + esc(w.note) + "</div>" : "")
+          + (w.note ? '<div class="wnote">' + zhHtml(w.note) + "</div>" : "")
           + (w.phrase ? '<div class="phrase">' + wordsHtml(w.phrase) + "</div>" : "")
           + (w.ipa ? '<div class="back-word">' + esc(w.ipa) + "</div>" : "")
           + (w.hom && st.showHom ? '<div class="hom small"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>" : ""))
@@ -21193,6 +21240,11 @@ window.TALK = {
     // 注意：行里有按钮（移出 / 🔊）时不算「点行」—— 那些按钮往下走 data-act 那套路由，
     // 这里要是先拦下来，移出就点不动了（v2.46.0 自测时踩到）
     const lrow = t.closest ? t.closest("[data-librow]") : null;
+    /* v5.1.0：行里中文夹的英文（全称 / 缩写）点它是查词，不抢「点整行念这个词」 */
+    const wdInRow = lrow && t.closest ? t.closest(".wd") : null;
+    if (wdInRow && wdInRow.getAttribute("data-w")) {
+      showWordPop(wdInRow.getAttribute("data-w")); buzz("tap"); return;
+    }
     if (lrow && !t.closest("[data-act]")) {
       if (libSel) { togglePick(lrow.dataset.librow); return; }
       sayWord(lrow.dataset.librow || "");
@@ -21230,6 +21282,11 @@ window.TALK = {
 
     /* 学过：点词弹查词条（跟朗读 / 听力里点词同一套）、点日期折那一天、导出 CSV */
     const lw = t.closest("[data-learn-word]");
+    /* v5.1.0：那条记录里中文夹的英文（全称 / 缩写）也点得动 —— 先查那个词，不占用「点这一条查这个词」 */
+    const wdInLw = lw && t.closest ? t.closest(".wd") : null;
+    if (wdInLw && wdInLw.getAttribute("data-w")) {
+      showWordPop(wdInLw.getAttribute("data-w")); buzz("tap"); return;
+    }
     if (lw) { e.stopPropagation(); showWordPop(lw.dataset.learnWord || ""); buzz("tap"); return; }
     const lAct = t.closest("[data-learn]");
     if (lAct) { handleLearnAct(lAct); return; }
@@ -23843,7 +23900,9 @@ window.TALK = {
     /* v3.2.0：智能断句 / 中英配对 / 中文反查 —— 回归里直接验这几个纯函数 */
     text: {
       s1: splitSent, s2: splitSent2, pair: pairSents, zh: zhHtml, zhLook: zhLookup,
-      zhPop: showZhPop, day: dayText
+      zhPop: showZhPop, day: dayText,
+      /* v5.1.0：查词条本身也开个口子 —— 验「查词条里的英文还能接着点下去」 */
+      pop: showWordPop
     },
     talk: {
       tab: function () { return talkTab; },
