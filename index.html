@@ -10974,9 +10974,17 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.0.3";
+  const APP_VERSION = "5.0.4";
   const APP_DATE = "2026-12-10";
   const CHANGELOG = [
+    {
+      v: "5.0.4", d: "2026-12-10",
+      brief: "自己加的词也带上了「缩写怎么来的」那行说明",
+      fix: [
+        "**自加词借用词库的补充字段**（用户又发截图：「还是这样的」—— 卡片上是「自加」那条 MARPOL，中文里带着长全称，可就是没有那行小字）：原因是他手机上这条是自己加的，自己加的会顶掉词库里同名那条显示，`note`（MARPOL＝Marine Pollution 的缩合）只挂在词库那条上，所以他看不到。现在同名时把词库的 `note` / `phrase` / 缺的音标谐音借过来，**他自己写的中文和分类一个字不动**",
+        "两处都受益：卡片背面那行小字、点词弹出的查词面板（同一个口子 `mergeOwnWord()`）"
+      ]
+    },
     {
       v: "5.0.3", d: "2026-12-10",
       brief: "MARPOL 的全称写错了？改清楚了",
@@ -13202,6 +13210,21 @@ window.TALK = {
     return true;
   }
 
+  /* v5.0.4：自加词顶掉词库那条时，把**补充性**的字段借过来 ——
+     note（缩写是怎么缩出来的）、phrase（搭配）、缺的音标 / 谐音。
+     用户手机上那条 MARPOL 就是自己加的：中文里带着长全称，可他看不到「MARPOL＝Marine Pollution」
+     那一行小字（那是词库那条才有的）。他自己写的中文和分类一个字不动。 */
+  function mergeOwnWord(mine, base) {
+    const out = {};
+    Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+    Object.keys(mine).forEach(function (k) { out[k] = mine[k]; });
+    if (!mine.note && base.note) out.note = base.note;
+    if (!mine.phrase && base.phrase) out.phrase = base.phrase;
+    if (!mine.ipa && base.ipa) out.ipa = base.ipa;
+    if (!mine.hom && base.hom) out.hom = base.hom;
+    return out;
+  }
+
   function rebuildWordlist() {
     /* v2.33.0：他自己加的词可以跟教材里同名的词条并存 —— 显示用他那一版（自己的中文 / 分类），
        教材那份（BASE）一个字节都不改；自加库里查重只管 st.custom 内部。 */
@@ -13215,7 +13238,7 @@ window.TALK = {
       const k = String(w.en).toLowerCase();
       if (seen.has(k) || gone[k]) return;
       seen.add(k);
-      out.push(own[k] || w);
+      out.push(own[k] ? mergeOwnWord(own[k], w) : w);
     });
     (st.custom || []).forEach(function (w) {
       if (!w || !w.en) return;
@@ -23412,6 +23435,8 @@ window.TALK = {
       done: sayDone
     },
     cur: function () { return cur(); },
+    /* v5.0.4：词库快照（测试里查「自加词有没有借到词库的 note」） */
+    words: function () { return WORDS; },
     /* v5.0.2：5.0 那张「这次改了什么」弹窗的测试口子 */
     whatsNew: {
       ver: function () { return WHATS_NEW.v; },
