@@ -2939,10 +2939,18 @@ body.land .stage > .card-wrap .zh { font-size: clamp(20px, 3.6vw, 32px); }
 body.land .stage > .card-wrap .mne { font-size: 11.5px; margin-top: 6px; }
 
 /* ── 开屏页：底下那几行小字压成一行高度，别把版权行顶出屏幕 ── */
+body.wide .splash { padding: 6px 16px; }
+body.wide .splash .sp-box { gap: 4px 24px; }
+body.wide .splash .sp-brief .sp-quote { margin-top: 6px; padding: 8px 11px; }
+body.wide .splash .sp-last { padding: 5px 10px; }
 body.wide .splash .sp-whats { font-size: 9.5px; padding: 3px 9px; }
+/* 版权那两行横屏里不摆（竖屏照旧，设置 → 关于 里也有同一句）—— 394px 高，留三行小字就把正文挤没了 */
 body.wide .splash .sp-copy,
-body.wide .splash .sp-legal { font-size: 9px; margin: 0; }
+body.wide .splash .sp-legal { display: none; }
 body.wide .splash .sp-hint { display: none; }
+/* 列表模式（背单词 · 列表）：一屏多看见两行 */
+body.wide .list { gap: 5px; }
+body.wide .list .row { padding: 7px 11px; border-radius: 10px; }
 
 
 
@@ -10908,9 +10916,17 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.0.0";
+  const APP_VERSION = "5.0.1";
   const APP_DATE = "2026-12-10";
   const CHANGELOG = [
+    {
+      v: "5.0.1", d: "2026-12-10",
+      brief: "横屏收尾：开屏页底下的版权行不再被切",
+      fix: [
+        "横屏开屏页：最底下那两行小字（版权 / 素材版权）在 394px 高里留不住，索性不摆（竖屏照旧，设置 → 关于 里也有同一句）；「这版改了什么」那行留着",
+        "横屏列表模式（背单词 · 列表）行高压一档，一屏多看见两条"
+      ]
+    },
     {
       v: "5.0.0", d: "2026-12-10",
       brief: "横屏重做：一屏只做一件事，别的都收进顶上一条",
