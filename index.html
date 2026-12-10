@@ -2790,12 +2790,177 @@ body.wide .back-card {
 .sp-brief .sp-q-src { font-size: 10.5px; }
 body.wide .sp-brief .sp-quote { margin-top: 8px; }
 
+/* ══════════ v4.15.0：横屏 = 沉浸式单一功能 ══════════
+   用户：「横屏应该是类似考试模式或者单纯做题，像这种可以实现沉浸式单一功能的页面，
+          现在横屏下可交互功能太多了，把有效信息都挤压遮挡了」。
+   v3.9 / v3.10 那两版是「把竖屏压一档、藏几条」，横过来仍然是缩小版竖屏：顶栏 + 离线语音横幅 +
+   五个入口 + 筛选（含「背法」和「主题」）+ 统计条 全都还在，一件 394px 高的屏幕先被切掉一半，
+   卡片和正文只剩中间一条。这一版改成**一屏只做一件事**：
+
+     · 顶栏 / 五个模块 / 统计 / 筛选（连「背法」「主题」）/ 页脚 / 离线语音横幅 —— 横屏里一律不摆；
+     · 顶上只留 24px 一条控制带 `#landTop`：左「☰ 现在在哪个模块」、右「朗读方式」「⋯」；
+       点「☰」/「⋯」把原来那三排拉回来当抽屉（`body.ld-drawer`），选完一样东西或点正文就收；
+     · 进度改成屏幕最上面一根 3px 的细线（`#progress` 还在，字号那行不摆）；
+     · 剩下的高度全给正文：背单词一整张卡片、练习题一道题（四个选项两列）、朗读 / 听力 / 对话一段。
+   竖屏：`.land-top` 是 display:none，其余一个字节没动（新样式全挂在 body.wide / body.land 下）。 */
+
+.land-top { display: none; }
+
+/* ── 横屏：除正文以外的东西全收 ── */
+body.wide { padding: 26px 4px calc(2px + env(safe-area-inset-bottom, 0px)); }
+body.wide .app { gap: 0; max-width: none; }
+body.wide .hd,
+body.wide .banner,
+body.wide .areas,
+body.wide .stats,
+body.wide .filters,
+body.wide .tabs,
+body.wide .foot { display: none; }
+
+/* ── 进度：屏幕最上面一根细线（不占高度、不接点击） ── */
+body.wide .progress {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 57;
+  display: flex; align-items: center; gap: 0; padding: 0;
+  height: 3px; opacity: 1; pointer-events: none;
+}
+body.wide .progress .bar { height: 3px; border-radius: 0; background: rgba(127, 156, 176, .18); }
+body.wide .progress .t { display: none; }
+
+/* ── 那条 24px 的控制带 ── */
+body.wide .land-top {
+  display: flex; align-items: center; gap: 6px;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 58;
+  height: 24px; padding: 0 6px 0 4px; pointer-events: none;
+}
+body.wide .land-top > * { pointer-events: auto; }
+.lt-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 20px; padding: 0 8px; border-radius: 7px;
+  border: 1px solid transparent; background: transparent; color: var(--dim2);
+  font: inherit; font-size: 11px; line-height: 1; cursor: pointer;
+  transition: color .15s, background .15s, transform .12s;
+}
+.lt-btn:active { transform: scale(.97); }
+.lt-btn.on { color: var(--acc); background: var(--acc-soft); }
+.lt-btn.pausing { color: var(--warn); background: rgba(255, 200, 87, .12); }
+.lt-mods { color: var(--txt); border-color: var(--line2); background: var(--panel); padding-right: 6px; }
+.lt-mods .lt-ico { font-size: 12px; opacity: .75; }
+.lt-mods b { font-weight: 600; letter-spacing: .2px; }
+.lt-car { font-size: 8px; color: var(--dim3); }
+.lt-gap { flex: 1 1 auto; }
+.lt-say.on { color: var(--acc); background: var(--acc-soft); border-color: rgba(53, 224, 201, .38); }
+.lt-more { font-size: 14px; padding: 0 9px; color: var(--dim); }
+
+/* ── 抽屉：把顶栏 / 五个入口 / 筛选叫回来（走普通文档流，不盖正文） ── */
+body.wide.ld-drawer .hd,
+body.wide.ld-drawer .areas { display: flex; }
+body.wide.ld-drawer .filters { display: block; }
+body.wide.ld-drawer .hd { margin-top: 2px; }
+body.wide.ld-drawer .filters { padding-bottom: 2px; }
+body.wide.ld-drawer .stage { opacity: .62; transition: opacity .18s; }
+/* 抽屉里那三排本来是按竖屏排的，横屏高度紧：各压一档就够，别再把正文挤没了 */
+body.wide.ld-drawer .hd .icon-btn,
+body.wide.ld-drawer .hd .mode-btn { height: 26px; border-radius: 9px; }
+
+/* ── 正文：剩下多少吃多少 ── */
+body.wide .stage { padding-bottom: 0; }
+body.wide .read-wrap {
+  padding-left: 26px; padding-right: 26px; padding-bottom: 20px; gap: 3px;
+}
+body.wide .read-wrap > .lib-intro,
+body.wide .read-wrap > .tipbar { display: none; }
+/* 工具条：横屏只留真要按的那几颗（中文开关 / 整题 / 只看错题），学习记录和那句说明收掉 */
+body.wide .mod-bar:not(.ex-bar) {
+  display: flex; flex-wrap: nowrap; margin: 0; gap: 5px; min-height: 0;
+}
+body.wide .mod-bar .hint,
+body.wide .mod-bar [data-act="open-log"] { display: none; }
+body.wide .mod-bar .mini {
+  margin-left: 0; padding: 2px 9px; font-size: 10.5px; border-radius: 7px;
+}
+body.wide .read-wrap > .chips { padding: 0 0 2px; gap: 4px; }
+body.wide .read-wrap > .chips .chip { padding: 2px 8px; font-size: 10.5px; }
+body.wide .read-wrap > .lib-tabs { padding: 2px; margin: 0; align-self: flex-start; width: min(300px, 100%); }
+body.wide .read-wrap > .lib-tabs button { padding: 3px 10px; font-size: 11px; }
+/* 巧记 / 题库那两条提醒：横屏里也要看得见，但只占一行 */
+body.wide .tipbar { padding: 4px 9px; margin: 0 0 4px; gap: 6px; }
+body.wide .tipbar .tb-ico { font-size: 12px; }
+body.wide .tipbar .tb-t { font-size: 11px; line-height: 1.35; }
+body.wide .tipbar .tb-s { font-size: 10px; line-height: 1.4; margin-top: 1px; }
+/* 朗读 / 口述：一句一行，句间留一点气口（横屏行多，全贴在一起就糊成一坨） */
+body.wide .mt-en .sent, body.wide .talk-en .sent, body.wide .sline { margin-bottom: 3px; }
+
+/* ── 练习题：一道题一屏，题干 + 四个选项 + 那句判定 + 页码都在里面 ── */
+body.wide .ex-item { padding: 8px 11px; gap: 6px; }
+body.wide .ex-q { font-size: 13.5px; line-height: 1.65; }
+body.wide .ex-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+body.wide .ex-opt { padding: 9px 11px; font-size: 12.5px; line-height: 1.5; }
+body.wide .ex-res { padding: 6px 9px; font-size: 12px; }
+body.wide .ex-head { gap: 6px; }
+/* 练习题那句「已答 X / Y · 正确率」是有效信息，横屏里留着（别的 mod-bar 说明才收） */
+body.wide .ex-bar .hint {
+  display: block; flex: 0 1 auto; margin: 0 0 0 auto;
+  font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ── 词库：横屏里把「拍照加词」那块和三行说明收掉，地方全给名单 ── */
+body.wide .bank-top,
+body.wide .lib-wrap > .lib-intro,
+body.wide .lib-wrap > .lib-src-line { display: none; }
+body.wide .lib-stat { padding: 2px 0; font-size: 10.5px; gap: 10px; }
+body.wide .search-box { padding: 2px 8px; }
+body.wide .search-input { height: 30px; font-size: 12px; }
+body.wide .lib-wrap > .lib-tabs,
+body.wide .stage > .lib-tabs { width: min(320px, 100%); }
+body.wide .lib-wrap .chips { gap: 4px; }
+body.wide .lib-wrap .chips .chip { padding: 2px 8px; font-size: 10.5px; }
+/* 名单本身也压一档：一屏多看见两条，掌握度那条细杠留着当量尺就行 */
+body.wide .lib-rows { gap: 4px; max-height: none; }
+body.wide .lib-row { padding: 5px 9px; gap: 6px; border-radius: 10px; }
+body.wide .lib-row .en { font-size: 13px; }
+body.wide .lib-row .zh { font-size: 11.5px; margin-top: 1px; }
+body.wide .lib-row .lv { margin-top: 2px; }
+
+/* ── 背单词 · 卡片：左整张卡、右一列按键（比 v3.10 更窄、字更大） ── */
+body.land .stage:has(> .card-wrap) {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 19vw, 168px);
+  gap: 5px 10px;
+}
+body.land .stage > .card-acts { gap: 6px; }
+body.land .stage > .card-acts .act-btn { height: 34px; font-size: 12.5px; }
+body.land .stage > .actions { gap: 6px; }
+body.land .stage > .actions .btn {
+  flex: 1 1 0; height: auto; min-height: 0; padding: 6px 10px; font-size: 15.5px;
+}
+body.land .stage > .hint { font-size: 10px; line-height: 1.4; }
+body.land .stage > .card-wrap .face { padding: 10px 16px; gap: 6px; }
+body.land .stage > .card-wrap .word { font-size: clamp(26px, 5vw, 46px); }
+body.land .stage > .card-wrap .zh { font-size: clamp(20px, 3.6vw, 32px); }
+body.land .stage > .card-wrap .mne { font-size: 11.5px; margin-top: 6px; }
+
+/* ── 开屏页：底下那几行小字压成一行高度，别把版权行顶出屏幕 ── */
+body.wide .splash .sp-whats { font-size: 9.5px; padding: 3px 9px; }
+body.wide .splash .sp-copy,
+body.wide .splash .sp-legal { font-size: 9px; margin: 0; }
+body.wide .splash .sp-hint { display: none; }
+
 
 
 
   </style>
 </head>
 <body>
+<!-- v4.15.0：横屏沉浸条（竖屏里 display:none；横屏只留这一条 24px 的控制带：
+     左「☰ 现在在哪个模块」点开就是原来那三排（顶栏 / 五个入口 / 筛选），右「朗读方式」和「⋯」。
+     其余可交互的东西在横屏里一律收起来，一屏只做一件事。） -->
+<div class="land-top" id="landTop">
+  <button class="lt-btn lt-mods" id="landMods" title="换模块 / 筛谁 / 模式（点开是原来的顶栏与筛选）">
+    <span class="lt-ico">☰</span><b id="landAreaName">背单词</b><span class="lt-car">▾</span>
+  </button>
+  <span class="lt-gap"></span>
+  <button class="lt-btn lt-say" id="landSay" title="朗读方式：点一下切 自动 / 手动">手动</button>
+  <button class="lt-btn lt-more" id="landMore" title="更多：练习题 / 学习记录 / 设置">⋯</button>
+</div>
 <div class="app">
 
   <header class="hd">
@@ -10743,9 +10908,23 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.14.0";
+  const APP_VERSION = "5.0.0";
   const APP_DATE = "2026-12-10";
   const CHANGELOG = [
+    {
+      v: "5.0.0", d: "2026-12-10",
+      brief: "横屏重做：一屏只做一件事，别的都收进顶上一条",
+      add: [
+        "**横屏 = 沉浸式单一功能**（用户：「横屏应该是类似考试模式或者单纯做题…现在横屏下可交互功能太多了，把有效信息都挤压遮挡了」）：横过来以后顶栏 / 五个模块那排 / 统计条 / 筛选与「背法」「主题」/ 页脚 / 离线语音横幅**全部收起**，屏幕只剩当前这一件事 —— 一整张卡片、或者一道题、或者一段朗读",
+        "顶上留一条 **24px** 的控制带：左「☰ 背单词」写着你现在在哪个模块，点一下把原来那三排（顶栏 + 五个入口 + 筛选 / 背法 / 主题）拉回来当抽屉用，选完自动收；右边「自动 / 手动」和「⋯」（练习题 / 学习记录 / 设置）；点屏幕正文也能把抽屉收掉",
+        "横屏不再靠「藏掉高频操作」换地方：**中文开关、整题、只看错题、已答与正确率、章名、口述 / 问答切换、左右翻、页码**都还在，只是排得更省地方；进度改成屏幕最上面一根 3px 细线"
+      ],
+      fix: [
+        "背单词卡片：右边那列按键收窄到 120~168px，卡片字放大（单词 26~46px），底下那行「第 N / M 个 · ↺ 放回学新词」压成一行小字，不再压住卡片",
+        "练习题：题干一行、四个选项两列，答完那句「答对了 / 答案 B」和页码胶囊都在一屏里，不用滑",
+        "词库：横屏把「拍照加词」那块和三行说明收起来，名单多看得见四五条；记录 / 设置 / 开屏页维持原来的两栏与 94vh 收顶，只是不再被顶栏挤"
+      ]
+    },
     {
       v: "4.14.0", d: "2026-12-10",
       brief: "词库外的词、缩写，点一下也是同一个嗓子，念得也对",
@@ -13841,6 +14020,15 @@ window.TALK = {
       b.classList.toggle("on", !!st.autoSpeak);
       b.setAttribute("title", "朗读方式：" + (st.autoSpeak ? "自动（翻到新词就念）" : "手动（点单词才念）") + " —— 点一下换");
     }
+    /* v4.15.0：横屏那条控制带上有一颗一样的按钮，两边同一个状态 */
+    const lb = document.getElementById("landSay");
+    if (lb) {
+      lb.textContent = sayOn ? "⏸ 暂停" : (st.autoSpeak ? "自动" : "手动");
+      lb.classList.toggle("on", !!st.autoSpeak && !sayOn);
+      lb.classList.toggle("pausing", !!sayOn);
+      lb.setAttribute("title", sayOn ? "正在朗读 —— 点一下停"
+        : "朗读方式：" + (st.autoSpeak ? "自动（翻到新词就念）" : "手动（点单词才念）") + " —— 点一下换");
+    }
   }
 
   /* 开念：把按钮切到暂停态；ms 给了就按它收尾，没给按字数估一个 */
@@ -14923,7 +15111,7 @@ window.TALK = {
   /* 开屏页底部那一行：这一版改了什么（v3.0.3 起固定报大版本那句）。
      用户要求：开屏页这行写「3.0.0 大版本」那句，而不是每次热更的小修补 —— 所以这里不是取最新一条，
      而是取 BRIEF_VER 指定的那一条（找不到才退回最新）。改大版本时把 BRIEF_VER 一起挪。 */
-  const BRIEF_VER = "4.0.0";  function latestBrief() {
+  const BRIEF_VER = "5.0.0";  function latestBrief() {
     const hit = CHANGELOG.filter(function (c) { return c.v === BRIEF_VER && c.brief; })[0];
     const top = hit || (CHANGELOG[0] && CHANGELOG[0].brief ? CHANGELOG[0] : null);
     if (!top || !top.brief) return "";
@@ -19330,6 +19518,9 @@ window.TALK = {
   const WIDE_RATIO = 1.2;        // 宽至少是高的 1.2 倍，才算「真的横过来了」
 
   let wideOverride = null;       // 测试用：`__se.wide.set(900, 420)` 直接给尺寸（jsdom 里视口改不动）
+  /* v4.15.0：横屏抽屉开着没有（写在这儿是为了躲开 TDZ —— 见 HANDOFF 坑 26） */
+  let landDrawer = false;
+  let landSig = "";              // 上一次渲染时「模块|模式|层|筛选」的签名（一变就把抽屉收掉）
   function viewportSize() {
     if (wideOverride) return wideOverride;
     try {
@@ -19349,11 +19540,55 @@ window.TALK = {
        挂在 .app 上它们就管不到了。 */
     const body = document.body;
     if (!body) return;
-    body.classList.toggle("wide", wideNow());
+    const wide = wideNow();
+    body.classList.toggle("wide", wide);
     body.classList.toggle("land", wideCardOn());
+    /* 转回竖屏：抽屉一定收掉，body 上不留任何横屏的类（回归里钉着这一条） */
+    if (!wide) { landDrawer = false; body.classList.remove("ld-drawer"); }
+    syncLandTop();
+  }
+
+  /* ══════════ v4.15.0：横屏那条 24px 的控制带 ══════════
+     用户：「横屏应该是类似考试模式或者单纯做题…现在横屏下可交互功能太多了，把有效信息都挤压遮挡了」。
+     所以横屏里除了这一条，别的可交互的东西全收起来：左「☰ 现在在哪个模块」把原来那三排
+     （顶栏 + 五个入口 + 筛选 / 背法 / 主题）拉回来当抽屉（`body.ld-drawer`，样式在 style.css），
+     右边「朗读方式」和「⋯」（沿用原来的 hdMenu）。选完一样东西 / 点正文，抽屉自动收。
+     竖屏里 `#landTop` 是 display:none，这一套什么都不做。 */
+  function landAreaLabel() {
+    const all = AREAS.concat(MORE_AREAS);
+    for (let i = 0; i < all.length; i++) if (all[i].id === area) return all[i].label;
+    if (area === "log") return "学习记录";
+    return "轮机背词";
+  }
+
+  function setLandDrawer(on) {
+    const body = document.body;
+    landDrawer = !!on && wideNow();
+    if (body) body.classList.toggle("ld-drawer", landDrawer);
+    const btn = document.getElementById("landMods");
+    const name = document.getElementById("landAreaName");
+    if (name) name.textContent = landDrawer ? "收起" : landAreaLabel();
+    if (btn) {
+      const ico = btn.querySelector(".lt-ico");
+      if (ico) ico.textContent = landDrawer ? "✕" : "☰";
+      btn.setAttribute("title", landDrawer ? "收起这条，回到沉浸" : "换模块 / 筛谁 / 模式");
+    }
+    /* 抽屉和 ⋯ 菜单不同时开（两个浮层叠一起谁都点不准） */
+    const hdMenuEl = document.getElementById("hdMenu");
+    if (hdMenuEl) hdMenuEl.classList.remove("show");
+  }
+
+  function syncLandTop() {
+    const name = document.getElementById("landAreaName");
+    if (name && !landDrawer) name.textContent = landAreaLabel();
   }
 
   function render() {
+    /* v4.15.0：换模块 / 换模式 / 换层 / 换筛选 —— 横屏那个抽屉自己收。
+       放在 render 里而不是点击那一处：点选、测试口子、别处的代码调用都能统一收掉。 */
+    const sig = area + "|" + mode + "|" + scope + "|" + filter;
+    if (landSig && sig !== landSig && landDrawer) setLandDrawer(false);
+    landSig = sig;
     renderAreas();
     renderStats(); renderScopes(); renderChips(); renderTabs(); renderStage();
     applyRandBar();          // 「随机词库」那条横条（只在本页有随机批次时插到卡片上面）
@@ -20205,6 +20440,38 @@ window.TALK = {
 
   document.addEventListener("click", function (e) {
     const t = e.target;
+    /* v4.15.0：横屏那条控制带上的两颗按钮（顶栏在横屏里是收起来的，这里单独接） */
+    if (t.closest && t.closest("#landMods")) {
+      setLandDrawer(!landDrawer);
+      buzz("tap");
+      return;
+    }
+    if (t.closest && t.closest("#landSay")) { tapSayBtn(); return; }
+    if (t.closest && t.closest("#landMore")) {
+      /* 「⋯」＝ 把抽屉叫回来 + 直接展开那份带字的列表（练习题 / 记录 / 拍照加词 / 白天夜间 / 设置） */
+      if (!landDrawer) setLandDrawer(true);
+      const m = document.getElementById("hdMenu");
+      if (m) {
+        m.classList.toggle("show");
+        if (m.classList.contains("show")) {
+          const b = document.getElementById("landMore");
+          if (b) b.classList.add("on");
+        }
+      }
+      buzz("tap");
+      return;
+    }
+    /* 抽屉开着的时候：点正文只收抽屉（别顺手把底下那张卡判定掉），点里面的一样东西选完就收 */
+    if (landDrawer) {
+      if (t.closest && t.closest("#stage")) { setLandDrawer(false); return; }
+      const inPanel = t.closest && t.closest(".hd, .areas, .filters");
+      const isTrigger = t.closest && t.closest("#filterBtn, #catBtn, #dayBtn, #modeBtn, #hdMore, #moreBtn");
+      if (inPanel && !isTrigger && t.closest("button")) {
+        setLandDrawer(false);
+        const lb = document.getElementById("landMore");
+        if (lb) lb.classList.remove("on");
+      }
+    }
     /* 顶栏的 ⋯ 菜单（v3 外观）：点开 / 点别处收起；点菜单里的按钮后也收起 */
     const hdMenuEl = document.getElementById("hdMenu");
     if (hdMenuEl) {
@@ -20213,6 +20480,8 @@ window.TALK = {
         return;
       }
       if (hdMenuEl.classList.contains("show")) hdMenuEl.classList.remove("show");
+      const lm = document.getElementById("landMore");
+      if (lm) lm.classList.remove("on");
     }
     /* 模式浮层（v2.31）：点别处收起；点里面的模式由下面 .tab 那一段接手 */
     const modePopEl = document.getElementById("modePop");
@@ -22988,7 +23257,11 @@ window.TALK = {
         if (typeof wd === "number" && typeof ht === "number") wideOverride = { w: wd, h: ht };
         else wideOverride = null;
         applyWide();
-      }
+      },
+      /* v4.15.0：横屏那条控制带（抽屉开着没有 / 开关 / 上面写的是哪个模块） */
+      drawer: function () { return landDrawer; },
+      setDrawer: setLandDrawer,
+      label: landAreaLabel
     },
     first: function () { if (queue.length) { qpos = 0; cardFlipped = false; render(); } },
     /* 拍照加词的测试口子：headless 里没法真开相机，就从这里塞图 */
