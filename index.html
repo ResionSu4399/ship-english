@@ -2952,6 +2952,21 @@ body.wide .splash .sp-hint { display: none; }
 body.wide .list { gap: 5px; }
 body.wide .list .row { padding: 7px 11px; border-radius: 10px; }
 
+/* ══════════ v5.0.3：缩写词条多一行「这个缩写到底怎么来的」 ══════════
+   用户：「MARPOL 和这个全写英文里面也没对照的首字母呢」—— 长全称里根本没有 MARPOL 那几个字母。
+   词条上加一个可选字段 `note`：卡片背面（中文下面）和查词面板各摆一行小字，
+   专门说清「这个缩写是怎么缩出来的」，中文主字段照旧只放「中文 + 全称」。 */
+.wnote {
+  font-size: 12px; line-height: 1.65; color: var(--dim2);
+  max-width: 92%; margin-top: 2px; text-align: left;
+  border-left: 2px solid var(--line2); padding-left: 8px;
+}
+body.land .wnote { font-size: 11px; line-height: 1.5; }
+.wp-note {
+  font-size: 11.5px; line-height: 1.62; color: var(--dim2);
+  border-left: 2px solid var(--line2); padding-left: 8px; margin: 2px 0 4px;
+}
+
 /* ══════════ v5.0.2：5.0 的「这次改了什么」弹窗 ══════════
    用户：「不仅在开屏通知里写上，在这个主页面也弹一个弹窗出来，专门告诉用户 5.0 版本有这些更新。
           这个弹窗只在第一次打开时出现，而且可以关闭」。
@@ -5795,9 +5810,9 @@ window.WORDS = [
   { en: "bilge pump", pos: "n.", ipa: "/bɪldʒ pʌmp/", hom: "比尔吉 · 帕姆普", zh: "舱底泵", phrase: "bilge pump in the engine room", cat: "甲板机械" },
 
   // ── 十一、法规与安全 ─────────────────────────
-  { en: "SOLAS", pos: "n.", ipa: "/ˈsəʊləs/", hom: "索勒斯", zh: "国际海上人命安全公约（International Convention for the Safety of Life at Sea）", phrase: "SOLAS requirements", cat: "法规安全" },
-  { en: "MARPOL", pos: "n.", ipa: "/ˈmɑːpɒl/", hom: "马波尔", zh: "国际防止船舶造成污染公约（International Convention for the Prevention of Pollution from Ships）", phrase: "MARPOL Annex I", cat: "法规安全" },
-  { en: "STCW", pos: "n.", ipa: "/ˌes tiː siː ˈdʌbljuː/", hom: "艾斯提西-大不溜", zh: "海员培训、发证和值班标准国际公约（International Convention on Standards of Training, Certification and Watchkeeping for Seafarers）", phrase: "STCW certificate", cat: "法规安全" },
+  { en: "SOLAS", pos: "n.", ipa: "/ˈsəʊləs/", hom: "索勒斯", zh: "国际海上人命安全公约（International Convention for the Safety of Life at Sea）", note: "SOLAS 不是那个长全称的首字母，它是 Safety of Life at Sea 的缩合", phrase: "SOLAS requirements", cat: "法规安全" },
+  { en: "MARPOL", pos: "n.", ipa: "/ˈmɑːpɒl/", hom: "马波尔", zh: "国际防止船舶造成污染公约（International Convention for the Prevention of Pollution from Ships）", note: "MARPOL 不是那个长全称的首字母，它是 Marine Pollution 的缩合；1973 年通过、1978 年议定书修订，所以常写作 MARPOL 73/78", phrase: "MARPOL Annex I", cat: "法规安全" },
+  { en: "STCW", pos: "n.", ipa: "/ˌes tiː siː ˈdʌbljuː/", hom: "艾斯提西-大不溜", zh: "海员培训、发证和值班标准国际公约（International Convention on Standards of Training, Certification and Watchkeeping for Seafarers）", note: "STCW 取的是 Standards of Training, Certification and Watchkeeping 四个词的首字母（前后那两截不算）", phrase: "STCW certificate", cat: "法规安全" },
   { en: "ISM Code", pos: "n.", ipa: "/ˌaɪ es ˈem kəʊd/", hom: "艾艾斯-艾姆 · 科德", zh: "国际安全管理规则（International Safety Management Code）", phrase: "safety management system under ISM Code", cat: "法规安全" },
   { en: "ISPS", pos: "n.", ipa: "/ˌaɪ es piː ˈes/", hom: "艾艾斯皮-艾斯", zh: "国际船舶和港口设施保安规则（International Ship and Port Facility Security Code）", phrase: "ISPS security level", cat: "法规安全" },
   { en: "port state control", pos: "n.", ipa: "/pɔːt steɪt kənˈtrəʊl/", hom: "波特 · 斯特特 · 肯绰尔", zh: "港口国监督（PSC）", phrase: "port state control inspection", cat: "法规安全" },
@@ -10959,9 +10974,17 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.0.2";
+  const APP_VERSION = "5.0.3";
   const APP_DATE = "2026-12-10";
   const CHANGELOG = [
+    {
+      v: "5.0.3", d: "2026-12-10",
+      brief: "MARPOL 的全称写错了？改清楚了",
+      fix: [
+        "**MARPOL 那条讲清楚了**（用户：「这个全名对吗，MARPOL 和这个全写英文里面也没对照的首字母呢」）：他是对的 —— **MARPOL 不是那个长全称的首字母**，它是 **Marine Pollution** 的缩合；正式名是 International Convention for the Prevention of Pollution from Ships（1973 年通过、1978 年议定书修订，写作 MARPOL 73/78）。词条和查词面板都按这个写，前面点明「不是全称首字母」，省得再对着字母数",
+        "**SOLAS / STCW 顺手也标了缩合**：SOLAS＝Safety of Life at Sea、STCW＝Standards of Training, Certification and Watchkeeping，正式名跟在后面（查词面板里写全）。其余 19 条缩写（ISM Code / ISPS / SMS / TDC / BDC / MIP / TBN / MCR / ECS / MOP / MPC / ECR / EICU / ECU / CCU / ACU / RCS / FIVA / CO2 system）逐条核过，首字母都对得上"
+      ]
+    },
     {
       v: "5.0.2", d: "2026-12-10",
       brief: "5.0 的更新摘要，第一次打开时会弹一张说清楚",
@@ -16785,9 +16808,9 @@ window.TALK = {
     kr: "韩国船级社（Korean Register）",
     rina: "意大利船级社（Registro Italiano Navale）",
     imo: "国际海事组织（International Maritime Organization）",
-    solas: "国际海上人命安全公约（International Convention for the Safety of Life at Sea）",
-    marpol: "国际防止船舶造成污染公约（International Convention for the Prevention of Pollution from Ships）",
-    stcw: "海员培训、发证和值班标准国际公约（International Convention on Standards of Training, Certification and Watchkeeping for Seafarers）",
+    solas: "国际海上人命安全公约（SOLAS＝Safety of Life at Sea 的缩合；正式名 International Convention for the Safety of Life at Sea）",
+    marpol: "国际防止船舶造成污染公约（MARPOL＝Marine Pollution 的缩合，不是全称首字母；正式名 International Convention for the Prevention of Pollution from Ships，1973 年通过、1978 年议定书修订，常写作 MARPOL 73/78）",
+    stcw: "海员培训、发证和值班标准国际公约（STCW＝Standards of Training, Certification and Watchkeeping；正式名 International Convention on Standards of Training, Certification and Watchkeeping for Seafarers）",
     psc: "港口国监督（Port State Control）",
     ism: "国际安全管理规则（International Safety Management Code）",
     isps: "国际船舶和港口设施保安规则（International Ship and Port Facility Security Code）",
@@ -17134,6 +17157,7 @@ window.TALK = {
         + (hit.hom ? '<span class="wp-hom">谐音 ' + show(hit.hom) + "</span>" : "")
         + "</div>";
       html += '<div class="wp-zh">' + show(hit.zh || "") + "</div>";
+      if (hit.note) html += '<div class="wp-note">' + show(hit.note) + "</div>";
       if (hit.phrase) html += '<div class="wp-ph">' + show(hit.phrase) + "</div>";
     } else if (pending) {
       html += '<div class="wp-zh dim">词库里没有，正在查词典…</div>';
@@ -19363,6 +19387,7 @@ window.TALK = {
       + '<span class="cat-tag">' + esc(w.cat || "") + "</span>"
       + (reverse ? enBlock
         : zhBlock
+          + (w.note ? '<div class="wnote">' + esc(w.note) + "</div>" : "")
           + (w.phrase ? '<div class="phrase">' + wordsHtml(w.phrase) + "</div>" : "")
           + (w.ipa ? '<div class="back-word">' + esc(w.ipa) + "</div>" : "")
           + (w.hom && st.showHom ? '<div class="hom small"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>" : ""))
