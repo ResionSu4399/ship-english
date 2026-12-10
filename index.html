@@ -2952,6 +2952,49 @@ body.wide .splash .sp-hint { display: none; }
 body.wide .list { gap: 5px; }
 body.wide .list .row { padding: 7px 11px; border-radius: 10px; }
 
+/* ══════════ v5.0.2：5.0 的「这次改了什么」弹窗 ══════════
+   用户：「不仅在开屏通知里写上，在这个主页面也弹一个弹窗出来，专门告诉用户 5.0 版本有这些更新。
+          这个弹窗只在第一次打开时出现，而且可以关闭」。
+   走的还是 `.mask > .sheet` 那一套（跟设置 / 统计面板同一个滑出动画），内容换成要点列表：
+   一条一个 `.wn-li`（粗标题 + 一句人话），底下「知道了」，右上 ✕，点空白也能关。 */
+.wn-sheet { padding: 20px 18px calc(16px + env(safe-area-inset-bottom, 0px)); position: relative; }
+.wn-h { margin: 0 0 6px; font-size: 17px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; }
+.wn-v {
+  font-size: 11px; font-weight: 600; color: var(--acc);
+  background: var(--acc-soft); border-radius: 6px; padding: 1px 6px; letter-spacing: .3px;
+}
+.wn-sub { font-size: 12px; color: var(--dim2); line-height: 1.6; margin-bottom: 12px; }
+.wn-list { display: flex; flex-direction: column; gap: 9px; }
+.wn-li {
+  padding: 9px 11px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--panel);
+}
+.wn-li b { display: block; font-size: 13.5px; font-weight: 650; color: var(--txt); }
+.wn-li span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.62; color: var(--dim); }
+.wn-ok {
+  width: 100%; margin-top: 14px; padding: 12px; border-radius: 13px;
+  border: 0; background: var(--acc); color: #06211d;
+  font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
+}
+.wn-ok:active { transform: scale(.99); }
+.wn-x {
+  position: absolute; top: 12px; right: 12px; width: 30px; height: 30px;
+  border-radius: 9px; border: 1px solid var(--line); background: var(--toolbg);
+  color: var(--dim); font: inherit; font-size: 13px; cursor: pointer;
+}
+/* 横屏里这张面板也别顶出去：要点压小一档、自己滚 */
+body.wide .wn-sheet { max-height: 92vh; padding: 14px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+body.wide .wn-h { font-size: 15px; margin-bottom: 4px; }
+body.wide .wn-sub { font-size: 11px; margin-bottom: 8px; }
+body.wide .wn-list { gap: 6px; display: grid; grid-template-columns: 1fr 1fr; }
+body.wide .wn-li { padding: 6px 9px; }
+body.wide .wn-li b { font-size: 12.5px; }
+body.wide .wn-li span { font-size: 11px; line-height: 1.5; }
+body.wide .wn-ok {
+  position: sticky; bottom: 0; margin-top: 10px; padding: 9px; font-size: 13px;
+  box-shadow: 0 -8px 16px -8px rgba(0, 0, 0, .5);
+}
+
 
 
 
@@ -10916,9 +10959,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.0.1";
+  const APP_VERSION = "5.0.2";
   const APP_DATE = "2026-12-10";
   const CHANGELOG = [
+    {
+      v: "5.0.2", d: "2026-12-10",
+      brief: "5.0 的更新摘要，第一次打开时会弹一张说清楚",
+      add: [
+        "**5.0 的「这次改了什么」弹窗**（用户：「不仅在开屏通知里写上，在这个主页面也弹一个弹窗出来，专门告诉用户 5.0 版本有这些更新；这个弹窗只在第一次打开时出现，而且可以关闭」）：打开 App 会弹一张「5.0 这次改了什么」——横屏沉浸模式 / 英美发音切换 / 正反背词 / 译名与拼写大修 / 缩写词重做，五条各一句人话",
+        "**只弹一次**：看过的版本号记在 `st.whatsNew`，下次打开不再弹；以后出大版本换个号会再弹一次。开屏页开着时它排队等着，等开屏页退干净再出来，不两层叠一起",
+        "**四种关法**：右上 ✕、「知道了」、点空白处、手机返回键"
+      ]
+    },
     {
       v: "5.0.1", d: "2026-12-10",
       brief: "横屏收尾：开屏页底下的版权行不再被切",
@@ -10929,7 +10981,7 @@ window.TALK = {
     },
     {
       v: "5.0.0", d: "2026-12-10",
-      brief: "横屏重做：一屏只做一件事，别的都收进顶上一条",
+      brief: "横屏沉浸模式上线 · 英美音切换 · 正反背词 · 译名大修",
       add: [
         "**横屏 = 沉浸式单一功能**（用户：「横屏应该是类似考试模式或者单纯做题…现在横屏下可交互功能太多了，把有效信息都挤压遮挡了」）：横过来以后顶栏 / 五个模块那排 / 统计条 / 筛选与「背法」「主题」/ 页脚 / 离线语音横幅**全部收起**，屏幕只剩当前这一件事 —— 一整张卡片、或者一道题、或者一段朗读",
         "顶上留一条 **24px** 的控制带：左「☰ 背单词」写着你现在在哪个模块，点一下把原来那三排（顶栏 + 五个入口 + 筛选 / 背法 / 主题）拉回来当抽屉用，选完自动收；右边「自动 / 手动」和「⋯」（练习题 / 学习记录 / 设置）；点屏幕正文也能把抽屉收掉",
@@ -15397,11 +15449,75 @@ window.TALK = {
       pendingSpeak = "";
       window.setTimeout(function () { if (!splashEl && wordVisible()) sayWord(w); }, 300);
     }
+    /* v5.0.2：大版本的「这次改了什么」等开屏页退干净再弹，别两层叠在一起 */
+    window.setTimeout(function () { try { maybeWhatsNew(); } catch (e) {} }, 620);
+  }
+
+  /* ══════════ v5.0.2：5.0 的「这次改了什么」弹窗 ══════════
+     用户：「5.0版本开屏更新通知改成……不仅在开屏通知里写上，在这个主页面也弹一个弹窗出来，
+            专门告诉用户5.0版本有这些更新。并且这个弹窗只在第一次打开时出现，而且可以关闭」。
+     · 数据只有一份 `WHATS_NEW`（`v` 就是认人的那个号），以后出大版本换个号、换几条文案就行；
+     · `st.whatsNew` 存「看过哪一版」，只弹一次；换了大版本号自然会再弹一次；
+     · 开屏页开着就先不弹（`maybeWhatsNew` 里看 `splashEl`），关掉开屏页后 closeSplash 那一头接上；
+     · 点空白 / 右上 ✕ / 「知道了」/ 手机返回键，四种关法都行。 */
+  const WHATS_NEW = {
+    v: "5.0.0",
+    title: "5.0 这次改了什么",
+    sub: "横屏、发音、背法、内容准确性 —— 学习进度一点没动",
+    items: [
+      { t: "横屏 · 沉浸模式正式上线", d: "横过来一屏只做一件事：一张卡、一道题、一段朗读。换模块 / 筛选点左上角「☰」叫出来。" },
+      { t: "英式 / 美式发音随便切", d: "设置 → 学习 → 发音口音。单词、朗读、听力、口述、问答、练习题整套音轨一起换。" },
+      { t: "正着背、反着背都行", d: "背单词「背法」那一行：「英 → 中」和「中 → 英」，点哪个是哪个。" },
+      { t: "译名和拼写大修", d: "846 个词按课本逐条核过，练习题里的错拼、错译一起改掉了。" },
+      { t: "缩写词重做", d: "SOLAS / MARPOL / SMS / ISM / MAN B&W 这些点开就有全称和正经解释，念也念得对（v/v 念 valve）。" }
+    ]
+  };
+
+  function whatsNewSeen() { return st.whatsNew === WHATS_NEW.v; }
+
+  function showWhatsNew() {
+    if (whatsNewSeen()) return false;
+    let el = document.getElementById("wnMask");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "mask";
+      el.id = "wnMask";
+      document.body.appendChild(el);
+      el.addEventListener("click", function (e) { if (e.target === el) closeWhatsNew(); });
+    }
+    el.innerHTML = '<div class="sheet wn-sheet">'
+      + '<button class="wn-x" data-wn="close" title="关掉">✕</button>'
+      + '<h3 class="wn-h">' + esc(WHATS_NEW.title)
+      + '<span class="wn-v">v' + esc(WHATS_NEW.v) + "</span></h3>"
+      + '<div class="wn-sub">' + esc(WHATS_NEW.sub) + "</div>"
+      + '<div class="wn-list">'
+      + WHATS_NEW.items.map(function (it) {
+        return '<div class="wn-li"><b>' + esc(it.t) + "</b><span>" + esc(it.d) + "</span></div>";
+      }).join("")
+      + "</div>"
+      + '<button class="wn-ok" data-wn="close">知道了</button>'
+      + "</div>";
+    el.classList.add("show");
+    return true;
+  }
+
+  function closeWhatsNew() {
+    const el = document.getElementById("wnMask");
+    if (el) el.classList.remove("show");
+    /* 看过就记下来 —— 下次打开不再弹（换大版本号才会再弹一次） */
+    if (!whatsNewSeen()) { st.whatsNew = WHATS_NEW.v; save(); }
+    buzz("tap");
+  }
+
+  function maybeWhatsNew() {
+    if (window.__noWhatsNew) return false;
+    if (whatsNewSeen()) return false;
+    if (splashEl) return false;          // 开屏页开着，等它关掉再弹
+    return showWhatsNew();
   }
 
   /* 开屏页（或别的遮罩）盖着的时候**不出声**：人看不见是哪张卡，只听见一个词，
-     就是「朗读了一个不存在的单词」（v2.29.3 修的，热更重开落在听力模式时会这么响一下）。 */
-  let pendingSpeak = "";
+     就是「朗读了一个不存在的单词」（v2.29.3 修的，热更重开落在听力模式时会这么响一下）。 */  let pendingSpeak = "";
   function wordVisible() {
     return area === "word" && (mode === "card" || mode === "listen");
   }
@@ -20456,6 +20572,11 @@ window.TALK = {
 
   document.addEventListener("click", function (e) {
     const t = e.target;
+    /* v5.0.2：5.0 那个「这次改了什么」弹窗（✕ / 知道了 / 点空白都能关） */
+    if (t.closest && t.closest("#wnMask")) {
+      if (t.closest("[data-wn]")) closeWhatsNew();
+      return;
+    }
     /* v4.15.0：横屏那条控制带上的两颗按钮（顶栏在横屏里是收起来的，这里单独接） */
     if (t.closest && t.closest("#landMods")) {
       setLandDrawer(!landDrawer);
@@ -22940,6 +23061,7 @@ window.TALK = {
       const el = document.getElementById(id);
       return !!(el && el.classList.contains("show"));
     };
+    if (shown("wnMask")) { closeWhatsNew(); return 1; }
     if (shown("statPanel")) { closeStat(); return 1; }
     if (wordPopEl && wordPopEl.classList.contains("show")) { closeWordPop(); return 1; }
     const pop = document.getElementById("morePop");
@@ -23037,6 +23159,9 @@ window.TALK = {
     /* v3.0.0：每次正常打开都出「今天简报」（上次背到哪个词在里面，点一下就回去） */
     showSplash();
   }
+  /* v5.0.2：大版本第一次打开，弹一张「这次改了什么」（开屏页在的时候它自己会等，
+     见 closeSplash / maybeWhatsNew；热更静默重开没有开屏页，这条兜住） */
+  setTimeout(function () { try { maybeWhatsNew(); } catch (e) { /* 弹不出来不影响用 */ } }, 1500);
   if (!storageOK) {
     setTimeout(function () {
       toast("这个打开方式存不住进度，用浏览器打开这个文件就正常了");
@@ -23262,6 +23387,16 @@ window.TALK = {
       done: sayDone
     },
     cur: function () { return cur(); },
+    /* v5.0.2：5.0 那张「这次改了什么」弹窗的测试口子 */
+    whatsNew: {
+      ver: function () { return WHATS_NEW.v; },
+      items: function () { return WHATS_NEW.items.length; },
+      seen: whatsNewSeen,
+      show: showWhatsNew,
+      close: closeWhatsNew,
+      maybe: maybeWhatsNew,
+      forget: function () { st.whatsNew = ""; save(); }
+    },
     /* 横屏（v3.8.0；v3.10.0 做减法后 JS 只剩两个类）：测试里 jsdom 的视口改不动，用 set(w, h) 直接给尺寸；
        `now()` 问「这算不算横屏」、`on()` 问「卡片两栏铺开了没有」 */
     wide: {
