@@ -10743,9 +10743,18 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "4.13.2";
-  const APP_DATE = "2026-12-09";
+  const APP_VERSION = "4.14.0";
+  const APP_DATE = "2026-12-10";
   const CHANGELOG = [
+    {
+      v: "4.14.0", d: "2026-12-10",
+      brief: "词库外的词、缩写，点一下也是同一个嗓子，念得也对",
+      fix: [
+        "**`v/v` 点「念这个」现在念 valve**（以前是「v v」）：新增一层「念法归一化」，所有走 TTS 的地方（在线音色 + 系统朗读）都先过一遍 —— `v/v` → valve，缩写按字母念，几个专名有专门念法（MAN 念 man、B&W 念 B and W、SOLAS 念 so-las、MARPOL 念 mar-pol）",
+        "**54 个缩写 / 专名补了单词音轨**（`w/` 美式 Aria + `w-uk/` 英式 Sonia）：v/v、SMS、ISM、STCW、ISPS、PSC、CCS、DNV、ABS、NK、LR、BV、KR、RINA、PMS、HFO、MDO、TBN、VIT、MCR、TDC、BDC、MIP、ECR、UMS、ODME、OWS、SFOC、BHP、SCADA、ECS、MOP、MPC、EICU、ECU、CCU、ACU、RCS、FIVA、SCR、CO2、ETA、ETD、SOPEP、SMCP、USCG、AMSA、IMO、MAN、B&W、WinGD、Sulzer、Wartsila、Yanmar —— 点开就是跟单词一样的神经音色，不再掉到手机自带的嗓子",
+        "**词库外的生词**还是三级兜底：有音轨放音轨 → 没有就走壳的在线音色（有道，仍是神经音色、跟机型无关）→ 再不行才用系统 TTS，而且这三步都过同一套念法归一化"
+      ]
+    },
     {
       v: "4.13.2", d: "2026-12-09",
       brief: "v/v 能点开看解释了；改过的答案音轨这次真换掉了",
@@ -13515,11 +13524,43 @@ window.TALK = {
     toast("这台手机的文字转语音没就绪：系统设置 → 无障碍/语音 → 装一下英文语音包");
   }
 
+  /* ══════════ 送到 TTS 之前的「怎么念」（v4.14.0） ══════════
+     音轨里的念法是生成脚本那边的 clean() 管的；这里管**没有音轨、只能走 TTS 的那一步** ——
+     词库外的词、缩写、v/v 这种写法。不管的话引擎会把 `v/v` 念成「v v」、把 `SMS` 念成一个个怪音。
+     规则三条：①有专用念法的查表；②`v/v` 一律 valve；③剩下的全大写 2~6 位按字母念。 */
+  const SAY_WORD = {
+    "v/v": "valve", "V/V": "valve",
+    "MAN": "man", "B&W": "B and W", "WinGD": "win G D",
+    "SOLAS": "so-las", "MARPOL": "mar-pol", "ISM": "I S M", "SMS": "S M S",
+    "STCW": "S T C W", "ISPS": "I S P S", "SOPEP": "S O P E P", "SMCP": "S M C P",
+    "PSC": "P S C", "USCG": "U S C G", "AMSA": "A M S A", "IMO": "I M O",
+    "CCS": "C C S", "DNV": "D N V", "ABS": "A B S", "NK": "N K", "LR": "L R",
+    "BV": "B V", "KR": "K R", "RINA": "R I N A", "PMS": "P M S",
+    "HFO": "H F O", "MDO": "M D O", "TBN": "T B N", "VIT": "V I T",
+    "MCR": "M C R", "TDC": "T D C", "BDC": "B D C", "MIP": "M I P",
+    "ECR": "E C R", "UMS": "U M S", "ODME": "O D M E", "OWS": "O W S",
+    "SFOC": "S F O C", "BHP": "B H P", "SCADA": "S C A D A",
+    "ECS": "E C S", "MOP": "M O P", "MPC": "M P C", "EICU": "E I C U",
+    "ECU": "E C U", "CCU": "C C U", "ACU": "A C U", "RCS": "R C S",
+    "FIVA": "F I V A", "SCR": "S C R", "CO2": "C O two", "ETA": "E T A", "ETD": "E T D"
+  };
+  function speakNormalize(t) {
+    let s = String(t || "").trim();
+    if (!s) return s;
+    if (SAY_WORD[s]) return SAY_WORD[s];
+    const lower = s.toLowerCase();
+    if (SAY_WORD[lower]) return SAY_WORD[lower];
+    s = s.replace(/\bv\/v\b/gi, "valve").replace(/\bv\.v\.\b/gi, "valve");
+    /* 全大写 2~6 位（词库里没有的缩写也一样）按字母念，比让引擎瞎读强 */
+    if (/^(?=.*[A-Z])[A-Z0-9]{2,6}$/.test(s)) return s.split("").join(" ");
+    return s;
+  }
+
   /* 朗读：安卓壳子里走系统 TTS（AndroidTTS），浏览器里走 Web Speech。
      Android WebView 没有 Web Speech 的实现，speechSynthesis 存在但不出声，所以必须先问原生接口。 */
   function speak(t, pitch) {
     if (!t) return;
-    const text = String(t).replace(/[()（）]/g, " ").replace(/\s+/g, " ").trim();
+    const text = speakNormalize(String(t).replace(/[()（）]/g, " ").replace(/\s+/g, " ").trim());
     if (!text) return;
     const p = (typeof pitch === "number" && pitch > 0) ? pitch : 1;
 
@@ -13872,9 +13913,11 @@ window.TALK = {
   function sayNeural(text) {
     if (!text) return false;
     if (!(window.AndroidAudio && typeof window.AndroidAudio.playTts === "function")) return false;
+    /* v4.14.0：在线音色这条也要先归一化念法 —— 否则有道会把 v/v 念成「v v」 */
+    const say = speakNormalize(text);
     try {
-      window.AndroidAudio.playTts(String(text));
-      markSaying("tts", ttsMs(text));   // v2.44.0：这条也是「正在念」，一样能暂停
+      window.AndroidAudio.playTts(String(say));
+      markSaying("tts", ttsMs(say));   // v2.44.0：这条也是「正在念」，一样能暂停
       return true;
     } catch (e) { return false; }
   }
