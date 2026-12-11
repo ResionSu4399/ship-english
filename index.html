@@ -11040,9 +11040,21 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.3.0";
+  const APP_VERSION = "5.4.0";
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
+    {
+      v: "5.4.0", d: "2026-12-11",
+      brief: "公告弹过会回一条回执，后台能看见谁真的收到了",
+      add: [
+        "**公告回执**（用户：「公告发出去就完了，你不知道谁弹了」）：公告在你这台弹过一次，页面就往同一条 ntfy 通道补一行 `编号 | 回执 公告 <id> 弹 | 页面 <版本> | 时间`，后台那张公告卡下面直接显示「几台收到了 / 哪几台还没回」—— 以前只有「已推上线」这三个字，等于没数",
+        "**回执也是攒着的**：同一条公告（同一个 `id`）每台设备只回一次，不会因为你多开几次 App 就刷屏；离线的时候发不出去就算了，不排队、不占空间"
+      ],
+      fix: [
+        "回执发的还是公网那条已有通道（`ntfy.sh` 那个 topic），不改壳、不用装包",
+        "后台那边要跟着更新才看得到回执（`admin.html` 是热更的，打开就是新的）"
+      ]
+    },
     {
       v: "5.3.0", d: "2026-12-11",
       brief: "开着 App 也会持续上报；公告能指定发给哪几台",
@@ -14665,6 +14677,7 @@ window.TALK = {
         if (o.id === st.noticeSeen) return;
         st.noticeSeen = o.id;
         save();
+        pushNoticeAck(o.id, "弹");
         // 页面只记「我看过了」防重复提示；系统通知那条交给壳自己弹（它那边也记一份已读）
         try {
           if (window.AndroidNotify && typeof window.AndroidNotify.ping === "function") {
@@ -17303,6 +17316,30 @@ window.TALK = {
       return "error";
     }
     return "sent";
+  }
+
+  /* 公告回执（5.4.0）：这条公告在本机弹过一次，就往同一条公网通道补一行回执，
+     后台才知道「这台真的收到了」。同一条公告（同一个 id）只回一次（靠 st.noticeSeen 挡），
+     发不出去就算了 —— 回执丢一条不影响看公告。 */
+  function pushNoticeAck(nid, kind) {
+    try {
+      const id = ensureDevId();
+      const text = [
+        "编号 " + id,
+        "回执 公告 " + String(nid || "?") + " " + (kind || "弹"),
+        "页面 " + APP_VERSION,
+        "时间 " + new Date().toISOString()
+      ].join(" | ");
+      const url = PING_PUBLIC
+        + "?title=" + encodeURIComponent("回执 " + String(id).slice(0, 6))
+        + "&message=" + encodeURIComponent(text)
+        + "&tags=mega";
+      if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
+        window.AndroidNet.get(url);
+      } else if (typeof fetch === "function") {
+        fetch(url).catch(function () {});
+      }
+    } catch (e) { /* 回执发不出去不影响看公告 */ }
   }
 
   function publicOk() {
@@ -24295,6 +24332,8 @@ window.TALK = {
       /* v5.3.0：公网上报心跳 + 公告定向（回归里直接验这两个纯判断） */
       beat: pingHeartbeat,
       noticeTo: noticeToMe,
+      /* v5.4.0：公告回执（后台那把「谁真的收到了」就靠这条） */
+      ack: pushNoticeAck,
       url: pingUrlNow,
       setUrl: function (u) { st.pingUrl = String(u || "").trim(); save(); renderDeviceBox(); },
       render: renderDeviceBox,
