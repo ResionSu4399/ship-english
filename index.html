@@ -660,6 +660,41 @@ textarea.imp {
 }
 .url-input:focus { border-color: rgba(53, 224, 201, .5); box-shadow: 0 0 0 3px rgba(53, 224, 201, .08); }
 .url-input::placeholder { color: var(--dim3); }
+/* 强制公告层（v5.4.6）：警报色、盖住一切，只能点「我知道了」关 */
+#critMask {
+  position: fixed; inset: 0; z-index: 99999;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(120, 18, 18, .96), rgba(8, 10, 14, .98));
+  display: flex; align-items: center; justify-content: center; padding: 22px;
+  animation: critIn .22s ease-out;
+}
+#critMask.out { opacity: 0; transition: opacity .2s; }
+#critMask.shake { animation: critShake .32s; }
+@keyframes critIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes critShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.crit-card {
+  width: 100%; max-width: 430px; border-radius: 20px; padding: 22px 20px 18px;
+  background: linear-gradient(180deg, #2a0f12, #170a0d);
+  border: 1.5px solid rgba(255, 92, 92, .75);
+  box-shadow: 0 18px 60px rgba(255, 60, 60, .22), inset 0 0 0 1px rgba(255, 140, 140, .08);
+  color: #ffe9e9; text-align: left;
+}
+.crit-kicker {
+  display: inline-block; font-size: 11.5px; letter-spacing: .16em; font-weight: 700;
+  color: #180506; background: #ff5a5a; border-radius: 999px; padding: 3px 10px; margin-bottom: 12px;
+}
+.crit-title { font-size: 20px; font-weight: 800; line-height: 1.35; color: #fff; margin-bottom: 10px; }
+.crit-body { font-size: 14px; line-height: 1.65; color: #ffd6d6; white-space: pre-wrap; word-break: break-word; }
+.crit-ok {
+  display: block; width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 13px;
+  background: #ff5a5a; color: #1a0506; font-size: 15px; font-weight: 800; font-family: inherit;
+  cursor: pointer; transition: .15s;
+}
+.crit-ok:active { transform: scale(.985); background: #ff7676; }
+
 /* 反馈输入框（v5.4.4） */
 .fb-box {
   width: 100%; box-sizing: border-box; margin-top: 10px; padding: 11px 12px; border-radius: 12px;
@@ -11050,8 +11085,8 @@ window.TALK = {
   /* ══════════ 版本与更新日志 ══════════ */
   /* v5.4.2：这些版本的更新日志**只留在代码里，软件内不再显示**（用户要求，别删）。
      区间是闭区间：5.0.2 ≤ v ≤ 5.4.1。以后要藏哪一段，改这两个数就行。 */
-  const LOG_HIDE_FROM = "5.0.2";
-  const LOG_HIDE_TO = "5.4.1";
+  const LOG_HIDE_FROM = "5.0.1";
+  const LOG_HIDE_TO = "5.4.6";
   function logHidden(v) {
     const a = String(v || "").split(".").map(function (x) { return parseInt(x, 10) || 0; });
     const lo = LOG_HIDE_FROM.split(".").map(function (x) { return parseInt(x, 10) || 0; });
@@ -11070,7 +11105,8 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.4.4";
+  const APP_VERSION = "5.0.1";          /* 外显版本（2026-12-12 回滚显示，功能没退） */
+  const APP_BUILD = "5.4.6";            /* 内部构建号：只用于「有没有新版」的比较，不拿去显示 */
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
     {
@@ -14690,7 +14726,7 @@ window.TALK = {
     if (!updHasApp()) return false;
     try {
       const c = window.AndroidUpdate.contentVersion ? window.AndroidUpdate.contentVersion() : "";
-      return !!c && c === APP_VERSION;
+      return !!c && c === APP_BUILD;
     } catch (e) { return false; }
   }
   function updBase() {
@@ -14730,6 +14766,13 @@ window.TALK = {
   function showNotice(o) {
     if (!o || !o.id) return false;
     if (!noticeToMe(o)) return false;
+    /* 强制公告：只要没点过「我知道了」就每次都弹（关掉 App 重开也弹） */
+    if (o.critical) {
+      if (st.critSeen === o.id) return false;
+      pushNoticeAck(o.id, "弹");
+      showCriticalNotice(o);
+      return true;
+    }
     if (o.id === st.noticeSeen) return false;
     st.noticeSeen = o.id;
     save();
@@ -14741,6 +14784,41 @@ window.TALK = {
     } catch (e) { /* ignore */ }
     toast((o.title || "有新消息") + (o.body ? "：" + o.body : ""));
     return true;
+  }
+
+  /* ── 强制公告（v5.4.6）────────────────────────────────
+     `critical: true` 的公告：全屏警报层，盖住一切，点遮罩 / 返回键都关不掉，
+     只有「我知道了」能关；关掉之前不写 st.critSeen，所以下次打开还会再出现一次。 */
+  function showCriticalNotice(o) {
+    try {
+      const old = document.getElementById("critMask");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      const mask = document.createElement("div");
+      mask.id = "critMask";
+      mask.innerHTML =
+        '<div class="crit-card">'
+        + '<div class="crit-kicker">重要通知</div>'
+        + '<div class="crit-title">' + esc(o.title || "版本回退") + "</div>"
+        + '<div class="crit-body">' + esc(o.body || "") + "</div>"
+        + '<button class="crit-ok" id="critOk">我知道了</button>'
+        + "</div>";
+      document.body.appendChild(mask);
+      document.documentElement.style.overflow = "hidden";
+      const close = function () {
+        try { st.critSeen = o.id; save(); } catch (e) { /* ignore */ }
+        document.documentElement.style.overflow = "";
+        mask.classList.add("out");
+        setTimeout(function () { if (mask.parentNode) mask.parentNode.removeChild(mask); }, 220);
+        buzz("tap");
+      };
+      mask.querySelector("#critOk").addEventListener("click", close);
+      /* 点遮罩、按返回键都不关：明确不做任何事，只抖一下提醒 */
+      mask.addEventListener("click", function (e) {
+        if (e.target === mask) mask.classList.add("shake");
+        setTimeout(function () { mask.classList.remove("shake"); }, 320);
+      });
+      buzz("warn");
+    } catch (e) { /* 弹不出来也不能把公告吞掉 */ toast((o.title || "重要通知") + "：" + (o.body || "")); }
   }
 
   function noticeFromNtfy(done) {
@@ -14764,6 +14842,7 @@ window.TALK = {
             title: String(p[0] || "").trim(),
             body: String(p[1] || "").trim(),
             to: String(p[2] || "").replace(/^\s*to=/, "").trim(),
+            critical: /\bcrit=1\b/.test(m[2]),
             _t: Number(o.time) || 0
           };
           if (!best || it._t > best._t) best = it;
@@ -14845,7 +14924,7 @@ window.TALK = {
     // 拿不到壳的真实版本就别拿页面版本凑数，否则会把"要装包"判成"换个页面就行"
     const appV = safeAppVersion() || "0";
     const apkNew = o.apkVersion && verNewer(o.apkVersion, appV);
-    const htmlNew = verNewer(o.version, APP_VERSION);
+    const htmlNew = verNewer(o.version, APP_BUILD);
     if (!apkNew && !htmlNew) return null;
     return { apk: !!apkNew, html: htmlNew, v: o.version, apkV: o.apkVersion || o.version };
   }
@@ -17388,7 +17467,7 @@ window.TALK = {
     const wh = (d.w || 0) + "x" + (d.h || 0);
     return [
       "id=" + encodeURIComponent(d.id || ""),
-      "v=" + encodeURIComponent(APP_VERSION),
+      "v=" + encodeURIComponent(APP_BUILD),
       "app=" + encodeURIComponent(d.app || ""),
       "vc=" + encodeURIComponent(String(d.vc || "")),
       "model=" + encodeURIComponent(((d.brand || "") + " " + (d.model || "")).trim()),
@@ -23042,7 +23121,7 @@ window.TALK = {
         normalizeRand();          // 随机批次也一样，老备份没有就当没有
         try { rebuildWordlist(); } catch (e) { }
         normalizeLg();            // v2.46.2：老备份的卡上没有 lg，按学习记录补一次
-        st.lastVersion = APP_VERSION;
+        st.lastVersion = APP_BUILD;
         save(); rebuildWordlist(); buildQueue(); render(); applyTheme();
         toast("恢复完成，共 " + WORDS.length + " 个词");
       });
@@ -24386,9 +24465,9 @@ window.TALK = {
       toast("这个打开方式存不住进度，用浏览器打开这个文件就正常了");
     }, 800);
   }
-  if (st.lastVersion !== APP_VERSION) {
+  if (st.lastVersion !== APP_BUILD) {
     const upgraded = Object.keys(st.words || {}).length > 0;
-    st.lastVersion = APP_VERSION;
+    st.lastVersion = APP_BUILD;
     save();
     setTimeout(function () {
       toast(upgraded
@@ -24512,6 +24591,8 @@ window.TALK = {
     rebuild: rebuildWordlist, checkUpdate: checkUpdate, applyUpdate: applyUpdate,
     pending: pendingUpdate, reset: function () { updPending = null; },
     version: APP_VERSION,
+    /* v5.4.6：内部构建号（现在外显回滚到 5.0.1，更新比较看这个） */
+    build: APP_BUILD,
     theme: themeNow, setTheme: setTheme, sunTimes: sunTimes,
     get area() { return area; }, setArea: function (a) { area = a || "word"; render(); },
     card: card, get scope() { return scope; },
@@ -24634,6 +24715,8 @@ window.TALK = {
       /* v5.3.0：公网上报心跳 + 公告定向（回归里直接验这两个纯判断） */
       beat: pingHeartbeat,
       noticeTo: noticeToMe,
+      /* v5.4.6：强制公告（critical）走得通不通，回归里验这一条 */
+      show: showNotice,
       /* v5.4.0：公告回执（后台那把「谁真的收到了」就靠这条） */
       ack: pushNoticeAck,
       url: pingUrlNow,
