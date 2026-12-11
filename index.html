@@ -1118,6 +1118,19 @@ textarea.imp {
 .litem .ln { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .litem .lx { flex: 0 0 auto; font-size: 11px; color: var(--dim2); }
 .litem:active { border-color: rgba(53, 224, 201, .5); }
+
+/* ══════════ 列表序号（v5.2.0） ══════════
+   用户：「给所有列表都加上序号」。词库 / 已删除 / 掌握·待复习名单 / 记录页每一条，
+   最前面一个淡色小号，按**现在这一屏的顺序**数（筛完、搜完跟着重排），
+   不是词库里的固定编号 —— 报「第 37 个」时两边看到的是同一个东西。 */
+.row-n {
+  flex: 0 0 auto; min-width: 18px; text-align: right;
+  font-size: 10.5px; line-height: 1.3; color: var(--dim3);
+  font-variant-numeric: tabular-nums; letter-spacing: -.2px;
+  align-self: center; user-select: none;
+}
+.lib-row .row-n { min-width: 22px; }
+.litem .row-n { align-self: flex-start; margin-top: 1px; }
 /* 「复习这天」小按钮 */
 .lw-rev {
   margin-top: 2px; padding: 6px 10px; border: 1px dashed rgba(53, 224, 201, .45); border-radius: 9px;
@@ -11025,9 +11038,23 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.1.0";
+  const APP_VERSION = "5.2.0";
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
+    {
+      v: "5.2.0", d: "2026-12-11",
+      brief: "四个板块的页码面板都能按格跳，列表带序号，任何词都有音标",
+      add: [
+        "**朗读 / 听力 / 对话也能按格跳了**（用户：「把朗读，听力，对话下面的进度条都做成练习题那样的，支持指定跳转」）：点底下那个「3 / 7」，面板里跟练习题一样多了一整片**条目总览** —— 一格一条，看过的是实色、没看的灰着，当前那条一圈高亮；点哪格跳哪条，底下还有一颗「⤓ 跳到最前面那条没看的」。滑条、第 1 条 / 上一条 / 下一条 / 最后，四块地方现在一模一样",
+        "**所有列表都带序号**（用户：「给所有列表都加上序号」）：词库每一行、已删除那几行、掌握 / 待复习那份名单、学习记录里每一条，最前面都挂一个淡色小号，按**这一屏从上到下的顺序**数，筛选或搜索一变就跟着重排",
+        "**任何词点开都有音标了**（用户：「给全局所有单词都加上音标，包括在线词库」）：底部查词条里那一行音标以前只有词库那 846 个词才有，现在材料 / 题面 / 在线词典 / 缩写里查出来的词也有 —— 先翻本地词库和离线音标包，没有就单独问一次在线；全大写缩写（CCS / TDS 这类）没进词库的，按字母名当场拼出来（CCS → /siː siː es/），谐音也顺带排上"
+      ],
+      fix: [
+        "查词条的音标跟「在线查词典」分开排队（壳的网络桥一次只等一条，见坑 40）：先等中文回来，再补音标，两边不抢，点了不会没反应",
+        "音标请求有自己的等待槽（`ipaPopWaiting`），撞车时不会把「给自加词补音标」那条队列卡死",
+        "四个板块的翻条 / 页码 / 面板结构现在统一了：同一个 `pagerHtml`、同一个面板、同一套色块（用户：「背单词、练习题、朗读、听力、对话应该是分别独立且平行的几个板块，交互和 UI 在保证功能完整且不冲突的前提下保持一致」）"
+      ]
+    },
     {
       v: "5.1.0", d: "2026-12-11",
       brief: "翻译里的英文全名也能点开查词了，凡是有单词的地方都能点",
@@ -16228,10 +16255,13 @@ window.TALK = {
     });
   }
 
-  function libRowHtml(w) {
+  function libRowHtml(w, idx) {
+    /* v5.2.0：每一行前面挂个序号（用户：「给所有列表都加上序号」）—— 按现在这一屏的顺序数，
+       报「第 37 个」、对着念、找位置都好用；筛选 / 搜索一变就跟着重排 */
+    const no = '<span class="row-n">' + ((Number(idx) || 0) + 1) + "</span>";
     if (w && w.__gone) {
       /* 已删除的：一条一个「恢复」（v2.34.0） */
-      return '<div class="lib-row off gone-row">'
+      return '<div class="lib-row off gone-row">' + no
         + '<div class="grow"><div><span class="en">' + esc(w.en) + "</span></div>"
         + '<div class="zh">' + zhHtml(w.zh || "") + (w.cat ? " · " + esc(w.cat) : "") + (w.own ? " · 自加" : " · 教材") + "</div></div>"
         + '<button class="mini" data-act="lib-restore" data-en="' + esc(w.en) + '">恢复</button>'
@@ -16243,6 +16273,7 @@ window.TALK = {
     /* v2.46.0：词库里的词也能念 —— 点行里任何地方就读（多选模式下还是勾选），
        词后面那个小喇叭只是「这里能点」的提示。 */
     return '<div class="lib-row' + (off ? " off" : "") + (on ? " picked" : "") + '" data-librow="' + esc(w.en) + '">'
+      + no
       + (libSel ? '<span class="ck' + (on ? " on" : "") + '"></span>' : "")
       + '<div class="grow"><div><span class="en">' + esc(w.en) + "</span>"
       + (w.ipa ? '<span class="ipa">' + esc(w.ipa) + "</span>" : "")
@@ -17440,10 +17471,16 @@ window.TALK = {
       w.cb(text || "");
       return;
     }
-    /* 在线查音标（有道 jsonapi） */
-    if (ipaWaiting && /jsonapi/.test(u)) {
-      const w = ipaWaiting; ipaWaiting = null;
-      w.cb(parseIpaPhone(text));
+    /* 在线查音标（有道 jsonapi）—— 两个槽各等各的词：查词条一个、给自加词补音标一个（v5.2.0） */
+    if (/jsonapi/.test(u) && (ipaWaiting || ipaPopWaiting)) {
+      const qm = /[?&]q=([^&]*)/.exec(u);
+      const q = qm ? decodeURIComponent(qm[1].replace(/\+/g, " ")).toLowerCase() : "";
+      let slot = null, isPop = false;
+      if (ipaWaiting && String(ipaWaiting.word).toLowerCase() === q) slot = ipaWaiting;
+      else if (ipaPopWaiting && String(ipaPopWaiting.word).toLowerCase() === q) { slot = ipaPopWaiting; isPop = true; }
+      if (!slot) { slot = ipaPopWaiting || ipaWaiting; isPop = slot === ipaPopWaiting; }
+      if (isPop) ipaPopWaiting = null; else ipaWaiting = null;
+      slot.cb(parseIpaPhone(text));
       return;
     }
     if (!dictWaiting) return;
@@ -17460,6 +17497,7 @@ window.TALK = {
     if (sugWaiting) { const w = sugWaiting; sugWaiting = null; w.cb([]); }
     if (ipaPackWaiting) { const w = ipaPackWaiting; ipaPackWaiting = null; w.cb(""); }
     if (ipaWaiting) { const w = ipaWaiting; ipaWaiting = null; w.cb(null); }
+    if (ipaPopWaiting) { const w = ipaPopWaiting; ipaPopWaiting = null; w.cb(null); }
     if (!dictWaiting) return;
     const w = dictWaiting;
     dictWaiting = null;
@@ -17609,6 +17647,75 @@ window.TALK = {
     }, 9000);
   }
 
+  /* v5.2.0：查词条那条音标走自己一个槽 —— 跟「给自加词补音标」那个槽分开，
+     不然两个请求一撞，先发的那个永远等不到回话（fillIpa 的队列就卡死了）。 */
+  let ipaPopWaiting = null;
+  function ipaFromOnlinePop(en, cb) {
+    if (!(window.AndroidNet && typeof window.AndroidNet.get === "function")) { cb(null); return; }
+    ipaPopWaiting = { word: en, cb: cb };
+    try { window.AndroidNet.get(ipaUrl(en)); } catch (e) { ipaPopWaiting = null; cb(null); return; }
+    window.setTimeout(function () {
+      if (ipaPopWaiting && ipaPopWaiting.word === en) { const w = ipaPopWaiting; ipaPopWaiting = null; w.cb(null); }
+    }, 9000);
+  }
+
+  /* 全大写缩写按字母名拼音标：CCS → /siː siː es/。词库外的缩写（在线查词那边）靠它，
+     不然点开只有一句中文，没有音标。 */
+  const LETTER_IPA = {
+    a: "eɪ", b: "biː", c: "siː", d: "diː", e: "iː", f: "ef", g: "dʒiː", h: "eɪtʃ",
+    i: "aɪ", j: "dʒeɪ", k: "keɪ", l: "el", m: "em", n: "en", o: "oʊ", p: "piː",
+    q: "kjuː", r: "ɑːr", s: "es", t: "tiː", u: "juː", v: "viː", w: "ˈdʌbljuː",
+    x: "eks", y: "waɪ", z: "ziː"
+  };
+  function spellIpa(en) {
+    const s = String(en || "").trim();
+    if (!/^[A-Z]{2,6}$/.test(s)) return "";
+    const parts = s.split("").map(function (c) { return LETTER_IPA[c.toLowerCase()] || ""; });
+    if (!parts.length || parts.some(function (p) { return !p; })) return "";
+    return "/" + parts.join(" ") + "/";
+  }
+
+  /* 查词条的音标：本地词库 → 离线音标包 → 大写缩写按字母拼 → 在线词典。
+     以前词条里只有词库那 846 个词有音标，材料和题面点出来的词只有中文；
+     现在点开任何一个词，先摆已知的，缺的异步补上（音标 + 谐音）。 */
+  const popIpaCache = Object.create(null);
+  let popIpaSeq = 0;
+  function popIpaApply(res) {
+    if (!wordPopEl || !res || !res.ipa) return;
+    const ipaEl = wordPopEl.querySelector(".wp-ipa");
+    const homEl = wordPopEl.querySelector(".wp-hom");
+    if (ipaEl) { ipaEl.textContent = res.ipa; ipaEl.removeAttribute("hidden"); }
+    const hom = res.hom || homFromIpa(res.ipa);
+    if (homEl && !homEl.getAttribute("data-filled")) {
+      if (hom) { homEl.textContent = "谐音 " + hom; homEl.removeAttribute("hidden"); }
+    }
+  }
+  function fillPopIpa(en, enLabel, allowNet) {
+    const k = String(en || "").toLowerCase().trim();
+    if (!k || !/[a-z]/.test(k)) return;
+    const seq = popIpaSeq;
+    const done = function (res) {
+      if (seq !== popIpaSeq) return;    // 已经点别的词了，这条别回填
+      if (!res || !res.ipa) return;
+      popIpaCache[k] = res;
+      popIpaApply(res);
+    };
+    const go = function () {
+      /* 离线包已经躺在内存里就先翻它（2486 个词、不联网）；没到手就直接问在线 ——
+         这里**不主动去下包**：查一个词就顺手拉 64 KB，会把同一时刻的在线查词典挤掉
+         （壳的 NetGet 一次只等一条，见坑 40），用户看到的就是「点了没反应」 */
+      const loc = ipaLocal(en) || ipaFromPack(en);
+      if (loc && loc.ipa) { done(loc); return; }
+      const sp = spellIpa(enLabel || en);
+      if (sp) { done({ ipa: sp }); return; }
+      /* 手上正有一条词典请求在等回话（pending）：音标这条先排着，
+         等那条回来了 paintWordPop 会再进来一次，那时才发（一次只排一条，别撞车） */
+      if (!allowNet) return;
+      ipaFromOnlinePop(en, done);
+    };
+    go();
+  }
+
   /* 给一批词补音标（只补空着的）：本地 → 包 → 在线，一个一个来（壳那边也是一次一条） */
   function fillIpa(list, done) {
     const queueW = (list || []).filter(function (w) { return w && w.en && !w.ipa; });
@@ -17655,14 +17762,19 @@ window.TALK = {
 
   function paintWordPop(raw, exp, pending, local) {
     const hit = lookupWord(raw);
+    popIpaSeq++;                       // 作废上一张还在路上的音标查询
     const show = function (s) { return esc(s); };
-    let html = '<div class="wp-main"><b>' + show(hit ? hit.en : raw) + "</b></div>";
+    const enNow = hit ? hit.en : String(raw || "");
+    const ipa0 = hit ? (hit.ipa || "") : "";
+    const hom0 = hit ? (hit.hom || "") : "";
+    let html = '<div class="wp-main"><b>' + show(enNow) + "</b></div>";
+    /* 音标 / 谐音那一行永远摆出来（v5.2.0）：有就当场写，没有就留空壳异步补 ——
+       这样在线词典 / 缩写 / 材料里查出来的词，也都有音标，不再只有词库那 846 个。 */
+    html += '<div class="wp-met">'
+      + '<span class="wp-ipa"' + (ipa0 ? "" : " hidden") + ">" + show(ipa0) + "</span>"
+      + '<span class="wp-hom"' + (hom0 ? "" : " hidden") + ">" + (hom0 ? "谐音 " + show(hom0) : "") + "</span>"
+      + "</div>";
     if (hit) {
-      /* 音标后面再跟一行谐音（v2.10.2）：朗读 / 听力 / 对话 里点词都走这里，一改全都有 */
-      html += '<div class="wp-met">'
-        + (hit.ipa ? '<span class="wp-ipa">' + show(hit.ipa) + "</span>" : "")
-        + (hit.hom ? '<span class="wp-hom">谐音 ' + show(hit.hom) + "</span>" : "")
-        + "</div>";
       /* v5.1.0：词条里的中文（含括号里的英文全称）、那行小字、例句 都能接着点下去 */
       html += '<div class="wp-zh">' + zhHtml(hit.zh || "") + "</div>";
       if (hit.note) html += '<div class="wp-note">' + zhHtml(hit.note) + "</div>";
@@ -17682,6 +17794,7 @@ window.TALK = {
       + (hit && isLearned(hit) ? '<button class="mini" data-wp="reset">↺ 放回学新词</button>' : "")
       + '<button class="mini" data-wp="close">关掉</button></div>';
     wordPopEl.innerHTML = html;
+    if (!ipa0) fillPopIpa(enNow, hit ? hit.en : raw, !pending);
   }
 
   function ensureWordPop() {
@@ -18893,9 +19006,9 @@ window.TALK = {
     const note = kind === "due"
       ? "按记忆曲线算，这些词今天该再过一遍了。可以只背这一批。"
       : "掌握度到 3 格以上的词。觉得自己其实没记住，就在这儿点「重学」，它回到生词。";
-    const rows = list.slice(0, 150).map(function (w) {
+    const rows = list.slice(0, 150).map(function (w, i) {
       const c = card(w.en);
-      return '<div class="sp-row"><div class="grow">'
+      return '<div class="sp-row"><span class="row-n">' + (i + 1) + "</span><div class=\"grow\">"
         + '<div class="en">' + esc(w.en) + "</div>"
         + '<div class="zh">' + zhHtml(w.zh || "") + "</div></div>"
         + levelBar(c.box)
@@ -18990,9 +19103,10 @@ window.TALK = {
       const keys = v.v || [];
       const open = learnIsOpen(k + "|" + d, i);
       const meta = "播放 " + (v.play || 0) + " · " + actWord + " " + (v.act || 0);
-      const rows = keys.map(function (key) {
+      const rows = keys.map(function (key, ki) {
         const p = modKeyParts(key);
         return '<button class="litem" data-logjump="' + esc(k) + "|" + esc(key) + '">'
+          + '<span class="row-n">' + (ki + 1) + "</span>"
           + '<span class="ln">' + esc(p.name) + "</span>"
           + '<span class="lx">第 ' + esc(p.n) + ' 段</span></button>';
       }).join("");
@@ -19742,8 +19856,7 @@ window.TALK = {
         : '<div class="ps-all-done">这一节的题都做过了 ✓</div>');
   }
 
-  function pageStatHtml(mod) {
-    if (mod === "exam") {
+  function pageStatHtml(mod) {    if (mod === "exam") {
       const s = examSection(examCh);
       const k = s ? examStats(s.id) : { done: 0, total: 0, right: 0, wrong: 0 };
       const rate = k.done ? Math.round((k.right / k.done) * 100) : 0;
@@ -19773,6 +19886,45 @@ window.TALK = {
       + "</div>";
   }
 
+  /* v5.2.0：朗读 / 听力 / 对话 的「条目总览」—— 跟练习题的「题目总览」一套东西（用户：
+     「把朗读，听力，对话下面的进度条都做成练习题那样的，支持指定跳转」）。
+     一格一条：实色＝今天之前进去过（st.mod 里记着这条），灰＝还没看；当前那条带一圈高亮。
+     点哪格跳哪条；还带一颗「跳到最前面那条没看的」。 */
+  function modSeenMap(mod) {
+    const ch = modChapter(mod);
+    const seen = Object.create(null);
+    if (!ch) return seen;
+    const box = (st.mod && st.mod[mod]) || {};
+    Object.keys(box).forEach(function (d) {
+      ((box[d] || {}).v || []).forEach(function (k) {
+        if (k.indexOf(ch.name + "#") === 0) seen[k.slice(ch.name.length + 1)] = 1;
+      });
+    });
+    return seen;
+  }
+  function modGridHtml(mod) {
+    const ch = modChapter(mod);
+    if (!ch || !ch.items.length) return "";
+    const seen = modSeenMap(mod);
+    const cur = modIdx(mod);
+    let on = 0, rest = 0, firstTodo = -1;
+    const cells = ch.items.map(function (it, i) {
+      const n = String(it.n || (i + 1));
+      const has = !!seen[n];
+      if (has) on++;
+      else { rest++; if (firstTodo < 0) firstTodo = i; }
+      return '<button class="exg ' + (has ? "ok" : "todo") + (i === cur ? " cur" : "") + '" data-modg="' + i + '"'
+        + ' title="第 ' + esc(n) + " 条 · " + (has ? "看过" : "还没看") + '">' + esc(n) + "</button>";
+    }).join("");
+    return '<div class="ps-grid-head"><span>条目总览</span>'
+      + '<span class="ps-legend"><i class="ok"></i>看过 ' + on + '<i class="todo"></i>没看 ' + rest + "</span></div>"
+      + '<div class="ex-grid">' + cells + "</div>"
+      + (firstTodo >= 0
+        ? '<button class="mini ps-first-todo" data-modfirsttodo="' + firstTodo + '">⤓ 跳到最前面那条没看的（第 '
+          + esc(ch.items[firstTodo].n || (firstTodo + 1)) + " 条）</button>"
+        : '<div class="ps-all-done">这一章每一条都看过了 ✓</div>');
+  }
+
   function pageSheetInner(mod) {
     const ch = pageChOf(mod);
     const i = pageNowOf(mod);
@@ -19788,7 +19940,7 @@ window.TALK = {
       + '<button class="mini" data-psgo="' + (i + 2) + '">下一' + unit + " ›</button>"
       + '<button class="mini" data-psgo="' + ch.n + '">最后 ⏭</button>'
       + "</div>"
-      + (mod === "exam" ? examGridHtml() : "")
+      + (mod === "exam" ? examGridHtml() : modGridHtml(mod))
       + pageStatHtml(mod)
       + '<button class="ps-close" id="psClose">关闭</button>';
   }
@@ -19820,6 +19972,11 @@ window.TALK = {
       if (cell) { pageJump("exam", Number(cell.dataset.exg)); closePageSheet(); return; }
       const ft = e.target.closest ? e.target.closest("[data-exfirsttodo]") : null;
       if (ft) { pageJump("exam", Number(ft.dataset.exfirsttodo)); closePageSheet(); return; }
+      /* v5.2.0：朗读 / 听力 / 对话 的条目色块，同一套「点了就跳、跳完收面板」 */
+      const mg = e.target.closest ? e.target.closest("[data-modg]") : null;
+      if (mg) { pageJump(mod, Number(mg.dataset.modg)); closePageSheet(); return; }
+      const mft = e.target.closest ? e.target.closest("[data-modfirsttodo]") : null;
+      if (mft) { pageJump(mod, Number(mft.dataset.modfirsttodo)); closePageSheet(); return; }
       const g = e.target.closest ? e.target.closest("[data-psgo]") : null;
       if (g) {
         pageJump(mod, Number(g.dataset.psgo) - 1);
