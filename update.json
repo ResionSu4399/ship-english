@@ -1,10 +1,10 @@
 {
-  "version": "5.4.14",
+  "version": "5.4.15",
   "apkVersion": "5.3.0",
   "html": "index.html",
   "apk": "lunji-words.apk",
   "size": 1107992,
-  "built": "2026-12-11 16:03:38",
+  "built": "2026-12-11 16:13:16",
   "mirrors": [
     "https://gitee.com/resionsu/ship-english/raw/master",
     "https://cdn.jsdelivr.net/gh/ResionSu4399/ship-english@main",
