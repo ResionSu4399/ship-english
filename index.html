@@ -11040,9 +11040,39 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.4.1";
+  /* v5.4.2：这些版本的更新日志**只留在代码里，软件内不再显示**（用户要求，别删）。
+     区间是闭区间：5.0.2 ≤ v ≤ 5.4.1。以后要藏哪一段，改这两个数就行。 */
+  const LOG_HIDE_FROM = "5.0.2";
+  const LOG_HIDE_TO = "5.4.1";
+  function logHidden(v) {
+    const a = String(v || "").split(".").map(function (x) { return parseInt(x, 10) || 0; });
+    const lo = LOG_HIDE_FROM.split(".").map(function (x) { return parseInt(x, 10) || 0; });
+    const hi = LOG_HIDE_TO.split(".").map(function (x) { return parseInt(x, 10) || 0; });
+    const cmp = function (p, q) {
+      for (let i = 0; i < 3; i++) {
+        const x = p[i] || 0, y = q[i] || 0;
+        if (x !== y) return x < y ? -1 : 1;
+      }
+      return 0;
+    };
+    return cmp(a, lo) >= 0 && cmp(a, hi) <= 0;
+  }
+  /* 软件里能看到的那些（数据还在 CHANGELOG 里，只是不拿出来渲染） */
+  function shownLog() {
+    return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
+  }
+
+  const APP_VERSION = "5.4.2";
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
+    {
+      v: "5.4.2", d: "2026-12-11",
+      brief: "更新日志只留 5.0 和 5.0.1 之后的这一版",
+      fix: [
+        "设置里的更新日志把 **5.0.2 至 5.4.1** 这一段收起来了（那些记录还在代码里，只是软件内不显示）",
+        "以后想放出来或者再藏一段，只改 `LOG_HIDE_FROM` / `LOG_HIDE_TO` 两个版本号"
+      ]
+    },
     {
       v: "5.4.1", d: "2026-12-11",
       brief: "公告改成秒到：先走 ntfy，再退回 notice.json",
@@ -15484,8 +15514,8 @@ window.TALK = {
      用户要求：开屏页这行写「3.0.0 大版本」那句，而不是每次热更的小修补 —— 所以这里不是取最新一条，
      而是取 BRIEF_VER 指定的那一条（找不到才退回最新）。改大版本时把 BRIEF_VER 一起挪。 */
   const BRIEF_VER = "5.0.0";  function latestBrief() {
-    const hit = CHANGELOG.filter(function (c) { return c.v === BRIEF_VER && c.brief; })[0];
-    const top = hit || (CHANGELOG[0] && CHANGELOG[0].brief ? CHANGELOG[0] : null);
+    const hit = shownLog().filter(function (c) { return c.v === BRIEF_VER && c.brief; })[0];
+    const top = hit || (shownLog()[0] && shownLog()[0].brief ? shownLog()[0] : null);
     if (!top || !top.brief) return "";
     return "v" + top.v + " · " + top.brief;
   }
@@ -22514,13 +22544,16 @@ window.TALK = {
     /* 哪一版算「当前位置」：有对应日志就标它；热补丁不写日志时标最新那条，
        别让设置页一处高亮都没有（v4.10.1 起） */
     function curLogVer() {
-      const has = CHANGELOG.some(function (c) { return c.v === APP_VERSION; });
-      return has ? APP_VERSION : ((CHANGELOG[0] && CHANGELOG[0].v) || "");
+      const has = shownLog().some(function (c) { return c.v === APP_VERSION; });
+      return has ? APP_VERSION : ((shownLog()[0] && shownLog()[0].v) || "");
     }
 
-    /* 更新日志只摊开最近三版，更早的收起来 —— 一屏能看完 */
-    function renderLog() {      const head = CHANGELOG.slice(0, 3);
-      const rest = CHANGELOG.slice(3);
+    /* 更新日志只摊开最近三版，更早的收起来 —— 一屏能看完；
+       v5.4.2 起渲染的是 shownLog()（藏掉的那一段不拿出来） */
+    function renderLog() {
+      const all = shownLog();
+      const head = all.slice(0, 3);
+      const rest = all.slice(3);
       logBox.innerHTML = '<div class="log">' + head.map(logItem).join("")
         + (rest.length
           ? '<button class="mini log-more" id="moreLog">更早的 ' + rest.length + " 个版本</button>"
@@ -24197,6 +24230,9 @@ window.TALK = {
   applyWide();
 
   window.__se = {
+    /* 更新日志（v5.4.2）：软件里能看到的那些 / 全部（含藏起来的） */
+    logs: function () { return shownLog().map(function (c) { return c.v; }); },
+    allLogs: function () { return CHANGELOG.map(function (c) { return c.v; }); },
     get st() { return st; },
     /* 发音口音（v4.12.0）：now() 现在哪一档 / dir() 音轨目录 / word() 这个词的音轨路径 / set() 换档 */
     accent: {
