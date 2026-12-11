@@ -11119,8 +11119,10 @@ window.TALK = {
   /* ══════════ 版本与更新日志 ══════════ */
   /* v5.4.2：这些版本的更新日志**只留在代码里，软件内不再显示**（用户要求，别删）。
      区间是闭区间：5.0.2 ≤ v ≤ 5.4.1。以后要藏哪一段，改这两个数就行。 */
-  const LOG_HIDE_FROM = "5.0.1";
-  const LOG_HIDE_TO = "5.4.8";
+  /* v5.4.9：用户要求 —— 从这版起任何更新都不再展示更新日志，版本号也一直停在 5.0.1，
+     直到他明确说推某个版本为止。要恢复某一段，把这两个版本号改回区间即可。 */
+  const LOG_HIDE_FROM = "0.0.0";
+  const LOG_HIDE_TO = "99.9.9";
   function logHidden(v) {
     const a = String(v || "").split(".").map(function (x) { return parseInt(x, 10) || 0; });
     const lo = LOG_HIDE_FROM.split(".").map(function (x) { return parseInt(x, 10) || 0; });
@@ -11140,7 +11142,7 @@ window.TALK = {
   }
 
   const APP_VERSION = "5.0.1";          /* 外显版本（2026-12-12 回滚显示，功能没退） */
-  const APP_BUILD = "5.4.8";            /* 内部构建号：只用于「有没有新版」的比较，不拿去显示 */
+  const APP_BUILD = "5.4.9";            /* 内部构建号：只用于「有没有新版」的比较，不拿去显示 */
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
     {
@@ -22665,9 +22667,11 @@ window.TALK = {
       // 关于
       + '<div class="set-row" style="display:block">'
       + '<div class="lab">版本<small id="verLine">v' + APP_VERSION + " · " + APP_DATE + "</small></div>"
-      + '<div class="mini-btns"><button class="mini" id="showLog">更新日志</button>'
-      + '<button class="mini" id="hideLog" style="display:none">收起</button></div>'
-      + '<div id="logBox" style="display:none"></div></div>'
+      + (shownLog().length
+        ? '<div class="mini-btns"><button class="mini" id="showLog">更新日志</button>'
+          + '<button class="mini" id="hideLog" style="display:none">收起</button></div>'
+          + '<div id="logBox" style="display:none"></div></div>'
+        : '<div class="hint" style="margin-top:6px">这一版不提供更新记录</div></div>')
       + '<div class="mini-btns" style="justify-content:center;margin-top:10px">'
       + '<span class="hint">键盘：空格翻面 · 1 不认识 · 2 认识 · R 重念</span></div>'
       + "</details>"
@@ -23003,17 +23007,19 @@ window.TALK = {
       }
     }
 
-    showLogBtn.addEventListener("click", function () {
-      if (!logBox.innerHTML) renderLog();
-      logBox.style.display = "block";
-      showLogBtn.style.display = "none";
-      hideLogBtn.style.display = "";
-    });
-    hideLogBtn.addEventListener("click", function () {
-      logBox.style.display = "none";
-      showLogBtn.style.display = "";
-      hideLogBtn.style.display = "none";
-    });
+    if (showLogBtn && hideLogBtn && logBox) {
+      showLogBtn.addEventListener("click", function () {
+        if (!logBox.innerHTML) renderLog();
+        logBox.style.display = "block";
+        showLogBtn.style.display = "none";
+        hideLogBtn.style.display = "";
+      });
+      hideLogBtn.addEventListener("click", function () {
+        logBox.style.display = "none";
+        showLogBtn.style.display = "";
+        hideLogBtn.style.display = "none";
+      });
+    }
 
     /* 「再点一次确认」——WebView 里 window.confirm 是哑的，所以不用 confirm */
     function armConfirm(btn, label, cb) {
