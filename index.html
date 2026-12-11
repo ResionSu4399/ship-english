@@ -11142,7 +11142,7 @@ window.TALK = {
   }
 
   const APP_VERSION = "5.0.1";          /* 外显版本（2026-12-12 回滚显示，功能没退） */
-  const APP_BUILD = "5.4.10";            /* 内部构建号：只用于「有没有新版」的比较，不拿去显示 */
+  const APP_BUILD = "5.4.11";            /* 内部构建号：只用于「有没有新版」的比较，不拿去显示 */
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
     {
@@ -15174,7 +15174,22 @@ window.TALK = {
       }
     } catch (e) { /* ignore */ }
   }
+  /* v5.4.11：把「在下 / 下了几秒 / 多大」说清楚 —— 壳没给下载进度回调，
+     只能靠计时让人知道没卡死（以前一直是同一句话，看着像卡住）。 */
+  let updTickTimer = 0;
+  function updStripBusy(base) {
+    clearInterval(updTickTimer);
+    const t0 = now();
+    const paint = function () {
+      const sec = Math.max(0, Math.round((now() - t0) / 1000));
+      showUpdStrip(base() + "（已等 " + sec + " 秒）", true);
+    };
+    paint();
+    updTickTimer = setInterval(paint, 1000);
+  }
+  function updStripStop() { clearInterval(updTickTimer); updTickTimer = 0; }
   function hideUpdStrip() {
+    updStripStop();
     try { if (updStripEl) updStripEl.classList.remove("show"); } catch (e) { /* ignore */ }
   }
   function applyUpdate() {
@@ -15216,7 +15231,8 @@ window.TALK = {
       url = base + "/" + html;
     }
     toast("正在下 v" + o.version + "…");
-    showUpdStrip("正在装新内容 v" + o.version + "…", true);
+    const mb = o.size ? (Math.round((Number(o.size) / 1048576) * 10) / 10) + " MB" : "约 1.5 MB";
+    updStripBusy(function () { return "正在下 v" + o.version + "（" + mb + "，装好会自动重开）"; });
     try { window.AndroidUpdate.applyContent(url, o.version); } catch (e) { toast("调不动更新接口"); }
   }
 
@@ -15291,13 +15307,17 @@ window.TALK = {
       /* v5.4.7：这条线不成，还有别的源就自己换一条重来 */
       if (contentQueue.length) {
         toast("这条线不成，换一条再试…");
+        updStripBusy(function () { return "这条线不成，换一条在下 v" + ((updPending && updPending.version) || "…"); });
         window.setTimeout(tryNextContent, 400);
         return;
       }
+      updStripStop();
+      hideUpdStrip();
       toast("更新没成：" + (msg || "未知原因"));
       return;
     }
     buzz("done");
+    updStripStop();
     showUpdStrip("装好了，正在重开页面…", true);
     st.afterUpdate = (updPending && updPending.version) || "";
     save();
