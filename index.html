@@ -11062,9 +11062,17 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.4.2";
+  const APP_VERSION = "5.4.3";
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
+    {
+      v: "5.4.3", d: "2026-12-11",
+      brief: "小米「空白名片」不再出现 0000 编号",
+      fix: [
+        "有些小米机器（实测 Redmi 24117RK2CC）`ANDROID_ID` 会给一串 0，后台里同一台手机就成了两行，其中一行编号是 `0000…0000`。现在全 0 / 全同字符 / 太短的编号一律当没拿到，改成按机型指纹算一个固定的 12 位并存本机",
+        "同一台手机每次算出来都一样，所以以后不会再分裂；已经存在的 `0000…` 那行是旧数据，可以在后台「当假设备」把它收起来"
+      ]
+    },
     {
       v: "5.4.2", d: "2026-12-11",
       brief: "更新日志只留 5.0 和 5.0.1 之后的这一版",
@@ -17278,6 +17286,35 @@ window.TALK = {
          下次打开补一次。只往局域网发，不上公网。
      地址在设置里填一次：`st.pingUrl`，例如 http://192.168.1.8:8099/ping 。 */
 
+  /* v5.4.3：小米「空白名片」那类机器 ANDROID_ID 会回一串 0（用户实测 Redmi 24117RK2CC
+     一台机器在后台变成两行，其中一行编号 0000…0000）。全 0 / 全同字符 / 太短的一律当成没拿到，
+     改成「按机型指纹算一个 12 位」并存本机 —— 同一台手机每次算出来都一样。 */
+  function badDevId(id) {
+    const s = String(id || "").trim();
+    if (s.length < 6) return true;
+    if (/^0+$/.test(s)) return true;         // 空白名片：0000000000000000
+    if (/^(.)\1+$/.test(s)) return true;     // aaaaaa / 111111 这种也不算
+    return false;
+  }
+  function devFingerprint() {
+    let info = {};
+    try {
+      if (window.AndroidInfo && typeof window.AndroidInfo.info === "function") info = JSON.parse(window.AndroidInfo.info() || "{}") || {};
+    } catch (e) { info = {}; }
+    const bits = [
+      String(info.model || ""), String(info.manufacturer || ""), String(info.sdk || ""),
+      String(info.density || ""), String(info.screen || ""), String(info.pkg || ""),
+      String((typeof navigator !== "undefined" && navigator.userAgent) || "").slice(0, 80)
+    ].join("|");
+    let h1 = 0x811c9dc5, h2 = 5381;
+    for (let i = 0; i < bits.length; i++) {
+      const c = bits.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+      h2 = (Math.imul(h2, 33) ^ c) >>> 0;
+    }
+    const pad = function (n) { return ("00000000" + n.toString(16)).slice(-8); };
+    return (pad(h1) + pad(h2)).slice(0, 12);
+  }
   function ensureDevId() {
     let id = "";
     try {
@@ -17285,14 +17322,12 @@ window.TALK = {
         id = String(window.AndroidInfo.deviceId() || "");
       }
     } catch (e) { id = ""; }
+    if (badDevId(id)) id = "";
     if (!id) {
       id = String(st.devId || "");
-      if (!id) {
-        const abc = "0123456789abcdef";
-        id = "";
-        for (let i = 0; i < 12; i++) id += abc.charAt(Math.floor(Math.random() * 16));
-      }
+      if (badDevId(id)) id = "";
     }
+    if (!id) id = devFingerprint();
     if (st.devId !== id) { st.devId = id; save(); }
     return id;
   }
@@ -24414,6 +24449,8 @@ window.TALK = {
     /* 壳 4.13.0：设备信息 · 上报的测试口子 */
     device: {
       id: ensureDevId,
+      /* v5.4.3：编号合不合法的判断（小米空白名片会回一串 0） */
+      badId: badDevId,
       info: deviceInfo,
       ping: sendPing,
       /* v5.3.0：公网上报心跳 + 公告定向（回归里直接验这两个纯判断） */
