@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>轮机背词 · 后台</title>
+<style>
+:root{--bg:#0b1014;--panel:#121a20;--line:#22313a;--txt:#e6f1f4;--dim:#8aa3ad;--dim2:#6b838d;--acc:#35e0c9;--ok:#3bbf7a;--warn:#d8a05a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;padding-bottom:30px}
+header{display:flex;align-items:center;gap:9px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
+h1{font-size:15px;margin:0;font-weight:700}
+.badge{font-size:11px;color:var(--acc);border:1px solid rgba(53,224,201,.4);border-radius:999px;padding:1px 8px}
+main{padding:14px;max-width:1000px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.num{font-size:22px;font-weight:720;color:var(--acc);font-variant-numeric:tabular-nums}
+.num small{font-size:11px;color:var(--dim2);font-weight:400;margin-left:3px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--dim2);font-weight:500;font-size:11.5px;white-space:nowrap}
+tr.dev{cursor:pointer}tr.dev:hover td{background:#16212a}
+.small{font-size:11.5px}.dim{color:var(--dim)}.dim2{color:var(--dim2)}
+.tag{font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:0 5px;color:var(--dim)}
+.tag.me{color:var(--acc);border-color:rgba(53,224,201,.45)}
+.tag.fake{color:var(--warn);border-color:rgba(216,160,90,.4)}
+button.act{background:#16242b;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+button.act.pri{background:var(--acc);color:#08120f;border-color:var(--acc);font-weight:600}
+details summary{cursor:pointer;color:var(--dim);font-size:12.5px;padding:4px 0}
+.ev{font-size:11.5px;color:var(--dim2);font-family:ui-monospace,Menlo,Consolas,monospace}
+.hide{display:none}
+@media (max-width:430px){th,td{padding:6px 4px;font-size:12px}.card{padding:10px}main{padding:10px}}
+</style></head>
+<body>
+<header>
+  <div class="row" style="width:100%">
+    <h1>轮机背词 · 后台</h1>
+    <span class="badge" id="verBadge">页面 5.2.1 · 包 5.0.9</span>
+    <span class="small dim2" id="built">快照 2026-12-11 07:19</span>
+  </div>
+  <div class="row" style="width:100%;margin-top:7px">
+    <button class="act" id="full">显示完整编号</button>
+    <button class="act pri" id="live">刷新（拉 ntfy）</button>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <div class="row" style="gap:18px">
+      <div><div class="num" id="nReal">3<small>台真机</small></div></div>
+      <div><div class="num" id="nRep">30<small>条上报</small></div></div>
+      <div><div class="num">5.2.1<small>线上页面</small></div></div>
+      <div><div class="num">5.0.9<small>安装包</small></div></div>
+    </div>
+    <div class="small dim2" id="status" style="margin-top:8px">这是烘焙好的快照。点右上「刷新」会自己再拉一次 ntfy（网络打不开 ntfy 就还是这份快照）。</div>
+  </div>
+
+  <div class="card">
+    <b>设备</b>
+    <div class="small dim2">点一行看最近上报；编号默认打码，「显示完整编号」是自己看的时候点的。</div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>编号</th><th>名字</th><th>机型</th><th>壳 · 页面</th><th>最后上报</th><th>次数</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </div>
+
+  <div class="card" id="detail" style="display:none"></div>
+
+  <div class="card">
+    <b>版本分布</b>
+    <div id="dist" class="small" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <b>公告（notice.json）</b>
+    <div class="small dim2" id="noticeBox" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <b>假设备 / 探针</b>
+    <div class="small dim2">这些是我在电脑上截图、或者测试探针留下的，不是真机。</div>
+    <div class="small mono dim2" id="fakes" style="margin-top:6px"></div>
+  </div>
+</main>
+<script>
+const DATA = {"built":"2026-12-11T07:19:16.974Z","topic":"lunji-dev-6d2f81ac39e4b750","update":{"version":"5.2.1","apkVersion":"5.0.9","html":"ship-words.html","apk":"lunji-words.apk","size":1487557,"built":"2026-12-11 05:42:39"},"notice":{"id":"v2.29.1","title":"轮机背词 v2.29.1 · 更新现场测试版","body":"没有功能变化，只用来验「更新不打断」：背到第几个词就停在那个词上，切出去再切回来，应该先出「正在装新内容 v2.29.1…」，然后「装好了，正在重开页面…」，重开后回到同一个词，顶部再飘一句「已更新到 v2.29.1，接着背（进度没动）」。","at":"2026-11-29T17:45:00+08:00"},"devices":[{"id":"0000000000000000","n":2,"first":1796959225000,"last":1796969598000,"model":"Redmi 24117RK2CC","rel":"Android 17 / SDK 37","sdk":"37","wh":"1440x3200 600dpi","shell":"5.0.9","page":"5.1.0","events":[{"at":1796969598000,"page":"5.1.0","shell":"5.0.9","wh":"1440x3200 600dpi"},{"at":1796959225000,"page":"5.1.0","shell":"5.0.9","wh":"1440x3200 600dpi"}],"fake":false,"name":"","tag":"","note":""},{"id":"d82d4e3f895aa3ad","n":15,"first":1796877776000,"last":1796968689000,"model":"Redmi 25060RK16C","rel":"Android 17 / SDK 37","sdk":"37","wh":"1280x2772 520dpi","shell":"5.0.9","page":"5.2.0","events":[{"at":1796968689000,"page":"5.2.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796967059000,"page":"5.1.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796963778000,"page":"5.1.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796959656000,"page":"5.1.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796957949000,"page":"5.1.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796953059000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796946654000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796902346000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796899222000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796894364000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796886315000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796882200000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"}],"fake":false,"name":"他的主力机","tag":"我","note":"Redmi 25060RK16C · Android 17 · 正式版 5.0.9"},{"id":"9b6531e28916","n":1,"first":1796967748000,"last":1796967748000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.2.0","page":"5.2.0","events":[{"at":1796967748000,"page":"5.2.0","shell":"5.2.0","wh":"800x600"}],"fake":true,"name":"","tag":"","note":""},{"id":"a3d837d135e8","n":1,"first":1796967744000,"last":1796967744000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.2.0","page":"5.2.0","events":[{"at":1796967744000,"page":"5.2.0","shell":"5.2.0","wh":"800x600"}],"fake":true,"name":"","tag":"","note":""},{"id":"fb0a094d10e2","n":1,"first":1796964925000,"last":1796964925000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.0.9","page":"5.0.9","events":[{"at":1796964925000,"page":"5.0.9","shell":"5.0.9","wh":"800x600"}],"fake":true,"name":"","tag":"","note":""},{"id":"32f121889b36","n":1,"first":1796964909000,"last":1796964909000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","events":[{"at":1796964909000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"fake":true,"name":"","tag":"","note":""},{"id":"f477ef4e4066","n":1,"first":1796964906000,"last":1796964906000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","events":[{"at":1796964906000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"fake":true,"name":"","tag":"","note":""},{"id":"17afd4bfaec8","n":1,"first":1796964903000,"last":1796964903000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","events":[{"at":1796964903000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"fake":true,"name":"","tag":"","note":""},{"id":"cd6c8c345858","n":1,"first":1796964899000,"last":1796964899000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","events":[{"at":1796964899000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"fake":true,"name":"","tag":"","note":""},{"id":"52e93d5339af","n":1,"first":1796963166000,"last":1796963166000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","events":[{"at":1796963166000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"fake":true,"name":"","tag":"","note":""},{"id":"14f72da300bf5061","n":2,"first":1796942908000,"last":1796957481000,"model":"vivo V2458A","rel":"Android 16 / SDK 36","sdk":"36","wh":"1260x2800 560dpi","shell":"5.0.9","page":"5.1.0","events":[{"at":1796957481000,"page":"5.1.0","shell":"5.0.9","wh":"1260x2800 560dpi"},{"at":1796942908000,"page":"5.0.9","shell":"5.0.9","wh":"1260x2800 560dpi"}],"fake":false,"name":"","tag":"","note":""},{"id":"4b5bb95c6f15","n":1,"first":1796873720568,"last":1796873720568,"model":"","rel":"","sdk":"","wh":"800x600","shell":"5.0.7","page":"5.0.7","events":[{"at":1796873720568,"page":"5.0.7","shell":"5.0.7","wh":"800x600"}],"fake":true,"name":"","tag":"","note":""},{"id":"srvcheck","n":1,"first":1796873320847,"last":1796873320847,"model":"","rel":"","sdk":"","wh":"","shell":"","page":"5.0.7","events":[{"at":1796873320847,"page":"5.0.7","shell":"","wh":""}],"fake":true,"name":"","tag":"","note":""},{"id":"test1234","n":1,"first":1796872111380,"last":1796872111380,"model":"Test Phone","rel":"14","sdk":"34","wh":"1080x2400","shell":"4.13.0","page":"5.0.6","events":[{"at":1796872111380,"page":"5.0.6","shell":"4.13.0","wh":"1080x2400"}],"fake":true,"name":"","tag":"","note":""}],"real":3,"fake":11,"byPage":{"5.1.0":2,"5.2.0":1}};
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let FULL = false, SEL = "";
+function mask(id) {
+  if (FULL) return id;
+  if (id.length <= 10) return id;
+  return id.slice(0, 4) + "…" + id.slice(-4);
+}
+function fmt(ms) {
+  if (!ms) return "—";
+  const d = new Date(ms), p = (n) => (n < 10 ? "0" + n : "" + n);
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function ago(ms) {
+  if (!ms) return "";
+  const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (s < 60) return s + " 秒前";
+  if (s < 3600) return Math.round(s / 60) + " 分钟前";
+  if (s < 86400) return Math.round(s / 3600) + " 小时前";
+  return Math.round(s / 86400) + " 天前";
+}
+function draw() {
+  const ds = DATA.devices.filter((d) => !d.fake);
+  document.getElementById("nReal").innerHTML = ds.length + "<small>台真机</small>";
+  document.getElementById("rows").innerHTML = ds.map((d) => {
+    return '<tr class="dev" data-id="' + esc(d.id) + '">'
+      + '<td class="mono">' + esc(mask(d.id)) + '</td>'
+      + '<td>' + (d.name ? esc(d.name) : '<span class="dim2">没命名</span>')
+      + (d.tag ? ' <span class="tag me">' + esc(d.tag) + "</span>" : "") + "</td>"
+      + '<td>' + esc(d.model || "?") + '<div class="small dim2">' + esc(d.rel || "") + (d.sdk ? " / SDK " + esc(d.sdk) : "") + "</div></td>"
+      + '<td class="mono small">' + esc(d.shell || "—") + " · " + esc(d.page || "—") + "</td>"
+      + '<td class="small">' + fmt(d.last) + '<div class="small dim2">' + ago(d.last) + "</div></td>"
+      + '<td class="mono">' + d.n + "</td></tr>";
+  }).join("") || '<tr><td colspan="6" class="dim2">还没有真机上报</td></tr>';
+  document.querySelectorAll("tr.dev").forEach((tr) => {
+    tr.onclick = function () { SEL = tr.dataset.id; drawDetail(); };
+  });
+  const dist = Object.keys(DATA.byPage).sort().reverse().map((k) => esc(k) + "：" + DATA.byPage[k] + " 台").join(" · ");
+  document.getElementById("dist").innerHTML = dist || '<span class="dim2">还没有数据</span>';
+  const n = DATA.notice || {};
+  document.getElementById("noticeBox").innerHTML = n.title || n.body
+    ? '<b>' + esc(n.title || "") + "</b>（id " + esc(n.id || "") + '）<br>' + esc(n.body || "")
+    : '<span class="dim2">现在没有人工公告</span>';
+  document.getElementById("fakes").innerHTML = DATA.devices.filter((d) => d.fake)
+    .map((d) => esc(mask(d.id)) + " · " + esc(d.wh || "?") + " · " + esc(d.page || "?") + " · " + d.n + " 条").join("<br>") || "没有";
+  drawDetail();
+}
+function drawDetail() {
+  const box = document.getElementById("detail");
+  const d = DATA.devices.filter((x) => x.id === SEL)[0];
+  if (!d) { box.style.display = "none"; return; }
+  box.style.display = "block";
+  box.innerHTML = '<div class="row"><b>' + esc(d.name || d.id) + '</b><span class="mono small dim">' + esc(d.id) + "</span>"
+    + '<span class="small dim2">屏幕 ' + esc(d.wh || "?") + " · 占用 " + esc(d.data || "?") + " · 第一次 " + fmt(d.first) + "</span></div>"
+    + '<div class="small" style="margin-top:8px">' + d.events.map(function (e) {
+      return '<div class="ev">' + fmt(e.at) + " · 页面 " + esc(e.page || "?") + " · 壳 " + esc(e.shell || "?") + "</div>";
+    }).join("") + "</div>"
+    + (d.note ? '<div class="small dim" style="margin-top:6px">备注：' + esc(d.note) + "</div>" : "");
+}
+document.getElementById("full").onclick = function () {
+  FULL = !FULL;
+  this.textContent = FULL ? "打码编号" : "显示完整编号";
+  draw();
+};
+/* 实时刷新：浏览器直连 ntfy（能连就更新，连不上就还是这份快照） */
+document.getElementById("live").onclick = async function () {
+  const st = document.getElementById("status");
+  const btn = this;
+  btn.disabled = true;
+  st.textContent = "正在拉 ntfy…";
+  try {
+    const r = await fetch("https://ntfy.sh/" + encodeURIComponent(DATA.topic) + "/json?poll=1&since=all", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const txt = await r.text();
+    let n = 0;
+    const map = {};
+    DATA.devices.forEach((d) => { map[d.id] = d; });
+    txt.split(/\r?\n/).filter(Boolean).forEach(function (line) {
+      let o = null;
+      try { o = JSON.parse(line); } catch (e) { return; }
+      const msg = o.message || "";
+      const idm = /编号\s+([^|\s]+)/.exec(msg);
+      if (!idm) return;
+      const id = idm[1];
+      const at = Date.parse(o.time || "") || 0;
+      let d = map[id];
+      if (!d) {
+        d = map[id] = { id: id, n: 0, first: at, last: 0, model: "", rel: "", sdk: "", wh: "", shell: "", page: "", events: [], fake: false, name: "", tag: "", note: "" };
+        DATA.devices.push(d);
+      }
+      d.n++;
+      if (at >= d.last) {
+        d.last = at;
+        const gm = (lbl) => { const m = new RegExp(lbl + "\\s+([^|]+)").exec(msg); return m ? m[1].trim() : ""; };
+        const sh = gm("壳");
+        const parts = sh.split("·").map((s) => s.trim());
+        d.shell = parts[0] || d.shell;
+        d.page = (parts[1] || "").replace(/^页面\s*/, "") || d.page;
+        d.model = gm("机型") || d.model;
+        d.rel = gm("系统") || d.rel;
+        d.wh = gm("屏幕") || d.wh;
+        d.data = gm("占用") || d.data;
+      }
+      d.events.push({ at: at, page: d.page, shell: d.shell, wh: d.wh });
+      if (d.events.length > 12) d.events = d.events.slice(-12);
+      n++;
+    });
+    const fake = (d) => /^(test|srv|cfprobe|lunji-probe)/.test(d.id) || !d.model || d.model === "?";
+    DATA.devices.forEach((d) => { d.fake = fake(d); });
+    DATA.real = DATA.devices.filter((d) => !d.fake).length;
+    document.getElementById("nRep").innerHTML = DATA.devices.reduce((a, d) => a + d.n, 0) + "<small>条上报</small>";
+    draw();
+    st.textContent = "已从 ntfy 拉到 " + n + " 条，页面上的表是最新的（这次刷新只在这个浏览器里，不影响别人）";
+  } catch (e) {
+    st.textContent = "这次没连上 ntfy（" + e.message + "），表里还是 " + DATA.built.slice(0, 16).replace("T", " ") + " 的快照";
+  }
+  btn.disabled = false;
+};
+draw();
+</script>
+</body></html>
