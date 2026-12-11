@@ -11086,7 +11086,7 @@ window.TALK = {
   /* v5.4.2：这些版本的更新日志**只留在代码里，软件内不再显示**（用户要求，别删）。
      区间是闭区间：5.0.2 ≤ v ≤ 5.4.1。以后要藏哪一段，改这两个数就行。 */
   const LOG_HIDE_FROM = "5.0.1";
-  const LOG_HIDE_TO = "5.4.6";
+  const LOG_HIDE_TO = "5.4.7";
   function logHidden(v) {
     const a = String(v || "").split(".").map(function (x) { return parseInt(x, 10) || 0; });
     const lo = LOG_HIDE_FROM.split(".").map(function (x) { return parseInt(x, 10) || 0; });
@@ -11106,7 +11106,7 @@ window.TALK = {
   }
 
   const APP_VERSION = "5.0.1";          /* 外显版本（2026-12-12 回滚显示，功能没退） */
-  const APP_BUILD = "5.4.6";            /* 内部构建号：只用于「有没有新版」的比较，不拿去显示 */
+  const APP_BUILD = "5.4.7";            /* 内部构建号：只用于「有没有新版」的比较，不拿去显示 */
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
     {
@@ -14929,6 +14929,56 @@ window.TALK = {
     return { apk: !!apkNew, html: htmlNew, v: o.version, apkV: o.apkVersion || o.version };
   }
 
+  /* v5.4.7：更新源不只一个。4G 下 github.io 常常四五秒才回，jsDelivr / raw 有时快得多，
+     所以「查」和「下」都按这个顺序并发/接力，谁快用谁。 */
+  function updBases(fastFirst) {
+    const io = updBase();
+    const cdn = "https://cdn.jsdelivr.net/gh/ResionSu4399/ship-english@main";
+    const raw = "https://raw.githubusercontent.com/ResionSu4399/ship-english/main";
+    const list = fastFirst ? [cdn, io, raw] : [io, cdn, raw];
+    const out = [];
+    list.forEach(function (b) {
+      const u = String(b || "").replace(/\/+$/, "");
+      if (u && out.indexOf(u) < 0) out.push(u);
+    });
+    return out;
+  }
+
+  /* 自己并行探一遍 update.json（300ms 就开始，不等壳那条慢网络） */
+  let fastCheckDone = false;
+  function fastCheck() {
+    if (!updHasApp() || fastCheckDone) return;
+    const bases = updBases(false);
+    let best = null;
+    let left = bases.length;
+    const finish = function () {
+      fastCheckDone = true;
+      if (!best || !best.version) return;      // 三条都不通：交给壳那条慢慢试
+      updPending = best;
+      refreshUpdLabels();
+    };
+    const settle = function (o) {
+      if (o && o.version && (!best || verNewer(o.version, best.version))) best = o;
+      if (--left > 0) return;
+      finish();
+    };
+    bases.forEach(function (b) {
+      try {
+        const x = new XMLHttpRequest();
+        x.open("GET", b + "/update.json?_=" + now(), true);
+        x.timeout = 3500;
+        x.onload = function () {
+          let o = null;
+          try { o = JSON.parse(x.responseText); } catch (e) { o = null; }
+          settle(o && o.version ? o : null);
+        };
+        x.onerror = function () { settle(null); };
+        x.ontimeout = function () { settle(null); };
+        x.send();
+      } catch (e) { settle(null); }
+    });
+  }
+
   function checkUpdate(auto) {
     if (!updHasApp()) {
       toast("手机 App 里才有在线更新；网页上刷新浏览器就是最新的");
@@ -14976,11 +15026,14 @@ window.TALK = {
 
   function apkCandidates() {
     const o = updPending || {};
-    const name = o.apk || "lunji-words.apk";
+    const name = String(o.apk || "lunji-words.apk").replace(/^.*\//, "");
     const out = [];
-    if (/^https?:/i.test(name)) out.push(name);
-    const local = updBase() + "/" + String(name).replace(/^.*\//, "");
-    if (out.indexOf(local) < 0) out.push(local);
+    if (/^https?:/i.test(String(o.apk || ""))) out.push(o.apk);
+    /* v5.4.7：jsDelivr 排在 github.io 前面 —— 国内 4G 下大文件走它明显快，断的概率也低 */
+    updBases(true).forEach(function (b) {
+      const u = b + "/" + name;
+      if (out.indexOf(u) < 0) out.push(u);
+    });
     return out;
   }
 
@@ -15068,10 +15121,25 @@ window.TALK = {
       return;
     }
     snapshotStudy();     // 先记下「正在背哪个词」，重开后接回来
+    contentQueue = updBases(true);
+    tryNextContent();
+  }
+
+  /* v5.4.7：下载内容也走多源接力 —— 一条线断了/太慢就换下一条 */
+  let contentQueue = [];
+  function tryNextContent() {
+    const o = updPending;
+    if (!o) return;
     const html = o.html || "ship-words.html";
-    const url = /^https?:/i.test(html) ? html : updBase() + "/" + html;
-    toast("正在下 v" + p.v + "…");
-    showUpdStrip("正在装新内容 v" + p.v + "…", true);
+    let url;
+    if (/^https?:/i.test(html)) {
+      url = html;
+    } else {
+      const base = contentQueue.shift() || updBase();
+      url = base + "/" + html;
+    }
+    toast("正在下 v" + o.version + "…");
+    showUpdStrip("正在装新内容 v" + o.version + "…", true);
     try { window.AndroidUpdate.applyContent(url, o.version); } catch (e) { toast("调不动更新接口"); }
   }
 
@@ -15142,7 +15210,16 @@ window.TALK = {
   }
 
   window.__updApplied = function (ok, msg) {
-    if (!ok) { toast("更新没成：" + (msg || "未知原因")); return; }
+    if (!ok) {
+      /* v5.4.7：这条线不成，还有别的源就自己换一条重来 */
+      if (contentQueue.length) {
+        toast("这条线不成，换一条再试…");
+        window.setTimeout(tryNextContent, 400);
+        return;
+      }
+      toast("更新没成：" + (msg || "未知原因"));
+      return;
+    }
     buzz("done");
     showUpdStrip("装好了，正在重开页面…", true);
     st.afterUpdate = (updPending && updPending.version) || "";
@@ -24485,6 +24562,10 @@ window.TALK = {
   /* 安卓壳子里：安静地看一眼有没有新版内容，有就提示一句，不自动换 */
   armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会自检（没壳也挂上，只是不查）
   if (updHasApp()) {
+    /* v5.4.7：以前要等 2.2 秒才开查，壳那条网络又慢，体感就是「进软件半天没反应」。
+       现在页面自己 300 毫秒就并行敲三个源（github.io / jsDelivr / raw），谁先回用谁；
+       壳那条照旧发，回来时同样的版本不会重复打扰。 */
+    setTimeout(fastCheck, 300);
     setTimeout(function () { refreshUpdLabels(); autoUpdCheck(true); }, 2200);
   /* armUpdWatch 已在上面无条件调用 */
     // 通知：把更新地址交给壳、排上闹钟、顺手要一次通知权限（Android 13+）
