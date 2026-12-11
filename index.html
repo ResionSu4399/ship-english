@@ -11040,9 +11040,21 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.2.1";
+  const APP_VERSION = "5.3.0";
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
+    {
+      v: "5.3.0", d: "2026-12-11",
+      brief: "开着 App 也会持续上报；公告能指定发给哪几台",
+      add: [
+        "**开着 App 也会持续上报**（用户：「我刚刚还在用，它显示的最后上报只到两小时前」）：以前只在「打开 App」那一下发一条，一直用着就不再发了。现在每 10 分钟补一条，从后台切回前台也补一次 —— 后台看到的最后上报时间和次数终于跟得上",
+        "**公告可以指定设备**（用户：「要能指定设备，也能推送给全部人」）：`notice.json` 多一个 `to` —— 不写 / `\"all\"` 就是全体（跟以前一样），写成编号数组 `[\"d82d4e3f895aa3ad\"]` 就只弹给这几台；不是发给自己的那条，页面直接不理（也不标已读）"
+      ],
+      fix: [
+        "心跳只在页面可见、且没关上报时发（`window.__noPing` 一置真就停），不会在后台偷偷跑",
+        "壳每 6 小时那条系统通知不在这一版里（那是 Java），要装一次包才认 `to`；页面这一层已经认了"
+      ]
+    },
     {
       v: "5.2.1", d: "2026-12-11",
       brief: "列表模式和学过那页也补上序号了",
@@ -14614,6 +14626,29 @@ window.TALK = {
      notice.json 放在 update.json 旁边：{ id, title, body }。
      壳里每 6 小时自己去拉一次，有新 id 就弹系统通知；
      页面这里只管「打开 App 时立刻查一遍」，查到顺手标已读，免得两处重复打扰。 */
+  /* v5.3.0：公告定向 —— notice.json 多一个 `to`：
+       不写 / "all"  → 发给所有设备（老行为）
+       ["<编号>", …] → 只弹给这几台（编号就是后台设备表里那个）
+     页面上「打开 App 时查一遍」这一层在这里判；壳每 6 小时那条要装一次包才认（见 HANDOFF）。 */
+  function noticeToMe(o) {
+    const to = o && o.to;
+    if (!to) return true;
+    const me = String(ensureDevId());
+    if (typeof to === "string") {
+      const one = to.trim();
+      return one === "all" || one === "" || one === me;
+    }
+    if (Object.prototype.toString.call(to) === "[object Array]") {
+      if (!to.length) return true;
+      for (let i = 0; i < to.length; i++) {
+        const one = String(to[i] == null ? "" : to[i]).trim();
+        if (one === "all" || one === me) return true;
+      }
+      return false;
+    }
+    return true;
+  }
+
   function checkNotice() {
     const base = updBase();
     if (!base) return;
@@ -14626,6 +14661,7 @@ window.TALK = {
         let o = null;
         try { o = JSON.parse(x.responseText); } catch (e) { return; }
         if (!o || !o.id) return;
+        if (!noticeToMe(o)) return;      // 这条不是发给我的，别理（也不标已读）
         if (o.id === st.noticeSeen) return;
         st.noticeSeen = o.id;
         save();
@@ -17407,8 +17443,21 @@ window.TALK = {
     return true;
   }
 
-  function renderDeviceBox() {
-    const box = document.getElementById("devBox");
+  /* v5.3.0：心跳上报 —— 以前只在「打开 App」那一下报一条，所以 App 开着用一小时，
+     后台看到的「最后上报」还停在打开那一刻（用户：「我刚刚还在用，显示两小时前」）。
+     现在页面活着就每 10 分钟补一条（只在可见、没关上报时发），次数和最后时间都跟得上。 */
+  const PING_HEART_MS = 10 * 60 * 1000;
+  function pingHeartbeat() {
+    if (window.__noPing) return false;
+    if (typeof document !== "undefined" && document.hidden) return false;
+    if (publicWaiting) return false;
+    const last = Math.max(Number(st.publicAt || 0), Number(st.pingAt || 0));
+    if (last && now() - last < PING_HEART_MS) return false;
+    pushPublic(true);
+    return true;
+  }
+
+  function renderDeviceBox() {    const box = document.getElementById("devBox");
     if (!box) return;
     const d = deviceInfo();
     const mb = d.data ? (Math.round((d.data / 1048576) * 10) / 10) + " MB" : "—";
@@ -23991,6 +24040,15 @@ window.TALK = {
   setTimeout(function () {
     try { autoPingOnBoot(); } catch (e) { }
   }, 4200);
+  /* v5.3.0：之后每分钟看一眼，够 10 分钟就补一条上报；从后台切回前台也补一次。
+     以前只在「打开」那一下报，开着用一小时后台还显示停在打开那一刻。 */
+  window.setInterval(function () { try { pingHeartbeat(); } catch (e) { } }, 60 * 1000);
+  try {
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) return;
+      try { pingHeartbeat(); } catch (e) { }
+    });
+  } catch (e) { /* 没 document 就算了 */ }
   if (!storageOK) {
     setTimeout(function () {
       toast("这个打开方式存不住进度，用浏览器打开这个文件就正常了");
@@ -24234,6 +24292,9 @@ window.TALK = {
       id: ensureDevId,
       info: deviceInfo,
       ping: sendPing,
+      /* v5.3.0：公网上报心跳 + 公告定向（回归里直接验这两个纯判断） */
+      beat: pingHeartbeat,
+      noticeTo: noticeToMe,
       url: pingUrlNow,
       setUrl: function (u) { st.pingUrl = String(u || "").trim(); save(); renderDeviceBox(); },
       render: renderDeviceBox,
