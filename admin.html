@@ -6,7 +6,7 @@
 <style>
 :root{--bg:#0b1014;--panel:#121a20;--panel2:#16212a;--line:#22313a;--txt:#e6f1f4;--dim:#8aa3ad;--dim2:#6b838d;--acc:#35e0c9;--ok:#3bbf7a;--warn:#d8a05a;--bad:#e86a6a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;padding-bottom:40px}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 header{display:flex;flex-direction:column;gap:7px;padding:11px 13px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:9}
 .hrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 h1{font-size:15px;margin:0;font-weight:700;letter-spacing:.3px}
@@ -20,6 +20,7 @@ main{padding:12px;max-width:1000px;margin:0 auto}
 .kv .k{font-size:11px;color:var(--dim2)}
 .kv .v{font-size:19px;font-weight:720;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.15}
 .kv .v small{font-size:10.5px;color:var(--dim2);font-weight:400;margin-left:2px}
+.kv .v.warn{color:var(--warn)}.kv .v.bad{color:var(--bad)}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -31,14 +32,17 @@ tr.dev.sel td{background:#17272b}
 .tag{font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:0 5px;color:var(--dim)}
 .tag.me{color:var(--acc);border-color:rgba(53,224,201,.45)}
 .tag.fake{color:var(--warn);border-color:rgba(216,160,90,.42)}
+.tag.off{color:var(--bad);border-color:rgba(232,106,106,.45)}
 input,textarea,select{background:#0e161b;border:1px solid var(--line);border-radius:9px;color:var(--txt);font:inherit;padding:7px 9px;width:100%}
 textarea{min-height:64px;resize:vertical}
-button{background:#16242b;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+button{background:#16242b;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:7px 12px;font:inherit;font-size:12.5px;cursor:pointer;min-height:34px}
 button:active{transform:scale(.97)}
+button:disabled{opacity:.5}
 button.pri{background:var(--acc);color:#08120f;border-color:var(--acc);font-weight:600}
 button.bad{color:var(--bad);border-color:rgba(232,106,106,.4)}
-button.chip{border-radius:999px;padding:5px 10px;font-size:12px;color:var(--dim)}
+button.chip{border-radius:999px;padding:6px 11px;font-size:12px;color:var(--dim);min-height:30px}
 button.chip.on{background:var(--acc);color:#08120f;border-color:var(--acc);font-weight:600}
+input{min-height:36px}
 .ev{font-size:11.5px;color:var(--dim2);font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.7}
 .ev b{color:var(--dim);font-weight:500}
 .hide{display:none}
@@ -46,15 +50,44 @@ button.chip.on{background:var(--acc);color:#08120f;border-color:var(--acc);font-
 .toast.show{opacity:1}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .pick button{font-size:12px}
-@media (max-width:430px){th,td{padding:6px 4px;font-size:12px}.card{padding:10px}main{padding:10px}}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0;-webkit-overflow-scrolling:touch}
+nav.tabs button{white-space:nowrap;border-radius:999px;padding:6px 13px;font-size:13px;color:var(--dim)}
+nav.tabs button.on{background:var(--acc);color:#08120f;border-color:var(--acc);font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:3px;height:70px;margin:6px 0}
+.bars i{flex:1;background:#1f3b40;border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.bars i.on{background:var(--acc)}
+.bars i em{position:absolute;bottom:-15px;left:0;right:0;text-align:center;font-style:normal;font-size:9px;color:var(--dim2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.lock{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock .box{max-width:320px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.okc{color:var(--ok)}.warnc{color:var(--warn)}.badc{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chipw{font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--dim)}
+@media (max-width:430px){th,td{padding:6px 4px;font-size:12px}.card{padding:10px}main{padding:10px}.grid2{grid-template-columns:1fr}}
 </style></head>
 <body>
+<div class="lock hide" id="lock">
+  <div class="box">
+    <div style="font-weight:700;margin-bottom:8px">轮机背词 · 后台</div>
+    <div class="small dim2" style="margin-bottom:10px">先输口令。忘了就在电脑上删掉 <span class="mono">admin/data.json</span> 里的 <span class="mono">meta.pin</span>，重新 Bake 一次。</div>
+    <input id="pinIn" type="password" inputmode="numeric" placeholder="口令">
+    <div class="row" style="margin-top:9px"><button class="pri" id="pinGo">进去</button><span class="small badc" id="pinErr"></span></div>
+  </div>
+</div>
 <header>
   <div class="hrow">
     <h1>轮机背词 · 后台</h1>
-    <span class="badge" id="badge">页面 5.3.0 · 包 5.3.0</span>
+    <span class="badge" id="badge">页面 5.4.0 · 包 5.3.0</span>
     <span class="small dim2" id="sync" style="margin-left:auto"><i class="dot"></i>本机</span>
   </div>
+  <nav class="tabs" id="tabs">
+    <button class="on" data-tab="overview">设备</button>
+    <button data-tab="history">历史</button>
+    <button data-tab="audit">体检</button>
+    <button data-tab="notice">公告</button>
+    <button data-tab="release">发版</button>
+    <button data-tab="repo">仓库</button>
+  </nav>
   <div class="hrow">
     <button class="pri" id="refresh">刷新数据</button>
     <button id="connect">连接 GitHub</button>
@@ -68,73 +101,131 @@ button.chip.on{background:var(--acc);color:#08120f;border-color:var(--acc);font-
 </header>
 <main>
   <div class="card">
-    <div class="kv">
-      <div><div class="k">真机</div><div class="v" id="nReal">0<small>台</small></div></div>
-      <div><div class="k">上报</div><div class="v" id="nRep">0<small>条</small></div></div>
-      <div><div class="k">线上页面</div><div class="v">5.3.0</div></div>
-      <div><div class="k">安装包</div><div class="v">5.3.0</div></div>
-    </div>
-    <div class="small dim2" id="status" style="margin-top:7px">先是烘进来的快照，点「刷新数据」会现拉 ntfy。</div>
+    <div class="row"><span class="small dim2" id="status" style="flex:1">先是烘进来的快照，点「刷新数据」会现拉 ntfy。</span></div>
   </div>
 
-  <div class="card">
-    <div class="row"><input id="q" placeholder="搜编号 / 名字 / 机型" style="flex:1;min-width:130px"></div>
-    <div class="row" style="margin-top:8px" id="segs">
-      <button class="chip on" data-seg="real">真机</button>
-      <button class="chip" data-seg="fake">假设备</button>
-      <button class="chip" data-seg="all">全部</button>
+  <section id="sec-overview">
+    <div class="card">
+      <div class="kv">
+        <div><div class="k">真机</div><div class="v" id="nReal">0<small>台</small></div></div>
+        <div><div class="k">上报</div><div class="v" id="nRep">0<small>条</small></div></div>
+        <div><div class="k">今天</div><div class="v" id="nToday">0<small>条</small></div></div>
+        <div><div class="k">掉线</div><div class="v" id="nOff">0<small>台</small></div></div>
+      </div>
     </div>
-    <div class="row" style="margin-top:6px" id="sorts">
-      <span class="small dim2">排序</span>
-      <button class="chip on" data-sort="last">最近上报</button>
-      <button class="chip" data-sort="n">次数</button>
-      <button class="chip" data-sort="name">名字</button>
+    <div class="card">
+      <div class="row"><input id="q" placeholder="搜编号 / 名字 / 机型" style="flex:1;min-width:130px"></div>
+      <div class="row" style="margin-top:8px" id="segs">
+        <button class="chip on" data-seg="real">真机</button>
+        <button class="chip" data-seg="fake">假设备</button>
+        <button class="chip" data-seg="all">全部</button>
+      </div>
+      <div class="row" style="margin-top:6px" id="sorts">
+        <span class="small dim2">排序</span>
+        <button class="chip on" data-sort="last">最近上报</button>
+        <button class="chip" data-sort="n">次数</button>
+        <button class="chip" data-sort="name">名字</button>
+      </div>
     </div>
-  </div>
+    <div class="card" style="padding:6px 8px">
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>编号</th><th>名字</th><th>机型</th><th>最后上报</th><th>次数</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </div>
+    <div id="detail"></div>
+    <div class="card">
+      <div class="row"><b>版本分布</b><span class="small dim2">点一版看是哪几台</span></div>
+      <div class="row" id="dist" style="margin-top:7px"></div>
+    </div>
+  </section>
 
-  <div class="card" style="padding:6px 8px">
-    <div style="overflow-x:auto"><table>
-      <thead><tr><th>编号</th><th>名字</th><th>机型</th><th>最后上报</th><th>次数</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table></div>
-  </div>
-  <div id="detail"></div>
-
-  <div class="card">
-    <div class="row"><b>版本分布</b><span class="small dim2">点一版看是哪几台</span></div>
-    <div class="row" id="dist" style="margin-top:7px"></div>
-  </div>
-
-  <div class="card">
-    <div class="row"><b>公告</b><span class="small dim2">改完点「发布」才会真的推给手机</span></div>
-    <div class="row" style="margin-top:8px" id="toSegs">
-      <span class="small dim2">发给谁</span>
-      <button class="chip on" data-to="all">全部设备</button>
-      <button class="chip" data-to="some">只发给选中的</button>
+  <section id="sec-history" class="hide">
+    <div class="card">
+      <div class="row"><b>最近上报</b><span class="small dim2">按天归档，缺的那天就是没拉到</span></div>
+      <div class="bars" id="hbars"></div>
+      <div class="small dim2" id="hsum" style="margin-top:18px"></div>
     </div>
-    <div class="hide" id="pickBox">
-      <div class="small dim2" style="margin-top:6px">点一下勾/取消（只列真机）</div>
-      <div class="pick" id="pick"></div>
+    <div class="card">
+      <div class="row"><b>每台设备</b><span class="small dim2">点一行看每天几点到几点</span></div>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>设备</th><th>今天</th><th>近 7 天</th><th>最后</th><th>状态</th></tr></thead>
+        <tbody id="hrows"></tbody>
+      </table></div>
     </div>
-    <div class="row" style="margin-top:8px"><input id="nId" placeholder="公告编号（换一个才重新弹）"></div>
-    <div class="row" style="margin-top:6px"><input id="nTitle" placeholder="标题"></div>
-    <div style="margin-top:6px"><textarea id="nBody" placeholder="正文"></textarea></div>
-    <div class="row" style="margin-top:8px">
-      <button class="pri" id="publishNotice">发布到线上</button>
-      <button id="saveNotice">只存草稿</button>
-      <span class="small dim2" id="nState"></span>
-    </div>
-    <div class="small dim2" id="toHint" style="margin-top:6px"></div>
-  </div>
+    <div id="hdetail"></div>
+  </section>
 
-  <div class="card small dim2">
-    数据源：ntfy（<span class="mono">lunji-dev-6d2f81ac39e4b750</span>）+ 仓库里的 <span class="mono">admin/data.json</span>。<br>
-    改名 / 备注 / 公告草稿默认只存这台设备；点「连接 GitHub」给一个只对这个仓库有 Contents 写权限的 token，就能写回仓库、多台设备同步，「发布」也会直接把 <span class="mono">notice.json</span> 推上去。
-  </div>
+  <section id="sec-audit" class="hide">
+    <div class="card small dim2">这份是 <span class="mono">node _t/audit-admin.js</span> 算出来的：缺什么、缺几条、前几条是哪些词。</div>
+    <div id="auditBox"></div>
+  </section>
+
+  <section id="sec-notice" class="hide">
+    <div class="card">
+      <div class="row"><b>公告</b><span class="small dim2">改完点「发布」才会真的推给手机</span></div>
+      <div class="row" style="margin-top:8px" id="toSegs">
+        <span class="small dim2">发给谁</span>
+        <button class="chip on" data-to="all">全部设备</button>
+        <button class="chip" data-to="some">只发给选中的</button>
+      </div>
+      <div class="hide" id="pickBox">
+        <div class="small dim2" style="margin-top:6px">点一下勾/取消（只列真机）</div>
+        <div class="pick" id="pick"></div>
+      </div>
+      <div class="row" style="margin-top:8px"><input id="nId" placeholder="公告编号（换一个才重新弹）"></div>
+      <div class="row" style="margin-top:6px"><input id="nTitle" placeholder="标题"></div>
+      <div style="margin-top:6px"><textarea id="nBody" placeholder="正文"></textarea></div>
+      <div class="row" style="margin-top:8px">
+        <button class="pri" id="publishNotice">发布到线上</button>
+        <button id="saveNotice">只存草稿</button>
+        <span class="small dim2" id="nState"></span>
+      </div>
+      <div class="small dim2" id="toHint" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <div class="row"><b>谁收到了</b><span class="small dim2">回执是页面弹过公告后自己回的</span></div>
+      <div class="row" style="margin-top:8px" id="ackPick"></div>
+      <div id="ackBox" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section id="sec-release" class="hide">
+    <div class="card">
+      <div class="row"><b>发版</b><span class="small dim2">先推页面（node build.js → push-file index.html），再来这里改版本号</span></div>
+      <div class="row" style="margin-top:8px"><input id="relVer" placeholder="新版本号，例如 5.4.0"></div>
+      <div class="row" style="margin-top:6px"><input id="relSize" placeholder="页面大小（字节，可不填）"></div>
+      <div style="margin-top:6px"><textarea id="relNote" placeholder="给手机弹的公告正文（可不填）"></textarea></div>
+      <div class="row" style="margin-top:8px">
+        <button class="pri" id="relPush">发出去</button>
+        <span class="small dim2" id="relState"></span>
+      </div>
+      <div class="small dim2" style="margin-top:8px">会写 <span class="mono">update.json</span>（版本号 + 页面大小）和 <span class="mono">notice.json</span>（有填正文才写）。壳版本不动，纯热更。</div>
+    </div>
+  </section>
+
+  <section id="sec-repo" class="hide">
+    <div class="card">
+      <div class="row"><b>口令</b><span class="small dim2">只是挡住顺手点开的人，不是真加密</span></div>
+      <div class="row" style="margin-top:8px"><input id="pinSet" placeholder="设一个新口令（留空 + 保存 = 取消口令）"></div>
+      <div class="row" style="margin-top:6px"><button id="pinSave">保存口令</button><span class="small dim2" id="pinState"></span></div>
+    </div>
+    <div class="card">
+      <div class="row"><b>数据源</b></div>
+      <div class="small dim2" style="margin-top:6px">ntfy topic：<span class="mono" id="topicShow">••••••••</span> <button class="chip" id="topicEye">看</button></div>
+      <div class="small dim2" style="margin-top:6px">仓库：<span class="mono">ResionSu4399/ship-english</span> · 归档 <span class="mono">admin/pings/*.jsonl</span></div>
+      <div class="row" style="margin-top:8px"><button id="dumpData">导出 data.json</button></div>
+    </div>
+    <div class="card">
+      <div class="row"><b>改动历史</b><span class="small dim2">只列 admin/data.json 的提交</span></div>
+      <div class="row" style="margin-top:8px"><button id="loadCommits">拉最近 10 次</button></div>
+      <div id="commitBox" style="margin-top:8px"></div>
+    </div>
+  </section>
 </main>
 <div class="toast" id="toast"></div>
 <script>
-const BAKED = {"built":"2026-12-11T11:28:24.272Z","topic":"lunji-dev-6d2f81ac39e4b750","repo":"ResionSu4399/ship-english","update":{"version":"5.3.0","apkVersion":"5.3.0","html":"ship-words.html","apk":"lunji-words.apk","size":1491172,"built":"2026-12-11 07:58:25"},"notice":{"id":"v0.0.1","title":"轮机背词 v0.0.1，公告推送测试","body":"没有功能变化，只用来验「公告推送」","to":["d82d4e3f895aa3ad"]},"meta":{},"names":{"d82d4e3f895aa3ad":{"name":"Redmi K80 Ultra","tag":"我","note":"Redmi 25060RK16C · Android 17 · 正式版 5.0.9"},"5ebd29a4a2f5":{"name":"Redmi K80 Pro","tag":"","note":""}},"devices":[{"id":"0000000000000000","n":2,"first":1796959225000,"last":1796969598000,"model":"Redmi 24117RK2CC","rel":"Android 17 / SDK 37","sdk":"37","wh":"1440x3200 600dpi","shell":"5.0.9","page":"5.1.0","data":"14.8MB","events":[{"at":1796969598000,"page":"5.1.0","shell":"5.0.9","wh":"1440x3200 600dpi"},{"at":1796959225000,"page":"5.1.0","shell":"5.0.9","wh":"1440x3200 600dpi"}],"name":"","tag":"","note":"","fake":false},{"id":"d82d4e3f895aa3ad","n":15,"first":1796877776000,"last":1796968689000,"model":"Redmi 25060RK16C","rel":"Android 17 / SDK 37","sdk":"37","wh":"1280x2772 520dpi","shell":"5.0.9","page":"5.2.0","data":"133.8MB","events":[{"at":1796968689000,"page":"5.2.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796967059000,"page":"5.1.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796963778000,"page":"5.1.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796959656000,"page":"5.1.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796957949000,"page":"5.1.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796953059000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796946654000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796902346000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796899222000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796894364000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796886315000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796882200000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796879252000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796877818000,"page":"5.0.8","shell":"5.0.8","wh":"1280x2772 520dpi"},{"at":1796877776000,"page":"5.0.8","shell":"5.0.8","wh":"1280x2772 520dpi"}],"name":"Redmi K80 Ultra","tag":"我","note":"Redmi 25060RK16C · Android 17 · 正式版 5.0.9","fake":false},{"id":"9b6531e28916","n":1,"first":1796967748000,"last":1796967748000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.2.0","page":"5.2.0","data":"?","events":[{"at":1796967748000,"page":"5.2.0","shell":"5.2.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"a3d837d135e8","n":1,"first":1796967744000,"last":1796967744000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.2.0","page":"5.2.0","data":"?","events":[{"at":1796967744000,"page":"5.2.0","shell":"5.2.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"fb0a094d10e2","n":1,"first":1796964925000,"last":1796964925000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.0.9","page":"5.0.9","data":"?","events":[{"at":1796964925000,"page":"5.0.9","shell":"5.0.9","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"32f121889b36","n":1,"first":1796964909000,"last":1796964909000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964909000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"f477ef4e4066","n":1,"first":1796964906000,"last":1796964906000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964906000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"17afd4bfaec8","n":1,"first":1796964903000,"last":1796964903000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964903000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"cd6c8c345858","n":1,"first":1796964899000,"last":1796964899000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964899000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"52e93d5339af","n":1,"first":1796963166000,"last":1796963166000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796963166000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"14f72da300bf5061","n":2,"first":1796942908000,"last":1796957481000,"model":"vivo V2458A","rel":"Android 16 / SDK 36","sdk":"36","wh":"1260x2800 560dpi","shell":"5.0.9","page":"5.1.0","data":"71MB","events":[{"at":1796957481000,"page":"5.1.0","shell":"5.0.9","wh":"1260x2800 560dpi"},{"at":1796942908000,"page":"5.0.9","shell":"5.0.9","wh":"1260x2800 560dpi"}],"name":"","tag":"","note":"","fake":false},{"id":"4b5bb95c6f15","n":1,"first":1796873720568,"last":1796873720568,"model":"","rel":"","sdk":"","wh":"800x600","shell":"5.0.7","page":"5.0.7","data":"","events":[{"at":1796873720568,"page":"5.0.7","shell":"5.0.7","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"srvcheck","n":1,"first":1796873320847,"last":1796873320847,"model":"","rel":"","sdk":"","wh":"","shell":"","page":"5.0.7","data":"","events":[{"at":1796873320847,"page":"5.0.7","shell":"","wh":""}],"name":"","tag":"","note":"","fake":true},{"id":"test1234","n":1,"first":1796872111380,"last":1796872111380,"model":"Test Phone","rel":"14","sdk":"34","wh":"1080x2400","shell":"4.13.0","page":"5.0.6","data":"","events":[{"at":1796872111380,"page":"5.0.6","shell":"4.13.0","wh":"1080x2400"}],"name":"","tag":"","note":"","fake":true}]};
+const BAKED = {"built":"2026-12-11T11:45:13.862Z","topic":"lunji-dev-6d2f81ac39e4b750","repo":"ResionSu4399/ship-english","update":{"version":"5.4.0","apkVersion":"5.3.0","html":"ship-words.html","apk":"lunji-words.apk","size":1493412,"built":"2026-12-11 11:40:53"},"notice":{"id":"v0.0.1","title":"轮机背词 v0.0.1，公告推送测试","body":"没有功能变化，只用来验「公告推送」","to":["d82d4e3f895aa3ad"]},"meta":{},"names":{"d82d4e3f895aa3ad":{"name":"Redmi K80 Ultra","tag":"我","note":"Redmi 25060RK16C · Android 17 · 正式版 5.0.9"},"5ebd29a4a2f5":{"name":"Redmi K80 Pro","tag":"","note":""}},"devices":[{"id":"d82d4e3f895aa3ad","n":21,"first":1796877776000,"last":1796986494000,"model":"Redmi 25060RK16C","rel":"Android 17 / SDK 37","sdk":"37","wh":"1280x2772 520dpi","shell":"5.3.0","page":"5.3.0","data":"132.6MB","events":[{"at":1796986494000,"page":"5.3.0","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1796985858000,"page":"5.3.0","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1796983248000,"page":"5.3.0","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1796978141000,"page":"5.3.0","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1796977019000,"page":"5.3.0","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1796974909000,"page":"5.2.1","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796968689000,"page":"5.2.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796967059000,"page":"5.1.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796963778000,"page":"5.1.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796959656000,"page":"5.1.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796957949000,"page":"5.1.0","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796953059000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796946654000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796902346000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796899222000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796894364000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796886315000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796882200000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796879252000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1796877818000,"page":"5.0.8","shell":"5.0.8","wh":"1280x2772 520dpi"},{"at":1796877776000,"page":"5.0.8","shell":"5.0.8","wh":"1280x2772 520dpi"}],"name":"Redmi K80 Ultra","tag":"我","note":"Redmi 25060RK16C · Android 17 · 正式版 5.0.9","fake":false},{"id":"5ebd29a4a2f5","n":3,"first":1796979008000,"last":1796981373000,"model":"Redmi 24117RK2CC","rel":"Android 17 / SDK 37","sdk":"37","wh":"1440x3200 600dpi","shell":"5.3.0","page":"5.3.0","data":"17.3MB","events":[{"at":1796981373000,"page":"5.3.0","shell":"5.3.0","wh":"1440x3200 600dpi"},{"at":1796980718000,"page":"5.3.0","shell":"5.3.0","wh":"1440x3200 600dpi"},{"at":1796979008000,"page":"5.3.0","shell":"5.3.0","wh":"1440x3200 600dpi"}],"name":"Redmi K80 Pro","tag":"","note":"","fake":false},{"id":"0000000000000000","n":4,"first":1796959225000,"last":1796977706000,"model":"Redmi 24117RK2CC","rel":"Android 17 / SDK 37","sdk":"37","wh":"1440x3200 600dpi","shell":"5.0.9","page":"5.2.1","data":"15.3MB","events":[{"at":1796977706000,"page":"5.2.1","shell":"5.0.9","wh":"1440x3200 600dpi"},{"at":1796974056000,"page":"5.2.1","shell":"5.0.9","wh":"1440x3200 600dpi"},{"at":1796969598000,"page":"5.1.0","shell":"5.0.9","wh":"1440x3200 600dpi"},{"at":1796959225000,"page":"5.1.0","shell":"5.0.9","wh":"1440x3200 600dpi"}],"name":"","tag":"","note":"","fake":false},{"id":"14f72da300bf5061","n":3,"first":1796942908000,"last":1796977018000,"model":"vivo V2458A","rel":"Android 16 / SDK 36","sdk":"36","wh":"1260x2800 560dpi","shell":"5.0.9","page":"5.1.0","data":"71MB","events":[{"at":1796977018000,"page":"5.1.0","shell":"5.0.9","wh":"1260x2800 560dpi"},{"at":1796957481000,"page":"5.1.0","shell":"5.0.9","wh":"1260x2800 560dpi"},{"at":1796942908000,"page":"5.0.9","shell":"5.0.9","wh":"1260x2800 560dpi"}],"name":"","tag":"","note":"","fake":false},{"id":"98ec4b8f02a6be13","n":1,"first":1796974121000,"last":1796974121000,"model":"vivo V2463A","rel":"Android 16 / SDK 36","sdk":"36","wh":"1080x2376 480dpi","shell":"5.0.9","page":"5.0.9","data":"1.5MB","events":[{"at":1796974121000,"page":"5.0.9","shell":"5.0.9","wh":"1080x2376 480dpi"}],"name":"","tag":"","note":"","fake":false},{"id":"9b6531e28916","n":1,"first":1796967748000,"last":1796967748000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.2.0","page":"5.2.0","data":"?","events":[{"at":1796967748000,"page":"5.2.0","shell":"5.2.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"a3d837d135e8","n":1,"first":1796967744000,"last":1796967744000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.2.0","page":"5.2.0","data":"?","events":[{"at":1796967744000,"page":"5.2.0","shell":"5.2.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"fb0a094d10e2","n":1,"first":1796964925000,"last":1796964925000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.0.9","page":"5.0.9","data":"?","events":[{"at":1796964925000,"page":"5.0.9","shell":"5.0.9","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"32f121889b36","n":1,"first":1796964909000,"last":1796964909000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964909000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"f477ef4e4066","n":1,"first":1796964906000,"last":1796964906000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964906000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"17afd4bfaec8","n":1,"first":1796964903000,"last":1796964903000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964903000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"cd6c8c345858","n":1,"first":1796964899000,"last":1796964899000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964899000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"52e93d5339af","n":1,"first":1796963166000,"last":1796963166000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796963166000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"4b5bb95c6f15","n":1,"first":1796873720568,"last":1796873720568,"model":"","rel":"","sdk":"","wh":"800x600","shell":"5.0.7","page":"5.0.7","data":"","events":[{"at":1796873720568,"page":"5.0.7","shell":"5.0.7","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"srvcheck","n":1,"first":1796873320847,"last":1796873320847,"model":"","rel":"","sdk":"","wh":"","shell":"","page":"5.0.7","data":"","events":[{"at":1796873320847,"page":"5.0.7","shell":"","wh":""}],"name":"","tag":"","note":"","fake":true},{"id":"test1234","n":1,"first":1796872111380,"last":1796872111380,"model":"Test Phone","rel":"14","sdk":"34","wh":"1080x2400","shell":"4.13.0","page":"5.0.6","data":"","events":[{"at":1796872111380,"page":"5.0.6","shell":"4.13.0","wh":"1080x2400"}],"name":"","tag":"","note":"","fake":true}],"days":{"2026-12-10":{"n":14,"ack":0,"devices":{"d82d4e3f895aa3ad":{"n":13,"first":1796877776000,"last":1796946654000,"page":"5.0.9"},"14f72da300bf5061":{"n":1,"first":1796942908000,"last":1796942908000,"page":"5.0.9"}}},"2026-12-11":{"n":30,"ack":0,"devices":{"d82d4e3f895aa3ad":{"n":12,"first":1796953059000,"last":1796986494000,"page":"5.3.0"},"14f72da300bf5061":{"n":2,"first":1796957481000,"last":1796977018000,"page":"5.1.0"},"0000000000000000":{"n":4,"first":1796959225000,"last":1796977706000,"page":"5.2.1"},"52e93d5339af":{"n":1,"first":1796963166000,"last":1796963166000,"page":"5.1.0"},"cd6c8c345858":{"n":1,"first":1796964899000,"last":1796964899000,"page":"5.1.0"},"17afd4bfaec8":{"n":1,"first":1796964903000,"last":1796964903000,"page":"5.1.0"},"f477ef4e4066":{"n":1,"first":1796964906000,"last":1796964906000,"page":"5.1.0"},"32f121889b36":{"n":1,"first":1796964909000,"last":1796964909000,"page":"5.1.0"},"fb0a094d10e2":{"n":1,"first":1796964925000,"last":1796964925000,"page":"5.0.9"},"a3d837d135e8":{"n":1,"first":1796967744000,"last":1796967744000,"page":"5.2.0"},"9b6531e28916":{"n":1,"first":1796967748000,"last":1796967748000,"page":"5.2.0"},"98ec4b8f02a6be13":{"n":1,"first":1796974121000,"last":1796974121000,"page":"5.0.9"},"5ebd29a4a2f5":{"n":3,"first":1796979008000,"last":1796981373000,"page":"5.3.0"}}}},"acks":{},"audit":{"built":"2026-12-11T11:43:40.414Z","version":"5.4.0","words":{"total":846,"noIpa":0,"noHom":0,"noZh":0,"noMne":834,"samples":{"noIpa":[],"noMne":["marine diesel engine","main engine","auxiliary engine","cylinder liner","piston","piston ring","connecting rod","crankshaft","crosshead","bedplate","stroke","cycle","camshaft","bearing","rotor","stator","gear","reduction gearbox","motor","indicator","turning","valve gear","engine horsepower","gas turbine","internal combustion engine","controllable pitch propeller","propeller design","reversible","cylinder head","exhaust valve"],"noZh":[]}},"exam":{"total":305,"noAns":0,"noZh":0,"samples":{"noAns":[],"noZh":[]}},"audio":{"want":5190,"miss":0,"byGroup":{"w":{"want":3433,"miss":0},"r":{"want":494,"miss":0},"l":{"want":476,"miss":0},"t":{"want":507,"miss":0},"q":{"want":280,"miss":0}},"samples":[]}}};
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.prototype.slice.call(document.querySelectorAll(s));
@@ -142,11 +233,12 @@ const $$ = (s) => Array.prototype.slice.call(document.querySelectorAll(s));
 let D = JSON.parse(JSON.stringify(BAKED));
 let KEY = localStorage.getItem("lunjiGhKey") || "";
 let FULL = false, SEG = "real", SORT = "last", Q = "", SEL = "", VER = "";
+let TAB = "overview", DAY = "", HSEL = "", ACKID = "";
 let TO_ALL = true, PICK = JSON.parse(localStorage.getItem("lunjiPick") || "[]"), toTouched = false;
 const BRANCH = "main";
 const CACHE_KEY = "lunjiMetaCache";      // 最后一份好用的名字 / 公告（离线也有）
-const DIRTY_KEY = "lunjiNameDirty";      // 这台设备上改过、还没确认进仓库的
 let NAME_AT = {};                        // 编号 → 这份名字是什么时候定的（毫秒），新的盖旧的
+const OFFLINE_MS = 6 * 3600 * 1000;      // 6 小时没上报算掉线
 
 function toast(t) {
   const el = $("#toast");
@@ -185,18 +277,26 @@ function mask(id) {
   if (id.length <= 10) return id;
   return id.slice(0, 4) + "…" + id.slice(-4);
 }
+function todayKey(ms) {
+  const d = new Date(ms || Date.now()), p = (n) => (n < 10 ? "0" + n : "" + n);
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function devName(id) {
+  const d = D.devices.filter((x) => x.id === id)[0];
+  return (d && d.name) || mask(id);
+}
 
+/* ── 名字 / 公告：按时间裁决，新的盖旧的，快照最旧 ── */
 function readCache() {
   try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "{}") || {}; } catch (e) { return {}; }
 }
 function writeCache() {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({
-      at: Date.now(), names: D.names || {}, nameAt: NAME_AT, notice: D.notice || {}
+      at: Date.now(), names: D.names || {}, nameAt: NAME_AT, notice: D.notice || {}, meta: D.meta || {}
     }));
-  } catch (e) { /* 存不下就算，不影响看 */ }
+  } catch (e) { /* 存不下就算了 */ }
 }
-/* 一台设备的改名：只接受「不比现在更旧」的那份，免得刷新时被快照盖回去 */
 function setName(id, n, at) {
   if (!id || !n) return;
   at = at || 0;
@@ -217,16 +317,14 @@ function applyMeta(src, at) {
   });
   if (src.notice && (src.notice.title || src.notice.body)) D.notice = src.notice;
 }
-function applyBaked() {
-  applyMeta({ names: BAKED.names, notice: BAKED.notice }, Date.parse(BAKED.built) || 0);
-}
+function applyBaked() { applyMeta({ names: BAKED.names, notice: BAKED.notice }, Date.parse(BAKED.built) || 0); }
 function applyCache() {
   const c = readCache();
   if (!c) return false;
   applyMeta({ names: c.names, nameAt: c.nameAt, notice: c.notice }, c.at || 0);
+  if (c.meta) D.meta = Object.assign({}, D.meta || {}, c.meta);   // 口令也记在这儿
   return !!(c.names || c.notice);
 }
-/* 没连 GitHub 时改的名字记在这台设备上；每次现读，别缓存成常量（改完马上刷新也要看得见） */
 function applyLocal() {
   let L = {};
   try { L = JSON.parse(localStorage.getItem("lunjiAdminLocal") || "{}") || {}; } catch (e) { L = {}; }
@@ -237,17 +335,13 @@ function applyLocal() {
   });
   if (L.notice) D.notice = L.notice;
 }
-function cacheBust(u) {
-  return u + (u.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now();
-}
+function cacheBust(u) { return u + (u.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(); }
 async function fetchJson(u, opt) {
   const r = await fetch(u, Object.assign({ cache: "no-store" }, opt || {}));
   if (!r.ok) throw new Error("HTTP " + r.status);
   return await r.json();
 }
-/* 名字 / 公告读哪份：① 带 token 就走 API（手机上 github.io 时常打不开，api.github.com 反而是通的）
-   ② jsDelivr ③ raw.githubusercontent ④ 页面上同目录那份（在 Pages 里看时才通）
-   全都没读到就沿用上次记住的，绝不退回烤进页面里的旧快照。 */
+/* 名字 / 公告读哪份：① 带 token 就走 API ② jsDelivr ③ raw ④ 同目录；全挂就用上次记住的 */
 async function loadDataJson() {
   if (KEY) {
     const cur = await readFileFromRepo("admin/data.json");
@@ -275,14 +369,14 @@ async function loadDataJson() {
   return false;
 }
 
-/* ntfy：只按 (编号 + 分钟) 去重，事件按时间倒序重建 —— 以前每刷一次就叠一遍、时间还都是空 */
+/* ntfy：只按 (编号 + 分钟) 去重，事件按时间倒序重建 */
 async function pullNtfy() {
   const r = await fetch("https://ntfy.sh/" + encodeURIComponent(D.topic) + "/json?poll=1&since=all", { cache: "no-store" });
   if (!r.ok) throw new Error("HTTP " + r.status);
   const txt = await r.text();
   const seen = {};
   const map = {};
-  D.devices.forEach((d) => { map[d.id] = d; d.bucket = {}; d.n = 0; d.events = []; });
+  D.devices.forEach((d) => { map[d.id] = d; d.n = 0; d.events = []; });
   let n = 0;
   txt.split(/\r?\n/).filter(Boolean).forEach(function (line) {
     let o = null;
@@ -290,6 +384,7 @@ async function pullNtfy() {
     const msg = o.message || "";
     const idm = /编号\s+([^|\s]+)/.exec(msg);
     if (!idm) return;
+    if (/回执\s+公告/.test(msg)) return;      // 回执不进设备表，后台「公告」那块单独看
     const id = idm[1];
     const at = timeOf(o.time);
     const key = id + "|" + Math.round(at / 60000);
@@ -322,12 +417,12 @@ async function pullNtfy() {
   D.devices.forEach((d) => {
     d.events.sort((a, b) => b.at - a.at);
     d.events = d.events.slice(0, 24);
-    delete d.bucket;
   });
   D.devices.sort((a, b) => b.last - a.last);
   return n;
 }
 
+/* ══════════ 设备 ══════════ */
 function visible() {
   let list = D.devices.slice();
   if (SEG === "real") list = list.filter((d) => !d.fake);
@@ -343,16 +438,27 @@ function visible() {
   return list;
 }
 
-function draw() {
+function offlineOf(d) { return !d.fake && d.last && (Date.now() - d.last) > OFFLINE_MS; }
+
+function drawOverview() {
   const real = D.devices.filter((d) => !d.fake).length;
   $("#nReal").innerHTML = real + "<small>台</small>";
   $("#nRep").innerHTML = D.devices.reduce((a, d) => a + d.n, 0) + "<small>条</small>";
+  const today = todayKey();
+  const day = D.days && D.days[today];
+  $("#nToday").innerHTML = (day ? day.n : 0) + "<small>条</small>";
+  const off = D.devices.filter(offlineOf).length;
+  const offEl = $("#nOff");
+  offEl.innerHTML = off + "<small>台</small>";
+  offEl.className = "v" + (off ? " bad" : "");
+
   const list = visible();
   $("#rows").innerHTML = list.map(function (d) {
     return '<tr class="dev' + (SEL === d.id ? " sel" : "") + '" data-id="' + esc(d.id) + '">'
       + '<td class="mono">' + esc(mask(d.id)) + "</td>"
       + "<td>" + (d.name ? esc(d.name) : '<span class="dim2">没命名</span>')
       + (d.tag ? ' <span class="tag me">' + esc(d.tag) + "</span>" : "")
+      + (offlineOf(d) ? ' <span class="tag off">掉线</span>' : "")
       + (d.fake ? ' <span class="tag fake">假</span>' : "") + "</td>"
       + "<td>" + esc(d.model || "?") + '<div class="small dim2">' + esc(d.rel || "") + "</div></td>"
       + '<td class="small">' + fmt(d.last) + '<div class="small dim2">' + ago(d.last) + "</div></td>"
@@ -364,7 +470,6 @@ function draw() {
   if (detEl) {
     if (!sel) detEl.innerHTML = "";
     else {
-      /* 事件列表：时间在最前、精确到秒 + 多久前；版本只在「跟上一行不一样」时才写出来 */
       let lastPage = "", lastShell = "";
       const evHtml = sel.events.map(function (e) {
         const bits = [];
@@ -396,17 +501,126 @@ function draw() {
 
   const byVer = {};
   D.devices.filter((d) => !d.fake).forEach((d) => { const k = d.page || "?"; byVer[k] = (byVer[k] || 0) + 1; });
-  $("#dist").innerHTML = Object.keys(byVer).sort().reverse().map(function (k) {
-    return '<button class="chip' + (VER === k ? " on" : "") + '" data-ver="' + esc(k) + '">页面 ' + esc(k) + " · " + byVer[k] + " 台</button>";
-  }).join("") || '<span class="small dim2">还没有数据</span>';
+  const distEl = $("#dist");
+  if (distEl) {
+    distEl.innerHTML = Object.keys(byVer).sort().reverse().map(function (k) {
+      return '<button class="chip' + (VER === k ? " on" : "") + '" data-ver="' + esc(k) + '">页面 ' + esc(k) + " · " + byVer[k] + " 台</button>";
+    }).join("") || '<span class="small dim2">还没有数据</span>';
+  }
+}
 
+/* ══════════ 历史 ══════════ */
+function dayList(n) {
+  const days = D.days || {};
+  return Object.keys(days).sort().slice(-(n || 14));
+}
+
+function drawHistory() {
+  const days = dayList(14);
+  const max = Math.max(1, ...days.map((k) => (D.days[k] || {}).n || 0));
+  $("#hbars").innerHTML = days.map(function (k) {
+    const d = D.days[k] || { n: 0 };
+    const h = Math.max(2, Math.round(((d.n || 0) / max) * 62));
+    return '<i class="' + (DAY === k ? "on" : "") + '" title="' + k + "： " + (d.n || 0) + ' 条" data-day="' + k + '" style="height:' + h + 'px"><em>' + k.slice(5) + "</em></i>";
+  }).join("") || '<span class="small dim2">还没有归档（先跑 node _t/pull-pings.js）</span>';
+
+  const today = todayKey();
+  const rows = D.devices.filter((d) => !d.fake).map(function (d) {
+    let n7 = 0;
+    days.forEach((k) => { const x = (D.days[k] || {}).devices || {}; if (x[d.id]) n7 += x[d.id].n || 0; });
+    const td = (D.days[today] || {}).devices || {};
+    const tn = td[d.id] ? td[d.id].n : 0;
+    const off = offlineOf(d);
+    return '<tr class="dev' + (HSEL === d.id ? " sel" : "") + '" data-hdev="' + esc(d.id) + '">'
+      + "<td>" + esc(d.name || mask(d.id)) + "</td>"
+      + '<td class="mono">' + tn + "</td>"
+      + '<td class="mono">' + n7 + "</td>"
+      + '<td class="small">' + fmt(d.last) + '<div class="small dim2">' + ago(d.last) + "</div></td>"
+      + "<td>" + (off ? '<span class="tag off">掉线</span>' : '<span class="tag me">在</span>') + "</td></tr>";
+  }).join("") || '<tr><td colspan="5" class="dim2">没有真机</td></tr>';
+  $("#hrows").innerHTML = rows;
+
+  const sum = days.reduce((a, k) => a + ((D.days[k] || {}).n || 0), 0);
+  $("#hsum").innerHTML = "这 " + days.length + " 天共 " + sum + " 条 · 点柱子看那天 · " +
+    (D.days && D.days[today] ? "今天 " + D.days[today].n + " 条" : "今天还没上报");
+
+  const box = $("#hdetail");
+  if (!DAY) { box.innerHTML = ""; return; }
+  const day = D.days[DAY] || { devices: {} };
+  const ids = Object.keys(day.devices || {});
+  box.innerHTML = '<div class="card"><div class="row"><b>' + DAY + "</b>"
+    + '<span class="small dim2">' + (day.n || 0) + " 条上报 · " + (day.ack || 0) + " 条回执</span></div>"
+    + (ids.length ? '<div class="ev" style="margin-top:8px">' + ids.map(function (id) {
+      const x = day.devices[id];
+      return "<div><b>" + esc(devName(id)) + "</b> · " + x.n + " 次 · " + fmt(x.first) + " → " + fmt(x.last) + (x.page ? " · 页面 " + esc(x.page) : "") + "</div>";
+    }).join("") + "</div>" : '<div class="small dim2" style="margin-top:6px">这天没有上报</div>')
+    + "</div>";
+
+  if (HSEL) {
+    const d = D.devices.filter((x) => x.id === HSEL)[0];
+    const lines = days.map(function (k) {
+      const x = ((D.days[k] || {}).devices || {})[HSEL];
+      return "<div><b>" + k + "</b> · " + (x ? x.n + " 次 · " + fmt(x.first) + " → " + fmt(x.last) : "没上报") + "</div>";
+    }).join("");
+    box.innerHTML += '<div class="card"><div class="row"><b>' + esc(d ? (d.name || mask(d.id)) : HSEL) + "</b>"
+      + '<span class="small dim2">近 ' + days.length + " 天</span></div>"
+      + '<div class="ev" style="margin-top:8px">' + lines + "</div></div>";
+  }
+}
+
+/* ══════════ 体检 ══════════ */
+function drawAudit() {
+  const a = D.audit;
+  const box = $("#auditBox");
+  if (!a) {
+    box.innerHTML = '<div class="card small dim2">还没有体检数据：先在电脑上跑 <span class="mono">node _t/audit-admin.js</span>，再重新 Bake。</div>';
+    return;
+  }
+  const chip = (arr) => (arr && arr.length)
+    ? '<div class="chips">' + arr.slice(0, 24).map((x) => '<span class="chipw">' + esc(x) + "</span>").join("") + "</div>"
+    : "";
+  const line = (label, n, total, hint) => {
+    const cls = n === 0 ? "okc" : (n / Math.max(1, total) > 0.3 ? "badc" : "warnc");
+    return '<div style="margin-top:9px"><div class="row"><b>' + label + '</b><span class="' + cls + '">' +
+      (n === 0 ? "齐了" : n + (total ? " / " + total : " 条")) + '</span></div>' +
+      (hint ? '<div class="small dim2">' + hint + "</div>" : "") + "</div>";
+  };
+  const w = a.words || {}, e = a.exam || {}, au = a.audio || {};
+  box.innerHTML = '<div class="card">'
+    + '<div class="row"><b>词库</b><span class="small dim2">共 ' + (w.total || 0) + " 词</span></div>"
+    + line("缺音标", w.noIpa || 0, w.total || 0, "words.js 的 ipa 字段")
+    + line("缺谐音", w.noHom || 0, w.total || 0, "words.js 的 hom 字段")
+    + line("缺中文", w.noZh || 0, w.total || 0, "words.js 的 zh 字段")
+    + line("缺巧记", w.noMne || 0, w.total || 0, "mne.js 按英文加一条")
+    + chip(w.samples && w.samples.noMne)
+    + "</div>"
+    + '<div class="card">'
+    + '<div class="row"><b>练习题</b><span class="small dim2">共 ' + (e.total || 0) + " 题</span></div>"
+    + line("缺答案", e.noAns || 0, e.total || 0, "exam.js 的 a 必须是 A–D")
+    + line("缺中文对照", e.noZh || 0, e.total || 0, "qZh + 四个 oZh")
+    + chip(e.samples && e.samples.noAns)
+    + "</div>"
+    + '<div class="card">'
+    + '<div class="row"><b>音轨</b><span class="small dim2">页面认为该有 ' + (au.want || 0) + " 条</span></div>"
+    + line("服务器上缺", au.miss || 0, au.want || 0, "缺的那几条会让「离线语音包」一直下不完")
+    + (au.byGroup ? '<div class="small dim2" style="margin-top:6px">' + Object.keys(au.byGroup).map(function (k) {
+      const g = au.byGroup[k];
+      return k + "：" + (g.want - g.miss) + "/" + g.want;
+    }).join(" · ") + "</div>" : "")
+    + chip(au.samples)
+    + "</div>"
+    + '<div class="card small dim2">这份是 ' + esc(String(a.built || "").slice(0, 16).replace("T", " ")) +
+    " 算的（页面 " + esc(a.version || "?") + "）。改完内容重跑两行：<span class=\"mono\">node _t/audit-admin.js</span> → <span class=\"mono\">node _t/build-admin.js</span>。</div>";
+}
+
+/* ══════════ 公告 ══════════ */
+function drawNotice() {
   const n = D.notice || {};
   if (!document.activeElement || !/^(nId|nTitle|nBody)$/.test(document.activeElement.id)) {
     $("#nId").value = n.id || "";
     $("#nTitle").value = n.title || "";
     $("#nBody").value = n.body || "";
   }
-  /* 只有第一次 / 重新读到公告时才从 notice 回填；点过就听用户的，不然下一次重绘会把选择盖回去 */
   if (!toTouched) {
     const to = n.to;
     TO_ALL = !to || to === "all" || (Array.isArray(to) && !to.length);
@@ -417,10 +631,30 @@ function draw() {
   drawPick();
   $("#toHint").textContent = TO_ALL
     ? "现在这条发给所有设备。"
-    : ("只发给 " + PICK.length + " 台：" + PICK.map(mask).join("、") + (PICK.length ? "" : "（还没勾）"));
+    : ("只发给 " + PICK.length + " 台：" + PICK.map(devName).join("、") + (PICK.length ? "" : "（还没勾）"));
 
-  $("#sync").innerHTML = '<i class="dot' + (KEY ? " on" : "") + '"></i>' + (KEY ? "已连接 GitHub" : "本机改动");
-  $("#connect").textContent = KEY ? "断开 GitHub" : "连接 GitHub";
+  /* 回执 */
+  const acks = D.acks || {};
+  const ids = Object.keys(acks);
+  const cur = ACKID || n.id || (ids[ids.length - 1] || "");
+  ACKID = cur;
+  $("#ackPick").innerHTML = ids.length
+    ? ids.sort().reverse().map((k) => '<button class="chip' + (k === cur ? " on" : "") + '" data-ackid="' + esc(k) + '">' + esc(k) + " · " + Object.keys(acks[k]).length + " 台</button>").join("")
+    : '<span class="small dim2">还没有任何回执（页面得更新到 5.4.0，弹过公告才会回）</span>';
+
+  const box = $("#ackBox");
+  if (!cur) { box.innerHTML = ""; return; }
+  const got = acks[cur] || {};
+  const targets = TO_ALL || !n.to ? D.devices.filter((d) => !d.fake) : PICK.map((id) => D.devices.filter((x) => x.id === id)[0]).filter(Boolean);
+  const rows = targets.map(function (d) {
+    const a = got[d.id];
+    return "<tr><td>" + esc(d.name || mask(d.id)) + "</td><td>" +
+      (a ? '<span class="okc">' + fmtFull(a.at) + "</span>" : '<span class="dim2">没回</span>') + "</td></tr>";
+  }).join("");
+  const cnt = Object.keys(got).length;
+  box.innerHTML = '<div class="row"><b>' + esc(cur) + '</b><span class="small dim2">' +
+    cnt + " 台回过 · 目标 " + targets.length + " 台</span></div>" +
+    (rows ? '<table style="margin-top:6px"><thead><tr><th>设备</th><th>回执时间</th></tr></thead><tbody>' + rows + "</tbody></table>" : '<div class="small dim2" style="margin-top:6px">这条没有指定目标设备</div>');
 }
 
 function drawPick() {
@@ -432,7 +666,22 @@ function drawPick() {
   }).join("") || '<span class="small dim2">没有真机可选</span>';
 }
 
-/* 写仓库里的一个文件（没有 token 就只记本机） */
+/* ══════════ 发版 ══════════ */
+function drawRelease() {
+  const v = String((D.update && D.update.version) || "0.0.0").split(".").map((x) => parseInt(x, 10) || 0);
+  const next = v[0] + "." + v[1] + "." + ((v[2] || 0) + 1);
+  if (!$("#relVer").value) $("#relVer").value = next;
+  if (!$("#relSize").value && D.update && D.update.size) $("#relSize").value = D.update.size;
+}
+
+/* ══════════ 仓库 ══════════ */
+function drawRepo() {
+  const pin = (D.meta && D.meta.pin) || "";
+  $("#pinState").textContent = pin ? "现在有口令（打开页面要先输）" : "现在没口令";
+  $("#topicShow").textContent = $("#topicEye").dataset.on === "1" ? D.topic : "••••••••";
+}
+
+/* ── 写仓库 ── */
 async function putFile(filePath, obj, msg) {
   if (!KEY) return { ok: true, local: true };
   const url = "https://api.github.com/repos/" + D.repo + "/contents/" + filePath;
@@ -455,8 +704,8 @@ async function putFile(filePath, obj, msg) {
   return { ok: true, local: false };
 }
 
-async function readFileFromRepo(filePath) {
-  const url = "https://api.github.com/repos/" + D.repo + "/contents/" + filePath;
+async function readFileFromRepo(filePath, ref) {
+  const url = "https://api.github.com/repos/" + D.repo + "/contents/" + filePath + (ref ? "?ref=" + encodeURIComponent(ref) : "");
   try {
     const g = await fetch(url, { headers: KEY ? { Authorization: "Bearer " + KEY } : {}, cache: "no-store" });
     if (!g.ok) return null;
@@ -472,20 +721,58 @@ async function saveDataPatch(patch) {
   if (cur) base = Object.assign(base, cur, { names: Object.assign({}, cur.names || {}, D.names || {}), notice: cur.notice || D.notice });
   if (patch.names) base.names = Object.assign({}, base.names, patch.names);
   if (patch.notice) base.notice = patch.notice;
+  if (patch.meta) base.meta = Object.assign({}, base.meta || {}, patch.meta);
   base.updated = new Date().toISOString();
-  const r = await putFile("admin/data.json", base, "后台：更新设备名字 / 公告草稿");
-  if (r.ok && !r.local) D.names = base.names;
+  const r = await putFile("admin/data.json", base, "后台：更新设备名字 / 公告 / 口令");
+  if (r.ok && !r.local) { D.names = base.names; if (base.meta) D.meta = base.meta; }
   return r;
 }
 
+/* ══════════ 口令（只是道帘子） ══════════ */
+async function hashPin(s) {
+  const txt = "lunji:" + String(s);
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+    return "s:" + Array.prototype.slice.call(new Uint8Array(buf)).map((b) => ("0" + b.toString(16)).slice(-2)).join("");
+  } catch (e) {
+    let h = 5381;
+    for (let i = 0; i < txt.length; i++) h = ((h * 33) ^ txt.charCodeAt(i)) >>> 0;
+    return "d:" + h.toString(16);
+  }
+}
+function pinSet() { return !!((D.meta && D.meta.pin) || ""); }
+function locked() { return pinSet() && localStorage.getItem("lunjiUnlock") !== String(D.meta.pin); }
+function gate() {
+  if (!locked()) { $("#lock").classList.add("hide"); return false; }
+  $("#lock").classList.remove("hide");
+  return true;
+}
+
+/* ══════════ 事件 ══════════ */
 document.addEventListener("click", async function (e) {
   const t = e.target;
+  const tab = t.closest("[data-tab]");
+  if (tab) {
+    TAB = tab.dataset.tab;
+    $$("#tabs button").forEach((b) => b.classList.toggle("on", b === tab));
+    ["overview", "history", "audit", "notice", "release", "repo"].forEach(function (k) {
+      $("#sec-" + k).classList.toggle("hide", k !== TAB);
+    });
+    draw();
+    return;
+  }
   const seg = t.closest("[data-seg]");
   if (seg) { SEG = seg.dataset.seg; $$("#segs .chip").forEach((b) => b.classList.toggle("on", b === seg)); draw(); return; }
   const srt = t.closest("[data-sort]");
   if (srt) { SORT = srt.dataset.sort; $$("#sorts .chip").forEach((b) => b.classList.toggle("on", b === srt)); draw(); return; }
   const ver = t.closest("[data-ver]");
   if (ver) { VER = (VER === ver.dataset.ver ? "" : ver.dataset.ver); draw(); return; }
+  const day = t.closest("[data-day]");
+  if (day) { DAY = (DAY === day.dataset.day ? "" : day.dataset.day); draw(); return; }
+  const hd = t.closest("[data-hdev]");
+  if (hd) { HSEL = (HSEL === hd.dataset.hdev ? "" : hd.dataset.hdev); draw(); return; }
+  const aid = t.closest("[data-ackid]");
+  if (aid) { ACKID = aid.dataset.ackid; draw(); return; }
   const toSeg = t.closest("[data-to]");
   if (toSeg) {
     toTouched = true;
@@ -506,7 +793,7 @@ document.addEventListener("click", async function (e) {
     return;
   }
   const row = t.closest("tr.dev");
-  if (row) { SEL = (SEL === row.dataset.id ? "" : row.dataset.id); draw(); return; }
+  if (row && row.dataset.id) { SEL = (SEL === row.dataset.id ? "" : row.dataset.id); draw(); return; }
   const cp = t.closest("[data-copy]");
   if (cp) {
     try { await navigator.clipboard.writeText(cp.dataset.copy); toast("编号复制好了"); }
@@ -526,14 +813,9 @@ document.addEventListener("click", async function (e) {
     const d = D.devices.filter((x) => x.id === id)[0];
     if (!d) return;
     const now = Date.now();
-    const nm = {
-      name: $("#eName").value.trim(),
-      tag: $("#eTag").value.trim(),
-      note: $("#eNote").value.trim()
-    };
+    const nm = { name: $("#eName").value.trim(), tag: $("#eTag").value.trim(), note: $("#eNote").value.trim() };
     setName(id, nm, now);
     d.name = nm.name; d.tag = nm.tag; d.note = nm.note;
-    /* 本机先落一份：就算仓库那份这次读不到，刷新也不该变回旧名字 */
     let localAll = {};
     try { localAll = JSON.parse(localStorage.getItem("lunjiAdminLocal") || "{}") || {}; } catch (err) { localAll = {}; }
     localAll[id] = Object.assign({}, nm, { at: now });
@@ -578,7 +860,7 @@ $("#refresh").onclick = async function () {
   btn.disabled = false;
 };
 
-/* 连接 GitHub：WebView 里 window.prompt 是哑的（点了没反应就是这个），改成页内输入框 */
+/* 连接 GitHub：WebView 里 window.prompt 是哑的，改用页内输入框 */
 $("#connect").onclick = function () {
   if (KEY) {
     KEY = "";
@@ -603,25 +885,25 @@ $("#keySave").onclick = async function () {
   localStorage.setItem("lunjiGhKey", KEY);
   $("#keyBox").classList.add("hide");
   draw();
-  toast("连上了，改名 / 发布都会写回仓库");
+  toast("连上了，改名 / 发布 / 回滚都会写回仓库");
 };
 
-/* 公告：存草稿 = 写 admin/data.json；发布 = 再把 publish/notice.json 推上去 */
+/* 公告 */
 function noticeBox() {
   const to = TO_ALL ? "all" : PICK.slice();
-  return {
-    id: $("#nId").value.trim(),
-    title: $("#nTitle").value.trim(),
-    body: $("#nBody").value.trim(),
-    to: to
-  };
+  return { id: $("#nId").value.trim(), title: $("#nTitle").value.trim(), body: $("#nBody").value.trim(), to: to };
 }
 $("#saveNotice").onclick = async function () {
   const n = noticeBox();
   D.notice = n;
   const r = await saveDataPatch({ notice: n });
   $("#nState").textContent = r.ok ? (r.local ? "存这台设备了" : "草稿已写回仓库") : ("没存上：" + r.err);
-  if (r.ok && r.local) localStorage.setItem("lunjiAdminLocal", JSON.stringify(Object.assign(LOCAL, { notice: n })));
+  if (r.ok && r.local) {
+    let L = {};
+    try { L = JSON.parse(localStorage.getItem("lunjiAdminLocal") || "{}") || {}; } catch (e) { L = {}; }
+    L.notice = n;
+    localStorage.setItem("lunjiAdminLocal", JSON.stringify(L));
+  }
 };
 $("#publishNotice").onclick = async function () {
   const n = noticeBox();
@@ -633,24 +915,150 @@ $("#publishNotice").onclick = async function () {
   const r = await putFile("notice.json", n, "公告：" + n.title);
   this.disabled = false;
   if (!r.ok) { $("#nState").textContent = "没推上去：" + r.err; return; }
-  if (r.local) {
-    localStorage.setItem("lunjiAdminLocal", JSON.stringify(Object.assign(LOCAL, { notice: n })));
-    $("#nState").textContent = "还没连 GitHub：这条只存在这台上，把这段发我就行";
-    return;
-  }
+  if (r.local) { $("#nState").textContent = "还没连 GitHub：这条只存在这台上"; return; }
   await saveDataPatch({ notice: n });
-  $("#nState").textContent = "已推上线 · " + (TO_ALL ? "全体设备" : PICK.length + " 台") + " · 手机下次打开 / 6 小时内会弹";
+  $("#nState").textContent = "已推上线 · " + (TO_ALL ? "全体设备" : PICK.length + " 台") + " · 手机下次打开会弹";
+  ACKID = n.id;
   toast("公告已发布");
+  draw();
 };
+
+/* 发版 */
+$("#relPush").onclick = async function () {
+  const ver = $("#relVer").value.trim();
+  if (!/^\d+\.\d+(\.\d+)?$/.test(ver)) { $("#relState").textContent = "版本号得是 5.4.0 这样"; return; }
+  if (!KEY) { $("#relState").textContent = "先连接 GitHub"; return; }
+  const size = parseInt($("#relSize").value, 10) || (D.update && D.update.size) || 0;
+  const body = $("#relNote").value.trim();
+  const upd = Object.assign({}, D.update || {}, {
+    version: ver, apkVersion: (D.update && D.update.apkVersion) || ver,
+    html: (D.update && D.update.html) || "ship-words.html",
+    apk: (D.update && D.update.apk) || "lunji-words.apk",
+    size: size, built: new Date().toISOString().slice(0, 19).replace("T", " ")
+  });
+  this.disabled = true;
+  $("#relState").textContent = "正在写 update.json…";
+  const r1 = await putFile("update.json", upd, "发版：" + ver);
+  if (!r1.ok) { this.disabled = false; $("#relState").textContent = "没写进去：" + r1.err; return; }
+  D.update = upd;
+  if (body) {
+    const n = { id: "v" + ver, title: "轮机背词 v" + ver, body: body, to: "all" };
+    const r2 = await putFile("notice.json", n, "公告：v" + ver);
+    if (!r2.ok) { this.disabled = false; $("#relState").textContent = "版本写了，公告没推上去：" + r2.err; return; }
+    await saveDataPatch({ notice: n });
+    D.notice = n;
+  }
+  this.disabled = false;
+  $("#relState").textContent = "发出去了 · " + ver + (body ? " · 公告也推了" : "");
+  toast("发版完成");
+  draw();
+};
+
+/* 仓库 */
+$("#topicEye").onclick = function () {
+  this.dataset.on = this.dataset.on === "1" ? "0" : "1";
+  drawRepo();
+};
+$("#dumpData").onclick = function () {
+  const blob = new Blob([JSON.stringify({ updated: new Date().toISOString(), names: D.names, notice: D.notice, meta: D.meta }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "data-" + todayKey() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast("备份下来了");
+};
+$("#pinSave").onclick = async function () {
+  const v = $("#pinSet").value.trim();
+  const pin = v ? await hashPin(v) : "";
+  const r = await saveDataPatch({ meta: { pin: pin } });
+  if (!r.ok) { $("#pinState").textContent = "没存上：" + r.err; return; }
+  if (r.local) D.meta = Object.assign({}, D.meta || {}, { pin: pin });
+  localStorage.setItem("lunjiUnlock", pin);
+  $("#pinSet").value = "";
+  $("#pinState").textContent = pin ? "设好了（这台设备已解锁）" : "口令取消了";
+  toast(pin ? "以后打开要输口令" : "口令去掉了");
+  draw();
+};
+$("#loadCommits").onclick = async function () {
+  if (!KEY) { toast("先连接 GitHub"); return; }
+  const box = $("#commitBox");
+  box.innerHTML = '<div class="small dim2">正在拉…</div>';
+  try {
+    const r = await fetch("https://api.github.com/repos/" + D.repo + "/commits?path=admin/data.json&per_page=10",
+      { headers: { Authorization: "Bearer " + KEY }, cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const list = await r.json();
+    box.innerHTML = list.map(function (c) {
+      const m = (c.commit && c.commit.message || "").split("\n")[0];
+      const at = c.commit && c.commit.author && c.commit.author.date;
+      return '<div class="row" style="margin-top:6px"><span class="mono small dim">' + String(c.sha).slice(0, 7) + "</span>"
+        + '<span class="small" style="flex:1">' + esc(m) + '<span class="small dim2"> · ' + fmt(at) + "</span></span>"
+        + '<button class="chip" data-restore="' + esc(c.sha) + '">回滚到这版</button></div>';
+    }).join("") || '<div class="small dim2">没有记录</div>';
+    box.dataset.list = "1";
+  } catch (e) {
+    box.innerHTML = '<div class="small badc">拉不下来：' + esc(e.message) + "</div>";
+  }
+};
+document.addEventListener("click", async function (e) {
+  const rb = e.target.closest("[data-restore]");
+  if (!rb) return;
+  const sha = rb.dataset.restore;
+  if (!confirm("把 admin/data.json 退回 " + sha.slice(0, 7) + " 这一版？（现在的会被新提交覆盖）")) return;
+  rb.disabled = true;
+  const old = await readFileFromRepo("admin/data.json", sha);
+  if (!old) { rb.disabled = false; toast("读不到那一版"); return; }
+  old.updated = new Date().toISOString();
+  const r = await putFile("admin/data.json", old, "回滚 admin/data.json 到 " + sha.slice(0, 7));
+  rb.disabled = false;
+  if (!r.ok) { toast("没回滚成：" + r.err); return; }
+  D.names = old.names || D.names;
+  D.meta = old.meta || D.meta;
+  Object.keys(D.names).forEach(function (id) { setName(id, D.names[id], Date.now()); });
+  if (old.notice) D.notice = old.notice;
+  writeCache();
+  toast("回滚好了");
+  draw();
+});
+
+/* 锁定页 */
+$("#pinGo").onclick = async function () {
+  const v = $("#pinIn").value;
+  const h = await hashPin(v);
+  if (h === D.meta.pin) {
+    localStorage.setItem("lunjiUnlock", String(D.meta.pin));
+    $("#lock").classList.add("hide");
+    $("#pinErr").textContent = "";
+    draw();
+  } else {
+    $("#pinErr").textContent = "不对";
+  }
+};
+$("#pinIn").addEventListener("keydown", function (e) { if (e.key === "Enter") $("#pinGo").click(); });
+
+function draw() {
+  drawOverview();
+  drawHistory();
+  drawAudit();
+  drawNotice();
+  drawRelease();
+  drawRepo();
+  $("#sync").innerHTML = '<i class="dot' + (KEY ? " on" : "") + '"></i>' + (KEY ? "已连接 GitHub" : "本机改动");
+  $("#connect").textContent = KEY ? "断开 GitHub" : "连接 GitHub";
+}
 
 (async function init() {
   applyBaked();
   applyCache();
   applyLocal();
   draw();
+  if (gate()) return;
   const ok = await loadDataJson();
   applyLocal();
   draw();
+  if (gate()) return;
   if (ok) $("#status").textContent = "读到了仓库里的名字 / 公告；点「刷新数据」再拉一次 ntfy。";
   else if (readCache().at) $("#status").textContent = "仓库那份这次没读到，先用上次记住的名字；点「刷新数据」再试。";
 })();
