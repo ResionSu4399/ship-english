@@ -11040,9 +11040,17 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.4.0";
+  const APP_VERSION = "5.4.1";
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
+    {
+      v: "5.4.1", d: "2026-12-11",
+      brief: "公告改成秒到：先走 ntfy，再退回 notice.json",
+      fix: [
+        "**发完公告要等好几分钟才弹**（用户：「推给这个设备之后延迟很高，大概三四分钟才显示」）：`notice.json` 放在 GitHub Pages 上，那边有 10 分钟缓存，页面拿到的还是旧的。现在后台「发布」会同时往 ntfy 那条通道再发一份，页面打开时**先看 ntfy**（秒到），没有再退回 `notice.json`",
+        "回执也跟着对了：公告既然是弹过的，回执那条就按 ntfy 里那条公告的 id 发，后台「谁收到了」立刻能看到"
+      ]
+    },
     {
       v: "5.4.0", d: "2026-12-11",
       brief: "公告弹过会回一条回执，后台能看见谁真的收到了",
@@ -14661,34 +14669,77 @@ window.TALK = {
     return true;
   }
 
-  function checkNotice() {
-    const base = updBase();
-    if (!base) return;
+  /* v5.4.1：公告也走 ntfy —— GitHub Pages 对 notice.json 有 10 分钟缓存，
+     发完公告手机上要好几分钟才看见。后台「发布」时会同时往 ntfy 那条通道再发一份，
+     这里先看 ntfy（秒到），没有再退回 notice.json（老路径，壳也用它）。 */
+  function showNotice(o) {
+    if (!o || !o.id) return false;
+    if (!noticeToMe(o)) return false;
+    if (o.id === st.noticeSeen) return false;
+    st.noticeSeen = o.id;
+    save();
+    pushNoticeAck(o.id, "弹");
+    try {
+      if (window.AndroidNotify && typeof window.AndroidNotify.ping === "function") {
+        window.AndroidNotify.ping();
+      }
+    } catch (e) { /* ignore */ }
+    toast((o.title || "有新消息") + (o.body ? "：" + o.body : ""));
+    return true;
+  }
+
+  function noticeFromNtfy(done) {
+    let answered = false;
+    const finish = function (o) { if (answered) return; answered = true; done(o); };
     try {
       const x = new XMLHttpRequest();
-      x.open("GET", base + "/notice.json?_=" + now(), true);
-      x.timeout = 8000;
+      x.open("GET", "https://ntfy.sh/" + PING_TOPIC + "/json?poll=1&since=3h", true);
+      x.timeout = 7000;
       x.onload = function () {
-        if (x.status < 200 || x.status >= 300) return;
-        let o = null;
-        try { o = JSON.parse(x.responseText); } catch (e) { return; }
-        if (!o || !o.id) return;
-        if (!noticeToMe(o)) return;      // 这条不是发给我的，别理（也不标已读）
-        if (o.id === st.noticeSeen) return;
-        st.noticeSeen = o.id;
-        save();
-        pushNoticeAck(o.id, "弹");
-        // 页面只记「我看过了」防重复提示；系统通知那条交给壳自己弹（它那边也记一份已读）
-        try {
-          if (window.AndroidNotify && typeof window.AndroidNotify.ping === "function") {
-            window.AndroidNotify.ping();
-          }
-        } catch (e) { /* ignore */ }
-        toast((o.title || "有新消息") + (o.body ? "：" + o.body : ""));
+        if (x.status < 200 || x.status >= 300) return finish(null);
+        let best = null;
+        String(x.responseText || "").split(/\r?\n/).filter(Boolean).forEach(function (ln) {
+          let o = null;
+          try { o = JSON.parse(ln); } catch (e) { return; }
+          const m = /^公告\s+(\S+)\s*\|([\s\S]*)$/.exec(String(o.message || ""));
+          if (!m) return;
+          const p = m[2].split("|");
+          const it = {
+            id: m[1],
+            title: String(p[0] || "").trim(),
+            body: String(p[1] || "").trim(),
+            to: String(p[2] || "").replace(/^\s*to=/, "").trim(),
+            _t: Number(o.time) || 0
+          };
+          if (!best || it._t > best._t) best = it;
+        });
+        finish(best);
       };
-      x.onerror = function () {};
+      x.onerror = function () { finish(null); };
       x.send();
-    } catch (e) { /* 没网就不查 */ }
+      setTimeout(function () { finish(null); }, 7200);   // 卡住就别等了
+    } catch (e) { finish(null); }
+  }
+
+  function checkNotice() {
+    noticeFromNtfy(function (fresh) {
+      if (fresh && showNotice(fresh)) return;
+      const base = updBase();
+      if (!base) return;
+      try {
+        const x = new XMLHttpRequest();
+        x.open("GET", base + "/notice.json?_=" + now(), true);
+        x.timeout = 8000;
+        x.onload = function () {
+          if (x.status < 200 || x.status >= 300) return;
+          let o = null;
+          try { o = JSON.parse(x.responseText); } catch (e) { return; }
+          showNotice(o);
+        };
+        x.onerror = function () {};
+        x.send();
+      } catch (e) { /* 没网就不查 */ }
+    });
   }
   window.__noticePerm = function (ok) {
     toast(ok ? "好，有更新会弹通知" : "系统里没给通知权限，有更新就不会弹了");
