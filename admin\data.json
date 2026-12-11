@@ -1,0 +1,26 @@
+{
+  "updated": "2026-12-11T11:56:08.166Z",
+  "names": {
+    "d82d4e3f895aa3ad": {
+      "name": "Redmi K80 Ultra",
+      "tag": "我",
+      "note": "Redmi 25060RK16C · Android 17 · 正式版 5.0.9"
+    },
+    "5ebd29a4a2f5": {
+      "name": "Redmi K80 Pro",
+      "tag": "",
+      "note": ""
+    }
+  },
+  "notice": {
+    "id": "v0.0.1",
+    "title": "轮机背词 v0.0.1，公告推送测试",
+    "body": "没有功能变化，只用来验「公告推送」",
+    "to": [
+      "d82d4e3f895aa3ad"
+    ]
+  },
+  "meta": {
+    "pin": "s:7c1c3618a4321618666ca7ae76a620b2150ea3c8a51c0b665c600b04d71b77a2"
+  }
+}
