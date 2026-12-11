@@ -27,7 +27,7 @@
         x.open("GET", b + "/update.json?t=" + Date.now(), true);
         x.timeout = 4000;
         var settle = function (o) {
-          if (o) out.list.push(o);
+          if (o) { o.__src = b; out.list.push(o); }
           if (--left <= 0) out.done = true;
         };
         x.onload = function () {
@@ -11142,7 +11142,7 @@ window.TALK = {
   }
 
   const APP_VERSION = "5.0.1";          /* 外显版本（2026-12-12 回滚显示，功能没退） */
-  const APP_BUILD = "5.4.9";            /* 内部构建号：只用于「有没有新版」的比较，不拿去显示 */
+  const APP_BUILD = "5.4.10";            /* 内部构建号：只用于「有没有新版」的比较，不拿去显示 */
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
     {
@@ -14994,10 +14994,14 @@ window.TALK = {
     if (!best || !best.version) return false;
     fastCheckDone = true;
     updPending = best;
+    /* v5.4.10：记住这份清单是从哪个源拿的 —— 内容也从同一个源下，
+       不然会出现「清单是新的、下载到旧内容」（jsDelivr 缓存比 Pages 慢） */
+    if (best.__src) updSrc = String(best.__src).replace(/\/+$/, "");
     try { st.updCache = best; save(); } catch (e) { /* ignore */ }
     refreshUpdLabels();
     return true;
   }
+  let updSrc = "";
   function netUpdCheck() {
     const bases = updBases(false);
     const got = [];
@@ -15008,7 +15012,7 @@ window.TALK = {
         x.open("GET", b + "/update.json?_=" + now(), true);
         x.timeout = 3500;
         const settle = function (o) {
-          if (o) got.push(o);
+          if (o) { o.__src = b; got.push(o); }
           if (--left > 0) return;
           useUpd(pickUpd(got));
         };
@@ -15096,7 +15100,9 @@ window.TALK = {
     const name = String(o.apk || "lunji-words.apk").replace(/^.*\//, "");
     const out = [];
     if (/^https?:/i.test(String(o.apk || ""))) out.push(o.apk);
-    /* v5.4.7：jsDelivr 排在 github.io 前面 —— 国内 4G 下大文件走它明显快，断的概率也低 */
+    /* v5.4.10：先试清单来源那个源（它手上一定是这一版），再按常规顺序 */
+    const first = updSrc || o.__src || "";
+    if (first) out.push(String(first).replace(/\/+$/, "") + "/" + name);
     updBases(true).forEach(function (b) {
       const u = b + "/" + name;
       if (out.indexOf(u) < 0) out.push(u);
@@ -15188,7 +15194,11 @@ window.TALK = {
       return;
     }
     snapshotStudy();     // 先记下「正在背哪个词」，重开后接回来
-    contentQueue = updBases(true);
+    /* v5.4.10：清单哪个源给的，内容就从那个源下（它一定已经有这一版） */
+    contentQueue = [];
+    const first = updSrc || (updPending && updPending.__src) || "";
+    if (first) contentQueue.push(String(first).replace(/\/+$/, ""));
+    updBases(true).forEach(function (b) { if (contentQueue.indexOf(b) < 0) contentQueue.push(b); });
     tryNextContent();
   }
 
