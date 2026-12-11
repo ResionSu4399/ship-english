@@ -9,6 +9,40 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="轮机背词">
 <title>轮机背词</title>
+<!-- v5.4.8：开机第一件事就去问有没有新版 —— 不等 1.5MB 页面脚本解析完。
+     三个源并行，先回来的先用；结果挂在 window.__updPre 上给 app.js 直接用。 -->
+<script>
+(function () {
+  try {
+    var io = "https://ResionSu4399.github.io/ship-english";
+    var list = [io,
+      "https://cdn.jsdelivr.net/gh/ResionSu4399/ship-english@main",
+      "https://raw.githubusercontent.com/ResionSu4399/ship-english/main"];
+    var out = { at: Date.now(), list: [], done: false };
+    window.__updPre = out;
+    var left = list.length;
+    list.forEach(function (b) {
+      try {
+        var x = new XMLHttpRequest();
+        x.open("GET", b + "/update.json?t=" + Date.now(), true);
+        x.timeout = 4000;
+        var settle = function (o) {
+          if (o) out.list.push(o);
+          if (--left <= 0) out.done = true;
+        };
+        x.onload = function () {
+          var o = null;
+          try { o = JSON.parse(x.responseText); } catch (e) { o = null; }
+          settle(o && o.version ? o : null);
+        };
+        x.onerror = function () { settle(null); };
+        x.ontimeout = function () { settle(null); };
+        x.send();
+      } catch (e) { settle(null); }
+    });
+  } catch (e) { /* 早查失败不影响开屏 */ }
+})();
+</script>
 <style>
 /* ══════════════════════════════════════════════════════════════
    两套主题：默认夜间（深），[data-theme="light"] 换成白天。
@@ -11086,7 +11120,7 @@ window.TALK = {
   /* v5.4.2：这些版本的更新日志**只留在代码里，软件内不再显示**（用户要求，别删）。
      区间是闭区间：5.0.2 ≤ v ≤ 5.4.1。以后要藏哪一段，改这两个数就行。 */
   const LOG_HIDE_FROM = "5.0.1";
-  const LOG_HIDE_TO = "5.4.7";
+  const LOG_HIDE_TO = "5.4.8";
   function logHidden(v) {
     const a = String(v || "").split(".").map(function (x) { return parseInt(x, 10) || 0; });
     const lo = LOG_HIDE_FROM.split(".").map(function (x) { return parseInt(x, 10) || 0; });
@@ -11106,7 +11140,7 @@ window.TALK = {
   }
 
   const APP_VERSION = "5.0.1";          /* 外显版本（2026-12-12 回滚显示，功能没退） */
-  const APP_BUILD = "5.4.7";            /* 内部构建号：只用于「有没有新版」的比较，不拿去显示 */
+  const APP_BUILD = "5.4.8";            /* 内部构建号：只用于「有没有新版」的比较，不拿去显示 */
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
     {
@@ -14944,29 +14978,38 @@ window.TALK = {
     return out;
   }
 
-  /* 自己并行探一遍 update.json（300ms 就开始，不等壳那条慢网络） */
+  /* 自己并行探一遍 update.json。v5.4.8 起：先在 <head> 里就开跑（window.__updPre），
+     这里只是取结果 —— 页面脚本还没解析完，那条请求已经在路上了。 */
   let fastCheckDone = false;
-  function fastCheck() {
-    if (!updHasApp() || fastCheckDone) return;
-    const bases = updBases(false);
+  function pickUpd(list) {
     let best = null;
-    let left = bases.length;
-    const finish = function () {
-      fastCheckDone = true;
-      if (!best || !best.version) return;      // 三条都不通：交给壳那条慢慢试
-      updPending = best;
-      refreshUpdLabels();
-    };
-    const settle = function (o) {
+    (list || []).forEach(function (o) {
       if (o && o.version && (!best || verNewer(o.version, best.version))) best = o;
-      if (--left > 0) return;
-      finish();
-    };
+    });
+    return best;
+  }
+  function useUpd(best) {
+    if (!best || !best.version) return false;
+    fastCheckDone = true;
+    updPending = best;
+    try { st.updCache = best; save(); } catch (e) { /* ignore */ }
+    refreshUpdLabels();
+    return true;
+  }
+  function netUpdCheck() {
+    const bases = updBases(false);
+    const got = [];
+    let left = bases.length;
     bases.forEach(function (b) {
       try {
         const x = new XMLHttpRequest();
         x.open("GET", b + "/update.json?_=" + now(), true);
         x.timeout = 3500;
+        const settle = function (o) {
+          if (o) got.push(o);
+          if (--left > 0) return;
+          useUpd(pickUpd(got));
+        };
         x.onload = function () {
           let o = null;
           try { o = JSON.parse(x.responseText); } catch (e) { o = null; }
@@ -14977,6 +15020,28 @@ window.TALK = {
         x.send();
       } catch (e) { settle(null); }
     });
+  }
+  function fastCheck() {
+    if (!updHasApp() || fastCheckDone) return;
+    /* 上次查到的那份先用着：0 毫秒就能把「有新版」显示出来 */
+    if (st.updCache && st.updCache.version) useUpd(st.updCache);
+    const pre = window.__updPre;
+    if (pre && pre.list && pre.list.length) {
+      if (useUpd(pickUpd(pre.list))) return;
+    }
+    if (pre && !pre.done) {
+      /* head 里那三条还在路上：等它们（最多 1.5 秒），先回来的先算 */
+      let waited = 0;
+      const tick = function () {
+        if (pre.list && pre.list.length && useUpd(pickUpd(pre.list))) return;
+        waited += 80;
+        if (waited >= 1500 || pre.done) { netUpdCheck(); return; }
+        setTimeout(tick, 80);
+      };
+      setTimeout(tick, 60);
+      return;
+    }
+    netUpdCheck();
   }
 
   function checkUpdate(auto) {
@@ -24565,7 +24630,7 @@ window.TALK = {
     /* v5.4.7：以前要等 2.2 秒才开查，壳那条网络又慢，体感就是「进软件半天没反应」。
        现在页面自己 300 毫秒就并行敲三个源（github.io / jsDelivr / raw），谁先回用谁；
        壳那条照旧发，回来时同样的版本不会重复打扰。 */
-    setTimeout(fastCheck, 300);
+    setTimeout(fastCheck, 60);
     setTimeout(function () { refreshUpdLabels(); autoUpdCheck(true); }, 2200);
   /* armUpdWatch 已在上面无条件调用 */
     // 通知：把更新地址交给壳、排上闹钟、顺手要一次通知权限（Android 13+）
