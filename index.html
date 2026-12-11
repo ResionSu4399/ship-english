@@ -660,6 +660,14 @@ textarea.imp {
 }
 .url-input:focus { border-color: rgba(53, 224, 201, .5); box-shadow: 0 0 0 3px rgba(53, 224, 201, .08); }
 .url-input::placeholder { color: var(--dim3); }
+/* 反馈输入框（v5.4.4） */
+.fb-box {
+  width: 100%; box-sizing: border-box; margin-top: 10px; padding: 11px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--input-bg); color: var(--txt); font-size: 13px;
+  font-family: inherit; line-height: 1.5; outline: none; resize: vertical; min-height: 74px; transition: .16s;
+}
+.fb-box:focus { border-color: rgba(53, 224, 201, .5); box-shadow: 0 0 0 3px rgba(53, 224, 201, .08); }
+.fb-box::placeholder { color: var(--dim3); }
 .mini {
   padding: 9px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel);
   color: var(--dim); font-size: 12.5px; font-family: inherit; cursor: pointer; transition: .15s;
@@ -11062,9 +11070,18 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.4.3";
+  const APP_VERSION = "5.4.4";
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
+    {
+      v: "5.4.4", d: "2026-12-11",
+      brief: "设置里能直接反馈 / 报错，页面出问题自己报上来",
+      fix: [
+        "设置里多了「反馈 / 报错」：选「建议 / 问题 / 报错」，写一句就发出去，自动带上编号、机型、页面版本，后台「反馈」那块能看到",
+        "发不出去就先存本机（最多 30 条），下次打开自动补发，按钮上会写还差几条",
+        "页面自己抓脚本错误和异步报错：同一个错 6 小时只报一次、一次开机最多 5 条，不会把你刷屏"
+      ]
+    },
     {
       v: "5.4.3", d: "2026-12-11",
       brief: "小米「空白名片」不再出现 0000 编号",
@@ -17458,8 +17475,94 @@ window.TALK = {
     } catch (e) { /* 回执发不出去不影响看公告 */ }
   }
 
-  function publicOk() {
-    publicWaiting = false;
+  /* ── 反馈 / 报错（v5.4.4）─────────────────────────────
+     一句话发到同一条 ntfy 通道，后台「反馈」那块能直接看到；
+     走不通就先存本机队列，下次打开自动补发。
+     行格式（后台按这个正则拆）：编号 x | 反馈 建议 | 正文 | 页面 5.4.4 | 机型 … */
+  function fbOneLine(t) {
+    return String(t == null ? "" : t).replace(/\s+/g, " ").trim().slice(0, 300);
+  }
+  function fbText(kind, text) {
+    const d = deviceInfo();
+    return "编号 " + (d.id || "?")
+      + " | 反馈 " + (kind || "建议")
+      + " | " + fbOneLine(text)
+      + " | 页面 " + APP_VERSION
+      + " | 机型 " + ((((d.brand || "") + " " + (d.model || "")).trim()) || "?");
+  }
+  function fbQueuePush(kind, text) {
+    st.fbQueue = st.fbQueue || [];
+    if (st.fbQueue.length >= 30) st.fbQueue.shift();
+    st.fbQueue.push({ k: kind, t: text, at: now() });
+    save();
+  }
+  function fbSend(kind, text, cb) {
+    const done = typeof cb === "function" ? cb : function () {};
+    const body = fbText(kind, text);
+    const url = PING_PUBLIC.replace(/\/publish$/, "")
+      + "?title=" + encodeURIComponent("反馈 " + String(ensureDevId()).slice(0, 6))
+      + "&message=" + encodeURIComponent(body)
+      + "&tags=speech_balloon";
+    let sent = false;
+    try {
+      if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
+        window.AndroidNet.get(url);
+        sent = true;
+      } else if (typeof fetch === "function") {
+        fetch(url).then(function () { done(true); }).catch(function () { done(false); });
+        return;
+      }
+    } catch (e) { sent = false; }
+    done(sent);
+  }
+  function fbFlush(cb) {
+    const q = (st.fbQueue || []).slice();
+    if (!q.length) { if (cb) cb(0); return; }
+    let i = 0;
+    const step = function () {
+      if (i >= q.length) {
+        st.fbQueue = (st.fbQueue || []).slice(q.length);
+        save();
+        if (cb) cb(q.length);
+        return;
+      }
+      const one = q[i++];
+      fbSend(one.k, one.t, function (ok) { if (ok) step(); else if (cb) cb(i - 1); });
+    };
+    step();
+  }
+  /* 页面自己抓错误：同一个错 6 小时内只报一次，一次开机最多 5 条 */
+  let errBudget = 5;
+  function fbError(what, msg) {
+    try {
+      if (errBudget <= 0) return;
+      const key = String(what + ":" + msg).slice(0, 120);
+      st.errSent = st.errSent || {};
+      const last = st.errSent[key] || 0;
+      if (now() - last < 6 * 3600 * 1000) return;
+      st.errSent[key] = now();
+      errBudget--;
+      save();
+      fbSend("报错", what + " · " + String(msg).slice(0, 200), function (ok) {
+        if (!ok) fbQueuePush("报错", what + " · " + String(msg).slice(0, 200));
+      });
+    } catch (e) { /* 报错本身出错就算了 */ }
+  }
+  function fbWatchErrors() {
+    try {
+      window.addEventListener("error", function (e) {
+        const t = e && e.target;
+        if (t && t !== window && (t.tagName === "IMG" || t.tagName === "AUDIO" || t.tagName === "SCRIPT")) return;
+        fbError("脚本", (e && (e.message || (e.error && e.error.message))) || "未知错误");
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        const r = e && e.reason;
+        fbError("异步", (r && (r.message || r)) || "未捕获的 reject");
+      });
+    } catch (e) { /* 老内核没有这些事件 */ }
+  }
+
+  function publicOk() {    publicWaiting = false;
     st.publicAt = now();
     st.publicPending = 0;
     save();
@@ -22325,6 +22428,19 @@ window.TALK = {
       + '<input class="url-input" id="devUrl" autocomplete="off" spellcheck="false" placeholder="一般不用填 —— 打开这页会自动找电脑">'
       + '<div class="hint" id="devState" style="margin-top:6px"></div></div>'
 
+      // 反馈 / 报错（v5.4.4）：一句话发出去，自动带上编号 / 机型 / 版本，后台「反馈」那块能看到
+      + '<div class="set-row" style="display:block"><div class="lab">反馈 / 报错 <span class="hint tag">发给他</span>'
+      + '<small>哪里别扭、想要什么、哪个词错了，写一句就发；会自动带上编号、机型、版本，你不用管</small></div>'
+      + '<div class="mini-btns" id="fbKinds">'
+      + '<button class="mini on" data-fb="建议">建议</button>'
+      + '<button class="mini" data-fb="问题">问题</button>'
+      + '<button class="mini" data-fb="报错">报错</button>'
+      + "</div>"
+      + '<textarea class="fb-box" id="fbText" rows="3" placeholder="比如：听写那一屏太挤 / 这个词音轨没有 / 更新一直转圈"></textarea>'
+      + '<div class="mini-btns"><button class="mini primary" id="fbSend">发出去</button>'
+      + '<button class="mini" id="fbQueue">还有几条没发（点一下再试）</button></div>'
+      + '<div class="hint" id="fbState" style="margin-top:6px"></div></div>'
+
       // 关于
       + '<div class="set-row" style="display:block">'
       + '<div class="lab">版本<small id="verLine">v' + APP_VERSION + " · " + APP_DATE + "</small></div>"
@@ -22555,6 +22671,66 @@ window.TALK = {
       if (r === "noshell") toast("这版没有网络能力");
       buzz("tap");
     });
+
+    /* 反馈 / 报错（v5.4.4） */
+    let fbKind = "建议";
+    const fbState = mask.querySelector("#fbState");
+    const fbSay = function (t) { if (fbState) fbState.textContent = t; };
+    const fbKinds = mask.querySelector("#fbKinds");
+    if (fbKinds) {
+      fbKinds.addEventListener("click", function (e) {
+        const b = e.target && e.target.closest ? e.target.closest("[data-fb]") : null;
+        if (!b) return;
+        fbKind = b.getAttribute("data-fb");
+        Array.prototype.forEach.call(fbKinds.querySelectorAll("[data-fb]"), function (x) {
+          x.classList.toggle("on", x === b);
+        });
+        buzz("tap");
+      });
+    }
+    const fbSendBtn = mask.querySelector("#fbSend");
+    if (fbSendBtn) {
+      fbSendBtn.addEventListener("click", function () {
+        const ta = mask.querySelector("#fbText");
+        const text = ta ? String(ta.value || "").trim() : "";
+        if (text.length < 2) { fbSay("写一句再发（两个字也行）"); return; }
+        fbSay("正在发…");
+        fbSend(fbKind, text, function (ok) {
+          if (ok) {
+            if (ta) ta.value = "";
+            fbSay("发出去了，他能看到（" + fbKind + "）");
+            toast("发出去了");
+          } else {
+            fbQueuePush(fbKind, text);
+            fbSay("这次没发出去，先存着了 —— 下次打开会自动补发");
+            if (ta) ta.value = "";
+            toast("没发出去，存着了");
+          }
+        });
+        buzz("tap");
+      });
+    }
+    const fbQueueBtn = mask.querySelector("#fbQueue");
+    if (fbQueueBtn) {
+      fbQueueBtn.addEventListener("click", function () {
+        const n = (st.fbQueue || []).length;
+        if (!n) { fbSay("没有攒着的"); return; }
+        fbSay("在补发 " + n + " 条…");
+        fbFlush(function (sent) {
+          fbSay(sent ? ("补发了 " + sent + " 条") : "还是没发出去，过会儿再试");
+          refreshFbBadge();
+        });
+      });
+    }
+    const refreshFbBadge = function () {
+      const btn = mask.querySelector("#fbQueue");
+      if (!btn) return;
+      const n = (st.fbQueue || []).length;
+      btn.textContent = n ? ("还有 " + n + " 条没发（点一下再试）") : "没有攒着的";
+    };
+    refreshFbBadge();
+    fbWatchErrors();
+
     renderDeviceBox();
 
     /* 更新日志 */
@@ -24249,6 +24425,8 @@ window.TALK = {
       }
     } catch (e) { /* ignore */ }
     setTimeout(checkNotice, 3200);
+    /* v5.4.4：上次没发出去的反馈，开 App 时补发一次 */
+    setTimeout(function () { try { fbFlush(function () { }); } catch (e) { /* ignore */ } }, 5200);
     // 系统里通知被关掉的话，隔几秒在顶上挂一条，点一下直接跳到那个开关
     setTimeout(function () { if (notifyBlocked()) showNotifyBanner(); }, 6200);
   }
