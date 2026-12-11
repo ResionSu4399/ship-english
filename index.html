@@ -537,7 +537,7 @@ html { zoom: var(--fs-global, 1); }
 .list::-webkit-scrollbar { width: 6px; }
 .list::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
 .row {
-  display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 11px;
+  display: grid; grid-template-columns: 20px 34px 1fr auto; align-items: center; gap: 9px;
   padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line);
   background: var(--panel); cursor: pointer; transition: .14s;
 }
@@ -1131,6 +1131,8 @@ textarea.imp {
 }
 .lib-row .row-n { min-width: 22px; }
 .litem .row-n { align-self: flex-start; margin-top: 1px; }
+/* 学过的词表里那一格：序号塞在词前面，别多占一行 */
+.lw-n { font-style: normal; font-size: 9.5px; color: var(--dim3); margin-right: 4px; font-variant-numeric: tabular-nums; }
 /* 「复习这天」小按钮 */
 .lw-rev {
   margin-top: 2px; padding: 6px 10px; border: 1px dashed rgba(53, 224, 201, .45); border-radius: 9px;
@@ -11038,9 +11040,17 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  const APP_VERSION = "5.2.0";
+  const APP_VERSION = "5.2.1";
   const APP_DATE = "2026-12-11";
   const CHANGELOG = [
+    {
+      v: "5.2.1", d: "2026-12-11",
+      brief: "列表模式和学过那页也补上序号了",
+      fix: [
+        "**背单词 · 列表模式每一行前面也有序号了**（用户发截图：「这里没有序号」—— 5.2.0 只给词库那种行加了，漏了列表模式这一摞）：`.row` 的栅格从 `34px 1fr auto` 改成 `20px 34px 1fr auto`，序号在最左，掌握度柱往右挪一格；搜完筛完照样从 1 重排",
+        "**学过那页每天的词表也带序号**（`.lw` 里 `<b>` 前面一个小号），这是 5.2.0 里我说「胶囊太挤没加」的那处，现在按用户要求补齐"
+      ]
+    },
     {
       v: "5.2.0", d: "2026-12-11",
       brief: "四个板块的页码面板都能按格跳，列表带序号，任何词都有音标",
@@ -19206,12 +19216,13 @@ window.TALK = {
       const open = learnIsOpen(k, i);
       const meta = (rate === null ? "旧数据" : "对 " + okN + " · 错 " + noN + " · " + rate + "%")
         + " · 词表 " + ws.length;
-      const chips = ws.map(function (en) {
+      const chips = ws.map(function (en, wi) {
         const w = WORDS.find(function (x) { return x.en === en; }) || { en: en, zh: "" };
         const c = card(en);
         /* 只滑过、一次都没判定的词：照实标出来（它不算「学过」，不进复习） */
         const unjudged = (c.right || 0) + (c.wrong || 0) === 0;
-        return '<button class="lw' + (unjudged ? " nv" : "") + '" data-learn-word="' + esc(en) + '"><b>' + esc(w.en) + "</b>"
+        return '<button class="lw' + (unjudged ? " nv" : "") + '" data-learn-word="' + esc(en) + '">'
+          + '<b><i class="lw-n">' + (wi + 1) + "</i>" + esc(w.en) + "</b>"
           + (w.zh ? "<span>" + zhHtml(w.zh) + "</span>" : "")
           + (unjudged ? '<i class="nv-tag">只滑过</i>' : "")
           + "</button>";
@@ -20258,12 +20269,13 @@ window.TALK = {
     }
     let html = "";
     const q = searchText.trim().toLowerCase();
-    list.forEach((w) => {
+    list.forEach((w, ri) => {
       const c = card(w.en);
       // 搜的是例句时，把例句也显示出来，不然看不出为什么命中
       const hitPhrase = q && (w.phrase || "").toLowerCase().indexOf(q) >= 0
         && (w.en + " " + w.zh + " " + (w.ipa || "")).toLowerCase().indexOf(q) < 0;
       html += '<div class="row" data-en="' + esc(w.en) + '">'
+        + '<span class="row-n">' + (ri + 1) + "</span>"     // v5.2.1：列表模式也带序号
         + levelBar(c.box)
         + '<div><div class="en">' + esc(w.en) + " <span class=\"pos-inline\">" + esc(w.pos || "") + "</span></div>"
         + '<div class="zh2">' + esc(w.zh) + (w.ipa ? '<span class="ipa2">' + esc(w.ipa) + "</span>" : "") + "</div>"
