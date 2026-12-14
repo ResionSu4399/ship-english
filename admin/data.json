@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T14:55:51.134Z",
+  "updated": "2026-12-14T15:03:42.162Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "name": "Redmi K80 Ultra",
@@ -9,7 +9,7 @@
     },
     "5ebd29a4a2f5": {
       "name": "Redmi K80 Pro",
-      "tag": "别人",
+      "tag": "",
       "note": "",
       "at": 1797260151134
     },
@@ -98,6 +98,12 @@
     "pin": "h3:b9e217b32ff6c4a9:a"
   },
   "oplog": [
+    {
+      "id": "mxnekidvy2sp3",
+      "at": 1797260620819,
+      "action": "改设备",
+      "detail": "Redmi K80 Pro"
+    },
     {
       "id": "mxneaejc2um0q",
       "at": 1797260149272,
