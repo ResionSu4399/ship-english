@@ -4,66 +4,111 @@
 <meta name="robots" content="noindex,nofollow">
 <title>轮机背词 · 后台</title>
 <style>
-:root{--bg:#0b1014;--panel:#121a20;--panel2:#16212a;--line:#22313a;--txt:#e6f1f4;--dim:#8aa3ad;--dim2:#6b838d;--acc:#35e0c9;--ok:#3bbf7a;--warn:#d8a05a;--bad:#e86a6a}
+:root{--bg:#070c11;--bg2:#0b131a;--panel:#101a22;--panel2:#14222c;--line:#21333e;--line2:#2b4250;--txt:#e9f4f6;--dim:#9ab1bb;--dim2:#6d8792;--acc:#4fe3c7;--ok:#42cf8a;--warn:#e3ad68;--bad:#f07b7b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-header{display:flex;flex-direction:column;gap:7px;padding:11px 13px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:9}
-.hrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-h1{font-size:15px;margin:0;font-weight:700;letter-spacing:.3px}
-.badge{font-size:11px;color:var(--acc);border:1px solid rgba(53,224,201,.4);border-radius:999px;padding:1px 8px;white-space:nowrap}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:radial-gradient(1100px 520px at 100% -8%, rgba(42,130,128,.16), transparent 62%),radial-gradient(760px 420px at -8% 12%, rgba(36,86,119,.14), transparent 55%),var(--bg);color:var(--txt);font:14px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header.appbar{position:sticky;top:0;z-index:30;background:rgba(7,12,17,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(43,66,80,.55);padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+.toprow{display:flex;align-items:center;gap:10px;padding-bottom:9px}
+.mark{width:36px;height:36px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#06110f;background:linear-gradient(145deg,#6ff1da,#27b9a5);box-shadow:0 6px 16px rgba(39,185,165,.25)}
+.brand-main{flex:1;min-width:0}
+.brand-row{display:flex;align-items:center;gap:8px;min-width:0}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.4px;white-space:nowrap}
+.badge{font-size:10px;color:var(--acc);border:1px solid rgba(79,227,199,.28);background:rgba(79,227,199,.06);border-radius:999px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:11px;color:var(--dim2);margin-top:2px;display:flex;align-items:center;cursor:pointer}
+.iconbtn{min-height:34px;padding:0 12px;border-radius:10px;font-size:12px;flex:none}
+.statusline{overflow:hidden;padding-bottom:8px}
+#status{display:block;font-size:11px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.keyrow{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding-bottom:9px}
+.hide{display:none}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--dim2);display:inline-block;margin-right:5px}
 .dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(59,191,122,.18)}
-main{padding:12px;max-width:1000px;margin:0 auto}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px}
+main{padding:12px 14px 26px;max-width:840px;margin:0 auto}
+section[data-view]{animation:viewIn .18s ease both}
+@keyframes viewIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(180deg,rgba(18,29,38,.92),rgba(13,22,29,.92));border:1px solid rgba(43,66,80,.75);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 10px 26px rgba(0,0,0,.14)}
+.card b{font-size:13px}
+.card[style*="border-color:rgba(232,106,106"]{background:rgba(67,30,35,.35)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.kv{display:flex;gap:14px;flex-wrap:wrap}
+.kv{display:flex;gap:16px;flex-wrap:wrap}
 .kv .k{font-size:11px;color:var(--dim2)}
-.kv .v{font-size:19px;font-weight:720;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.15}
-.kv .v small{font-size:10.5px;color:var(--dim2);font-weight:400;margin-left:2px}
-.kv .v.warn{color:var(--warn)}.kv .v.bad{color:var(--bad)}
+.kv .v{font-size:22px;font-weight:760;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.15}
+.kv .v small{font-size:10px;color:var(--dim2);font-weight:400;margin-left:2px}
+.kv .v.warn{color:var(--warn)}
+.kv .v.bad{color:var(--bad)}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{color:var(--dim2);font-weight:500;font-size:11px;white-space:nowrap}
-tr.dev{cursor:pointer}
-tr.dev:active td{background:var(--panel2)}
-tr.dev.sel td{background:#17272b}
-.small{font-size:11.5px}.dim{color:var(--dim)}.dim2{color:var(--dim2)}
-.tag{font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:0 5px;color:var(--dim)}
-.tag.me{color:var(--acc);border-color:rgba(53,224,201,.45)}
-.tag.fake{color:var(--warn);border-color:rgba(216,160,90,.42)}
-.tag.off{color:var(--bad);border-color:rgba(232,106,106,.45)}
-input,textarea,select{background:#0e161b;border:1px solid var(--line);border-radius:9px;color:var(--txt);font:inherit;padding:7px 9px;width:100%}
-textarea{min-height:64px;resize:vertical}
-button{background:#16242b;border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:7px 12px;font:inherit;font-size:12.5px;cursor:pointer;min-height:34px}
-button:active{transform:scale(.97)}
+.small{font-size:11.5px}
+.dim{color:var(--dim)}
+.dim2{color:var(--dim2)}
+.tag{font-size:10px;border:1px solid var(--line);border-radius:999px;padding:1px 6px;color:var(--dim);white-space:nowrap}
+.tag.me{color:var(--acc);border-color:rgba(79,227,199,.38);background:rgba(79,227,199,.07)}
+.tag.fake{color:var(--warn);border-color:rgba(227,173,104,.38);background:rgba(227,173,104,.07)}
+.tag.off{color:var(--bad);border-color:rgba(240,123,123,.4);background:rgba(240,123,123,.07)}
+input,textarea,select{background:#0b141b;border:1px solid var(--line);border-radius:11px;color:var(--txt);font:inherit;padding:9px 10px;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:rgba(79,227,199,.55);box-shadow:0 0 0 3px rgba(79,227,199,.08)}
+input{min-height:38px}
+textarea{min-height:72px;resize:vertical}
+button{background:rgba(22,36,43,.92);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 12px;font:inherit;font-size:12.5px;cursor:pointer;min-height:36px;transition:transform .12s ease,border-color .15s ease,background .15s ease}
+button:active{transform:scale(.98)}
 button:disabled{opacity:.5}
-button.pri{background:var(--acc);color:#08120f;border-color:var(--acc);font-weight:600}
-button.bad{color:var(--bad);border-color:rgba(232,106,106,.4)}
-button.chip{border-radius:999px;padding:6px 11px;font-size:12px;color:var(--dim);min-height:30px}
-button.chip.on{background:var(--acc);color:#08120f;border-color:var(--acc);font-weight:600}
-input{min-height:36px}
+button.pri{background:linear-gradient(135deg,#6ef1da,#2fc4b0);color:#04110f;border-color:transparent;font-weight:700;box-shadow:0 4px 14px rgba(47,196,176,.18)}
+button.bad{color:var(--bad);border-color:rgba(240,123,123,.4)}
+button.chip{border-radius:999px;padding:6px 11px;font-size:11.5px;color:var(--dim);min-height:30px;background:rgba(16,26,34,.65)}
+button.chip.on{background:rgba(79,227,199,.14);color:var(--acc);border-color:rgba(79,227,199,.45);font-weight:600;box-shadow:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 5px;border-bottom:1px solid rgba(43,66,80,.5);text-align:left;vertical-align:top}
+th{color:var(--dim2);font-weight:500;font-size:10.5px;white-space:nowrap;letter-spacing:.4px}
+tr:last-child td{border-bottom:0}
+tr.dev{cursor:pointer}
+tr.dev:active td{background:rgba(20,34,44,.8)}
+tr.dev.sel td{background:rgba(36,72,74,.45)}
 .ev{font-size:11.5px;color:var(--dim2);font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.7}
 .ev b{color:var(--dim);font-weight:500}
-.hide{display:none}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0f2a24;border:1px solid rgba(53,224,201,.45);color:var(--acc);border-radius:999px;padding:8px 16px;font-size:12.5px;opacity:0;pointer-events:none;transition:.2s;z-index:99;max-width:90vw}
-.toast.show{opacity:1}
+.okc{color:var(--ok)}
+.warnc{color:var(--warn)}
+.badc{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chipw{font-size:11px;border:1px solid var(--line);border-radius:7px;padding:1px 6px;color:var(--dim)}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .pick button{font-size:12px}
-nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0;-webkit-overflow-scrolling:touch}
-nav.tabs button{white-space:nowrap;border-radius:999px;padding:6px 13px;font-size:13px;color:var(--dim)}
-nav.tabs button.on{background:var(--acc);color:#08120f;border-color:var(--acc);font-weight:600}
 .bars{display:flex;align-items:flex-end;gap:3px;height:70px;margin:6px 0}
 .bars i{flex:1;background:#1f3b40;border-radius:3px 3px 0 0;min-height:2px;position:relative}
 .bars i.on{background:var(--acc)}
 .bars i em{position:absolute;bottom:-15px;left:0;right:0;text-align:center;font-style:normal;font-size:9px;color:var(--dim2)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.lock{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
-.lock .box{max-width:320px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.okc{color:var(--ok)}.warnc{color:var(--warn)}.badc{color:var(--bad)}
-.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.chipw{font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--dim)}
-@media (max-width:430px){th,td{padding:6px 4px;font-size:12px}.card{padding:10px}main{padding:10px}.grid2{grid-template-columns:1fr}}
+.hero{padding:16px;position:relative;overflow:hidden;background:linear-gradient(150deg,rgba(28,61,63,.85),rgba(17,29,37,.92) 55%,rgba(14,23,30,.94));border-color:rgba(79,227,199,.18)}
+.hero:after{content:"";position:absolute;right:-40px;top:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(79,227,199,.16),transparent 68%);pointer-events:none}
+.kicker{font-size:10.5px;color:var(--acc);letter-spacing:1.1px}
+.hero-title{font-size:18px;font-weight:700;margin-top:2px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;position:relative;z-index:1}
+.stat{background:rgba(7,14,18,.38);border:1px solid rgba(43,66,80,.5);border-radius:12px;padding:9px 8px}
+.stat-k{font-size:10.5px;color:var(--dim2)}
+.stat-v{font-size:22px;font-weight:760;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
+.stat-v small{font-size:10px;color:var(--dim2);font-weight:400;margin-left:2px}
+.stat-v.bad{color:var(--bad)}
+.patrolbar{display:flex;align-items:flex-start;gap:2px;padding:9px 12px;margin-bottom:10px;background:rgba(16,26,34,.55);border:1px solid rgba(43,66,80,.5);border-radius:12px;font-size:11px;line-height:1.5;color:var(--dim2)}
+.patrolbar.bad{color:var(--bad);border-color:rgba(240,123,123,.35)}
+.patrolbar .dot{flex:none;margin-top:4px}
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.quick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 12px;border-radius:14px;background:rgba(18,29,38,.9);border:1px solid rgba(43,66,80,.75);text-align:left;min-height:72px}
+.quick:before{content:"";width:18px;height:3px;border-radius:2px;background:var(--acc);opacity:.8;margin-bottom:5px}
+.quick b{font-size:12.5px}
+.quick small{font-size:10px;color:var(--dim2)}
+.subnav{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;-webkit-overflow-scrolling:touch}
+.subnav button{border-radius:999px;padding:7px 14px;font-size:12px;color:var(--dim);background:rgba(16,26,34,.72);border:1px solid rgba(43,66,80,.6);flex:none;min-height:32px}
+.subnav button.on{background:linear-gradient(135deg,#66eed9,#2fc4b0);color:#05120f;border-color:transparent;font-weight:700;box-shadow:0 4px 14px rgba(47,196,176,.22)}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(7,12,17,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(43,66,80,.55)}
+.bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:0;color:var(--dim2);min-height:48px;padding:4px 0;border-radius:12px;font-size:10.5px;font-weight:500;position:relative;min-width:0}
+.bottomnav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bottomnav button.on{color:var(--acc)}
+.bottomnav button.on:before{content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:22px;height:2px;border-radius:2px;background:var(--acc);box-shadow:0 0 12px rgba(79,227,199,.8)}
+.lock{position:fixed;inset:0;background:radial-gradient(600px 300px at 50% 0%,rgba(42,130,128,.18),transparent 65%),var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock .box{max-width:330px;width:100%;background:linear-gradient(180deg,rgba(18,29,38,.96),rgba(13,22,29,.96));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f2a24;border:1px solid rgba(53,224,201,.45);color:var(--acc);border-radius:999px;padding:8px 16px;font-size:12.5px;opacity:0;pointer-events:none;transition:.2s;z-index:99;max-width:90vw}
+.toast.show{opacity:1}
+@media (min-width:620px){.quick-grid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:370px){main{padding:10px 11px 22px}header.appbar{padding-left:11px;padding-right:11px}.stat-grid{gap:6px}.stat{padding:8px 7px}.stat-v{font-size:20px}}
+
 </style></head>
 <body>
 <div class="lock hide" id="lock">
@@ -77,58 +122,61 @@ nav.tabs button.on{background:var(--acc);color:#08120f;border-color:var(--acc);f
     <div class="small dim2" id="lockVer" style="margin-top:10px"></div>
   </div>
 </div>
-<header>
-  <div class="hrow">
-    <h1>轮机背词 · 后台</h1>
-    <span class="badge" id="badge">后台页 5.5.1 · 壳 1.0.2</span>
-    <span class="small dim2" id="sync" style="margin-left:auto"><i class="dot"></i>本机</span>
+<header class="appbar">
+  <div class="toprow">
+    <div class="mark">轮</div>
+    <div class="brand-main">
+      <div class="brand-row">
+        <h1>轮机后台</h1>
+        <span class="badge" id="badge">页 5.6.0 · 壳 1.0.2</span>
+      </div>
+      <div class="brand-sub" id="sync" data-goto="system"><i class="dot"></i>本机</div>
+    </div>
+    <button class="iconbtn pri" id="refresh">刷新</button>
   </div>
-  <nav class="tabs" id="tabs">
-    <button class="on" data-tab="overview">设备</button>
-    <button data-tab="upgrade">升级</button>
-    <button data-tab="history">历史</button>
-    <button data-tab="audit">体检</button>
-    <button data-tab="feedback">反馈</button>
-    <button data-tab="notice">公告</button>
-    <button data-tab="release">发版</button>
-    <button data-tab="repo">仓库</button>
-  </nav>
-  <div class="hrow">
-    <button class="pri" id="refresh">刷新数据</button>
-    <button id="connect">连接 GitHub</button>
-    <button id="toggleFull">显示完整编号</button>
-  </div>
-  <div class="hrow hide" id="keyBox">
+  <div class="keyrow hide" id="keyBox">
     <input id="keyIn" placeholder="粘贴 GitHub token（只给 ship-english 仓库 Contents 读写就行）" style="flex:1;min-width:150px">
     <button class="pri" id="keySave">保存</button>
     <button id="keyCancel">取消</button>
   </div>
+  <div class="statusline"><span id="status">先是烘好的快照，点「刷新」会现拉 ntfy。</span></div>
 </header>
 <main>
   <div class="card" id="offTip" style="display:none;border-color:rgba(216,160,90,.45)">
     <div class="small warnc"><b>这是包里那份离线快照（页面 5.5.0），不是线上最新的。</b></div>
     <div class="small dim2" style="margin-top:4px">线上三个源这次都没拉到（github.io / jsDelivr / raw）。缺名字、缺历史、没有口令门都是这个原因 —— 换回 Wi-Fi 或过会儿重开一次。</div>
   </div>
-  <div class="card">
-    <div class="row"><span class="small dim2" id="status" style="flex:1">先是烘进来的快照，点「刷新数据」会现拉 ntfy。</span></div>
-  </div>
   <div id="alertBox"></div>
+  <div id="subnav" class="subnav hide"></div>
 
-  <section id="sec-overview">
-    <div class="card">
-      <div class="kv">
-        <div><div class="k">真机</div><div class="v" id="nReal">0<small>台</small></div></div>
-        <div><div class="k">上报</div><div class="v" id="nRep">0<small>条</small></div></div>
-        <div><div class="k">今天</div><div class="v" id="nToday">0<small>条</small></div></div>
-        <div><div class="k">掉线</div><div class="v" id="nOff">0<small>台</small></div></div>
+  <section id="sec-home" data-view="home">
+    <div class="card hero">
+      <div class="kicker">设备概况</div>
+      <div class="hero-title">现在的轮机后台</div>
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-k">真机</div><div class="stat-v" id="nReal">0<small>台</small></div></div>
+        <div class="stat"><div class="stat-k">掉线</div><div class="stat-v" id="nOff">0<small>台</small></div></div>
+        <div class="stat"><div class="stat-k">今日上报</div><div class="stat-v" id="nToday">0<small>条</small></div></div>
+        <div class="stat"><div class="stat-k">累计上报</div><div class="stat-v" id="nRep">0<small>条</small></div></div>
       </div>
     </div>
+    <div id="patrolBox"></div>
+    <div class="quick-grid">
+      <button class="quick" data-goto="devices:list"><b>设备列表</b><small>改名 / 备注 / 详情</small></button>
+      <button class="quick" data-goto="devices:history"><b>上报历史</b><small>按天看哪些在线</small></button>
+      <button class="quick" data-goto="content:audit"><b>体检任务单</b><small>缺口分组 / 导出 CSV</small></button>
+      <button class="quick" data-goto="publish:notice"><b>发公告</b><small>定向推送 / 看回执</small></button>
+    </div>
+  </section>
+
+  <section id="sec-overview" class="hide" data-view="devices" data-sub="list">
     <div class="card">
       <div class="row"><input id="q" placeholder="搜编号 / 名字 / 机型" style="flex:1;min-width:130px"></div>
       <div class="row" style="margin-top:8px" id="segs">
         <button class="chip on" data-seg="real">真机</button>
         <button class="chip" data-seg="fake">假设备</button>
         <button class="chip" data-seg="all">全部</button>
+        <button class="chip" id="toggleFull" style="margin-left:auto">显示完整编号</button>
       </div>
       <div class="row" style="margin-top:6px" id="sorts">
         <span class="small dim2">排序</span>
@@ -150,7 +198,7 @@ nav.tabs button.on{background:var(--acc);color:#08120f;border-color:var(--acc);f
     </div>
   </section>
 
-  <section id="sec-upgrade" class="hide">
+  <section id="sec-upgrade" class="hide" data-view="home">
     <div class="card">
       <div class="row"><b>升级看板</b><span class="small dim2">跟线上 update.json 比，掉了哪台一眼看出来</span></div>
       <div class="kv" style="margin-top:9px">
@@ -175,7 +223,7 @@ nav.tabs button.on{background:var(--acc);color:#08120f;border-color:var(--acc);f
     <div class="card small dim2" id="upHint"></div>
   </section>
 
-  <section id="sec-history" class="hide">
+  <section id="sec-history" class="hide" data-view="devices" data-sub="history">
     <div class="card">
       <div class="row"><b>最近上报</b><span class="small dim2">按天归档，缺的那天就是没拉到</span></div>
       <div class="bars" id="hbars"></div>
@@ -191,12 +239,12 @@ nav.tabs button.on{background:var(--acc);color:#08120f;border-color:var(--acc);f
     <div id="hdetail"></div>
   </section>
 
-  <section id="sec-audit" class="hide">
+  <section id="sec-audit" class="hide" data-view="content" data-sub="audit">
     <div class="card small dim2">这份是 <span class="mono">node _t/audit-admin.js</span> 算出来的：缺什么、缺几条、完整任务单。巧记不统计。</div>
     <div id="auditBox"></div>
   </section>
 
-  <section id="sec-feedback" class="hide">
+  <section id="sec-feedback" class="hide" data-view="content" data-sub="feedback">
     <div class="card">
       <div class="row"><b>反馈 / 报错</b><span class="small dim2">页面「设置 → 反馈 / 报错」发上来的；页面自己抓的错误也在里面</span></div>
       <div class="row" style="margin-top:8px"><button class="pri" id="fbPull">刷新反馈</button><span class="small dim2" id="fbState"></span></div>
@@ -204,7 +252,7 @@ nav.tabs button.on{background:var(--acc);color:#08120f;border-color:var(--acc);f
     <div id="fbBox"></div>
   </section>
 
-  <section id="sec-notice" class="hide">
+  <section id="sec-notice" class="hide" data-view="publish" data-sub="notice">
     <div class="card">
       <div class="row"><b>公告</b><span class="small dim2">改完点「发布」才会真的推给手机</span></div>
       <div class="row" style="margin-top:8px" id="toSegs">
@@ -233,7 +281,7 @@ nav.tabs button.on{background:var(--acc);color:#08120f;border-color:var(--acc);f
     </div>
   </section>
 
-  <section id="sec-release" class="hide">
+  <section id="sec-release" class="hide" data-view="publish" data-sub="release">
     <div class="card">
       <div class="row"><b>发版</b><span class="small dim2">先推页面（node build.js → push-file index.html），再来这里改版本号</span></div>
       <div class="row" style="margin-top:8px"><input id="relVer" placeholder="新版本号，例如 5.4.0"></div>
@@ -247,10 +295,14 @@ nav.tabs button.on{background:var(--acc);color:#08120f;border-color:var(--acc);f
     </div>
   </section>
 
-  <section id="sec-repo" class="hide">
+  <section id="sec-repo" class="hide" data-view="system">
+    <div class="card">
+      <div class="row"><b>GitHub 连接</b><span class="small dim2">改名 / 公告 / 发版写回仓库</span></div>
+      <div class="row" style="margin-top:8px"><button id="connect">连接 GitHub</button><span class="small dim2">token 只存在这台设备</span></div>
+    </div>
     <div class="card">
       <div class="row"><b>后台更新日志</b><span class="small dim2">只记后台自己改了什么，跟轮机背词那套分开放</span></div>
-      <div id="appLogBox" style="margin-top:8px"><div style="margin-top:10px"><div class="small"><b>v5.5.1</b> <span class="dim2">2026-12-14</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>修设备名字过几天/更新后又变回「没命名」：烘焙快照不再用自己的构建时间压过线上名字，名字按各自的修改时间合并，空名字盖不掉有名字的</li><li>每日巡检先把仓库里的 data.json 拉回本地再烘 admin.html，快照里的名字保持最新</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.5.0</b> <span class="dim2">2026-12-14</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>新增「升级」看板：每台页面 / 壳版本对照线上清单，哪些还没升一眼看出来</li><li>后台顶部新增异常提醒：3 天没上报、24 小时报错增多、活跃台数腰斩；每日巡检也会推 ntfy</li><li>「体检」新增任务单：缺口按种类 / 分组列出，支持搜索、复制、导出 CSV；巧记不再统计</li><li>「仓库」新增后台操作日志：改名 / 公告 / 发版 / 口令 / 回滚都记时间</li><li>新增每日巡检：拉归档 → 体检 → 刷新后台快照 → 推上线 → ntfy 汇总，每天 08:00 自动跑</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.9</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>多了「反馈」页：页面设置里发来的建议 / 问题 / 报错都在这里，页面自己抓的错误也落进来</li><li>刷新反馈只拉 ntfy，不动设备表</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.8</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>设备详情里，编号是全 0 的旧行会写明「小米空白名片」，并提示可以当假设备收起来</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.7</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>「断开 GitHub」改成点两下才断（第一下变「再点一次断开」），免得手滑把 token 清掉</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.6</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>后台有自己的一套版本号（`_t/admin-version.json`：后台页 / 壳），徽标不再读轮机背词的 update.json</li><li>以后动后台只推 admin.html 和 lunji-admin.apk，不再连带推背词的版本</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.5</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>「刷新数据」会把公告回执也解析进来，不再永远显示「没回」</li><li>发公告时同时往 ntfy 发一份（页面 5.4.1 起秒到）</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.4</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>口令通过直接把锁屏节点从 DOM 里摘掉，没有能再锁回去的路径</li><li>锁屏底部留一行诊断：收到几位 / 算出什么 / 要的是什么</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.3</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>解锁以后不会被后到的 data.json / 缓存重新锁上（点了进去又回锁屏就是这个）</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.2</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>口令页显示「后台页 x · 来源 · 算法 · 要的哈希前缀」，输错不清空输入框，加了「显示」切换</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.1</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>口令改成自己算的同步哈希（`h3:`），不再依赖 WebView 里时有时无的 crypto.subtle</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.0</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>后台重做：设备 / 历史 / 体检 / 公告 / 发版 / 仓库 六个板块</li><li>公告回执、按天归档、内容体检、口令门、提交历史与回滚、一键发版</li></ul></div></div>
+      <div id="appLogBox" style="margin-top:8px"><div style="margin-top:10px"><div class="small"><b>v5.6.0</b> <span class="dim2">2026-12-14</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>后台整体改版：底部五个入口（总览 / 设备 / 内容 / 发布 / 系统），功能按场景重新收拢</li><li>总览新增设备概况卡、快捷入口和巡检状态；升级看板集中在总览</li><li>设备页收拢搜索筛选与完整编号；内容页收拢体检 / 反馈；发布页收拢公告 / 发版；系统页收拢连接 / 日志 / 口令 / 数据源</li><li>全新深色卡片和底部导航，手机单手操作更顺手</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.5.1</b> <span class="dim2">2026-12-14</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>修设备名字过几天/更新后又变回「没命名」：烘焙快照不再用自己的构建时间压过线上名字，名字按各自的修改时间合并，空名字盖不掉有名字的</li><li>每日巡检先把仓库里的 data.json 拉回本地再烘 admin.html，快照里的名字保持最新</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.5.0</b> <span class="dim2">2026-12-14</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>新增「升级」看板：每台页面 / 壳版本对照线上清单，哪些还没升一眼看出来</li><li>后台顶部新增异常提醒：3 天没上报、24 小时报错增多、活跃台数腰斩；每日巡检也会推 ntfy</li><li>「体检」新增任务单：缺口按种类 / 分组列出，支持搜索、复制、导出 CSV；巧记不再统计</li><li>「仓库」新增后台操作日志：改名 / 公告 / 发版 / 口令 / 回滚都记时间</li><li>新增每日巡检：拉归档 → 体检 → 刷新后台快照 → 推上线 → ntfy 汇总，每天 08:00 自动跑</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.9</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>多了「反馈」页：页面设置里发来的建议 / 问题 / 报错都在这里，页面自己抓的错误也落进来</li><li>刷新反馈只拉 ntfy，不动设备表</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.8</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>设备详情里，编号是全 0 的旧行会写明「小米空白名片」，并提示可以当假设备收起来</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.7</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>「断开 GitHub」改成点两下才断（第一下变「再点一次断开」），免得手滑把 token 清掉</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.6</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>后台有自己的一套版本号（`_t/admin-version.json`：后台页 / 壳），徽标不再读轮机背词的 update.json</li><li>以后动后台只推 admin.html 和 lunji-admin.apk，不再连带推背词的版本</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.5</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>「刷新数据」会把公告回执也解析进来，不再永远显示「没回」</li><li>发公告时同时往 ntfy 发一份（页面 5.4.1 起秒到）</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.4</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>口令通过直接把锁屏节点从 DOM 里摘掉，没有能再锁回去的路径</li><li>锁屏底部留一行诊断：收到几位 / 算出什么 / 要的是什么</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.3</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>解锁以后不会被后到的 data.json / 缓存重新锁上（点了进去又回锁屏就是这个）</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.2</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>口令页显示「后台页 x · 来源 · 算法 · 要的哈希前缀」，输错不清空输入框，加了「显示」切换</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.1</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>口令改成自己算的同步哈希（`h3:`），不再依赖 WebView 里时有时无的 crypto.subtle</li></ul></div><div style="margin-top:10px"><div class="small"><b>v5.4.0</b> <span class="dim2">2026-12-11</span></div><ul class="small dim2" style="margin:4px 0 0 16px"><li>后台重做：设备 / 历史 / 体检 / 公告 / 发版 / 仓库 六个板块</li><li>公告回执、按天归档、内容体检、口令门、提交历史与回滚、一键发版</li></ul></div></div>
     </div>
     <div class="card">
       <div class="row"><b>后台操作日志</b><span class="small dim2" id="opCount"></span></div>
@@ -274,10 +326,17 @@ nav.tabs button.on{background:var(--acc);color:#08120f;border-color:var(--acc);f
     </div>
   </section>
 </main>
+<nav class="bottomnav" id="bottomNav">
+  <button class="on" data-nav="home"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20H4z"/></svg><span>总览</span></button>
+  <button data-nav="devices"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10 17h4"/></svg><span>设备</span></button>
+  <button data-nav="content"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>内容</span></button>
+  <button data-nav="publish"><svg viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg><span>发布</span></button>
+  <button data-nav="system"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16M8 5v4M16 10v4M10 15v4"/></svg><span>系统</span></button>
+</nav>
 <div class="toast" id="toast"></div>
 <script>
-const BAKED = {"built":"2026-12-14T15:01:10.077Z","dataUpdated":"2026-12-14T14:55:51.134Z","topic":"lunji-dev-6d2f81ac39e4b750","repo":"ResionSu4399/ship-english","update":{"version":"5.5.0","apkVersion":"5.4.0","html":"ship-words.html","apk":"lunji-words.apk","size":1104962,"built":"2026-12-14 14:34:49"},"notice":{"id":"v0.0.1","title":"轮机背词 v0.0.1，公告推送测试","body":"没有功能变化，只用来验「公告推送」","to":["d82d4e3f895aa3ad"]},"meta":{"pin":"h3:b9e217b32ff6c4a9:a"},"names":{"d82d4e3f895aa3ad":{"name":"Redmi K80 Ultra","tag":"我","note":"Redmi 25060RK16C · Android 17 · 正式版 5.0.9","at":1797260151134},"5ebd29a4a2f5":{"name":"Redmi K80 Pro","tag":"别人","note":"","at":1797260151134},"98ec4b8f02a6be13":{"name":"vivo iQOO Neo 10S","tag":"","note":"","at":1797260151134},"14f72da300bf5061":{"name":"vivo X200s","tag":"","note":"","at":1797260151134},"0000000000000000":{"name":"","tag":"","note":"","at":1796995837981},"52e93d5339af":{"name":"","tag":"别人","note":"","at":1797260151134},"cd6c8c345858":{"name":"","tag":"别人","note":"","at":1797260151134},"17afd4bfaec8":{"name":"","tag":"别人","note":"","at":1797260151134},"f477ef4e4066":{"name":"","tag":"别人","note":"","at":1797260151134},"32f121889b36":{"name":"","tag":"别人","note":"","at":1797260151134},"fb0a094d10e2":{"name":"","tag":"别人","note":"","at":1797260151134},"a3d837d135e8":{"name":"","tag":"别人","note":"","at":1797260151134},"9b6531e28916":{"name":"","tag":"别人","note":"","at":1797260151134},"063fbdfd30fb1dd8":{"name":"OnePlus 15","tag":"","note":"","at":1797218015135}},"devices":[{"id":"d82d4e3f895aa3ad","n":49,"first":1796877776000,"last":1797260335000,"model":"Redmi 25060RK16C","rel":"Android 17 / SDK 37","sdk":"37","wh":"1280x2772 520dpi","shell":"5.0.9","page":"5.0.9","data":"1.5MB","events":[{"at":1797260335000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1797260297000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797257885000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797257053000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797243378000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797239549000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797238911000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797238308000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797237530000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797236889000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797236150000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797235490000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797234830000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797234187000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797233527000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797232906000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797231881000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797231088000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797230387000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797229728000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797229100000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797228473000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797223432000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797222604000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"}],"name":"Redmi K80 Ultra","tag":"我","note":"Redmi 25060RK16C · Android 17 · 正式版 5.0.9","fake":false},{"id":"391c789e22a3","n":2,"first":1797258785000,"last":1797259021000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.5.0","page":"5.5.0","data":"?","events":[{"at":1797259021000,"page":"5.5.0","shell":"5.5.0","wh":"800x600"},{"at":1797258785000,"page":"5.5.0","shell":"5.5.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"5ebd29a4a2f5","n":4,"first":1796979008000,"last":1797239805000,"model":"Redmi 24117RK2CC","rel":"Android 17 / SDK 37","sdk":"37","wh":"1440x3200 600dpi","shell":"5.3.0","page":"5.0.1","data":"25.4MB","events":[{"at":1797239805000,"page":"5.0.1","shell":"5.3.0","wh":"1440x3200 600dpi"},{"at":1796981373000,"page":"5.3.0","shell":"5.3.0","wh":"1440x3200 600dpi"},{"at":1796980718000,"page":"5.3.0","shell":"5.3.0","wh":"1440x3200 600dpi"},{"at":1796979008000,"page":"5.3.0","shell":"5.3.0","wh":"1440x3200 600dpi"}],"name":"Redmi K80 Pro","tag":"别人","note":"","fake":false},{"id":"063fbdfd30fb1dd8","n":5,"first":1797228490000,"last":1797236257000,"model":"OnePlus PLC110","rel":"Android 15 / SDK 35","sdk":"35","wh":"1080x2378 540dpi","shell":"5.4.0","page":"5.0.1","data":"22.3MB","events":[{"at":1797236257000,"page":"5.0.1","shell":"5.4.0","wh":"1080x2378 540dpi"},{"at":1797235493000,"page":"5.0.1","shell":"5.4.0","wh":"1080x2378 540dpi"},{"at":1797233251000,"page":"5.0.1","shell":"5.4.0","wh":"1080x2378 540dpi"},{"at":1797232008000,"page":"5.0.1","shell":"5.4.0","wh":"1080x2378 540dpi"},{"at":1797228490000,"page":"5.0.1","shell":"5.4.0","wh":"1080x2378 540dpi"}],"name":"OnePlus 15","tag":"","note":"","fake":false},{"id":"14f72da300bf5061","n":5,"first":1796942908000,"last":1797232465000,"model":"vivo V2458A","rel":"Android 16 / SDK 36","sdk":"36","wh":"1260x2800 560dpi","shell":"5.3.0","page":"5.0.1","data":"70.9MB","events":[{"at":1797232465000,"page":"5.0.1","shell":"5.3.0","wh":"1260x2800 560dpi"},{"at":1797231480000,"page":"5.0.1","shell":"5.3.0","wh":"1260x2800 560dpi"},{"at":1796977018000,"page":"5.1.0","shell":"5.0.9","wh":"1260x2800 560dpi"},{"at":1796957481000,"page":"5.1.0","shell":"5.0.9","wh":"1260x2800 560dpi"},{"at":1796942908000,"page":"5.0.9","shell":"5.0.9","wh":"1260x2800 560dpi"}],"name":"vivo X200s","tag":"","note":"","fake":false},{"id":"0000000000000000","n":4,"first":1796959225000,"last":1796977706000,"model":"Redmi 24117RK2CC","rel":"Android 17 / SDK 37","sdk":"37","wh":"1440x3200 600dpi","shell":"5.0.9","page":"5.2.1","data":"15.3MB","events":[{"at":1796977706000,"page":"5.2.1","shell":"5.0.9","wh":"1440x3200 600dpi"},{"at":1796974056000,"page":"5.2.1","shell":"5.0.9","wh":"1440x3200 600dpi"},{"at":1796969598000,"page":"5.1.0","shell":"5.0.9","wh":"1440x3200 600dpi"},{"at":1796959225000,"page":"5.1.0","shell":"5.0.9","wh":"1440x3200 600dpi"}],"name":"","tag":"","note":"","fake":true},{"id":"98ec4b8f02a6be13","n":1,"first":1796974121000,"last":1796974121000,"model":"vivo V2463A","rel":"Android 16 / SDK 36","sdk":"36","wh":"1080x2376 480dpi","shell":"5.0.9","page":"5.0.9","data":"1.5MB","events":[{"at":1796974121000,"page":"5.0.9","shell":"5.0.9","wh":"1080x2376 480dpi"}],"name":"vivo iQOO Neo 10S","tag":"","note":"","fake":false},{"id":"9b6531e28916","n":1,"first":1796967748000,"last":1796967748000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.2.0","page":"5.2.0","data":"?","events":[{"at":1796967748000,"page":"5.2.0","shell":"5.2.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"a3d837d135e8","n":1,"first":1796967744000,"last":1796967744000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.2.0","page":"5.2.0","data":"?","events":[{"at":1796967744000,"page":"5.2.0","shell":"5.2.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"fb0a094d10e2","n":1,"first":1796964925000,"last":1796964925000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.0.9","page":"5.0.9","data":"?","events":[{"at":1796964925000,"page":"5.0.9","shell":"5.0.9","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"32f121889b36","n":1,"first":1796964909000,"last":1796964909000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964909000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"f477ef4e4066","n":1,"first":1796964906000,"last":1796964906000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964906000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"17afd4bfaec8","n":1,"first":1796964903000,"last":1796964903000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964903000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"cd6c8c345858","n":1,"first":1796964899000,"last":1796964899000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964899000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"52e93d5339af","n":1,"first":1796963166000,"last":1796963166000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796963166000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"4b5bb95c6f15","n":1,"first":1796873720568,"last":1796873720568,"model":"","rel":"","sdk":"","wh":"800x600","shell":"5.0.7","page":"5.0.7","data":"","events":[{"at":1796873720568,"page":"5.0.7","shell":"5.0.7","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"srvcheck","n":1,"first":1796873320847,"last":1796873320847,"model":"","rel":"","sdk":"","wh":"","shell":"","page":"5.0.7","data":"","events":[{"at":1796873320847,"page":"5.0.7","shell":"","wh":""}],"name":"","tag":"","note":"","fake":true},{"id":"test1234","n":1,"first":1796872111380,"last":1796872111380,"model":"Test Phone","rel":"14","sdk":"34","wh":"1080x2400","shell":"4.13.0","page":"5.0.6","data":"","events":[{"at":1796872111380,"page":"5.0.6","shell":"4.13.0","wh":"1080x2400"}],"name":"","tag":"","note":"","fake":true}],"days":{"2026-12-10":{"n":14,"ack":0,"devices":{"d82d4e3f895aa3ad":{"n":13,"first":1796877776000,"last":1796946654000,"page":"5.0.9"},"14f72da300bf5061":{"n":1,"first":1796942908000,"last":1796942908000,"page":"5.0.9"}}},"2026-12-11":{"n":30,"ack":0,"devices":{"d82d4e3f895aa3ad":{"n":12,"first":1796953059000,"last":1796986494000,"page":"5.3.0"},"14f72da300bf5061":{"n":2,"first":1796957481000,"last":1796977018000,"page":"5.1.0"},"0000000000000000":{"n":4,"first":1796959225000,"last":1796977706000,"page":"5.2.1"},"52e93d5339af":{"n":1,"first":1796963166000,"last":1796963166000,"page":"5.1.0"},"cd6c8c345858":{"n":1,"first":1796964899000,"last":1796964899000,"page":"5.1.0"},"17afd4bfaec8":{"n":1,"first":1796964903000,"last":1796964903000,"page":"5.1.0"},"f477ef4e4066":{"n":1,"first":1796964906000,"last":1796964906000,"page":"5.1.0"},"32f121889b36":{"n":1,"first":1796964909000,"last":1796964909000,"page":"5.1.0"},"fb0a094d10e2":{"n":1,"first":1796964925000,"last":1796964925000,"page":"5.0.9"},"a3d837d135e8":{"n":1,"first":1796967744000,"last":1796967744000,"page":"5.2.0"},"9b6531e28916":{"n":1,"first":1796967748000,"last":1796967748000,"page":"5.2.0"},"98ec4b8f02a6be13":{"n":1,"first":1796974121000,"last":1796974121000,"page":"5.0.9"},"5ebd29a4a2f5":{"n":3,"first":1796979008000,"last":1796981373000,"page":"5.3.0"}}},"2026-12-14":{"n":40,"ack":0,"devices":{"d82d4e3f895aa3ad":{"n":28,"first":1797216603000,"last":1797260335000,"page":"5.0.9"},"063fbdfd30fb1dd8":{"n":5,"first":1797228490000,"last":1797236257000,"page":"5.0.1"},"14f72da300bf5061":{"n":2,"first":1797231480000,"last":1797232465000,"page":"5.0.1"},"5ebd29a4a2f5":{"n":1,"first":1797239805000,"last":1797239805000,"page":"5.0.1"},"391c789e22a3":{"n":4,"first":1797258785000,"last":1797259022000,"page":"5.5.0"}}}},"acks":{},"feed":[],"adminLog":[{"v":"5.5.1","d":"2026-12-14","items":["修设备名字过几天/更新后又变回「没命名」：烘焙快照不再用自己的构建时间压过线上名字，名字按各自的修改时间合并，空名字盖不掉有名字的","每日巡检先把仓库里的 data.json 拉回本地再烘 admin.html，快照里的名字保持最新"]},{"v":"5.5.0","d":"2026-12-14","items":["新增「升级」看板：每台页面 / 壳版本对照线上清单，哪些还没升一眼看出来","后台顶部新增异常提醒：3 天没上报、24 小时报错增多、活跃台数腰斩；每日巡检也会推 ntfy","「体检」新增任务单：缺口按种类 / 分组列出，支持搜索、复制、导出 CSV；巧记不再统计","「仓库」新增后台操作日志：改名 / 公告 / 发版 / 口令 / 回滚都记时间","新增每日巡检：拉归档 → 体检 → 刷新后台快照 → 推上线 → ntfy 汇总，每天 08:00 自动跑"]},{"v":"5.4.9","d":"2026-12-11","items":["多了「反馈」页：页面设置里发来的建议 / 问题 / 报错都在这里，页面自己抓的错误也落进来","刷新反馈只拉 ntfy，不动设备表"]},{"v":"5.4.8","d":"2026-12-11","items":["设备详情里，编号是全 0 的旧行会写明「小米空白名片」，并提示可以当假设备收起来"]},{"v":"5.4.7","d":"2026-12-11","items":["「断开 GitHub」改成点两下才断（第一下变「再点一次断开」），免得手滑把 token 清掉"]},{"v":"5.4.6","d":"2026-12-11","items":["后台有自己的一套版本号（`_t/admin-version.json`：后台页 / 壳），徽标不再读轮机背词的 update.json","以后动后台只推 admin.html 和 lunji-admin.apk，不再连带推背词的版本"]},{"v":"5.4.5","d":"2026-12-11","items":["「刷新数据」会把公告回执也解析进来，不再永远显示「没回」","发公告时同时往 ntfy 发一份（页面 5.4.1 起秒到）"]},{"v":"5.4.4","d":"2026-12-11","items":["口令通过直接把锁屏节点从 DOM 里摘掉，没有能再锁回去的路径","锁屏底部留一行诊断：收到几位 / 算出什么 / 要的是什么"]},{"v":"5.4.3","d":"2026-12-11","items":["解锁以后不会被后到的 data.json / 缓存重新锁上（点了进去又回锁屏就是这个）"]},{"v":"5.4.2","d":"2026-12-11","items":["口令页显示「后台页 x · 来源 · 算法 · 要的哈希前缀」，输错不清空输入框，加了「显示」切换"]},{"v":"5.4.1","d":"2026-12-11","items":["口令改成自己算的同步哈希（`h3:`），不再依赖 WebView 里时有时无的 crypto.subtle"]},{"v":"5.4.0","d":"2026-12-11","items":["后台重做：设备 / 历史 / 体检 / 公告 / 发版 / 仓库 六个板块","公告回执、按天归档、内容体检、口令门、提交历史与回滚、一键发版"]}],"audit":{"built":"2026-12-14T15:01:09.260Z","version":"5.5.0","words":{"total":846,"noIpa":0,"noHom":0,"noZh":0,"samples":{"noIpa":[],"noHom":[],"noZh":[]}},"exam":{"total":305,"noAns":0,"noZh":0,"samples":{"noAns":[],"noZh":[]}},"audio":{"want":2667,"miss":0,"byGroup":{"w":{"want":846,"miss":0},"r":{"want":494,"miss":0},"l":{"want":522,"miss":0},"t":{"want":507,"miss":0},"q":{"want":298,"miss":0}},"samples":[],"files":[]},"tasks":[]},"patrol":{"at":1797260470074,"ok":true,"summary":"在线 4 台（24h）· 掉线 3 台 · 缺音标 0 / 缺谐音 0 / 缺中文 0 · 题缺答案 0 / 缺中文 0 · 缺音轨 0 · 任务 0 条","alerts":["长时未上报：vivo iQOO Neo 10S 已 3 天没上报"],"error":"","steps":"pull=ok · audit=ok","pushed":null,"ntfy":null},"oplog":[{"id":"mxneaejc2um0q","at":1797260149272,"action":"改设备","detail":"vivo X200s"},{"id":"mxne9aj7caglv","at":1797260097427,"action":"改设备","detail":"vivo iQOO Neo 10S"}],"rowCount":81};
-const ADMIN_PAGE = "5.5.1";   // 后台页自己的版本（跟背词 App 的版本号不是一回事）
+const BAKED = {"built":"2026-12-14T15:09:47.196Z","dataUpdated":"2026-12-14T14:55:51.134Z","topic":"lunji-dev-6d2f81ac39e4b750","repo":"ResionSu4399/ship-english","update":{"version":"5.5.0","apkVersion":"5.4.0","html":"ship-words.html","apk":"https://gitee.com/resionsu/ship-english/raw/master/lunji-words.apk?v=5.4.0","size":1105053,"built":"2026-12-14 15:08:01"},"notice":{"id":"v0.0.1","title":"轮机背词 v0.0.1，公告推送测试","body":"没有功能变化，只用来验「公告推送」","to":["d82d4e3f895aa3ad"]},"meta":{"pin":"h3:b9e217b32ff6c4a9:a"},"names":{"d82d4e3f895aa3ad":{"name":"Redmi K80 Ultra","tag":"我","note":"Redmi 25060RK16C · Android 17 · 正式版 5.0.9","at":1797260151134},"5ebd29a4a2f5":{"name":"Redmi K80 Pro","tag":"别人","note":"","at":1797260151134},"98ec4b8f02a6be13":{"name":"vivo iQOO Neo 10S","tag":"","note":"","at":1797260151134},"14f72da300bf5061":{"name":"vivo X200s","tag":"","note":"","at":1797260151134},"0000000000000000":{"name":"","tag":"","note":"","at":1796995837981},"52e93d5339af":{"name":"","tag":"别人","note":"","at":1797260151134},"cd6c8c345858":{"name":"","tag":"别人","note":"","at":1797260151134},"17afd4bfaec8":{"name":"","tag":"别人","note":"","at":1797260151134},"f477ef4e4066":{"name":"","tag":"别人","note":"","at":1797260151134},"32f121889b36":{"name":"","tag":"别人","note":"","at":1797260151134},"fb0a094d10e2":{"name":"","tag":"别人","note":"","at":1797260151134},"a3d837d135e8":{"name":"","tag":"别人","note":"","at":1797260151134},"9b6531e28916":{"name":"","tag":"别人","note":"","at":1797260151134},"063fbdfd30fb1dd8":{"name":"OnePlus 15","tag":"","note":"","at":1797218015135}},"devices":[{"id":"d82d4e3f895aa3ad","n":49,"first":1796877776000,"last":1797260335000,"model":"Redmi 25060RK16C","rel":"Android 17 / SDK 37","sdk":"37","wh":"1280x2772 520dpi","shell":"5.0.9","page":"5.0.9","data":"1.5MB","events":[{"at":1797260335000,"page":"5.0.9","shell":"5.0.9","wh":"1280x2772 520dpi"},{"at":1797260297000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797257885000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797257053000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797243378000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797239549000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797238911000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797238308000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797237530000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797236889000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797236150000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797235490000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797234830000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797234187000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797233527000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797232906000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797231881000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797231088000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797230387000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797229728000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797229100000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797228473000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797223432000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"},{"at":1797222604000,"page":"5.0.1","shell":"5.3.0","wh":"1280x2772 520dpi"}],"name":"Redmi K80 Ultra","tag":"我","note":"Redmi 25060RK16C · Android 17 · 正式版 5.0.9","fake":false},{"id":"391c789e22a3","n":2,"first":1797258785000,"last":1797259021000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.5.0","page":"5.5.0","data":"?","events":[{"at":1797259021000,"page":"5.5.0","shell":"5.5.0","wh":"800x600"},{"at":1797258785000,"page":"5.5.0","shell":"5.5.0","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"5ebd29a4a2f5","n":4,"first":1796979008000,"last":1797239805000,"model":"Redmi 24117RK2CC","rel":"Android 17 / SDK 37","sdk":"37","wh":"1440x3200 600dpi","shell":"5.3.0","page":"5.0.1","data":"25.4MB","events":[{"at":1797239805000,"page":"5.0.1","shell":"5.3.0","wh":"1440x3200 600dpi"},{"at":1796981373000,"page":"5.3.0","shell":"5.3.0","wh":"1440x3200 600dpi"},{"at":1796980718000,"page":"5.3.0","shell":"5.3.0","wh":"1440x3200 600dpi"},{"at":1796979008000,"page":"5.3.0","shell":"5.3.0","wh":"1440x3200 600dpi"}],"name":"Redmi K80 Pro","tag":"别人","note":"","fake":false},{"id":"063fbdfd30fb1dd8","n":5,"first":1797228490000,"last":1797236257000,"model":"OnePlus PLC110","rel":"Android 15 / SDK 35","sdk":"35","wh":"1080x2378 540dpi","shell":"5.4.0","page":"5.0.1","data":"22.3MB","events":[{"at":1797236257000,"page":"5.0.1","shell":"5.4.0","wh":"1080x2378 540dpi"},{"at":1797235493000,"page":"5.0.1","shell":"5.4.0","wh":"1080x2378 540dpi"},{"at":1797233251000,"page":"5.0.1","shell":"5.4.0","wh":"1080x2378 540dpi"},{"at":1797232008000,"page":"5.0.1","shell":"5.4.0","wh":"1080x2378 540dpi"},{"at":1797228490000,"page":"5.0.1","shell":"5.4.0","wh":"1080x2378 540dpi"}],"name":"OnePlus 15","tag":"","note":"","fake":false},{"id":"14f72da300bf5061","n":5,"first":1796942908000,"last":1797232465000,"model":"vivo V2458A","rel":"Android 16 / SDK 36","sdk":"36","wh":"1260x2800 560dpi","shell":"5.3.0","page":"5.0.1","data":"70.9MB","events":[{"at":1797232465000,"page":"5.0.1","shell":"5.3.0","wh":"1260x2800 560dpi"},{"at":1797231480000,"page":"5.0.1","shell":"5.3.0","wh":"1260x2800 560dpi"},{"at":1796977018000,"page":"5.1.0","shell":"5.0.9","wh":"1260x2800 560dpi"},{"at":1796957481000,"page":"5.1.0","shell":"5.0.9","wh":"1260x2800 560dpi"},{"at":1796942908000,"page":"5.0.9","shell":"5.0.9","wh":"1260x2800 560dpi"}],"name":"vivo X200s","tag":"","note":"","fake":false},{"id":"0000000000000000","n":4,"first":1796959225000,"last":1796977706000,"model":"Redmi 24117RK2CC","rel":"Android 17 / SDK 37","sdk":"37","wh":"1440x3200 600dpi","shell":"5.0.9","page":"5.2.1","data":"15.3MB","events":[{"at":1796977706000,"page":"5.2.1","shell":"5.0.9","wh":"1440x3200 600dpi"},{"at":1796974056000,"page":"5.2.1","shell":"5.0.9","wh":"1440x3200 600dpi"},{"at":1796969598000,"page":"5.1.0","shell":"5.0.9","wh":"1440x3200 600dpi"},{"at":1796959225000,"page":"5.1.0","shell":"5.0.9","wh":"1440x3200 600dpi"}],"name":"","tag":"","note":"","fake":true},{"id":"98ec4b8f02a6be13","n":1,"first":1796974121000,"last":1796974121000,"model":"vivo V2463A","rel":"Android 16 / SDK 36","sdk":"36","wh":"1080x2376 480dpi","shell":"5.0.9","page":"5.0.9","data":"1.5MB","events":[{"at":1796974121000,"page":"5.0.9","shell":"5.0.9","wh":"1080x2376 480dpi"}],"name":"vivo iQOO Neo 10S","tag":"","note":"","fake":false},{"id":"9b6531e28916","n":1,"first":1796967748000,"last":1796967748000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.2.0","page":"5.2.0","data":"?","events":[{"at":1796967748000,"page":"5.2.0","shell":"5.2.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"a3d837d135e8","n":1,"first":1796967744000,"last":1796967744000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.2.0","page":"5.2.0","data":"?","events":[{"at":1796967744000,"page":"5.2.0","shell":"5.2.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"fb0a094d10e2","n":1,"first":1796964925000,"last":1796964925000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.0.9","page":"5.0.9","data":"?","events":[{"at":1796964925000,"page":"5.0.9","shell":"5.0.9","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"32f121889b36","n":1,"first":1796964909000,"last":1796964909000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964909000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"f477ef4e4066","n":1,"first":1796964906000,"last":1796964906000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964906000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"17afd4bfaec8","n":1,"first":1796964903000,"last":1796964903000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964903000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"cd6c8c345858","n":1,"first":1796964899000,"last":1796964899000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796964899000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"52e93d5339af","n":1,"first":1796963166000,"last":1796963166000,"model":"?","rel":"Android ? / SDK ?","sdk":"","wh":"800x600","shell":"5.1.0","page":"5.1.0","data":"?","events":[{"at":1796963166000,"page":"5.1.0","shell":"5.1.0","wh":"800x600"}],"name":"","tag":"别人","note":"","fake":true},{"id":"4b5bb95c6f15","n":1,"first":1796873720568,"last":1796873720568,"model":"","rel":"","sdk":"","wh":"800x600","shell":"5.0.7","page":"5.0.7","data":"","events":[{"at":1796873720568,"page":"5.0.7","shell":"5.0.7","wh":"800x600"}],"name":"","tag":"","note":"","fake":true},{"id":"srvcheck","n":1,"first":1796873320847,"last":1796873320847,"model":"","rel":"","sdk":"","wh":"","shell":"","page":"5.0.7","data":"","events":[{"at":1796873320847,"page":"5.0.7","shell":"","wh":""}],"name":"","tag":"","note":"","fake":true},{"id":"test1234","n":1,"first":1796872111380,"last":1796872111380,"model":"Test Phone","rel":"14","sdk":"34","wh":"1080x2400","shell":"4.13.0","page":"5.0.6","data":"","events":[{"at":1796872111380,"page":"5.0.6","shell":"4.13.0","wh":"1080x2400"}],"name":"","tag":"","note":"","fake":true}],"days":{"2026-12-10":{"n":14,"ack":0,"devices":{"d82d4e3f895aa3ad":{"n":13,"first":1796877776000,"last":1796946654000,"page":"5.0.9"},"14f72da300bf5061":{"n":1,"first":1796942908000,"last":1796942908000,"page":"5.0.9"}}},"2026-12-11":{"n":30,"ack":0,"devices":{"d82d4e3f895aa3ad":{"n":12,"first":1796953059000,"last":1796986494000,"page":"5.3.0"},"14f72da300bf5061":{"n":2,"first":1796957481000,"last":1796977018000,"page":"5.1.0"},"0000000000000000":{"n":4,"first":1796959225000,"last":1796977706000,"page":"5.2.1"},"52e93d5339af":{"n":1,"first":1796963166000,"last":1796963166000,"page":"5.1.0"},"cd6c8c345858":{"n":1,"first":1796964899000,"last":1796964899000,"page":"5.1.0"},"17afd4bfaec8":{"n":1,"first":1796964903000,"last":1796964903000,"page":"5.1.0"},"f477ef4e4066":{"n":1,"first":1796964906000,"last":1796964906000,"page":"5.1.0"},"32f121889b36":{"n":1,"first":1796964909000,"last":1796964909000,"page":"5.1.0"},"fb0a094d10e2":{"n":1,"first":1796964925000,"last":1796964925000,"page":"5.0.9"},"a3d837d135e8":{"n":1,"first":1796967744000,"last":1796967744000,"page":"5.2.0"},"9b6531e28916":{"n":1,"first":1796967748000,"last":1796967748000,"page":"5.2.0"},"98ec4b8f02a6be13":{"n":1,"first":1796974121000,"last":1796974121000,"page":"5.0.9"},"5ebd29a4a2f5":{"n":3,"first":1796979008000,"last":1796981373000,"page":"5.3.0"}}},"2026-12-14":{"n":40,"ack":0,"devices":{"d82d4e3f895aa3ad":{"n":28,"first":1797216603000,"last":1797260335000,"page":"5.0.9"},"063fbdfd30fb1dd8":{"n":5,"first":1797228490000,"last":1797236257000,"page":"5.0.1"},"14f72da300bf5061":{"n":2,"first":1797231480000,"last":1797232465000,"page":"5.0.1"},"5ebd29a4a2f5":{"n":1,"first":1797239805000,"last":1797239805000,"page":"5.0.1"},"391c789e22a3":{"n":4,"first":1797258785000,"last":1797259022000,"page":"5.5.0"}}}},"acks":{},"feed":[],"adminLog":[{"v":"5.6.0","d":"2026-12-14","items":["后台整体改版：底部五个入口（总览 / 设备 / 内容 / 发布 / 系统），功能按场景重新收拢","总览新增设备概况卡、快捷入口和巡检状态；升级看板集中在总览","设备页收拢搜索筛选与完整编号；内容页收拢体检 / 反馈；发布页收拢公告 / 发版；系统页收拢连接 / 日志 / 口令 / 数据源","全新深色卡片和底部导航，手机单手操作更顺手"]},{"v":"5.5.1","d":"2026-12-14","items":["修设备名字过几天/更新后又变回「没命名」：烘焙快照不再用自己的构建时间压过线上名字，名字按各自的修改时间合并，空名字盖不掉有名字的","每日巡检先把仓库里的 data.json 拉回本地再烘 admin.html，快照里的名字保持最新"]},{"v":"5.5.0","d":"2026-12-14","items":["新增「升级」看板：每台页面 / 壳版本对照线上清单，哪些还没升一眼看出来","后台顶部新增异常提醒：3 天没上报、24 小时报错增多、活跃台数腰斩；每日巡检也会推 ntfy","「体检」新增任务单：缺口按种类 / 分组列出，支持搜索、复制、导出 CSV；巧记不再统计","「仓库」新增后台操作日志：改名 / 公告 / 发版 / 口令 / 回滚都记时间","新增每日巡检：拉归档 → 体检 → 刷新后台快照 → 推上线 → ntfy 汇总，每天 08:00 自动跑"]},{"v":"5.4.9","d":"2026-12-11","items":["多了「反馈」页：页面设置里发来的建议 / 问题 / 报错都在这里，页面自己抓的错误也落进来","刷新反馈只拉 ntfy，不动设备表"]},{"v":"5.4.8","d":"2026-12-11","items":["设备详情里，编号是全 0 的旧行会写明「小米空白名片」，并提示可以当假设备收起来"]},{"v":"5.4.7","d":"2026-12-11","items":["「断开 GitHub」改成点两下才断（第一下变「再点一次断开」），免得手滑把 token 清掉"]},{"v":"5.4.6","d":"2026-12-11","items":["后台有自己的一套版本号（`_t/admin-version.json`：后台页 / 壳），徽标不再读轮机背词的 update.json","以后动后台只推 admin.html 和 lunji-admin.apk，不再连带推背词的版本"]},{"v":"5.4.5","d":"2026-12-11","items":["「刷新数据」会把公告回执也解析进来，不再永远显示「没回」","发公告时同时往 ntfy 发一份（页面 5.4.1 起秒到）"]},{"v":"5.4.4","d":"2026-12-11","items":["口令通过直接把锁屏节点从 DOM 里摘掉，没有能再锁回去的路径","锁屏底部留一行诊断：收到几位 / 算出什么 / 要的是什么"]},{"v":"5.4.3","d":"2026-12-11","items":["解锁以后不会被后到的 data.json / 缓存重新锁上（点了进去又回锁屏就是这个）"]},{"v":"5.4.2","d":"2026-12-11","items":["口令页显示「后台页 x · 来源 · 算法 · 要的哈希前缀」，输错不清空输入框，加了「显示」切换"]},{"v":"5.4.1","d":"2026-12-11","items":["口令改成自己算的同步哈希（`h3:`），不再依赖 WebView 里时有时无的 crypto.subtle"]},{"v":"5.4.0","d":"2026-12-11","items":["后台重做：设备 / 历史 / 体检 / 公告 / 发版 / 仓库 六个板块","公告回执、按天归档、内容体检、口令门、提交历史与回滚、一键发版"]}],"audit":{"built":"2026-12-14T15:01:09.260Z","version":"5.5.0","words":{"total":846,"noIpa":0,"noHom":0,"noZh":0,"samples":{"noIpa":[],"noHom":[],"noZh":[]}},"exam":{"total":305,"noAns":0,"noZh":0,"samples":{"noAns":[],"noZh":[]}},"audio":{"want":2667,"miss":0,"byGroup":{"w":{"want":846,"miss":0},"r":{"want":494,"miss":0},"l":{"want":522,"miss":0},"t":{"want":507,"miss":0},"q":{"want":298,"miss":0}},"samples":[],"files":[]},"tasks":[]},"patrol":{"at":1797260480326,"ok":true,"summary":"在线 4 台（24h）· 掉线 3 台 · 缺音标 0 / 缺谐音 0 / 缺中文 0 · 题缺答案 0 / 缺中文 0 · 缺音轨 0 · 任务 0 条","alerts":["长时未上报：vivo iQOO Neo 10S 已 3 天没上报"],"error":"","steps":"pull=ok · audit=ok","pushed":2,"ntfy":"skipped"},"oplog":[{"id":"mxneaejc2um0q","at":1797260149272,"action":"改设备","detail":"vivo X200s"},{"id":"mxne9aj7caglv","at":1797260097427,"action":"改设备","detail":"vivo iQOO Neo 10S"}],"rowCount":81};
+const ADMIN_PAGE = "5.6.0";   // 后台页自己的版本（跟背词 App 的版本号不是一回事）
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.prototype.slice.call(document.querySelectorAll(s));
@@ -285,7 +344,12 @@ const $$ = (s) => Array.prototype.slice.call(document.querySelectorAll(s));
 let D = JSON.parse(JSON.stringify(BAKED));
 let KEY = localStorage.getItem("lunjiGhKey") || "";
 let FULL = false, SEG = "real", SORT = "last", Q = "", SEL = "", VER = "";
-let TAB = "overview", DAY = "", HSEL = "", ACKID = "";
+let VIEW = "home", SUBS = { devices: "list", content: "audit", publish: "notice" }, DAY = "", HSEL = "", ACKID = "";
+const SUBNAV = {
+  devices: [["list", "设备列表"], ["history", "上报历史"]],
+  content: [["audit", "体检"], ["feedback", "反馈"]],
+  publish: [["notice", "公告"], ["release", "发版"]]
+};
 let UP_SEG = "all", TASK_KIND = "", TASK_Q = "";
 let TO_ALL = true, PICK = JSON.parse(localStorage.getItem("lunjiPick") || "[]"), toTouched = false;
 const BRANCH = "main";
@@ -388,6 +452,34 @@ function persistLocalOps() {
     L.oplog = D.oplog || [];
     localStorage.setItem("lunjiAdminLocal", JSON.stringify(L));
   } catch (e) { /* ignore */ }
+}
+function showView() {
+  const sub = SUBS[VIEW] || "";
+  const sn = $("#subnav");
+  if (sn) {
+    const defs = SUBNAV[VIEW];
+    if (defs && defs.length) {
+      sn.classList.remove("hide");
+      sn.innerHTML = defs.map(function (d) {
+        return '<button class="' + (d[0] === sub ? "on" : "") + '" data-sub="' + d[0] + '">' + d[1] + "</button>";
+      }).join("");
+    } else {
+      sn.classList.add("hide");
+      sn.innerHTML = "";
+    }
+  }
+  $$("section[data-view]").forEach(function (sec) {
+    const show = sec.dataset.view === VIEW && (!sec.dataset.sub || sec.dataset.sub === sub);
+    sec.classList.toggle("hide", !show);
+  });
+  $$("#bottomNav [data-nav]").forEach(function (b) { b.classList.toggle("on", b.dataset.nav === VIEW); });
+}
+function goto(view, sub) {
+  if (view) VIEW = view;
+  if (sub) SUBS[view] = sub;
+  showView();
+  draw();
+  try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { /* ignore */ }
 }
 
 /* ── 名字 / 公告：按时间裁决，新的盖旧的，快照最旧 ── */
@@ -590,7 +682,7 @@ function drawOverview() {
   const off = D.devices.filter(offlineOf).length;
   const offEl = $("#nOff");
   offEl.innerHTML = off + "<small>台</small>";
-  offEl.className = "v" + (off ? " bad" : "");
+  offEl.className = "stat-v" + (off ? " bad" : "");
 
   const list = visible();
   $("#rows").innerHTML = list.map(function (d) {
@@ -739,13 +831,17 @@ function drawAlerts() {
       + alerts.map(function (a) { return '<div class="small" style="margin-top:6px"><b>' + esc(a.title) + "</b> " + esc(a.text) + "</div>"; }).join("")
       + "</div>";
   }
-  const p = D.patrol;
-  if (p) {
-    const ok = p.ok !== false;
-    html += '<div class="card small ' + (ok ? "dim2" : "badc") + '" style="padding:8px 11px">每日巡检：上次 ' + esc(fmt(p.at)) + " · " + (ok ? "成功" : "失败")
-      + (p.summary ? " · " + esc(p.summary) : "") + (p.error ? " · " + esc(String(p.error).slice(0, 120)) : "") + "</div>";
-  }
   box.innerHTML = html;
+  const pb = $("#patrolBox");
+  if (pb) {
+    const p = D.patrol;
+    if (!p) { pb.innerHTML = ""; return; }
+    const ok = p.ok !== false;
+    const text = "上次巡检 " + fmt(p.at) + " · " + (ok ? "成功" : "失败")
+      + (p.summary ? " · " + p.summary : "") + (p.error ? " · " + String(p.error).slice(0, 120) : "");
+    pb.innerHTML = '<div class="patrolbar ' + (ok ? "" : "bad") + '" title="' + esc(text) + '">'
+      + '<i class="dot' + (ok ? " on" : "") + '"></i><span>' + esc(text) + "</span></div>";
+  }
 }
 
 /* ══════════ 历史 ══════════ */
@@ -1132,15 +1228,14 @@ function gate() {
 /* ══════════ 事件 ══════════ */
 document.addEventListener("click", async function (e) {
   const t = e.target;
-  const tab = t.closest("[data-tab]");
-  if (tab) {
-    TAB = tab.dataset.tab;
-    $$("#tabs button").forEach((b) => b.classList.toggle("on", b === tab));
-    ["overview", "upgrade", "history", "audit", "feedback", "notice", "release", "repo"].forEach(function (k) {
-      const el = $("#sec-" + k);
-      if (el) el.classList.toggle("hide", k !== TAB);
-    });
-    draw();
+  const navBtn = t.closest("#bottomNav [data-nav]");
+  if (navBtn) { goto(navBtn.dataset.nav); return; }
+  const subBtn = t.closest("#subnav button[data-sub]");
+  if (subBtn) { SUBS[VIEW] = subBtn.dataset.sub; showView(); draw(); return; }
+  const go = t.closest("[data-goto]");
+  if (go) {
+    const a = String(go.dataset.goto || "").split(":");
+    if (a[0]) goto(a[0], a[1] || "");
     return;
   }
   const seg = t.closest("[data-seg]");
@@ -1560,6 +1655,7 @@ $("#fbPull").onclick = async function () {
   applyBaked();
   applyCache();
   applyLocal();
+  showView();
   draw();
   if (gate()) return;
   const ok = await loadDataJson();
