@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T03:12:26.135Z",
+  "updated": "2026-12-14T03:13:36.427Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "name": "Redmi K80 Ultra",
@@ -65,6 +65,11 @@
     "9b6531e28916": {
       "name": "",
       "tag": "别人",
+      "note": ""
+    },
+    "063fbdfd30fb1dd8": {
+      "name": "OnePlus 15",
+      "tag": "",
       "note": ""
     }
   },
