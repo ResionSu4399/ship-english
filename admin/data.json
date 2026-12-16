@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T15:18:37.234Z",
+  "updated": "2026-12-16T07:21:57.230Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "at": 1797261510613,
@@ -84,6 +84,12 @@
       "name": "OnePlus 15",
       "tag": "",
       "note": ""
+    },
+    "623d388d8bc67c28": {
+      "name": "OnePlus 15",
+      "tag": "",
+      "note": "",
+      "at": 1797405715626
     }
   },
   "notice": {
@@ -98,6 +104,12 @@
     "pin": "h3:b9e217b32ff6c4a9:a"
   },
   "oplog": [
+    {
+      "id": "mxpsye9asofhf",
+      "at": 1797405715630,
+      "action": "改设备",
+      "detail": "OnePlus 15"
+    },
     {
       "id": "mxnf3kyd79ya7",
       "at": 1797261510613,
