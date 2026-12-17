@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "at": 1797502995979,
+  "at": 1797503113885,
   "list": [
     {
       "version": "5.6.10",
@@ -12,6 +12,39 @@
       "built": "2026-12-17 10:16:34",
       "note": "",
       "at": 1797502995979
+    },
+    {
+      "version": "5.6.9",
+      "channel": "preview",
+      "html": "versions/5.6.9/preview/index.html",
+      "apk": "versions/5.6.9/preview/lunji-words-preview.apk",
+      "apkVersion": "5.6.9",
+      "size": 1143450,
+      "built": "2026-12-17 10:04:29",
+      "note": "历史预览版补齐",
+      "at": 1797501869476
+    },
+    {
+      "version": "5.6.8",
+      "channel": "preview",
+      "html": "versions/5.6.8/preview/index.html",
+      "apk": "versions/5.6.8/preview/lunji-words-preview.apk",
+      "apkVersion": "5.6.7",
+      "size": 1141990,
+      "built": "2026-12-17 09:56:42",
+      "note": "历史预览版补齐",
+      "at": 1797501402758
+    },
+    {
+      "version": "5.6.7",
+      "channel": "preview",
+      "html": "versions/5.6.7/preview/index.html",
+      "apk": "versions/5.6.7/preview/lunji-words-preview.apk",
+      "apkVersion": "5.6.7",
+      "size": 1137274,
+      "built": "2026-12-17 09:42:35",
+      "note": "历史预览版补齐",
+      "at": 1797500555558
     },
     {
       "version": "5.6.6",
