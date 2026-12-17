@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "at": 1797488607260,
+  "list": [
+    {
+      "version": "5.6.6",
+      "channel": "stable",
+      "html": "versions/5.6.6/stable/index.html",
+      "apk": "versions/5.6.6/stable/lunji-words.apk",
+      "apkVersion": "5.6.6",
+      "size": 1140596,
+      "built": "2026-12-17 06:23:27",
+      "note": "定向推送候选版（正式通道）",
+      "at": 1797488607260
+    }
+  ]
+}
