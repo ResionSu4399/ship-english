@@ -1,9 +1,9 @@
 {
-  "version": "5.6.28",
+  "version": "5.6.29",
   "apkVersion": "5.6.28",
   "channel": "beta",
   "html": "index.html",
   "apk": "lunji-words-beta.apk",
-  "size": 1233687,
-  "built": "2026-12-18 14:18:28"
+  "size": 1232953,
+  "built": "2026-12-18 14:46:11"
 }
