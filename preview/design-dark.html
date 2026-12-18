@@ -1,0 +1,219 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden}
+body{font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.phone{position:relative;width:390px;height:844px;padding:16px 16px 12px;display:flex;flex-direction:column;overflow:hidden;background:#f3f4ef;color:#243247}
+.bg{position:absolute;inset:0;width:390px;height:844px;pointer-events:none;z-index:0}
+.phone>*:not(.bg){position:relative;z-index:1}
+.top{display:flex;align-items:center;gap:6px;height:36px}
+.brand{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.dot{width:9px;height:9px;border-radius:50%;background:#5ba67a;box-shadow:0 0 0 4px rgba(91,166,122,.13)}
+.brand b{font-size:18px;font-weight:750;letter-spacing:-.2px;white-space:nowrap}
+.ver{font-size:9.5px;color:#7c8a82;border:1px solid #e1e8e1;background:#fff;border-radius:999px;padding:2px 6px;white-space:nowrap}
+.hbtns{display:flex;gap:4px}
+.pill{font:inherit;font-size:11px;color:#46555b;background:#fff;border:1px solid #e3eae3;border-radius:999px;padding:5px 8px;display:inline-flex;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(36,50,71,.05);white-space:nowrap}
+.pill.rate{background:#e5f0e7;color:#4c8f6c;border-color:#cfe2d4;font-weight:700}
+.pill.round{width:31px;height:31px;padding:0;justify-content:center;color:#7b8880;font-size:15px}
+.tabs{display:flex;gap:7px;align-items:center;margin-top:9px}
+.tabs-inner{flex:1;display:flex;gap:2px;padding:3px;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.95);border-radius:999px;box-shadow:0 2px 8px rgba(36,50,71,.05)}
+.t{flex:1;border:0;background:transparent;font:inherit;font-size:12px;color:#5c6b63;padding:7px 0 8px;border-radius:999px;position:relative}
+.t.on{background:#fff;color:#3f7e5c;font-weight:700;box-shadow:0 2px 8px rgba(36,50,71,.09)}
+.t.on::after{content:"";position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:13px;height:2.5px;border-radius:2px;background:#5ba67a}
+.stats{display:flex;justify-content:space-between;padding:12px 5px 2px}
+.stat{display:flex;align-items:baseline;gap:4px}
+.stat .k{font-size:10.5px;color:#7e8c84}
+.stat .v{font-size:15px;font-weight:750;color:#243247;font-variant-numeric:tabular-nums}
+.stat.mastered .v{color:#4e9170}
+.stat .v small{font-size:9.5px;color:#8c9992;font-weight:500;margin-left:1px}
+.chips{display:flex;gap:5px;align-items:center;margin-top:5px}
+.chip{font:inherit;font-size:12px;color:#4f5f60;padding:6px 8px;border-radius:999px;border:1px solid transparent;background:transparent;white-space:nowrap}
+.chip.on{background:#fff;border-color:#e3eae3;color:#243247;font-weight:700;box-shadow:0 2px 6px rgba(36,50,71,.06)}
+.chip.on b{color:#4c8f6c;margin-left:2px}
+.chip.solid{background:#fff;border-color:#e3eae3;color:#3b4a56}
+.dirbar{display:flex;align-items:center;gap:5px;margin-top:7px;padding-left:2px}
+.dirbar .lab{font-size:10.5px;color:#93a099}
+.seg{font:inherit;font-size:11px;padding:4px 11px;border-radius:999px;border:1px solid #e3eae3;background:#fff;color:#5c6b63}
+.seg.on{background:#e4f0e6;color:#3f7e5c;border-color:#cbe1d1;font-weight:700}
+.card{position:relative;flex:1;margin-top:10px;border-radius:28px;background:#fff;border:1px solid #e7ede6;box-shadow:0 20px 42px -26px rgba(46,78,60,.4),0 2px 4px rgba(46,78,60,.04);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 22px 14px}
+.card-glow{position:absolute;inset:0;background:radial-gradient(320px 220px at 10% 0%,#eaf3ea,transparent 72%);pointer-events:none}
+.tools{position:absolute;top:14px;right:14px;display:flex;gap:8px;z-index:2}
+.rtool{width:35px;height:35px;border-radius:50%;border:1px solid #dfe9e1;background:#f8fbf8;color:#5e7a6c;display:grid;place-items:center}
+.rtool svg{width:17px;height:17px}
+.rtool.ai{background:#eef6ef;color:#4c8f6c;border-color:#cfe2d4;font-weight:750;font-size:12.5px}
+.cat{font-size:10.5px;letter-spacing:.6px;color:#3c7a58;background:#e7f1e9;border-radius:999px;padding:4px 11px;font-weight:650}
+.word{font-size:54px;font-weight:800;letter-spacing:-1.3px;color:#243247;margin-top:10px;line-height:1.06}
+.ipa{font-size:18.5px;color:#3b7a57;margin-top:8px}
+.ipa i{font-style:italic;font-weight:500;margin-right:4px}
+.divider{width:78%;height:1px;background:#e3ebe4;margin:13px 0 11px}
+.zh{font-size:22px;font-weight:650;color:#243247;letter-spacing:.3px}
+.example{display:flex;gap:10px;width:86%;margin-top:15px;text-align:left;align-items:stretch}
+.ex-bar{width:2.5px;border-radius:2px;background:#9cc0a7;flex:0 0 auto}
+.ex-main{flex:1;min-width:0}
+.ex-en{font-size:14px;line-height:1.45;color:#2d3d4e;font-weight:500}
+.ex-zh{font-size:12.5px;color:#6c7b72;margin-top:3px;line-height:1.4}
+.ex-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.tag{font-size:10px;color:#3a7a58;background:#e7f1e9;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.ex-play{margin-left:auto;font:inherit;font-size:10.5px;color:#3b7a57;background:#eef6ef;border:1px solid #cfe2d4;border-radius:999px;padding:3px 9px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.ex-play svg{width:11px;height:11px}
+.hl{color:#2f6a4c;font-weight:700;background:linear-gradient(transparent 62%,#d9ebde 62%);padding:0 1px;border-radius:2px}
+.tip{display:flex;gap:8px;align-items:center;width:88%;margin-top:16px;border-radius:14px;padding:9px 13px;font-size:12px;text-align:left}
+.tip svg{width:16px;height:16px;flex:0 0 auto}
+.lv{display:flex;gap:4px;align-items:center;margin-top:16px}
+.lv i{display:block;width:4px;height:15px;border-radius:2px;background:#d9e4dc}
+.lv i.f{background:#5ba67a}
+.leaf{position:absolute;right:-8px;bottom:-6px;width:138px;height:138px;pointer-events:none;z-index:0}
+.actions{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;font:inherit;font-size:14px;font-weight:650;border-radius:18px;padding:12px 10px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #e1e8e1;background:#fff;color:#243247;box-shadow:0 4px 10px rgba(36,50,71,.05)}
+.btn svg{width:17px;height:17px;color:#5a7a6a;flex:0 0 auto}
+kbd{font:inherit;font-size:9px;font-weight:600;color:#7e8c84;border:1px solid #dce5dd;background:#f6f9f6;border-radius:6px;padding:1px 5px;margin-left:2px}
+.judge{display:flex;gap:10px;margin-top:10px}
+.judge .btn{font-size:17px;font-weight:750;padding:13px 10px}
+.judge .bad{background:#fbeae7;border-color:#f0c4be;color:#c76d68}
+.judge .ok{background:#e5f0e7;border-color:#c6dfcd;color:#3f8a61}
+.judge kbd{color:inherit;border-color:rgba(0,0,0,.13);background:rgba(255,255,255,.55)}
+.foot{text-align:center;font-size:10.5px;color:#7b8981;margin-top:9px;letter-spacing:.1px}
+.pbar{display:flex;align-items:center;gap:8px;margin-top:5px;padding:0 2px}
+.track{flex:1;height:3px;border-radius:99px;background:#e1e9e1;overflow:hidden}
+.track i{display:block;width:0;height:100%;background:#5ba67a}
+.pbar span{font-size:9.5px;color:#93a099}
+@media (pointer: coarse), (max-width: 600px){ kbd{display:none} }
+
+/* ================= 深海蓝 ================= */
+body.dark .phone{background:#151e2b;color:#edf2f5}
+body.dark .ver{background:rgba(255,255,255,.04);border-color:#2c3d50;color:#93a3b4}
+body.dark .pill{background:#202d3d;border-color:#2f4155;color:#c7d2de;box-shadow:none}
+body.dark .pill.rate{background:rgba(79,199,174,.14);color:#6fd4bf;border-color:#2e564f}
+body.dark .pill.round{color:#8ea0b2}
+body.dark .dot{background:#4fc7ae;box-shadow:0 0 0 4px rgba(79,199,174,.14)}
+body.dark .tabs-inner{background:rgba(32,45,61,.72);border-color:#2b3c4f;box-shadow:none}
+body.dark .t{color:#93a3b4}
+body.dark .t.on{background:#263646;color:#7ed6c2;box-shadow:inset 0 0 0 1px #35516a}
+body.dark .t.on::after{background:#4fc7ae}
+body.dark .stat .k{color:#8a98a8}
+body.dark .stat .v{color:#edf2f5}
+body.dark .stat.mastered .v{color:#6fd4bf}
+body.dark .stat .v small{color:#7f8ea0}
+body.dark .chip{color:#9daaba}
+body.dark .chip.on{background:#202d3d;border-color:#31455a;color:#edf2f5;box-shadow:none}
+body.dark .chip.on b{color:#6fd4bf}
+body.dark .chip.solid{background:#1d2a39;border-color:#2e4155;color:#b7c4d2}
+body.dark .dirbar .lab{color:#6e7f90}
+body.dark .seg{background:#202d3d;border-color:#2f4155;color:#a6b4c2}
+body.dark .seg.on{background:rgba(79,199,174,.14);color:#6fd4bf;border-color:#2d5a54}
+body.dark .card{background:linear-gradient(180deg,#233345 0%,#1d2b3b 100%);border-color:#2c3d50;box-shadow:0 24px 50px -28px rgba(0,0,0,.85)}
+body.dark .card-glow{background:radial-gradient(360px 240px at 82% 0%,rgba(79,199,174,.2),transparent 66%)}
+body.dark .rtool{background:#1b2838;border-color:#2e4155;color:#a8b6c4}
+body.dark .rtool.ai{background:#1d2f3b;border-color:#2e4e55;color:#6fd4bf}
+body.dark .cat{background:rgba(79,199,174,.14);color:#9de5d3}
+body.dark .word{color:#f2f6f8}
+body.dark .ipa{color:#a6e8da}
+body.dark .leaf{opacity:.36}
+body.dark .ex-bar{background:#3d7f7a}
+body.dark .ex-en{color:#dfe8ee}
+body.dark .ex-zh{color:#94a6b6}
+body.dark .tag{background:rgba(79,199,174,.14);color:#8bd9c5}
+body.dark .ex-play{background:rgba(79,199,174,.12);border-color:#2e5650;color:#8bd9c5}
+body.dark .hl{color:#8bd9c5;background:linear-gradient(transparent 62%,rgba(79,199,174,.28) 62%)}
+body.dark .divider{background:#2e4052}
+body.dark .zh{color:#e8eef2}
+body.dark .tip{background:rgba(79,199,174,.1);border:1px solid rgba(79,199,174,.18);color:#c7d5df}
+body.dark .tip svg{color:#7bd5c1}
+body.dark .tip b{color:#8bd9c5;font-weight:650}
+body.dark .lv i{background:#33455a}
+body.dark .lv i.f{background:#4fc7ae}
+body.dark .btn{background:#202d3d;border-color:#2e4155;color:#edf2f5;box-shadow:none}
+body.dark .btn svg{color:#7ed6c2}
+body.dark kbd{background:#1a2635;border-color:#2e4155;color:#96a6b6}
+body.dark .judge .bad{background:#2e2a36;border-color:#5a3c42;color:#e58383}
+body.dark .judge .ok{background:#213338;border-color:#375b4a;color:#7bcfa5}
+body.dark .foot{color:#7f8ea0}
+body.dark .track{background:#263647}
+body.dark .track i{background:#4fc7ae}
+body.dark .pbar span{color:#7f8ea0}
+</style></head>
+<body class="dark">
+<div class="phone">
+  <svg class="bg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<radialGradient id="dg1" cx="0.85" cy="0.04" r="0.62"><stop offset="0" stop-color="#1e3d50" stop-opacity=".9"/><stop offset="1" stop-color="#1e3d50" stop-opacity="0"/></radialGradient>
+<radialGradient id="dg2" cx="0.05" cy="0.98" r="0.5"><stop offset="0" stop-color="#19303f" stop-opacity=".8"/><stop offset="1" stop-color="#19303f" stop-opacity="0"/></radialGradient>
+<linearGradient id="dw1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3246"/><stop offset="1" stop-color="#151e2b"/></linearGradient>
+</defs>
+<rect width="390" height="844" fill="#151e2b"/>
+<rect width="390" height="844" fill="url(#dg1)"/>
+<rect width="390" height="844" fill="url(#dg2)"/>
+<g fill="#9fc7be" opacity=".55">
+<circle cx="38" cy="118" r="1"/><circle cx="74" cy="66" r="0.8"/><circle cx="300" cy="168" r="1"/><circle cx="364" cy="96" r="0.9"/>
+<circle cx="248" cy="52" r="0.8"/><circle cx="150" cy="92" r="0.8"/><circle cx="34" cy="300" r="0.9"/><circle cx="372" cy="330" r="0.8"/>
+</g>
+<g fill="none" stroke="#25405a" stroke-width="1" opacity=".8">
+<circle cx="334" cy="112" r="92"/><circle cx="334" cy="112" r="64"/><circle cx="334" cy="112" r="36"/>
+<path d="M334 14 V210 M242 112 H426" stroke="#213a50"/>
+</g>
+<path d="M0 834 C 80 822 160 838 240 830 C 300 824 350 824 390 830 L390 844 L0 844Z" fill="#1c3045" opacity=".85"/>
+</svg>
+  <header class="top">
+    <div class="brand"><span class="dot"></span><b>Full Ahead</b><span class="ver">v5.6.24</span></div>
+    <div class="hbtns">
+      <button class="pill">卡片 <span style="opacity:.5">▾</span></button>
+      <button class="pill rate">0.70×</button>
+      <button class="pill">手动</button>
+      <button class="pill round">⋯</button>
+    </div>
+  </header>
+  <nav class="tabs">
+    <div class="tabs-inner">
+      <button class="t on">背单词</button><button class="t">练习题</button><button class="t">朗读</button>
+      <button class="t">听力</button><button class="t">对话</button><button class="t">AI</button>
+    </div>
+    <button class="pill round">⋯</button>
+  </nav>
+  <div class="stats">
+    <div class="stat mastered"><span class="k">掌握</span><span class="v">70<small>/847</small></span></div>
+    <div class="stat"><span class="k">今日</span><span class="v">0<small>/20</small></span></div>
+    <div class="stat"><span class="k">待复习</span><span class="v">73</span></div>
+    <div class="stat"><span class="k">连续</span><span class="v">3</span></div>
+  </div>
+  <div class="chips">
+    <button class="chip">学新词 727</button><button class="chip on">复习 <b>120</b></button><button class="chip">巧记 12</button><button class="chip solid">全部 847 ▾</button><button class="chip solid">主题 ▾</button>
+  </div>
+  <div class="dirbar"><span class="lab">背法</span><button class="seg on">英 → 中</button><button class="seg">中 → 英</button></div>
+  <div class="card">
+    <div class="card-glow"></div>
+    <svg class="leaf" viewBox="0 0 140 140" aria-hidden="true">
+<g fill="none" stroke="#3c6a6c" stroke-width="1.2" opacity=".75">
+<circle cx="114" cy="114" r="35"/><circle cx="114" cy="114" r="23"/>
+<path d="M114 70 V158 M70 114 H158" stroke="#34585f"/>
+<path d="M114 94 L120 107 L132 114 L120 121 L114 134 L108 121 L96 114 L108 107Z" fill="#22404a" stroke="#4d8182"/>
+</g>
+<g fill="#7fd3c2" opacity=".55"><circle cx="58" cy="66" r="1.2"/><circle cx="76" cy="42" r="1"/><circle cx="44" cy="100" r="0.9"/><circle cx="98" cy="34" r="0.9"/></g>
+</svg>
+    <div class="tools">
+      <button class="rtool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <button class="rtool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.5l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8L6.6 20l1-6L3.3 9.9l6-.9L12 3.5z"/></svg></button>
+    </div>
+    <div class="cat">船舶与通用</div>
+    <div class="word">ferry</div>
+    <div class="ipa"><i>n.</i> /ˈferi/</div>
+    <div class="divider"></div>
+    <div class="zh">渡船；渡轮</div>
+    <div class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3.5a6 6 0 0 1 3.6 10.8c-.6.5-.9.9-.9 1.6H9.3c0-.7-.3-1.1-.9-1.6A6 6 0 0 1 12 3.5z"/><path d="M9.6 18.5h4.8M10.4 21h3.2"/></svg><div><b>记忆提示</b>：渡船——横渡河海、载人载车的船。</div></div>
+    <div class="example"><div class="ex-bar"></div><div class="ex-main">
+      <div class="ex-head"><span class="tag">例句</span><button class="ex-play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/></svg> 听原句</button></div>
+      <div class="ex-en">The <span class="hl">ferry</span> arrives at the dock in ten minutes.</div>
+      <div class="ex-zh">渡轮将在十分钟后到达码头。</div>
+    </div></div>
+    <div class="lv"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="actions">
+    <button class="btn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3.5h12a1 1 0 0 1 1 1v16l-7-4.6-7 4.6v-16a1 1 0 0 1 1-1z"/></svg> 看中文 <kbd>空格</kbd></button>
+    <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="10" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg> 跟读</button>
+  </div>
+  <div class="judge">
+    <button class="btn bad">不认识 <kbd>1</kbd></button>
+    <button class="btn ok">认识 <kbd>2</kbd></button>
+  </div>
+  <div class="foot">第 1 / 847 个 · 左右滑动翻词，1/2 判定 · 点单词朗读</div>
+  <div class="pbar"><div class="track"><i></i></div><span>0%</span></div>
+</div>
+</body></html>
