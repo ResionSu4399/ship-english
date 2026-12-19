@@ -4684,61 +4684,41 @@ html[data-theme="light"] .rd-hear-page .ls-item.rd-hear-card {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   v5.6.46 · 竖屏背单词：卡片收矮，看中文/跟读做右侧工具栏
-   卡片不再撑满整屏；右边一列专门放两个小工具，不压卡片内容，
-   也不跟底部「不认识 / 认识」挤在一起。横屏值班台仍走原布局。
+   v5.6.47 · 竖屏背单词：卡片居中、收矮，工具做一颗悬浮胶囊
+   卡片回到整行居中，不再往左让位；「看中文 / 跟读」合成一颗
+   横向胶囊挂在卡片正下方边缘中间。底部仍然只留两颗判定键。
    ══════════════════════════════════════════════════════════════ */
-body:not(.wide) .stage:has(> .card-wrap) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 66px;
-  grid-template-areas:
-    "extra extra"
-    "card acts"
-    "judge judge"
-    "foot foot";
-  grid-template-rows: auto auto auto auto;
-  align-content: center;
-  column-gap: 10px;
-  row-gap: 0;
+body:not(.wide) .stage > .card-wrap {
+  flex: none; width: 100%; height: clamp(286px, 35dvh, 330px); min-height: 0;
 }
-body:not(.wide) .stage:has(> .card-wrap) > .mne-note,
-body:not(.wide) .stage:has(> .card-wrap) > .rand-bar {
-  grid-area: extra; grid-column: 1 / -1; margin: 0 0 8px;
-}
-body:not(.wide) .stage:has(> .card-wrap) > .card-wrap {
-  grid-area: card; flex: none; height: clamp(270px, 34dvh, 320px); min-height: 0;
-}
-body:not(.wide) .stage:has(> .card-wrap) > .card-wrap .card {
-  height: 100%; min-height: 0;
-}
-body:not(.wide) .stage:has(> .card-wrap) > .card-wrap .face {
-  padding: 22px 18px;
-}
+body:not(.wide) .stage:has(> .card-wrap) .card { height: 100%; min-height: 0; }
+body:not(.wide) .stage > .card-wrap .face { padding: 22px 18px 36px; }
 body:not(.wide) .stage > .card-acts {
-  grid-area: acts; align-self: end; justify-self: stretch; flex: none;
-  display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
-  margin: 0; padding: 0; height: auto; min-height: 0; z-index: 2; pointer-events: auto;
+  flex: 0 0 auto; width: 196px; height: 42px; margin: -30px auto -10px;
+  padding: 3px; gap: 0; align-items: center; justify-content: center;
+  position: relative; z-index: 6;
+  border-radius: 999px; border: 1px solid var(--glass-btn-line);
+  background: var(--glass-btn);
+  box-shadow: 0 14px 28px -20px rgba(25, 60, 55, .55), inset 0 1px 0 rgba(255, 255, 255, .55);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
 body:not(.wide) .stage > .card-acts .act-btn {
-  width: 66px; height: 48px; flex: none; padding: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  border-radius: 16px; border: 1px solid var(--glass-btn-line);
-  background: var(--glass-btn); color: var(--txt); font-size: 10.5px; font-weight: 650;
-  line-height: 1.1;
-  box-shadow: 0 10px 22px -16px rgba(25, 60, 55, .45), inset 0 1px 0 rgba(255, 255, 255, .55);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  flex: 1 1 0; width: auto; height: 100%; min-width: 0; padding: 0 8px;
+  display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 5px;
+  border: 0; border-radius: 999px; background: transparent; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  color: var(--txt); font-size: 11.5px; font-weight: 650; line-height: 1.2;
 }
-body:not(.wide) .stage > .card-acts .act-btn .ic { width: 16px; height: 16px; }
+body:not(.wide) .stage > .card-acts .act-btn:active { background: var(--acc-soft); transform: scale(.97); }
+body:not(.wide) .stage > .card-acts .act-btn + .act-btn { box-shadow: inset 1px 0 0 var(--glass-btn-line); }
+body:not(.wide) .stage > .card-acts .act-btn .ic { width: 15px; height: 15px; }
 body:not(.wide) .stage > .card-acts .act-btn .kbd { display: none; }
-body:not(.wide) .stage > .card-acts .rec-btn.rec {
-  color: #ff6b6b; border-color: rgba(255, 107, 107, .6); background: rgba(255, 107, 107, .12);
-}
+body:not(.wide) .stage > .card-acts .rec-btn.rec { color: #ff6b6b; background: rgba(255, 107, 107, .12); }
 body:not(.wide) .stage > .actions {
-  grid-area: judge; position: static; margin: 12px 0 0; padding: 0;
-  gap: 12px; background: none; z-index: auto;
+  position: static; margin: 24px 0 0; padding: 0; gap: 12px; background: none; z-index: auto;
 }
 body:not(.wide) .stage > .actions .btn { min-height: 56px; border-radius: 16px; font-size: 15px; }
-body:not(.wide) .stage > .hint { grid-area: foot; margin: 12px 0 0; }
+body:not(.wide) .stage > .hint { margin-top: 12px; }
 
   </style>
 </head>
@@ -13408,10 +13388,21 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.46";         /* 外显版本 */
-  const APP_BUILD = "5.6.46";           /* 内部构建号 */
+  const APP_VERSION = "5.6.47";         /* 外显版本 */
+  const APP_BUILD = "5.6.47";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.47",
+    "d": "2026-12-19",
+    "brief": "背单词卡片回中间，按钮收成一颗胶囊",
+    "fix": [
+      "卡片回到整行居中，不再往左让位",
+      "卡片收矮一档，减少大片空白，长内容在卡内滚动",
+      "「看中文 / 跟读」合成一颗胶囊，挂在卡片正下方边缘中间",
+      "底部仍只留「不认识 / 认识」两颗大的"
+    ]
+  },
   {
     "v": "5.6.46",
     "d": "2026-12-19",
