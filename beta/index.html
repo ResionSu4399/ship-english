@@ -1272,7 +1272,7 @@ textarea.imp {
 .splash .sp-compass .nd-s { fill: var(--sp-needle-s); }
 .splash .sp-compass .hub { fill: var(--sp-hub-bg); stroke: var(--acc); stroke-width: 1.6; }
 .splash .sp-compass .hubdot { fill: var(--sp-hub-dot); }
-@keyframes spNeedle { from { transform: rotate(0deg); } to { transform: rotate(-9deg); } }
+@keyframes spNeedle { from { transform: rotate(0deg); } to { transform: rotate(var(--sp-heading, 0deg)); } }
 @keyframes spStar { 0%, 100% { opacity: .95; } 50% { opacity: .35; } }
 .splash .sp-xm {
   position: relative; z-index: 1; margin-top: -2px; font-size: 11px; letter-spacing: .22em; text-indent: .22em;
@@ -4791,6 +4791,24 @@ html[data-ui-area="word"] body:not(.wide) .stage > .card-acts .act-btn.rec-btn:a
 html[data-ui-area="word"] body:not(.wide) .stage > .card-acts .rec-btn.rec {
   color: #ff6b6b; background: rgba(255, 107, 107, .10) !important;
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v5.6.49 · 练习题向上滑：顶部说明收起，工具条压成一行
+   刚进来全展开；题目列表滚过一点后，说明和题库提示让位给题目。
+   ══════════════════════════════════════════════════════════════ */
+body:not(.wide) .rd-exam-page.ex-folded > .lib-intro,
+body:not(.wide) .rd-exam-page.ex-folded > .ex-note { display: none; }
+body:not(.wide) .rd-exam-page.ex-folded > .ex-bar {
+  flex-wrap: nowrap; row-gap: 0; gap: 6px; align-items: center;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; margin: 0; padding-bottom: 1px;
+}
+body:not(.wide) .rd-exam-page.ex-folded > .ex-bar::-webkit-scrollbar { display: none; }
+body:not(.wide) .rd-exam-page.ex-folded > .ex-bar .mini {
+  flex: 0 0 auto; margin-left: 0; white-space: nowrap;
+  padding: 6px 10px; font-size: 11px; border-radius: 9px;
+}
+body:not(.wide) .rd-exam-page.ex-folded > .ex-bar .hint { display: none; }
 
   </style>
 </head>
@@ -13460,10 +13478,19 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.48";         /* 外显版本 */
-  const APP_BUILD = "5.6.48";           /* 内部构建号 */
+  const APP_VERSION = "5.6.49";         /* 外显版本 */
+  const APP_BUILD = "5.6.49";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.49",
+    "d": "2026-12-19",
+    "brief": "今日航向每天换，练习题顶部可收起",
+    "fix": [
+      "开屏「今日航向」按本地日期每天换一个方向，罗盘指针跟着转",
+      "练习题向上滑动题目时，顶部说明和题库提示自动收起，工具条压成一行横向滑动；滑回顶部自动展开"
+    ]
+  },
   {
     "v": "5.6.48",
     "d": "2026-12-19",
@@ -20103,8 +20130,21 @@ window.TALK = {
       } catch (e) { /* ignore */ }
     } catch (e) { /* ignore */ }
   }
-  /* 开屏页主视觉罗盘（v5.6.29 融合版）：颜色全交给 CSS 主题变量，指针偏 -9° 指北极星，刻度现算 */
-  function splashCompassSvg() {
+  /* v5.6.49：今日航向按本地日期每天换一个方向（正北→东北→正东……），
+     同一台手机同一天稳定，不会刷新一次跳一次。 */
+  function splashHeading() {
+    const dirs = ["正北", "东北", "正东", "东南", "正南", "西南", "正西", "西北"];
+    const d = new Date();
+    const start = new Date(d.getFullYear(), 0, 1);
+    const today = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const dayNum = Math.round((today - start) / 86400000) + 1;
+    const idx = ((dayNum % dirs.length) + dirs.length) % dirs.length;
+    return { name: dirs[idx], deg: idx * 45 };
+  }
+
+  /* 开屏页主视觉罗盘（v5.6.29 融合版）：颜色全交给 CSS 主题变量，指针按今日航向转，刻度现算 */
+  function splashCompassSvg(headingDeg) {
+    const hd = Number(headingDeg) || 0;
     let ticks = "";
     for (let i = 0; i < 84; i++) {
       const a = i * 360 / 84;
@@ -20116,7 +20156,8 @@ window.TALK = {
       ticks += '<line class="' + (major ? "tk-m" : "tk-n") + '" x1="' + x1 + '" y1="' + y1
         + '" x2="' + x2 + '" y2="' + y2 + '"/>';
     }
-    return '<svg class="sp-compass" viewBox="0 0 220 220" aria-hidden="true">'
+    return '<svg class="sp-compass" viewBox="0 0 220 220" aria-hidden="true" data-heading="' + hd
+      + '" style="--sp-heading:' + hd + 'deg">'
       + '<circle class="c-ring" cx="110" cy="110" r="88" stroke-width="1.1"/>'
       + '<circle class="c-ring2" cx="110" cy="110" r="67" stroke-width="1" stroke-dasharray="1 4"/>'
       + '<circle class="c-ring2" cx="110" cy="110" r="58" stroke-width="1"/>'
@@ -20149,6 +20190,7 @@ window.TALK = {
   function showSplash() {
     if (document.getElementById("splash")) return;
     const xmas = xmasNow();
+    const heading = splashHeading();
     const b = splashNums();
     const all = splashAllNums();
     const mods = splashModTotals();
@@ -20180,7 +20222,7 @@ window.TALK = {
       + '<button class="sp-x" id="spClose" title="关掉">✕</button>'
       + '<div class="sp-pill" id="spUpdPill" aria-live="polite"></div>'
       + '<div class="sp-box">'
-      + '<div class="sp-hero">' + splashCompassSvg() + '<div class="sp-xm"><span>今日航向 · 北极</span></div></div>'
+      + '<div class="sp-hero">' + splashCompassSvg(heading.deg) + '<div class="sp-xm"><span>今日航向 · ' + esc(heading.name) + "</span></div></div>"
       + (xmas ? '<div class="sp-xmas-greet">圣诞快乐，愿你的航程一路顺风</div>' : "")
       + (quote
         ? '<div class="sp-quote" id="spQuote" title="点一下念这句">'
@@ -20376,6 +20418,7 @@ window.TALK = {
       const needle = svg.querySelector(".sp-needle");
       if (!needle) return;
       let dragging = false, lastAng = 0, total = 0, spun = false;
+      const base = Number(svg.getAttribute("data-heading")) || 0;
       const angleOf = function (ev) {
         const r = svg.getBoundingClientRect();
         const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -20396,18 +20439,18 @@ window.TALK = {
         while (d > 180) d -= 360;
         while (d < -180) d += 360;
         total += d; lastAng = a;
-        needle.style.transform = "rotate(" + (total - 9) + "deg)";
+        needle.style.transform = "rotate(" + (base + total) + "deg)";
         if (!spun && Math.abs(total) >= 330) { spun = true; fxSound("compass"); }
       });
       const stopDrag = function () {
         if (!dragging) return;
         dragging = false;
         needle.style.transition = "transform .55s cubic-bezier(.2,.9,.3,1)";
-        needle.style.transform = "rotate(-9deg)";
+        needle.style.transform = "rotate(" + base + "deg)";
         window.setTimeout(function () {
           needle.style.transition = "";
-          needle.style.transform = "";
-          needle.style.animation = "";
+          needle.style.transform = "rotate(" + base + "deg)";
+          needle.style.animation = "none";
         }, 650);
       };
       svg.addEventListener("pointerup", stopDrag);
@@ -23256,6 +23299,36 @@ window.TALK = {
       + '<div class="mt-list">' + body + "</div>"
       + examPagerHtml(list.length)
       + "</div>";
+  }
+
+  /* v5.6.49：练习题顶部说明/提示太占位置。刚进来保持全展开；
+     题目列表往上滑过一小段后，把说明和提示收掉，工具条压成一行横向可滑，
+     章节 chips 和底部翻页都留着，功能不动。滑回顶部自动展开。 */
+  function bindExamFold() {
+    const wrap = document.querySelector(".rd-exam-page");
+    if (!wrap) return;
+    const list = wrap.querySelector(".mt-list");
+    if (!list || list.dataset.exFoldBound === "1") return;
+    list.dataset.exFoldBound = "1";
+    let raf = 0, foldedAt = 0;
+    const sync = function () {
+      raf = 0;
+      if (list.scrollTop > 24) {
+        if (!wrap.classList.contains("ex-folded")) foldedAt = Date.now();
+        wrap.classList.add("ex-folded");
+      } else if (wrap.classList.contains("ex-folded")
+        && Date.now() - foldedAt > 350
+        && list.scrollHeight > list.clientHeight + 4) {
+        /* 折叠后题目变短、已经能整题放下时，滚动位置会被浏览器夹回 0；
+           这时别再自动展开，不然会来回跳。只有题目还长、用户真的滑回顶部才展开。 */
+        wrap.classList.remove("ex-folded");
+      }
+    };
+    list.addEventListener("scroll", function () {
+      if (raf) return;
+      raf = window.requestAnimationFrame(sync);
+    }, { passive: true });
+    sync();
   }
 
   /* ══════════ 听力（短对话理解） ══════════
@@ -26619,6 +26692,7 @@ window.TALK = {
     renderStats(); renderScopes(); renderChips(); renderTabs(); renderStage();
     applyRandBar();          // 「随机词库」那条横条（只在本页有随机批次时插到卡片上面）
     bindLibRows();
+    bindExamFold();          // v5.6.49：练习题向上滑时收顶部说明条
     renderBackCard();
     renderExamBack();        // v3.5.0：别处那行「📝 练习题 N / M」
     refreshExamJump();       // 顶栏「⋯」里那一项的小字
