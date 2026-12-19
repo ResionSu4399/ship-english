@@ -4827,6 +4827,128 @@ body:not(.wide) .rd-exam-page > .ex-bar .mini {
 }
 body:not(.wide) .rd-exam-page > .ex-bar .hint { display: none; }
 
+/* ══════════════════════════════════════════════════════════════
+   v5.6.52 · 背单词母选项 + 启动选择
+   ══════════════════════════════════════════════════════════════ */
+.orderbar {
+  display: flex; align-items: center; gap: 8px; padding: 4px 5px 4px 10px; margin: 0;
+  border: 1px solid rgba(var(--acc-rgb), .28); border-radius: 13px;
+  background: linear-gradient(180deg, rgba(var(--acc-rgb), .09), rgba(var(--acc-rgb), .025)), var(--panel);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+.orderbar .ord-lab { flex: 0 0 auto; font-size: 10.5px; letter-spacing: .08em; color: var(--dim2); }
+.orderbar .ord-switch {
+  flex: 1; min-width: 0; display: flex; gap: 2px; padding: 2px;
+  border-radius: 9px; background: var(--panel2, var(--panel));
+}
+.orderbar .ord-btn {
+  flex: 1; min-width: 0; border: 0; border-radius: 7px; padding: 5px 8px;
+  background: transparent; color: var(--dim); font: inherit; font-size: 11.5px;
+  white-space: nowrap; cursor: pointer; transition: .14s;
+}
+.orderbar .ord-btn.on { background: var(--acc-soft); color: var(--acc); font-weight: 650; }
+.orderbar .ord-btn:active { transform: scale(.985); }
+.order-units { margin: 0; }
+.order-units .ord-pick {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px;
+  padding: 4px 10px; border: 1px solid var(--glass-btn-line); border-radius: 12px;
+  background: var(--panel); color: var(--txt); font: inherit; cursor: pointer; text-align: left;
+}
+.order-units .ord-pick:active { transform: scale(.995); }
+.order-units .ord-pick-lab { flex: 0 0 auto; font-size: 10.5px; color: var(--dim2); letter-spacing: .06em; white-space: nowrap; }
+.order-units .ord-pick-cur {
+  flex: 1; min-width: 0; font-size: 12px; color: var(--acc); font-weight: 650;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.order-units .ord-pick-n { flex: 0 0 auto; font-size: 10px; color: var(--dim2); font-variant-numeric: tabular-nums; }
+.order-units .ord-pick-car { flex: 0 0 auto; font-size: 10px; color: var(--dim2); }
+body.wide .orderbar, body.wide .order-units { display: none; }
+
+/* 教材单元 / 课次选择面板（从底部弹出，样式跟其他弹层统一） */
+.unit-sheet {
+  position: fixed; inset: 0; z-index: 115; display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .18s ease;
+}
+.unit-sheet.show { opacity: 1; pointer-events: auto; }
+.unit-sheet .us-mask {
+  position: absolute; inset: 0; background: rgba(7, 18, 25, .52);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.unit-sheet .us-panel {
+  position: relative; width: 100%; max-width: 480px; max-height: 80vh; max-height: 80dvh;
+  display: flex; flex-direction: column; padding: 16px 16px calc(14px + var(--safe-bottom));
+  border: 1px solid var(--line); border-bottom: 0; border-radius: 24px 24px 0 0;
+  background: var(--sheet-bg); color: var(--txt); box-shadow: 0 -18px 50px rgba(0, 0, 0, .35);
+  transform: translateY(100%); transition: transform .22s cubic-bezier(.2, .8, .2, 1);
+}
+.unit-sheet.show .us-panel { transform: translateY(0); }
+.unit-sheet .us-head { display: flex; align-items: center; gap: 10px; }
+.unit-sheet .us-title { flex: 1; font-size: 16px; font-weight: 650; }
+.unit-sheet .us-x {
+  width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--panel);
+  color: var(--dim); font-size: 15px; line-height: 1; cursor: pointer;
+}
+.unit-sheet .us-sub { margin: 4px 0 12px; font-size: 11px; color: var(--dim2); line-height: 1.5; }
+.unit-sheet .us-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 10px; padding-bottom: 2px; }
+.unit-sheet .us-tabs::-webkit-scrollbar { display: none; }
+.unit-sheet .us-tab {
+  flex: 0 0 auto; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line2);
+  background: var(--panel); color: var(--dim); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer;
+}
+.unit-sheet .us-tab.on {
+  background: var(--acc-soft); border-color: rgba(var(--acc-rgb), .4); color: var(--acc); font-weight: 650;
+}
+.unit-sheet .us-tab .n { margin-left: 4px; font-size: 10px; opacity: .65; }
+.unit-sheet .us-grid {
+  flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px; align-content: start; padding: 2px 0;
+}
+.unit-sheet .us-lesson {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px;
+  border-radius: 13px; border: 1px solid var(--line); background: var(--panel);
+  color: var(--txt); font: inherit; text-align: left; cursor: pointer;
+}
+.unit-sheet .us-lesson b { font-size: 13px; font-weight: 650; }
+.unit-sheet .us-lesson span { font-size: 10.5px; color: var(--dim2); }
+.unit-sheet .us-lesson.on { background: var(--acc-soft); border-color: rgba(var(--acc-rgb), .4); }
+.unit-sheet .us-lesson.on b, .unit-sheet .us-lesson.on span { color: var(--acc); }
+.unit-sheet .us-empty { grid-column: 1 / -1; padding: 18px 4px; color: var(--dim2); font-size: 12px; text-align: center; }
+.unit-sheet .us-all {
+  margin-top: 12px; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--txt); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.unit-sheet .us-all.on { background: var(--acc-soft); border-color: rgba(var(--acc-rgb), .4); color: var(--acc); }
+
+/* 启动选择：每次正常打开，选从哪个主模块开始 */
+.start-chooser {
+  position: fixed; inset: 0; z-index: 120;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(18px + var(--safe-top)) 16px calc(18px + var(--safe-bottom));
+  background: rgba(7, 18, 25, .58); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+}
+.start-chooser .sc-box {
+  width: min(100%, 420px); max-height: calc(100dvh - 36px - var(--safe-top) - var(--safe-bottom));
+  overflow-y: auto; padding: 22px 16px 16px; border-radius: 26px;
+  border: 1px solid var(--line); background: var(--sheet-bg); color: var(--txt);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .55); text-align: center;
+}
+.start-chooser .sc-kicker {
+  font-size: 10.5px; letter-spacing: .18em; text-indent: .18em; color: var(--dim2); margin-bottom: 6px;
+}
+.start-chooser h2 { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: .02em; }
+.start-chooser .sc-sub { margin: 6px 0 16px; font-size: 11.5px; color: var(--dim2); line-height: 1.6; }
+.start-chooser .sc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.start-chooser .sc-go {
+  min-height: 88px; padding: 13px 10px; border-radius: 18px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--txt); font: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  transition: .14s;
+}
+.start-chooser .sc-go:active { transform: scale(.975); }
+.start-chooser .sc-go b { font-size: 15px; font-weight: 650; }
+.start-chooser .sc-go span { font-size: 10.5px; color: var(--dim2); line-height: 1.35; }
+.start-chooser .sc-ico { font-size: 19px; line-height: 1.1; }
+
   </style>
 </head>
 <body>
@@ -5014,6 +5136,10 @@ body:not(.wide) .rd-exam-page > .ex-bar .hint { display: none; }
       <span class="v" id="statStreak">0</span>
     </button>
   </section>
+
+  <!-- v5.6.52：背词母选项（乱序 / 按单元顺序）和教材单元快捷条 -->
+  <div class="orderbar" id="orderbar" aria-label="背词顺序"></div>
+  <div class="order-units" id="orderUnits" aria-label="教材单元"></div>
 
   <!-- v3.0.0：一层（学新词 / 复习）+ 两个下拉（筛选 ▾ / 分类 ▾）。
        子菜单不再摊成一整排横滑，全收进浮层里；按钮上写着现在筛的是什么。 -->
@@ -13495,10 +13621,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.51";         /* 外显版本 */
-  const APP_BUILD = "5.6.51";           /* 内部构建号 */
+  const APP_VERSION = "5.6.52";         /* 外显版本 */
+  const APP_BUILD = "5.6.52";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.52",
+    "d": "2026-12-19",
+    "brief": "每次打开先选入口 · 背单词加顺序母选项",
+    "add": [
+      "每次正常打开，关掉开屏后先选从哪个模块开始：背单词 / 练习题 / 朗读 / 听力 / 对话 / AI",
+      "背单词页最上面加「背词顺序」母选项：乱序背 / 按单元顺序",
+      "按单元顺序时用统一的底部选择面板选 Unit / 课次，不再把 L1–L11 横着铺一长条；课次按 Unit → Lesson 排，原词库入口保留"
+    ]
+  },
   {
     "v": "5.6.51",
     "d": "2026-12-19",
@@ -16278,6 +16414,7 @@ window.TALK = {
   const fresh = () => ({
     perDay: 20, dailyGoal: 5, dailyGoals: { speech: 5, qa: 5, audio: 5 }, autoSpeak: false, sound: true, showHom: true, spellHint: "first", ttsRate: 0.88, haptic: true,
     dir: "en2zh",            // v4.10.6：背单词的正面 = 英文（默认）/ 中文（反向：看中文想英文）
+    wordOrder: "random",     // v5.6.52：背单词母选项 random 乱序 / unit 按单元顺序
     accent: "us",            // v4.12.0：发音口音 —— us 美式 / uk 英式 / in 印度 / jp 日式
     randSize: 0,             // 「随机 N」抽多少个（0 = 跟每日目标走）
     rand: null,              // 当前这一批随机词（v2.16.0）：{ size, list:[en…] }，学完一个少一个，不会被点一下打散
@@ -16333,6 +16470,7 @@ window.TALK = {
   if (typeof st.ttsRate !== "number" || !(st.ttsRate > 0)) st.ttsRate = 0.88;
   /* v4.12.0：发音口音。老档没有这一项就是美式（以前只有它） */
   if (["us", "uk"].indexOf(st.accent) < 0) st.accent = "us";
+  if (st.wordOrder !== "unit") st.wordOrder = "random";
   if (["none", "first", "length"].indexOf(st.spellHint) < 0) st.spellHint = "first";
   if (["auto", "sun", "light", "dark"].indexOf(st.theme) < 0) st.theme = "auto";
   st.fsGlobal = (typeof st.fsGlobal === "number" && st.fsGlobal > 0) ? Math.max(0.8, Math.min(1.4, st.fsGlobal)) : 1;
@@ -19584,6 +19722,7 @@ window.TALK = {
   let splashAutoVer = "";      // 开屏页已经自动开始过的版本，防止重复触发
   let splashTimer = 0;
   let splashSelOff = null;     // v5.6.32：开屏长按别选中文字、别弹安卓选择菜单
+  let startChooserEl = null;   // v5.6.52：每次打开选从哪个主模块开始
 
   function splashGuardSelection(el) {
     const clear = function () {
@@ -20224,6 +20363,7 @@ window.TALK = {
 
   function showSplash() {
     if (document.getElementById("splash")) return;
+    if (startChooserEl) closeStartChooser();   // 回到开屏时先收掉启动选择，别两层叠着
     const xmas = xmasNow();
     const heading = splashHeading();
     const b = splashNums();
@@ -20233,7 +20373,7 @@ window.TALK = {
     const bits = [];
     if (all.streak >= 1) bits.push("连续学习 " + all.streak + " 天");
     bits.push("累计 " + all.total + " 项");
-    const mainLabel = last ? "继续学习" : "开始学习";
+    const mainLabel = "选择从哪里开始";
     const quote = pickQuote();
     const goalN = Number(b.goal) || 0;
     const progPct = Math.max(0, Math.min(100, Math.round(all.todayN / Math.max(1, goalN) * 100)));
@@ -20353,6 +20493,7 @@ window.TALK = {
         splashTapAt = 0;
         window.clearTimeout(splashTapTimer);
         closeSplash();
+        showStartChooser();
         return;
       }
       spawnSplashDrop(x, y, false);
@@ -20415,6 +20556,7 @@ window.TALK = {
       if (!p.moved && dy < -70 && Math.abs(dy) > Math.abs(dx) * 1.2) {
         suppressSplashClickUntil = Date.now() + 400;
         closeSplash();
+        showStartChooser();
         return;
       }
       if (p.moved) {
@@ -20510,12 +20652,13 @@ window.TALK = {
     if (spCloseBtn) spCloseBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
       closeSplash();
+      showStartChooser();
     });
     const go = el.querySelector("#spGo");
     if (go) go.addEventListener("click", function (ev) {
       ev.stopPropagation();
       closeSplash();
-      splashGoContinue();
+      showStartChooser();
       buzz("tap");
     });
     const lst = el.querySelector("#spList");
@@ -20566,11 +20709,74 @@ window.TALK = {
     if (pendingSpeak) {
       const w = pendingSpeak;
       pendingSpeak = "";
-      window.setTimeout(function () { if (!splashEl && wordVisible()) sayWord(w); }, 300);
+      window.setTimeout(function () { if (!splashEl && !startChooserEl && wordVisible()) sayWord(w); }, 300);
     }
     /* v5.0.2：大版本的「这次改了什么」等开屏页退干净再弹，别两层叠在一起 */
     window.setTimeout(function () { try { maybeWhatsNew(); } catch (e) {} }, 620);
   }
+
+  /* ══════════ v5.6.52：每次打开先选从哪里开始 ══════════
+     开屏页上点四个模块格 / 学习记录算已经选过，直接进；
+     点主按钮、叉号、双击空白、上滑或返回键，先出这张六格选择页。 */
+  function closeStartChooser() {
+    if (!startChooserEl) return;
+    const el = startChooserEl;
+    startChooserEl = null;
+    try { el.remove(); } catch (e) { /* ignore */ }
+  }
+  function startFromHere(dest) {
+    closeStartChooser();
+    stopSaying();
+    if (dest === "word") {
+      /* 选「背单词」就只回背单词页；别沿用 splashGoContinue 的「最近学的是哪个模块」逻辑，
+         不然最近练的是练习题时，点背单词会被带回练习题。 */
+      const L = splashLastLearn();
+      splashResumeWord(L && L.mod === "word" ? (L.en || L.key || "") : "");
+    } else if (dest === "ai") {
+      area = "ai";
+      aiChatOpen = false;
+      aiPendingTool = null;
+      render();
+    } else if (dest === "exam" || dest === "read" || dest === "audio" || dest === "talk") {
+      splashOpenMod(dest);
+    }
+    buzz("tap");
+  }
+  function showStartChooser() {
+    if (startChooserEl || splashEl) return;
+    const items = [
+      ["word", "📖", "背单词", "继续上次的词"],
+      ["exam", "📝", "练习题", "教材选择题"],
+      ["read", "🔊", "朗读", "一句英文一句中文"],
+      ["audio", "🎧", "听力", "短对话理解"],
+      ["talk", "💬", "对话", "口语问答"],
+      ["ai", "✨", "AI 助教", "讲讲 · 翻译 · 批改"]
+    ];
+    const el = document.createElement("div");
+    el.id = "startChooser";
+    el.className = "start-chooser";
+    el.innerHTML = '<div class="sc-box" role="dialog" aria-modal="true" aria-labelledby="scTitle">'
+      + '<div class="sc-kicker">FULL AHEAD</div>'
+      + '<h2 id="scTitle">从哪里开始？</h2>'
+      + '<p class="sc-sub">每次打开先选一次；选完直接进对应模块</p>'
+      + '<div class="sc-grid">'
+      + items.map(function (it) {
+        return '<button type="button" class="sc-go" data-start="' + it[0] + '">'
+          + '<span class="sc-ico" aria-hidden="true">' + it[1] + "</span>"
+          + "<b>" + esc(it[2]) + "</b><span>" + esc(it[3]) + "</span></button>";
+      }).join("")
+      + "</div></div>";
+    startChooserEl = el;
+    document.body.appendChild(el);
+    el.addEventListener("click", function (ev) {
+      const b = ev.target && ev.target.closest ? ev.target.closest("[data-start]") : null;
+      if (!b) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      startFromHere(b.dataset.start || "word");
+    });
+  }
+
   /* 更新完留在开屏页时，顶上冒个小胶囊提示几秒；底部手势提示保持干净 */
   function splashUpdPill(ver) {
     try {
@@ -20642,7 +20848,7 @@ window.TALK = {
   function maybeWhatsNew() {
     if (window.__noWhatsNew) return false;
     if (whatsNewSeen()) return false;
-    if (splashEl) return false;          // 开屏页开着，等它关掉再弹
+    if (splashEl || startChooserEl) return false;   // 等开屏 / 启动选择先退掉
     return showWhatsNew();
   }
 
@@ -20836,6 +21042,8 @@ window.TALK = {
     });
   }
 
+  function wordOrderUnit() { return st.wordOrder === "unit"; }
+
   function inScope(w) {
     /* v3.7.0：巧记那一层只走「写了巧记」的词 —— 是一个小测试池，跟学新词 / 复习各走各的 */
     if (scope === "mne") return !!mneOf(w.en);
@@ -20882,8 +21090,22 @@ window.TALK = {
   }
   function buildQueue() {
     const list = WORDS.filter(inFilter);
-    /* 巧记那一层：按词库顺序一个一个走（就十几个词，一屏一个，跳来跳去反而看不住） */
-    if (scope !== "mne") {
+    if (wordOrderUnit()) {
+      /* v5.6.52：教材单词按 Unit → Lesson 走，同一课里保持词库原顺序；
+         没有课次的词排在最后，不跟教材顺序搅在一起。 */
+      list.sort(function (a, b) {
+        const ua = Number(a.u) || 0, la = Number(a.l) || 0;
+        const ub = Number(b.u) || 0, lb = Number(b.l) || 0;
+        const ha = ua > 0 && la > 0, hb = ub > 0 && lb > 0;
+        if (ha !== hb) return ha ? -1 : 1;
+        if (ha && hb) {
+          if (ua !== ub) return ua - ub;
+          if (la !== lb) return la - lb;
+        }
+        return WORDS.indexOf(a) - WORDS.indexOf(b);
+      });
+    } else if (scope !== "mne") {
+      /* 巧记那一层：按词库顺序一个一个走（就十几个词，一屏一个，跳来跳去反而看不住） */
       shuffle(list);
       const t = now();
       list.sort((x, y) => {
@@ -25074,6 +25296,162 @@ window.TALK = {
     return filter;
   }
 
+  function setWordOrder(next) {
+    const want = next === "unit" ? "unit" : "random";
+    if ((st.wordOrder === "unit") === (want === "unit")) { render(); return; }
+    const keepEn = cur() ? cur().en : "";
+    rememberPos();
+    st.wordOrder = want;
+    save();
+    /* 母选项优先：切到按单元顺序时，池子自动落到教材单词（或当前已选课次）；
+       之后用户再点别的筛选，顺序模式仍保留，按单元优先排教材词。 */
+    if (want === "unit" && filter !== "@book" && !isLessonFilter(filter)) filter = "@book";
+    buildQueue();
+    const i = keepEn ? queue.findIndex(function (w) { return w.en === keepEn; }) : -1;
+    qpos = i >= 0 ? i : 0;
+    catOpen = false; filterOpen = false; closeUnitSheet();
+    render();
+    if (mode === "card") autoSpeakCurrent();
+    buzz("tap");
+    toast(want === "unit" ? "按单元顺序背 · 教材单词" : "乱序背");
+  }
+
+  function renderOrderBar() {
+    const el = document.getElementById("orderbar");
+    if (!el) return;
+    const show = area === "word";
+    el.style.display = show ? "" : "none";
+    if (!show) { el.innerHTML = ""; return; }
+    const u = wordOrderUnit();
+    el.innerHTML = '<span class="ord-lab">背词顺序</span>'
+      + '<div class="ord-switch">'
+      + '<button class="ord-btn' + (u ? "" : " on") + '" data-wordorder="random" title="当前筛选里乱序背">乱序背</button>'
+      + '<button class="ord-btn' + (u ? " on" : "") + '" data-wordorder="unit" title="教材单词按 Unit / Lesson 顺序">按单元顺序</button>'
+      + '</div>';
+  }
+
+  let unitSheetEl = null;
+  let unitSheetUnit = 0;
+
+  function unitSheetData() {
+    const live = WORDS.filter(function (w) { return !card(w.en).skip; });
+    const scoped = live.filter(inScope);
+    const lm = lessonCounts(scoped);
+    const lk = lessonKeys(lm);
+    const units = [], byU = {};
+    lk.forEach(function (k) {
+      const m = /^u(\d+)l(\d+)$/.exec(k);
+      if (!m) return;
+      const u = Number(m[1]), l = Number(m[2]);
+      if (!byU[u]) { byU[u] = { unit: u, count: 0, lessons: [] }; units.push(byU[u]); }
+      byU[u].lessons.push({ key: k, lesson: l, count: lm[k] });
+      byU[u].count += lm[k];
+    });
+    units.sort(function (a, b) { return a.unit - b.unit; });
+    let total = 0;
+    units.forEach(function (u) { total += u.count; });
+    return { lm: lm, lk: lk, units: units, total: total };
+  }
+
+  function unitSheetOpen() { return !!(unitSheetEl && unitSheetEl.classList.contains("show")); }
+  function closeUnitSheet() {
+    if (unitSheetEl) unitSheetEl.classList.remove("show");
+  }
+  function ensureUnitSheet() {
+    if (unitSheetEl) return;
+    const el = document.createElement("div");
+    el.id = "unitSheet";
+    el.className = "unit-sheet";
+    el.innerHTML = '<div class="us-mask" data-unit-close="1"></div>'
+      + '<div class="us-panel" role="dialog" aria-modal="true" aria-labelledby="usTitle">'
+      + '<div class="us-head"><div class="us-title" id="usTitle">选择教材单元</div>'
+      + '<button type="button" class="us-x" data-unit-close="1" title="关掉">✕</button></div>'
+      + '<div class="us-sub">选一课只背这一课；选「全部单元」按整本 Unit → Lesson 顺序往下走</div>'
+      + '<div class="us-tabs" id="usTabs"></div>'
+      + '<div class="us-grid" id="usGrid"></div>'
+      + '<button type="button" class="us-all" id="usAll" data-wordunit="@book"></button>'
+      + "</div>";
+    unitSheetEl = el;
+    document.body.appendChild(el);
+  }
+  function renderUnitSheet() {
+    if (!unitSheetEl) return;
+    const d = unitSheetData();
+    let cur = d.units.filter(function (u) { return u.unit === unitSheetUnit; })[0];
+    if (!cur) { cur = d.units[0] || null; unitSheetUnit = cur ? cur.unit : 0; }
+    const tabs = d.units.map(function (u) {
+      return '<button type="button" class="us-tab' + (u.unit === unitSheetUnit ? " on" : "") + '" data-unit-tab="' + u.unit + '">'
+        + "Unit " + u.unit + '<span class="n">' + u.count + "</span></button>";
+    }).join("");
+    const tabsEl = document.getElementById("usTabs");
+    if (tabsEl) tabsEl.innerHTML = tabs || '<span class="us-empty" style="padding:0">这一层还没有教材单词</span>';
+    const grid = document.getElementById("usGrid");
+    if (grid) {
+      grid.innerHTML = cur
+        ? cur.lessons.map(function (l) {
+          return '<button type="button" class="us-lesson' + (filter === "@" + l.key ? " on" : "") + '" data-wordunit="@' + l.key + '">'
+            + "<b>L" + l.lesson + "</b><span>" + l.count + " 个</span></button>";
+        }).join("")
+        : '<div class="us-empty">暂无课次</div>';
+    }
+    const all = document.getElementById("usAll");
+    if (all) {
+      all.textContent = "全部单元 · " + d.total + " 个词";
+      all.classList.toggle("on", filter === "@book");
+    }
+  }
+  function openUnitSheet() {
+    if (!wordOrderUnit() || area !== "word") return;
+    ensureUnitSheet();
+    const d = unitSheetData();
+    let wantU = unitSheetUnit;
+    if (isLessonFilter(filter)) {
+      const m = /^@u(\d+)l/.exec(filter);
+      if (m) wantU = Number(m[1]);
+    }
+    if (!d.units.some(function (u) { return u.unit === wantU; })) wantU = d.units[0] ? d.units[0].unit : 0;
+    unitSheetUnit = wantU;
+    renderUnitSheet();
+    unitSheetEl.classList.add("show");
+    buzz("tap");
+  }
+  function applyUnitPick(want) {
+    if (!wordOrderUnit()) return;
+    if (want !== "@book" && !isLessonFilter(want)) return;
+    closeUnitSheet();
+    catOpen = false; filterOpen = false;
+    if (filter !== want) {
+      rememberPos();
+      filter = want;
+      buildQueue();
+      const keep = posByFilter[posKey()];
+      if (keep) {
+        const i = queue.findIndex(function (x) { return x.en === keep; });
+        if (i >= 0) { qpos = i; finished = false; }
+      }
+    }
+    render();
+    buzz("tap");
+  }
+
+  function renderOrderUnits() {
+    const el = document.getElementById("orderUnits");
+    if (!el) return;
+    const show = area === "word" && wordOrderUnit();
+    el.style.display = show ? "" : "none";
+    if (!show) { el.innerHTML = ""; closeUnitSheet(); return; }
+    const d = unitSheetData();
+    const isBook = filter === "@book";
+    const isLesson = isLessonFilter(filter);
+    const cur = isBook ? "全部单元" : isLesson ? lessonName(filter.slice(1)) : "选择单元";
+    const n = isBook ? d.total : isLesson ? (d.lm[filter.slice(1)] || 0) : d.total;
+    el.innerHTML = '<button type="button" class="ord-pick" data-open-unit-sheet="1" aria-haspopup="dialog">'
+      + '<span class="ord-pick-lab">教材单元</span>'
+      + '<span class="ord-pick-cur">' + esc(cur) + "</span>"
+      + '<span class="ord-pick-n">' + n + "</span>"
+      + '<span class="ord-pick-car">▾</span></button>';
+  }
+
   function renderChips() {
     /* 统计和队列一样，只算「在背」的词（移出背词范围的不算进去），
        而且都按当前这一层（学新词 / 复习）算 —— 切到复习时「全部」就是学过的总数。 */
@@ -26724,7 +27102,7 @@ window.TALK = {
     if (landSig && sig !== landSig && landDrawer) setLandDrawer(false);
     landSig = sig;
     renderAreas();
-    renderStats(); renderScopes(); renderChips(); renderTabs(); renderStage();
+    renderStats(); renderScopes(); renderChips(); renderOrderBar(); renderOrderUnits(); renderTabs(); renderStage();
     applyRandBar();          // 「随机词库」那条横条（只在本页有随机批次时插到卡片上面）
     bindLibRows();
     bindExamFold();          // v5.6.49：练习题向上滑时收顶部说明条
@@ -28048,6 +28426,23 @@ window.TALK = {
       rollRand(st.randSize);
       return;
     }
+
+    /* v5.6.52：背词母选项和教材单元选择面板 */
+    const wOrd = t.closest("[data-wordorder]");
+    if (wOrd) { setWordOrder(wOrd.dataset.wordorder || "random"); return; }
+    const uOpen = t.closest("[data-open-unit-sheet]");
+    if (uOpen) { openUnitSheet(); return; }
+    const uClose = t.closest("[data-unit-close]");
+    if (uClose) { closeUnitSheet(); return; }
+    const uTab = t.closest("[data-unit-tab]");
+    if (uTab) {
+      unitSheetUnit = Number(uTab.dataset.unitTab) || 0;
+      renderUnitSheet();
+      buzz("tap");
+      return;
+    }
+    const wUnit = t.closest("[data-wordunit]");
+    if (wUnit) { applyUnitPick(wUnit.dataset.wordunit || "@book"); return; }
 
     const chip = t.closest(".chip");
     if (chip) {
@@ -30868,7 +31263,9 @@ window.TALK = {
     if (shown("addPanel")) { closeAddPanel(); return 1; }
     if (shown("readPanel")) { closeReadPanel(); return 1; }
     if (shown("mask")) { document.getElementById("mask").classList.remove("show"); return 1; }
-    if (splashEl) { closeSplash(); return 1; }
+    if (unitSheetOpen()) { closeUnitSheet(); return 1; }
+    if (startChooserEl) return 1;       // 先选从哪儿开始，返回键别把选择页跳掉
+    if (splashEl) { closeSplash(); showStartChooser(); return 1; }
     if (area !== "word") { area = "word"; render(); return 1; }
     if (filter !== "all") { filter = "all"; buildQueue(); render(); return 1; }
     return 0;
@@ -31167,6 +31564,8 @@ window.TALK = {
     freshSession: function () { gradedThis = false; },
     get quiz() { return quiz; }, rebuildQuiz: buildQuiz,
     splashOpen: function () { return !!splashEl; }, showSplash: showSplash, closeSplash: closeSplash,
+    start: { open: showStartChooser, close: closeStartChooser, isOpen: function () { return !!startChooserEl; }, choose: startFromHere },
+    order: { mode: function () { return st.wordOrder === "unit" ? "unit" : "random"; }, set: setWordOrder },
     xmas: { on: xmasNow, force: function (v) { window.__LJ_XMAS_FORCE = v === undefined ? undefined : !!v; applyXmasAmbient(); } },
     get hist() { return st.hist; }, histCsv: histCsv, histWords: histWords,
     get mod() { return st.mod; }, learnedSet: learnedSet,
