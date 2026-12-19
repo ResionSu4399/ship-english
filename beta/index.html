@@ -5130,6 +5130,7 @@ body:not(.wide) .rd-talk-view.talk-folded .talk-tool-btn { display: inline-flex;
     <div class="hd-menu" id="hdMenu">
       <button class="hd-item" id="examJump"><span class="hi">📝</span><b>练习题</b><small>接着上次那题</small></button>
       <button class="hd-item" id="logTop"><span class="hi">📋</span><b>学习记录</b><small>每天背了哪些</small></button>
+      <button class="hd-item" id="fbQuick"><span class="hi">✎</span><b>纠错 / 反馈</b><small>带上当前页面和条目</small></button>
       <button class="hd-item" id="addTop"><span class="hi">📷</span><b>拍照加词</b><small>拍书页自动认</small></button>
       <button class="hd-item" id="themeBtn"><span class="hi" id="themeIco">☾</span><b>白天 / 夜间</b><small>跟着系统或手动</small></button>
       <button class="hd-item" id="openSet"><span class="hi">⚙</span><b>设置</b><small>目标 · 语速 · 备份</small></button>
@@ -13650,10 +13651,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.00";         /* 外显版本 */
-  const APP_BUILD = "6.0.00";           /* 内部构建号 */
+  const APP_VERSION = "6.0.01";         /* 外显版本 */
+  const APP_BUILD = "6.0.01";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "6.0.01",
+    "d": "2026-12-19",
+    "brief": "进度存档有恢复副本 · 纠错反馈自动带位置",
+    "add": [
+      "学习进度保存失败时会提示先备份；成功保存后自动留一份恢复副本，主存档损坏时下次启动自动接回",
+      "顶栏「⋯」新增「纠错 / 反馈」，打开后自动选中“问题”并定位到反馈输入框",
+      "反馈发送时会自动带上当前模块、章节和条目位置，方便直接定位哪一条内容有问题"
+    ]
+  },
   {
     "v": "6.0.00",
     "d": "2026-12-19",
@@ -16498,10 +16509,25 @@ window.TALK = {
   });
 
   let st = fresh();
+  let storageRecovered = false;
+  let storageWriteWarned = false;
+  let lastBakAt = 0;
+  const KEY_BAK = KEY + "__bak";
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) st = Object.assign(fresh(), JSON.parse(raw));
-  } catch (e) { /* 首次或坏档：用默认 */ }
+    if (raw) {
+      st = Object.assign(fresh(), JSON.parse(raw));
+    } else {
+      const bak = localStorage.getItem(KEY_BAK);
+      if (bak) { st = Object.assign(fresh(), JSON.parse(bak)); storageRecovered = true; }
+    }
+  } catch (e) {
+    /* 主存档坏了：用最近一份成功保存的恢复副本接回；没有备份才退回默认 */
+    try {
+      const bak = localStorage.getItem(KEY_BAK);
+      if (bak) { st = Object.assign(fresh(), JSON.parse(bak)); storageRecovered = true; }
+    } catch (e2) { /* 首次或坏档：用默认 */ }
+  }
   /* v5.6.1：旧档里存的 GitHub Pages / 自填地址一律拉回 Gitee；
      更新清单、页面热更、安装包、壳的更新检查都只认这一条快线。
      测试版是例外：测试台切换的更新源要留下来（没切过就用测试通道默认源）。 */
@@ -16798,7 +16824,23 @@ window.TALK = {
     usageSettingsDiff();
     learnSetCache = null;
     lastSeenCache = null;
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    let ok = true;
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { ok = false; }
+    if (ok) {
+      /* 成功保存后隔一会儿留一份恢复副本；主存档坏掉时启动会自动接回 */
+      try {
+        const t = Date.now();
+        if (!lastBakAt || t - lastBakAt > 30000) {
+          localStorage.setItem(KEY_BAK, JSON.stringify(st));
+          lastBakAt = t;
+        }
+      } catch (e2) { /* 备份空间不够不影响主存档 */ }
+    } else if (!storageWriteWarned) {
+      storageWriteWarned = true;
+      setTimeout(function () {
+        try { toast("进度没存上：存储空间可能满了，先到设置 → 备份里导出一份"); } catch (e3) { /* ignore */ }
+      }, 200);
+    }
     syncPushSoon();   // v5.6.4：有互通桥就把学习进度写一份，等另一版本打开时合并
   }
 
@@ -22609,13 +22651,44 @@ window.TALK = {
      走不通就先存本机队列，下次打开自动补发。
      行格式（后台按这个正则拆）：编号 x | 反馈 建议 | 正文 | 页面 5.4.4 | 机型 … */
   function fbOneLine(t) {
-    return String(t == null ? "" : t).replace(/\s+/g, " ").trim().slice(0, 300);
+    return String(t == null ? "" : t).replace(/\s+/g, " ").trim().slice(0, 420);
+  }
+  /* 发反馈时自动带上当前学习位置；哪里不对，后台一看就知道在说哪一条 */
+  function fbContext() {
+    try {
+      if (area === "word") {
+        const w = cur();
+        if (w && w.en) return "单词 " + w.en;
+      }
+      if (area === "exam") {
+        const it = examCurItem();
+        if (it) {
+          const E = examData();
+          const sec = E ? E.sections.filter(function (s) { return s.id === it.s; })[0] : null;
+          return "练习题" + (sec ? " " + sec.name : "") + " #" + it.n;
+        }
+      }
+      if (area === "read" || area === "audio" || area === "talk") {
+        const ch = modChapter(area);
+        const idx = modIdx(area);
+        const it = ch && ch.items ? ch.items[idx] : null;
+        if (ch && it) {
+          const nm = area === "read" ? "朗读" : area === "audio" ? "听力" : (talkTab === "qa" ? "问答题" : "口述题");
+          const s = it.en || it.s1 || it.q || "";
+          return nm + " " + (ch.name || "") + " #" + (it.n || idx + 1)
+            + (s ? " " + fbOneLine(s).slice(0, 48) : "");
+        }
+      }
+    } catch (e) { /* 初始化早期没有位置，就不带 */ }
+    return "";
   }
   function fbText(kind, text) {
     const d = deviceInfo();
+    const ctx = fbContext();
+    const body = fbOneLine(text).slice(0, 300) + (ctx ? " 【位置：" + ctx + "】" : "");
     return "编号 " + (d.id || "?")
       + " | 反馈 " + (kind || "建议")
-      + " | " + fbOneLine(text)
+      + " | " + fbOneLine(body)
       + " | 页面 " + APP_VERSION
       + " | 机型 " + ((((d.brand || "") + " " + (d.model || "")).trim()) || "?");
   }
@@ -28840,6 +28913,21 @@ window.TALK = {
       if (a === "area-word") { area = "word"; render(); return; }
     }
 
+    if (t.closest("#fbQuick")) {
+      const os = document.getElementById("openSet");
+      if (os) os.click();
+      setTimeout(function () {
+        try {
+          const det = document.getElementById("foldFeedback"); if (det) det.open = true;
+          const ta = document.getElementById("fbText");
+          if (ta && !String(ta.value || "").trim()) ta.value = "这里有问题：";
+          const kb = document.querySelector('#fbKinds [data-fb="问题"]'); if (kb) kb.click();
+          const fb = document.getElementById("fb"); if (fb) fb.scrollIntoView({ block: "center" });
+          if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+        } catch (e) { /* ignore */ }
+      }, 100);
+      return;
+    }
     if (t.closest("#openSet")) { usageBump("views", "settings", 1); $("#mask").classList.add("show"); refreshTts(); refreshUpdLabels(); refreshNotify(); refreshPackUI(); packStat(); return; }
     if (t.id === "mask" || t.closest("#closeSet")) { $("#mask").classList.remove("show"); return; }
   });
@@ -29344,7 +29432,7 @@ window.TALK = {
     const resetBtn = mask.querySelector("#betaReset");
     resetBtn.addEventListener("click", function () {
       betaArm(resetBtn, "重置测试数据", function () {
-        try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+        try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_BAK); } catch (e) { /* ignore */ }
         try {
           if (window.AndroidUpdate && typeof window.AndroidUpdate.reload === "function") { window.AndroidUpdate.reload(); return; }
         } catch (e) { /* ignore */ }
@@ -29514,7 +29602,7 @@ window.TALK = {
       + '<details class="set-fold set-fold-sub" id="foldFeedback"><summary><b>反馈与报错</b><span class="set-fold-note">建议 · 问题 · 报错</span></summary>'
       + '<div class="set-card">'
       + '<div class="set-row" style="display:block"><div class="lab">反馈 / 报错 <span class="hint tag">发给他</span>'
-      + '<small>哪里别扭、想要什么、哪个词错了，写一句就发；会自动带上编号、机型、版本，你不用管</small></div>'
+      + '<small>哪里别扭、想要什么、哪个词错了，写一句就发；会自动带上编号、机型、版本和当前条目位置，你不用管</small></div>'
       + '<div class="mini-btns" id="fbKinds">'
       + '<button class="mini on" data-fb="建议">建议</button>'
       + '<button class="mini" data-fb="问题">问题</button>'
@@ -31495,6 +31583,10 @@ window.TALK = {
     setTimeout(function () {
       toast("这个打开方式存不住进度，用浏览器打开这个文件就正常了");
     }, 800);
+  } else if (storageRecovered) {
+    setTimeout(function () {
+      toast("上次进度存档损坏，已经用自动备份接回来了");
+    }, 1400);
   }
   if (st.lastVersion !== APP_BUILD) {
     const upgraded = Object.keys(st.words || {}).length > 0;
