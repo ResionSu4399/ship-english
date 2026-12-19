@@ -4246,9 +4246,6 @@ html[data-theme="light"] .rd-talk-card { background: linear-gradient(160deg, rgb
 .rd-talk-steps { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 9.5px; color: var(--dim); margin: 0 0 8px; }
 .rd-talk-steps em { font-style: normal; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--macc-line); background: var(--macc-soft); color: var(--txt); white-space: nowrap; }
 .rd-talk-steps i { font-style: normal; color: var(--dim2); font-size: 9px; }
-.rd-talk-view .lib-tabs { border-radius: 14px; background: var(--glass-btn); border: 1px solid var(--glass-btn-line); margin: 0 0 6px; padding: 3px; gap: 3px; }
-.rd-talk-view .lib-tabs button { border-radius: 11px; padding: 7px 8px; color: var(--dim); }
-.rd-talk-view .lib-tabs button.on { background: var(--macc-soft); color: var(--macc); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10); }
 .rd-talk-chips { margin: 0 0 4px; padding-bottom: 3px; }
 .rd-talk-chips .chip { background: var(--glass-btn); border-color: var(--glass-btn-line); color: var(--dim); border-radius: 999px; }
 .rd-talk-chips .chip.on { background: var(--macc-soft); border-color: var(--macc-line); color: var(--txt); }
@@ -4355,6 +4352,70 @@ html[data-theme="light"] .rd-ai-tool { background: linear-gradient(160deg, rgba(
 @media (min-width: 700px) {
   .rd-talk-cards { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
 }
+
+/* ══════════ v5.6.37：每日任务条 + 卡片翻面（听力 / 口述 / 问答） ══════════ */
+.rd-daily {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px 12px;
+  border-radius: 14px; border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)), var(--panel);
+}
+.rd-daily-ico {
+  flex: none; width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center;
+  color: var(--acc); background: var(--acc-soft); border: 1px solid rgba(var(--acc-rgb), .18);
+  font-size: 13px; line-height: 1;
+}
+.rd-daily-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.rd-daily-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.rd-daily-top b { flex: none; font-size: 12px; font-weight: 650; color: var(--txt); letter-spacing: .01em; }
+.rd-daily-top > span { min-width: 0; text-align: right; font-size: 10.5px; line-height: 1.4; color: var(--dim); white-space: nowrap; }
+.rd-daily-top em { font-style: normal; font-weight: 700; color: var(--acc); font-variant-numeric: tabular-nums; }
+.rd-daily-bar { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.rd-daily-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--acc2), var(--acc)); transition: width .25s ease; }
+.rd-daily-talk .rd-daily-ico { color: var(--macc); background: var(--macc-soft); border-color: var(--macc-line); }
+.rd-daily-talk .rd-daily-top em { color: var(--macc); }
+.rd-daily-talk .rd-daily-bar i { background: linear-gradient(90deg, var(--macc-soft), var(--macc)); }
+.rd-talk-view .rd-daily, .rd-talk-landing .rd-daily { margin-bottom: 0; }
+.read-wrap > .rd-daily { flex: 0 0 auto; }
+.rd-daily .qa-lights { display: flex; flex-direction: column; align-items: stretch; gap: 5px; margin: 0; font-size: 11.5px; color: var(--dim); line-height: 1.4; }
+.rd-daily .qa-lamps { gap: 5px; }
+.rd-daily .qa-done { align-self: flex-start; font-size: 10.5px; }
+
+.rd-flip-btn {
+  flex: none; margin-left: 0; padding: 4px 9px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line); color: var(--dim);
+  font-size: 10px; line-height: 1.4; white-space: nowrap;
+}
+.rd-flip-btn[aria-pressed="true"], .rd-flip-card.flipped .rd-flip-btn { color: var(--macc); border-color: var(--macc-line); background: var(--macc-soft); }
+.rd-talk-view .talk-head .rd-flip-btn { margin-left: auto; }
+.rd-flip-front { display: block; min-width: 0; }
+.rd-flip-back { display: none; min-width: 0; flex-direction: column; gap: 10px; }
+.rd-flip-card.flipped .rd-flip-front { display: none; }
+.rd-flip-card.flipped .rd-flip-back { display: flex; animation: rdFlipIn .2s ease-out 1; }
+@keyframes rdFlipIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.rd-fb-title { font-size: 11px; font-weight: 650; letter-spacing: .04em; color: var(--macc); }
+.rd-fb-text { font-size: 13.5px; line-height: 1.9; color: var(--txt); }
+.rd-fb-line { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.75; color: var(--txt); }
+.rd-fb-who {
+  flex: none; min-width: 22px; padding: 1px 5px; margin-top: 3px; border-radius: 5px; text-align: center;
+  font-size: 10px; line-height: 1.45; color: var(--acc); background: var(--acc-soft);
+}
+.rd-fb-ans { font-size: 13px; line-height: 1.8; color: var(--txt); }
+.rd-fb-zh { font-size: 12px; line-height: 1.7; color: var(--dim); }
+.rd-fb-sep { height: 1px; background: var(--line); margin: 1px 0; }
+.rd-fb-empty { font-size: 12px; line-height: 1.7; color: var(--dim2); }
+
+/* 听力卡片换成本轮统一的玻璃卡片；和口述 / 问答正文同一套圆角、边框、阴影 */
+.ls-item.rd-flip-card {
+  position: relative; overflow: hidden; border-radius: 22px; border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .035) 52%, rgba(255, 255, 255, .02) 100%), var(--panel);
+  box-shadow: 0 24px 46px -30px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .09);
+  padding: 18px 18px 16px;
+}
+html[data-theme="light"] .ls-item.rd-flip-card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .97) 0%, rgba(242, 249, 245, .88) 58%, rgba(249, 246, 238, .86) 100%);
+  box-shadow: 0 20px 34px -26px rgba(25, 60, 55, .35), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+.ls-item.rd-flip-card > * { position: relative; z-index: 1; }
 
 /* ══════════ 真机大圆角：只挪按钮，不加底部横条 ══════════
    页面底色铺到屏幕边；底部翻页 / 返回按钮单独抬高，不再给 body 垫一整条。 */
@@ -12753,10 +12814,24 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.36";         /* 外显版本 */
-  const APP_BUILD = "5.6.36";           /* 内部构建号 */
+  const APP_VERSION = "5.6.37";         /* 外显版本 */
+  const APP_BUILD = "5.6.37";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.37",
+    "d": "2026-12-19",
+    "brief": "对话正文页不再切换口述/问答；关掉自动环境音；对话和听力加上每日任务与卡片翻面",
+    "add": [
+      "对话入口、口述页、问答页、听力页都显示今日任务进度（口述 / 问答 / 听力各 5 条，按当天实际操作累计）",
+      "听力、口述、问答题卡片右上角加「翻面」，翻到背面看中文对照或参考答案；再点「翻回」"
+    ],
+    "fix": [
+      "口述题 / 问答题只从对话入口的两张大卡片选择；进入正文后不再显示切换栏，要换就返回入口",
+      "关闭整点钟声、雾号、广播声、圣诞风铃 / 雪橇铃、25 分钟水滴和夜间底噪等自动环境音，不操作时保持安静",
+      "保留点击按钮、发送和收到 AI 回复时的操作音效"
+    ]
+  },
   {
     "v": "5.6.36",
     "d": "2026-12-19",
@@ -15507,6 +15582,7 @@ window.TALK = {
       if (e.v.indexOf(k) < 0 && e.v.length < 200) e.v.push(k);
     }
     usageSaveSoon();
+    try { updateRdDaily(); } catch (e) { /* ignore */ }
   }
   function usageBumpStudy(w, ok) {
     const u = usageDay();
@@ -15811,6 +15887,7 @@ window.TALK = {
     if (field === "play") v.play = (v.play || 0) + 1;
     if (field === "act") v.act = (v.act || 0) + 1;
     save();
+    try { updateRdDaily(); } catch (e) { /* ignore */ }
   }
   function modDays(k) {
     const box = (st.mod && st.mod[k]) || {};
@@ -19080,12 +19157,8 @@ window.TALK = {
   /* ══════════ v5.6.15：会自动冒出来的视听彩蛋 ══════════ */
   let hourFxKey = "", fogTimer = 0, paTimer = 0, xmasSleighTimer = 0, xmasChimeTimer = 0, studyMin = 0, ambTimers = false;
   function nightAmbAllowed() {
-    try {
-      if (!st.sound || sayOn) return false;
-      if (document.visibilityState && document.visibilityState === "hidden") return false;
-      const h = new Date().getHours();
-      return h >= 23 || h < 5;
-    } catch (e) { return false; }
+    /* v5.6.37：关掉不操作时自己冒出来的环境音和夜间底噪；只保留点击、发送、回复的音效 */
+    return false;
   }
   /* 夜航声景：23–5 点很轻的海浪/机舱底噪；朗读、静音、切后台自动让路 */
   function syncNightAmbience() {
@@ -19172,26 +19245,9 @@ window.TALK = {
     applyNightAmbient();
     applyXmasAmbient();
     applyMoon();
-    try { hourFxKey = todayStr() + "-" + new Date().getHours(); } catch (e) { /* ignore */ }
     window.setInterval(function () { applyNightAmbient(); applyXmasAmbient(); applyMoon(); }, 10 * 60 * 1000);
-    if (!ambTimers) {
-      ambTimers = true;
-      window.setInterval(function () { checkHourBell(); syncNightAmbience(); }, 20 * 1000);
-      window.setInterval(function () {
-        if (document.visibilityState === "hidden") return;
-        studyMin++;
-        if (studyMin >= 25) {
-          studyMin = 0;
-          flashAmbient("study-pulse", 2400);
-          fxSound("drop");
-        }
-      }, 60 * 1000);
-      document.addEventListener("visibilitychange", function () { syncNightAmbience(); });
-      scheduleFog();
-      schedulePa();
-      scheduleXmasSleigh(true);
-      scheduleXmasChime();
-    }
+    /* v5.6.37：不再启动整点钟声 / 雾号 / 广播 / 圣诞风铃雪橇铃 / 25 分钟水滴这些定时音；
+       不操作时保持安静。只保留背景外观变化和用户主动操作时的声音。 */
     syncNightAmbience();
   }
   /* 词卡自动彩蛋：遇到这些词，卡片角上自己冒对应小图标和一声很轻的声音 */
@@ -22457,11 +22513,11 @@ window.TALK = {
         + '" title="念这一句">🔊</button></span></div>'
         + (zh && zhOn ? '<div class="ls-zh">' + zhHtml(zh) + "</div>" : "");
     };
-    return '<div class="ls-item">'
-      + '<div class="ls-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
-      /* v3.0.1：答案按钮搬到顶上跟「听整段」并排 —— 底下那排按钮就能一行放下，整条一屏看得完 */
-      + (it.q ? '<button class="mini" data-act="ls-toggle" data-i="' + i + '">' + (open ? "收起答案" : "参考答案") + "</button>" : "")
-      + '<button class="mini" data-act="ls-play" data-i="' + i + '" title="像考试那样：对话 + 问题连着念，每句前有一声提示音">🔊 听整段</button></div>'
+    const fb = function (who, zh) {
+      if (!zh) return "";
+      return '<div class="rd-fb-line"><span class="rd-fb-who">' + who + "</span><span>" + zhHtml(zh) + "</span></div>";
+    };
+    const front = '<div class="rd-flip-front">'
       + line("S1", it.s1, it.s1Zh)
       + line("S2", it.s2, it.s2Zh)
       + line("S1", it.s1b, it.s1bZh, "S1B")
@@ -22491,6 +22547,20 @@ window.TALK = {
           + (it.aZh && zhOn ? '<div class="ls-zh">' + zhHtml(it.aZh) + "</div>" : "") + "</div>"
         : "")
       + "</div>";
+    const zhLines = fb("S1", it.s1Zh) + fb("S2", it.s2Zh) + fb("S1", it.s1bZh) + fb("Q", it.qZh);
+    const back = '<div class="rd-flip-back">'
+      + '<div class="rd-fb-title">中文对照</div>'
+      + (zhLines || '<div class="rd-fb-empty">这一条还没有中文对照</div>')
+      + (it.a ? '<div class="rd-fb-sep"></div><div class="rd-fb-title">参考答案</div><div class="rd-fb-ans">' + sentsHtml(it.a, true) + "</div>"
+        + (it.aZh ? '<div class="rd-fb-zh">' + zhHtml(it.aZh) + "</div>" : "") : "")
+      + "</div>";
+    return '<div class="ls-item rd-flip-card">'
+      + '<div class="ls-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
+      /* v3.0.1：答案按钮搬到顶上跟「听整段」并排 —— 底下那排按钮就能一行放下，整条一屏看得完 */
+      + (it.q ? '<button class="mini" data-act="ls-toggle" data-i="' + i + '">' + (open ? "收起答案" : "参考答案") + "</button>" : "")
+      + '<button class="mini" data-act="ls-play" data-i="' + i + '" title="像考试那样：对话 + 问题连着念，每句前有一声提示音">🔊 听整段</button>'
+      + '<button class="mini rd-flip-btn" data-act="rd-flip" aria-pressed="false">翻面</button></div>'
+      + front + back + "</div>";
   }
 
   /* 答案的「首字母提示」：每个词首字母大写 + 剩下的用下划线占位（v3.0.0） */
@@ -22517,8 +22587,9 @@ window.TALK = {
     }).join("");
     warmAudio("l|" + hearCh, warmHearChapter(hearCh));   // 整章：一条对话 4 个音（整条 + S1 + S2 + 题干）
     const item = hearItemHtml(ch, ch.items[hearIdx], hearIdx);
-    return '<div class="read-wrap">'
-      + '<div class="lib-intro">听整段 = 对话 + Question，每句前有提示音；点单词看意思，答完自己对。</div>'
+    return '<div class="read-wrap rd-hear-page">'
+      + '<div class="lib-intro">听整段 = 对话 + Question；每句前有提示音</div>'
+      + rdDailyHtml("audio")
       + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="audio">📋 学习记录</button>'
       + '<button class="mini' + (st.hearZh !== false ? " primary" : "") + '" data-act="hear-zh" title="中文可以整条关掉，练纯听">'
       + "中文 " + (st.hearZh !== false ? "开" : "关") + "</button>"
@@ -22781,16 +22852,62 @@ window.TALK = {
       return Math.max(0, Number(e.sub) || 0);
     } catch (e) { return 0; }
   }
+  const RD_DAILY_GOAL = 5;
+  function rdDailyRaw(kind) {
+    try {
+      if (kind === "audio") {
+        const d = modDay("audio", todayStr());
+        return (d.v || []).length;
+      }
+      if (kind === "speech") {
+        const e = (usageDay().eff || {})["talk:speech"] || {};
+        return (e.v || []).length;
+      }
+      if (kind === "qa") return qaDoneCount();
+      if (kind === "talk") return Math.min(RD_DAILY_GOAL, rdDailyRaw("speech")) + Math.min(RD_DAILY_GOAL, rdDailyRaw("qa"));
+    } catch (e) { /* ignore */ }
+    return 0;
+  }
+  function rdDailyHtml(kind) {
+    const goal = RD_DAILY_GOAL;
+    if (kind === "talk") {
+      const s = rdDailyRaw("speech"), q = rdDailyRaw("qa");
+      const pct = Math.max(0, Math.min(100, Math.round((Math.min(goal, s) + Math.min(goal, q)) / (goal * 2) * 100)));
+      return '<div class="rd-daily panel rd-daily-talk" id="rdDaily" data-daily="talk">'
+        + '<span class="rd-daily-ico">◎</span>'
+        + '<div class="rd-daily-main"><div class="rd-daily-top"><b>今日任务</b>'
+        + '<span>口述 <em>' + s + "</em>/" + goal + " 条 · 问答 <em>" + q + "</em>/" + goal + " 题</span></div>"
+        + '<div class="rd-daily-bar"><i style="width:' + pct + '%"></i></div></div></div>';
+    }
+    const raw = rdDailyRaw(kind);
+    const pct = Math.max(0, Math.min(100, Math.round(raw / goal * 100)));
+    const label = kind === "speech" ? "口述" : "听力";
+    const unit = kind === "speech" ? "条" : "段";
+    return '<div class="rd-daily panel rd-daily-' + (kind === "speech" ? "talk" : "audio") + '" id="rdDaily" data-daily="' + kind + '">'
+      + '<span class="rd-daily-ico">◎</span>'
+      + '<div class="rd-daily-main"><div class="rd-daily-top"><b>今日任务 · ' + label + "</b>"
+      + '<span><em>' + raw + "</em> / " + goal + " " + unit + (raw >= goal ? " · 已完成" : "") + "</span></div>"
+      + '<div class="rd-daily-bar"><i style="width:' + pct + '%"></i></div></div></div>';
+  }
+  function updateRdDaily() {
+    const el = document.getElementById("rdDaily");
+    if (!el) return;
+    const kind = el.dataset.daily || "audio";
+    el.outerHTML = rdDailyHtml(kind);
+  }
   function qaLightsInner() {
     const n = qaDoneCount();
     const on = Math.min(5, n);
     let lamps = "";
     for (let i = 0; i < 5; i++) lamps += '<i class="' + (i < on ? "on" : "") + '"></i>';
-    return '<div class="qa-lamps">' + lamps + "</div>"
-      + (n >= 5 ? '<span class="qa-done">今天口试收工</span>' : '<span class="qa-lt">今日口试 ' + n + " 题</span>");
+    return '<div class="rd-daily-top"><b>今日任务 · 问答</b><span class="qa-lt">今日口试 ' + n + " / 5 题</span></div>"
+      + '<div class="qa-lamps">' + lamps + "</div>"
+      + (n >= 5 ? '<span class="qa-done">今天口试收工</span>' : "");
   }
   function qaLightsHtml() {
-    return '<div class="qa-lights" id="qaLights" aria-hidden="true">' + qaLightsInner() + "</div>";
+    return '<div class="rd-daily panel rd-daily-talk rd-daily-qa">'
+      + '<span class="rd-daily-ico">◎</span>'
+      + '<div class="rd-daily-main qa-lights" id="qaLights" aria-hidden="true">' + qaLightsInner() + "</div></div>";
   }
   function updateQaLights() {
     const el = document.getElementById("qaLights");
@@ -22908,28 +23025,34 @@ window.TALK = {
 
   function talkItemHtml(ch, it, i) {
     const open = !!talkOpen[talkTab + "#" + ch.name + "#" + i];
+    const flipBtn = '<button class="mini rd-flip-btn" data-act="rd-flip" aria-pressed="false">翻面</button>';
     if (talkTab === "speech") {
       const zhOn = st.talkZh !== false;
-      return '<div class="talk-item">'
+      const zhText = String(it.zh || "").trim();
+      return '<div class="talk-item rd-flip-card">'
         + '<div class="talk-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
-        + '<b class="talk-title">' + esc(it.title || "") + "</b></div>"
+        + '<b class="talk-title">' + esc(it.title || "") + "</b>" + flipBtn + "</div>"
+        + '<div class="rd-flip-front">'
         + '<div class="talk-tools">'
         + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊 听这一段</button>'
         + '<button class="mini" data-act="talk-read" data-i="' + i + '">🎤 跟读</button>'
         + '<button class="mini' + (zhOn ? " primary" : "") + '" data-act="talk-zh" title="一句英文下面跟这句中文，看不惯就关掉">'
         + "中文 " + (zhOn ? "开" : "关") + "</button></div>"
-        + '<div class="talk-en paired">' + speechBodyHtml(it, i) + "</div>"
-        + "</div>";
+        + '<div class="talk-en paired">' + speechBodyHtml(it, i) + "</div></div>"
+        + '<div class="rd-flip-back"><div class="rd-fb-title">中文对照</div>'
+        + (zhText ? '<div class="rd-fb-text">' + zhHtml(zhText) + "</div>" : '<div class="rd-fb-empty">这一条还没有中文翻译</div>')
+        + "</div></div>";
     }
     /* v3.12.2：问答也补上「中文 开 / 关」—— 题目的中文译文和参考答案的中文一起收放 */
     const qaZh = st.qaZh !== false;
-    return '<div class="talk-item" data-qakey="' + talkTab + "#" + ch.name + "#" + i + '">'
+    return '<div class="talk-item rd-flip-card" data-qakey="' + talkTab + "#" + ch.name + "#" + i + '">'
       + '<div class="mt-head">'
       + (it.key ? '<span class="mt-key" title="重点题" aria-label="重点题">★</span>' : "")
       + '<span class="mt-n">' + (it.n || (i + 1)) + "</span>"
       + '<button class="mini' + (qaZh ? " primary" : "") + '" data-act="qa-zh" title="题目的中文译文也能关掉，只看英文">'
       + "中文 " + (qaZh ? "开" : "关") + "</button>"
-      + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊 问</button></div>'
+      + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊 问</button>' + flipBtn + "</div>"
+      + '<div class="rd-flip-front">'
       + '<div class="talk-q">' + sentsHtml(it.q || "", true) + "</div>"
       + (qaZh && it.qZh ? '<div class="talk-qzh">' + zhHtml(it.qZh) + "</div>" : "")
       + '<div class="qa-box">'
@@ -22944,7 +23067,10 @@ window.TALK = {
       + '<div class="qa-res" id="qaRes-' + i + '"></div>'
       + "</div>"
       + (open ? qaAnswerHtml(it, qaZh, i) : "")
-      + "</div>";
+      + "</div>"
+      + '<div class="rd-flip-back"><div class="rd-fb-title">参考答案</div>'
+      + (it.a ? qaAnswerInner(it, qaZh, i) : '<div class="rd-fb-empty">这一题还没有参考答案</div>')
+      + "</div></div>";
   }
 
   const TALK_ICO = {
@@ -22983,6 +23109,7 @@ window.TALK = {
     return '<div class="read-wrap rd-wrap rd-talk-landing">'
       + '<div class="rd-modbar"><div class="rd-modico talk">' + TALK_ICO.wave + '</div>'
       + '<div class="rd-modbar-txt"><b>对话</b><span>口述 ' + sp + ' 段 · 问答 ' + qa + ' 题 · 一次一条</span></div></div>'
+      + rdDailyHtml("talk")
       + '<div class="rd-talk-cards">'
       + '<button class="rd-talk-card panel" data-act="talk-enter" data-tab="speech">'
       + '<span class="rtc-top"><span class="rtc-ico">' + TALK_ICO.wave + '</span><span class="rtc-tag">口述 · 跟读</span></span>'
@@ -23010,10 +23137,6 @@ window.TALK = {
     const isQa = talkTab === "qa";
     const modeTitle = isQa ? "问答题" : "口述题";
     const modeSub = isQa ? "先自己答，再看要点和 AI 批改" : "听一句、跟一句、回放一句";
-    const tabs = '<div class="lib-tabs rd-talk-tabs">'
-      + '<button class="' + (!isQa ? "on" : "") + '" data-act="talk-tab" data-tab="speech">口述题</button>'
-      + '<button class="' + (isQa ? "on" : "") + '" data-act="talk-tab" data-tab="qa">问答题</button>'
-      + "</div>";
     const top = '<div class="rd-modbar rd-talk-top">'
       + '<button class="mini rd-crumb-back" data-act="talk-home">‹ 对话</button>'
       + '<div class="rd-modico talk">' + (isQa ? TALK_ICO.chat : TALK_ICO.wave) + '</div>'
@@ -23026,7 +23149,7 @@ window.TALK = {
       + '</div>';
     const books = talkBooks();
     if (!books.length) {
-      return '<div class="read-wrap rd-talk-view">' + top + tabs + steps
+      return '<div class="read-wrap rd-talk-view">' + top + steps
         + '<div class="done-card"><div class="big">💬</div><h2>还没有内容</h2></div></div>';
     }
     const ch = talkItem();
@@ -23037,8 +23160,8 @@ window.TALK = {
     }).join("");
     warmAudio("t|" + talkTab + "|" + talkCh, warmTalkChapter(talkTab, talkCh));
     const item = talkItemHtml(ch, ch.items[talkIdx], talkIdx);
-    const qaLights = isQa ? qaLightsHtml() : "";
-    return '<div class="read-wrap rd-talk-view">' + top + tabs + steps + qaLights
+    const daily = isQa ? qaLightsHtml() : rdDailyHtml("speech");
+    return '<div class="read-wrap rd-talk-view">' + top + daily + steps
       + '<div class="chips rd-talk-chips" id="talkChips">' + chips + "</div>"
       + '<div class="mt-list">' + item + "</div>"
       + pagerHtml("talk", talkIdx, ch.items.length)
@@ -23162,6 +23285,7 @@ window.TALK = {
     if (a === "talk-enter") {
       const tab = btn.dataset.tab === "qa" ? "qa" : "speech";
       saveModPos("talk");
+      talkPos[talkTab] = { ch: talkCh, idx: talkIdx };   /* 口述 / 问答各记各的，回入口再进来不丢 */
       talkTab = tab;
       const p = talkPos[talkTab] || { ch: 0, idx: 0 };
       const books = talkBooks();
@@ -23202,24 +23326,7 @@ window.TALK = {
       toast(st.qaZh ? "中文打开：题目下面跟一句中文" : "中文关掉，只看英文题");
       return;
     }
-    if (a === "talk-tab") {
-      /* 两个 tab 各记各的位置：切过去就回到那个 tab 上次停的地方 */
-      const next = btn.dataset.tab || "speech";
-      if (next === talkTab) { render(); return; }
-      saveModPos("talk");
-      talkPos[talkTab] = { ch: talkCh, idx: talkIdx };
-      talkTab = next;
-      const p = talkPos[talkTab] || { ch: 0, idx: 0 };
-      const books = talkBooks();
-      talkCh = Math.max(0, Math.min(books.length - 1, p.ch || 0));
-      talkIdx = Math.max(0, p.idx || 0);
-      const ch0 = talkItem();
-      if (ch0 && talkIdx >= ch0.items.length) talkIdx = 0;
-      stopSaying();
-      render();
-      buzz("tap");
-      return;
-    }
+    /* 口述 / 问答只在大卡片入口选；正文页不再提供切换，回入口才能换 */
     const ch = talkItem();
     if (!ch) return;
     const i = Number(btn.dataset.i);
@@ -26979,6 +27086,15 @@ window.TALK = {
         return;
       }
       if (a === "flip") { toggleCard(); return; }
+      if (a === "rd-flip") {
+        const card = act.closest(".rd-flip-card");
+        if (!card) return;
+        const flipped = card.classList.toggle("flipped");
+        act.textContent = flipped ? "翻回" : "翻面";
+        act.setAttribute("aria-pressed", flipped ? "true" : "false");
+        buzz("tap");
+        return;
+      }
       if (a === "say-phrase") { const w = cur(); if (w && w.phrase) { sayPlain(w.phrase); buzz("tap"); } return; }
       if (a === "read") { const w = cur(); if (w) openReadPanel(w); return; }
       /* 卡片上的跟读：点一下开录、再点一下停（v2.36.0，不弹面板） */
