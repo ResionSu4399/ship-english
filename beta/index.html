@@ -13478,10 +13478,18 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.49";         /* 外显版本 */
-  const APP_BUILD = "5.6.49";           /* 内部构建号 */
+  const APP_VERSION = "5.6.50";         /* 外显版本 */
+  const APP_BUILD = "5.6.50";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.50",
+    "d": "2026-12-19",
+    "brief": "练习题删掉已录完提示框",
+    "fix": [
+      "删掉练习题顶部「已录完多少题」提示框，题目区更高，一屏能看全四个选项"
+    ]
+  },
   {
     "v": "5.6.49",
     "d": "2026-12-19",
@@ -23288,7 +23296,6 @@ window.TALK = {
         + "<p>这一节要么还没答，要么全对 —— 关掉「只看错题」接着做。</p></div>";
     return '<div class="read-wrap rd-exam-page">'
       + '<div class="lib-intro">教材选择题 · 已录 ' + E.items.length + " 道：点一个选项当场判对错，英文词能点开查。</div>"
-      + examNotice()
       + '<div class="mod-bar ex-bar"><button class="mini" data-act="open-log" data-mod="exam">📋 学习记录</button>'
       + '<button class="mini" data-exwhole="1" title="题干 + 四个选项，一句一句分开念">🔊 整题</button>'
       + '<button class="mini' + (examOnlyWrong ? " primary" : "") + '" data-exmode="1" title="只走做错的题">只看错题</button>'
