@@ -13644,10 +13644,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.53";         /* 外显版本 */
-  const APP_BUILD = "5.6.53";           /* 内部构建号 */
+  const APP_VERSION = "5.6.54";         /* 外显版本 */
+  const APP_BUILD = "5.6.54";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.54",
+    "d": "2026-12-19",
+    "brief": "有更新就自动装 · 不再等背完 · APK 也自动",
+    "add": [
+      "自动检查和自动更新不再看是不是正在学习，也不再等开屏页；只要查到新版就直接开始",
+      "需要重装 APK 的版本也会自动下载并拉起系统安装包，不再先出横幅等用户点",
+      "内容或安装包自动更新失败后清掉尝试标记，下次联网 / 回前台会自动再试"
+    ]
+  },
   {
     "v": "5.6.53",
     "d": "2026-12-19",
@@ -18571,7 +18581,7 @@ window.TALK = {
      2) 安装包 —— 只有安卓壳子本身改了才需要。点一下下载，下完自动叫出系统安装器。
      接口由 MainActivity 的 UpdaterBridge 提供：window.AndroidUpdate。 */
   let updPending = null;   // 最近一次 update.json（线上默认清单）
-  let updAuto = false;     // 打开软件时那一次静默检查：只提示，不自动换
+  let updAuto = false;     // 这次是不是自动检查（自动检查也会直接更新）
 
   /* ══════════ v5.6.6：后台定向推送（只作用于正式版通道）══════════
      轮机后台写 update-targets.json：{ v:1, at, assign: { "<设备编号>": {version, channel,
@@ -18609,17 +18619,15 @@ window.TALK = {
   function tgApplyOnce(auto) {
     const pd = pendingUpdate();
     if (!pd) return;
-    const key = pd.v + "|" + (pd.apk ? "a" : "h");
+    const key = pd.v + (pd.apk ? "a" : "h");
     if (auto) {
-      if (splashEl && !gradedThis) return;
-      if (!pd.apk && !gradedThis && st.lastAutoUpd !== pd.v) {
-        st.lastAutoUpd = pd.v; save();
-        toast("有新内容 v" + pd.v + "，自动更新中…");
-        applyUpdate();
-        return;
-      }
-      if (!pd.apk && gradedThis) toast("有新内容 v" + pd.v + "，背完这一轮点「更新」就是");
-      if (pd.apk) showUpdateBanner(activeUpd(), pd);
+      /* v5.6.54：只要查到有新版就自动装，背到一半 / 正在开屏 / 要换壳都不再挡。 */
+      if (splashEl) return;            // 开屏页那条路已经排上自动更新
+      if (updLaunch === key) return;   // 这一份已经在下 / 已经交给安装器了
+      if (!pd.apk && st.lastAutoUpd === pd.v) return;  // 内容换过还是旧版，别反复刷新
+      if (!pd.apk) { st.lastAutoUpd = pd.v; save(); }
+      toast("有新版 v" + pd.v + "，自动更新中…");
+      applyUpdate();
       return;
     }
     if (updLaunch === key) return;   // 原生检查那边已经在装这一份了
@@ -19027,10 +19035,8 @@ window.TALK = {
   }
 
   /* ══════════ 实时自检更新（v2.26.0） ══════════
-     以前只有「页面加载时」查一次 —— 所以只有清后台重进才像是会更新。
-     现在三条路都会查：回到前台、停留在页面上每 30 分钟、网络恢复；共用 15 分钟节流，
-     后台时不查（省电）。查到只是「换内容」的话，2.11.0 那套会自动装好；
-     背到一半不抢屏（gradedThis），换壳的版本仍旧要人点一下。 */
+     回到前台、停留页面每 30 分钟、网络恢复都会查；共用 15 分钟节流，后台时不查（省电）。
+     v5.6.54 起：只要查到有新版（换内容或要重装壳）就自动开始，不再看是不是正在学习。 */
   const UPD_MIN_GAP = 15 * 60 * 1000;
   const UPD_TICK = 30 * 60 * 1000;
   let updLastAt = 0;
@@ -19247,23 +19253,17 @@ window.TALK = {
     updPending = o;
     refreshUpdLabels();
     const pd = pendingUpdate();
-    const cur = activeUpd();        // 有定向指派时以指派为准
     if (pd) splashSayUpdate(pd, updAuto);   // 开屏页还开着就直接写在它上面
     if (updAuto) {
       if (!pd) return;
-      if (splashEl && !gradedThis) return;   // 开屏页自己会自动开始，别重复触发
-      /* 只换内容就自动装；要换壳或背到一半时退回横幅 / 提示 */
-      if (!pd.apk && !gradedThis && st.lastAutoUpd !== pd.v) {
-        st.lastAutoUpd = pd.v;
-        save();
-        toast("有新内容 v" + pd.v + "，自动更新中…");
-        applyUpdate();
-        return;
-      }
-      if (!pd.apk && gradedThis) {
-        toast("有新内容 v" + pd.v + "，背完这一轮点「更新」就是");
-      }
-      if (pd.apk) showUpdateBanner(cur, pd);
+      if (splashEl) return;                 // 开屏页自己会立刻自动开始，别重复触发
+      const key = pd.v + (pd.apk ? "a" : "h");
+      if (updLaunch === key) return;        // 这一份已经在处理
+      if (!pd.apk && st.lastAutoUpd === pd.v) return;  // 内容换过还是旧版，避免来回刷新
+      if (!pd.apk) { st.lastAutoUpd = pd.v; save(); }
+      /* v5.6.54：任何情况下，只要 pendingUpdate 认为有新版（内容或壳）就直接开始。 */
+      toast("有新版 v" + pd.v + "，自动更新中…");
+      applyUpdate();
       return;
     }
     applyUpdate();                  // 手动点检查 / 通知唤醒：直接开始
@@ -19300,7 +19300,13 @@ window.TALK = {
       }
       updStripStop();
       hideUpdStrip();
-      toast("更新没成：" + (msg || "未知原因"));
+      /* 这一轮没换成：把自动尝试标记清掉，下次联网 / 回前台还会自己再试 */
+      updLaunch = "";
+      if (st.lastAutoUpd === ((updPending && updPending.version) || "")) {
+        st.lastAutoUpd = "";
+        try { save(); } catch (e) { /* ignore */ }
+      }
+      toast("更新没成：" + (msg || "未知原因") + "，过会儿会自动再试");
       return;
     }
     buzz("done");
@@ -19327,7 +19333,10 @@ window.TALK = {
         window.setTimeout(function () { apkQueue = []; startApkDownload(); }, 2000);
         return;
       }
-      toast("安装包没下成：" + (msg || "未知原因") + " —— 过一会儿再点「更新」");
+      /* 这一轮没下成：清掉自动尝试标记，下次联网 / 回前台自己再试 */
+      updLaunch = "";
+      apkAutoRetry = 0;
+      toast("安装包没下成：" + (msg || "未知原因") + "，过会儿会自动再试");
       return;
     }
     apkAutoRetry = 0;
@@ -20918,7 +20927,8 @@ window.TALK = {
       applyUpdate();
     });
     const hint = splashEl.querySelector("#spHint");
-    const auto = autoStart !== false && !gradedThis && splashAutoVer !== p.v;
+    /* v5.6.54：不再看 gradedThis；开屏页在不在、背到哪一步，有新版就自动开始。 */
+    const auto = autoStart !== false && splashAutoVer !== p.v;
     if (auto) {
       splashAutoVer = p.v;
       if (!p.apk) {
@@ -20929,7 +20939,7 @@ window.TALK = {
       if (go) go.textContent = "正在自动更新…";
       toast("有新版 v" + p.v + "，自动更新中…");
       window.setTimeout(function () {
-        if (!splashEl || splashAutoVer !== p.v) return;
+        if (splashAutoVer !== p.v) return;
         if (pendingUpdate()) applyUpdate();
       }, 60);
     } else if (!splashAutoVer && hint) {
@@ -21178,7 +21188,7 @@ window.TALK = {
   }
 
   /* ══════════ 评分 ══════════ */
-  let gradedThis = false;      // 这一轮页面会话里有没有真的判定过词（有就不再自动热更，别抢屏）
+  let gradedThis = false;      // 这一轮页面会话里有没有真的判定过词（v5.6.54 起不再阻止自动更新）
   /* 下滑撤销那套在 v2.39.1 摘掉了（用户要关掉；将来真要做得先想清楚重做/连撤） */
   function grade(ok) {
     const w = cur();
