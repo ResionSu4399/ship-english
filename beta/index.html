@@ -4810,6 +4810,23 @@ body:not(.wide) .rd-exam-page.ex-folded > .ex-bar .mini {
 }
 body:not(.wide) .rd-exam-page.ex-folded > .ex-bar .hint { display: none; }
 
+/* ══════════════════════════════════════════════════════════════
+   v5.6.51 · 练习题工具条固定一行
+   「回到第 1 题」并进主工具条；「已答 / 正确率」写进当前章节胶囊，
+   不再单独占一行；题目卡片底部「选一个」提示已删。
+   ══════════════════════════════════════════════════════════════ */
+body:not(.wide) .rd-exam-page > .ex-bar {
+  flex-wrap: nowrap; row-gap: 0; gap: 6px; align-items: center;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; margin: 0; padding-bottom: 1px;
+}
+body:not(.wide) .rd-exam-page > .ex-bar::-webkit-scrollbar { display: none; }
+body:not(.wide) .rd-exam-page > .ex-bar .mini {
+  flex: 0 0 auto; margin-left: 0; white-space: nowrap;
+  padding: 6px 10px; font-size: 11px; border-radius: 9px;
+}
+body:not(.wide) .rd-exam-page > .ex-bar .hint { display: none; }
+
   </style>
 </head>
 <body>
@@ -13478,10 +13495,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.50";         /* 外显版本 */
-  const APP_BUILD = "5.6.50";           /* 内部构建号 */
+  const APP_VERSION = "5.6.51";         /* 外显版本 */
+  const APP_BUILD = "5.6.51";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.51",
+    "d": "2026-12-19",
+    "brief": "练习题工具条压成一行，删掉底部提示",
+    "fix": [
+      "「回到第 1 题」并进工具条一行，不再单独占一行",
+      "「已答 / 正确率」写进当前章节胶囊，原来那行提示撤掉",
+      "删掉题目卡片底部「选一个 —— 选完就知道对不对」"
+    ]
+  },
   {
     "v": "5.6.50",
     "d": "2026-12-19",
@@ -23247,7 +23274,7 @@ window.TALK = {
         + '<button class="mini" data-exreset="one">重做这一题</button>'
         + (i < total - 1 ? '<button class="mini primary" data-expg="next">下一题 →</button>' : "")
         + "</div>"
-      : '<div class="ex-tip">选一个 —— 选完就知道对不对</div>';
+      : "";
     return '<div class="ex-item">'
       + '<div class="ex-head"><span class="mt-n">' + it.n + "</span>"
       + '<span class="ex-sec">' + esc(sec ? sec.name : "") + "</span>"
@@ -23283,12 +23310,14 @@ window.TALK = {
     const list = examList();
     if (examIdx >= list.length) examIdx = Math.max(0, list.length - 1);
     if (examIdx < 0) examIdx = 0;
-    const s1 = examStats(sec.id);
-    const rate = s1.done ? Math.round((s1.right / s1.done) * 100) : 0;
     const chips = E.sections.map(function (s, i) {
       const k = examStats(s.id);
+      const kRate = k.done ? Math.round((k.right / k.done) * 100) : 0;
       return '<button class="chip' + (i === examCh ? " on" : "") + '" data-exch="' + i + '">'
-        + esc(s.name) + '<span class="n">' + k.done + "/" + k.total + "</span></button>";
+        + esc(s.name)
+        + '<span class="n">' + (i === examCh
+          ? "已答 " + k.done + "/" + k.total + " · 正确率 " + kRate + "%"
+          : k.done + "/" + k.total) + "</span></button>";
     }).join("");
     const body = list.length
       ? examItemHtml(sec, list[examIdx], examIdx, list.length)
@@ -23300,8 +23329,7 @@ window.TALK = {
       + '<button class="mini" data-exwhole="1" title="题干 + 四个选项，一句一句分开念">🔊 整题</button>'
       + '<button class="mini' + (examOnlyWrong ? " primary" : "") + '" data-exmode="1" title="只走做错的题">只看错题</button>'
       + '<button class="mini" data-exreset="sec" title="清掉这一节答过的记录">重做本节</button>'
-      + '<button class="mini" data-exfirst="1" title="回到这一节的第一题">⤒ 第 1 题</button>'
-      + '<span class="hint">已答 ' + s1.done + " / " + s1.total + " · 正确率 " + rate + "%</span></div>"
+      + '<button class="mini" data-exfirst="1" title="回到这一节的第一题">⤒ 第 1 题</button></div>'
       + '<div class="chips" id="examChips">' + chips + "</div>"
       + '<div class="mt-list">' + body + "</div>"
       + examPagerHtml(list.length)
