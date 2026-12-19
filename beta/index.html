@@ -22364,7 +22364,7 @@ window.TALK = {
 
   /* 查词：先原样找，再退一步去复数 / 时态后缀 */
   function lookupWord(raw) {
-    const k = String(raw || "").toLowerCase().replace(/[^a-z'-]/g, "").trim();
+    const k = String(raw || "").toLowerCase().replace(/[^a-z'\- ]+/g, " ").replace(/\s+/g, " ").trim();
     if (k.length < 2) return null;
     const cands = [k];
     if (/s$/.test(k)) cands.push(k.slice(0, -1));
@@ -22374,7 +22374,7 @@ window.TALK = {
     if (/ies$/.test(k)) cands.push(k.slice(0, -3) + "y");
     for (let i = 0; i < cands.length; i++) {
       const c = cands[i];
-      const hit = WORDS.filter(function (w) { return String(w.en).toLowerCase() === c; })[0];
+      const hit = WORDS.filter(function (w) { return String(w.en).toLowerCase().replace(/\s+/g, " ").trim() === c; })[0];
       if (hit) return hit;
     }
     return null;
@@ -27057,33 +27057,35 @@ window.TALK = {
 
   function searchJump(h) {
     if (!h) return;
+    const j = h.jump || h;
     const close = function () { const el = document.getElementById("searchMask"); if (el) el.classList.remove("show"); };
     try { stopSaying(); } catch (e) { /* ignore */ }
-    if (h.type === "word") {
+    if (!j.type) return;
+    if (j.type === "word") {
       close();
-      try { showWordPop(h.en); } catch (e) { toast("没找到这个词条"); }
+      try { showWordPop(j.en); } catch (e) { toast("没找到这个词条"); }
       return;
     }
-    if (h.type === "exam") {
+    if (j.type === "exam") {
       const E = examData(); if (!E) return;
-      const ci = E.sections.findIndex(function (s) { return s.id === h.s; });
+      const ci = E.sections.findIndex(function (s) { return s.id === j.s; });
       if (ci < 0) return;
       close();
       area = "exam"; examCh = ci; examOnlyWrong = false;
-      examIdx = Math.max(0, examAllOf(h.s).findIndex(function (it) { return it.n === h.n; }));
+      examIdx = Math.max(0, examAllOf(j.s).findIndex(function (it) { return it.n === j.n; }));
       examSavePos(); render(); return;
     }
-    if (h.type === "read" || h.type === "audio") {
+    if (j.type === "read" || j.type === "audio") {
       close();
-      area = h.type;
-      if (h.type === "read") { readCh = h.ci; readIdx = h.ii; }
-      else { hearCh = h.ci; hearIdx = h.ii; }
+      area = j.type;
+      if (j.type === "read") { readCh = j.ci; readIdx = j.ii; }
+      else { hearCh = j.ci; hearIdx = j.ii; }
       render(); return;
     }
-    if (h.type === "talk") {
+    if (j.type === "talk") {
       close();
-      area = "talk"; talkLanding = false; talkTab = h.tab === "qa" ? "qa" : "speech";
-      talkCh = h.ci; talkIdx = h.ii;
+      area = "talk"; talkLanding = false; talkTab = j.tab === "qa" ? "qa" : "speech";
+      talkCh = j.ci; talkIdx = j.ii;
       if (talkPos && talkPos[talkTab]) { talkPos[talkTab].ch = talkCh; talkPos[talkTab].idx = talkIdx; }
       render(); return;
     }
