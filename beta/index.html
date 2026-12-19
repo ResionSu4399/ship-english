@@ -4418,6 +4418,39 @@ html[data-theme="light"] .rd-ai-tool { background: linear-gradient(160deg, rgba(
 .rd-daily-goalgrp { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 3px; min-width: 0; }
 .rd-daily-dot { font-style: normal; color: var(--dim3); font-size: 10px; }
 
+/* 对话：出题方式（顺序 / 随机） */
+.rd-modebar { display: flex; align-items: center; gap: 7px; min-width: 0; margin: 0 0 2px; }
+.rd-mode-label { flex: none; font-size: 10px; font-weight: 650; color: var(--dim); white-space: nowrap; }
+.rd-order-seg {
+  flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+}
+.rd-order-seg button {
+  border: 1px solid transparent; background: transparent; border-radius: 999px;
+  padding: 4px 8px; font: inherit; font-size: 10px; line-height: 1.3; color: var(--dim);
+  cursor: pointer; white-space: nowrap;
+}
+.rd-order-seg button.on {
+  color: var(--macc); background: var(--macc-soft); border-color: var(--macc-line); font-weight: 650;
+}
+.rd-mode-hint { flex: 1 1 auto; min-width: 0; font-size: 10px; color: var(--dim2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.read-wrap > .rd-modebar, .read-wrap > .rd-randbar { flex: 0 0 auto; }
+.rd-randbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 0; padding: 7px 10px; margin: 0; border-radius: 12px;
+  font-size: 10.5px; color: var(--dim);
+}
+.rd-rand-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-rand-title b { color: var(--macc); font-weight: 650; }
+.rd-randbar .mini { flex: none; padding: 4px 9px; font-size: 10px; border-radius: 8px; }
+.rd-rand-n { cursor: default; }
+.rd-rand-n::after { display: none; }
+.rd-rand-done { text-align: center; }
+.rd-rand-done .mini-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+.rd-talk-landing .rd-modebar { margin: 0; gap: 6px; }
+.rd-talk-landing .rd-mode-hint { font-size: 9.5px; }
+.rd-talk-view .rd-modebar { margin-bottom: 0; }
+
 /* 听力卡片换成本轮统一的玻璃卡片；和口述 / 问答正文同一套圆角、边框、阴影 */
 .ls-item.rd-hear-card {
   position: relative; overflow: hidden; border-radius: 22px; border: 1px solid var(--line);
@@ -12831,10 +12864,25 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.39";         /* 外显版本 */
-  const APP_BUILD = "5.6.39";           /* 内部构建号 */
+  const APP_VERSION = "5.6.40";         /* 外显版本 */
+  const APP_BUILD = "5.6.40";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.40",
+    "d": "2026-12-19",
+    "brief": "对话加顺序 / 随机两种出题方式，随机按每日数量抽一组卡片",
+    "add": [
+      "对话入口和正文增加「顺序 / 随机」切换：顺序按章节一条条翻；随机按当前口述 / 问答各自的每日数量抽一组卡片",
+      "随机模式逐张出卡，显示第几张 / 共几张，可以「换一组」，翻完这一组会显示完成页，再抽一组",
+      "口述和问答的随机批次各自保存，位置也各自记"
+    ],
+    "fix": [
+      "随机模式隐藏章节条，避免和抽卡队列打架",
+      "切换顺序 / 随机时不会弄乱顺序模式上次看到的位置",
+      "随机模式下改每日数量会按新数量重新抽一组"
+    ]
+  },
   {
     "v": "5.6.39",
     "d": "2026-12-19",
@@ -15490,6 +15538,8 @@ window.TALK = {
     accent: "us",            // v4.12.0：发音口音 —— us 美式 / uk 英式 / in 印度 / jp 日式
     randSize: 0,             // 「随机 N」抽多少个（0 = 跟每日目标走）
     rand: null,              // 当前这一批随机词（v2.16.0）：{ size, list:[en…] }，学完一个少一个，不会被点一下打散
+    talkOrder: "seq",         // 对话：顺序 seq / 随机 rand
+    talkRand: {},             // 对话随机批次：{ speech:{goal,list,pos}, qa:{goal,list,pos} }
     theme: "auto",          // 开屏页没有开关了（v2.10.1 起固定每次打开都出，splashOn 这个字段退休）
     fsGlobal: 1, fsStudy: 1,   // 字号两个旋钮（v2.14.0）：界面 / 学习区
     words: {}, custom: [], banks: [], gone: {},
@@ -20808,6 +20858,7 @@ window.TALK = {
     if (key) modMark(mod, key, null);
   }
   function moveMod(mod, dir) {
+    if (mod === "talk" && talkOrder() === "rand" && !talkLanding) { moveTalkRand(dir); return; }
     const ch = modChapter(mod);
     if (!ch) return;
     const i = modIdx(mod) + dir;
@@ -22637,6 +22688,7 @@ window.TALK = {
   /* v3.2.0：口述题 / 问答题 各记各的「第几章 + 第几条」——
      以前切 tab 会掉回第一章第一题（用户报的「点口述题或问答题就跳回开头」） */
   const talkPos = { speech: { ch: 0, idx: 0 }, qa: { ch: 0, idx: 0 } };
+  let talkSeqLive = false;   /* 当前正文是不是顺序模式（随机模式也会改 talkCh/talkIdx，这两套位置要分开记） */
   const talkOpen = {};
   const qaDraft = {};   // 问答作答：已打的字（切章回来还在）
 
@@ -22939,8 +22991,13 @@ window.TALK = {
       st.dailyGoals[key] = v;
       save();
       close();
-      updateRdDaily();
-      if (document.getElementById("qaLights")) updateQaLights();
+      if (talkOrder() === "rand" && area === "talk" && !talkLanding && talkTab === key) {
+        rollTalkRand(key, true);
+        render();
+      } else {
+        updateRdDaily();
+        if (document.getElementById("qaLights")) updateQaLights();
+      }
       toast(name + "每日数量：每天 " + v + " " + unit);
       buzz("tap");
     });
@@ -23073,10 +23130,166 @@ window.TALK = {
     updateQaLights();
   }
 
-  function talkBooks() {
+  function talkBooksFor(k) {
     const T = window.TALK || {};
-    const list = T[talkTab] || [];
+    const list = T[k] || [];
     return list.filter(function (c) { return c && c.items && c.items.length; });
+  }
+
+  function talkBooks() {
+    return talkBooksFor(talkTab);
+  }
+
+  /* ── 对话：顺序 / 随机 ─────────────────────────────────────────────
+     顺序：跟原来一样按章节一条条翻。
+     随机：按当前模式（口述 / 问答）的每日任务数量，从这一类全部条目里抽一组，
+     逐张出卡；批次存在本机，翻到末尾显示「这一组看完了」，可以再抽一组。 */
+  function talkOrder() {
+    return st.talkOrder === "rand" ? "rand" : "seq";
+  }
+  function talkRandKey(tab) {
+    return tab === "qa" ? "qa" : "speech";
+  }
+  function talkRandBucket(tab, create) {
+    const k = talkRandKey(tab);
+    if (!st.talkRand || typeof st.talkRand !== "object" || Array.isArray(st.talkRand)) st.talkRand = {};
+    let b = st.talkRand[k];
+    if (!b || !Array.isArray(b.list)) {
+      if (!create) return null;
+      b = { goal: 0, list: [], pos: 0 };
+      st.talkRand[k] = b;
+    }
+    return b;
+  }
+  function talkRandResolve(tab, ref) {
+    if (!ref || !ref.c) return null;
+    const books = talkBooksFor(tab);
+    const ci = books.findIndex(function (c) { return String(c.name) === String(ref.c); });
+    if (ci < 0) return null;
+    const ch = books[ci];
+    const idx = Number(ref.i);
+    if (!(idx >= 0) || idx >= ch.items.length) return null;
+    return { ch: ch, chIdx: ci, idx: idx, it: ch.items[idx] };
+  }
+  function rollTalkRand(tab, silent) {
+    const k = talkRandKey(tab);
+    const pool = [];
+    talkBooksFor(k).forEach(function (c) {
+      c.items.forEach(function (it, i) { pool.push({ c: c.name, i: i }); });
+    });
+    const goal = rdDailyGoal(k);
+    const b = talkRandBucket(k, true);
+    if (!pool.length) {
+      b.goal = goal; b.list = []; b.pos = 0;
+      save();
+      if (!silent) toast("还没有可抽的" + rdDailyName(k) + "题");
+      return b;
+    }
+    shuffle(pool);
+    b.goal = goal;
+    b.list = pool.slice(0, Math.max(1, Math.min(pool.length, goal)));
+    b.pos = 0;
+    save();
+    if (!silent) toast("随机抽了 " + b.list.length + " 条" + rdDailyName(k));
+    return b;
+  }
+  function talkRandEnsure(tab) {
+    const k = talkRandKey(tab);
+    const goal = rdDailyGoal(k);
+    let b = talkRandBucket(k, false);
+    if (!b || !Array.isArray(b.list) || !b.list.length || Number(b.goal) !== goal) {
+      return rollTalkRand(k, true);
+    }
+    const valid = b.list.filter(function (ref) { return !!talkRandResolve(k, ref); });
+    if (valid.length !== b.list.length) {
+      b.list = valid;
+      if (Number(b.pos) > valid.length) b.pos = valid.length;
+      if (!valid.length) return rollTalkRand(k, true);
+      save();
+    }
+    return b;
+  }
+  function talkRandPos(b) {
+    return Math.max(0, Math.min(b.list.length, Math.round(Number(b.pos) || 0)));
+  }
+  function talkRandApply(tab) {
+    const k = talkRandKey(tab);
+    const b = talkRandEnsure(k);
+    const pos = talkRandPos(b);
+    if (pos >= b.list.length) return b;
+    const ref = talkRandResolve(k, b.list[pos]);
+    if (ref) { talkCh = ref.chIdx; talkIdx = ref.idx; }
+    return b;
+  }
+  function talkModeBarHtml() {
+    const order = talkOrder();
+    return '<div class="rd-modebar">'
+      + '<span class="rd-mode-label">出题方式</span>'
+      + '<div class="rd-order-seg" role="group" aria-label="出题方式">'
+      + '<button type="button" class="' + (order === "seq" ? "on" : "") + '" data-act="talk-order" data-v="seq">顺序</button>'
+      + '<button type="button" class="' + (order === "rand" ? "on" : "") + '" data-act="talk-order" data-v="rand">随机</button>'
+      + '</div>'
+      + '<span class="rd-mode-hint">' + (order === "rand" ? "按每日数量抽一组卡片" : "按章节一条条往后翻") + '</span>'
+      + '</div>';
+  }
+  function talkRandBarHtml(b) {
+    const total = b.list.length;
+    const pos = talkRandPos(b);
+    const state = total ? (pos >= total ? "这一组 " + total + " 条看完了" : "第 " + (pos + 1) + " / " + total + " 条") : "还没有可抽的题";
+    return '<div class="rd-randbar panel">'
+      + '<span class="rd-rand-title">🎲 随机一组 · <b>' + state + "</b></span>"
+      + '<button class="mini" data-act="talk-rand-roll">换一组</button>'
+      + '</div>';
+  }
+  function pagerHtmlTalkRand(pos, total) {
+    const pct = total ? ((pos + 1) / total) * 100 : 0;
+    return '<div class="mod-nav" data-navmod="talk">'
+      + '<button class="nav-btn" data-pg="prev" data-pmod="talk"' + (pos <= 0 ? " disabled" : "") + ' aria-label="上一条">‹</button>'
+      + '<span class="nav-n rd-rand-n">' + (pos + 1) + " / " + total
+      + '<i class="nav-bar"><b style="width:' + pct.toFixed(1) + '%"></b></i></span>'
+      + '<button class="nav-btn" data-pg="next" data-pmod="talk" aria-label="下一条">›</button>'
+      + '</div>';
+  }
+  function moveTalkRand(dir) {
+    const k = talkRandKey(talkTab);
+    const b = talkRandEnsure(k);
+    const total = b.list.length;
+    let pos = talkRandPos(b);
+    const np = pos + dir;
+    if (np < 0) { toast("已经是这一组第一条了"); return; }
+    if (np > total) { toast("这一组看完了，点「换一组」再抽"); return; }
+    b.pos = np;
+    save();
+    stopSaying();
+    render();
+    buzz("tap");
+  }
+  function setTalkOrder(next) {
+    const target = next === "rand" ? "rand" : "seq";
+    const cur = talkOrder();
+    if (target === cur) return;
+    if (!talkLanding && cur === "seq" && talkSeqLive) talkPos[talkTab] = { ch: talkCh, idx: talkIdx };
+    st.talkOrder = target;
+    save();
+    if (!talkLanding) {
+      if (target === "rand") {
+        talkRandApply(talkTab);
+        talkSeqLive = false;
+      } else {
+        const p = talkPos[talkTab] || { ch: 0, idx: 0 };
+        const books = talkBooks();
+        talkCh = Math.max(0, Math.min(books.length - 1, p.ch || 0));
+        talkIdx = Math.max(0, p.idx || 0);
+        const ch0 = talkItem();
+        if (ch0 && talkIdx >= ch0.items.length) talkIdx = 0;
+        talkSeqLive = true;
+      }
+    } else {
+      talkSeqLive = false;
+    }
+    render();
+    buzz("tap");
+    toast(target === "rand" ? "随机模式：按每日数量抽一组卡片" : "顺序模式：按章节一条条过");
   }
 
   function talkItem() {
@@ -23207,6 +23420,7 @@ window.TALK = {
       + '<div class="rd-modbar-txt"><b>对话</b><span>口述 ' + sp + ' 段 · 问答 ' + qa + ' 题 · 一次一条</span></div>'
       + '<button class="mini rd-log-btn" data-act="open-log" data-mod="talk">学习记录</button></div>'
       + rdDailyHtml("talk")
+      + talkModeBarHtml()
       + '<div class="rd-talk-cards">'
       + '<button class="rd-talk-card panel" data-act="talk-enter" data-tab="speech">'
       + '<span class="rtc-top"><span class="rtc-ico">' + TALK_ICO.wave + '</span><span class="rtc-tag">口述 · 跟读</span></span>'
@@ -23230,6 +23444,7 @@ window.TALK = {
 
   function renderTalk() {
     if (talkLanding) return talkLandingHtml();
+    talkSeqLive = talkOrder() === "seq";
     const isQa = talkTab === "qa";
     const modeTitle = isQa ? "问答题" : "口述题";
     const modeSub = isQa ? "先自己答，再看要点和 AI 批改" : "听一句、跟一句、回放一句";
@@ -23243,10 +23458,43 @@ window.TALK = {
       + (isQa ? '<em>先作答</em><i>→</i><em>看答案</em><i>→</i><em>AI 批改</em>'
         : '<em>听一句</em><i>→</i><em>跟一句</em><i>→</i><em>回放</em>')
       + '</div>';
+    const daily = isQa ? qaLightsHtml() : rdDailyHtml("speech");
+    const modebar = talkModeBarHtml();
     const books = talkBooks();
     if (!books.length) {
-      return '<div class="read-wrap rd-talk-view">' + top + steps
+      return '<div class="read-wrap rd-talk-view">' + top + daily + modebar + steps
         + '<div class="done-card"><div class="big">💬</div><h2>还没有内容</h2></div></div>';
+    }
+    if (talkOrder() === "rand") {
+      const b = talkRandEnsure(talkTab);
+      const total = b.list.length;
+      if (!total) {
+        return '<div class="read-wrap rd-talk-view">' + top + daily + modebar + steps
+          + '<div class="done-card"><div class="big">🎲</div><h2>还没有可抽的题</h2></div></div>';
+      }
+      const pos = talkRandPos(b);
+      if (pos >= total) {
+        return '<div class="read-wrap rd-talk-view">' + top + daily + modebar + steps + talkRandBarHtml(b)
+          + '<div class="done-card rd-rand-done"><div class="big">🎲</div><h2>这一组看完了</h2>'
+          + '<p>这一组 ' + total + ' 条已经翻完；换一组会按现在的每日数量重新抽。</p>'
+          + '<div class="mini-btns"><button class="mini primary" data-act="talk-rand-roll">再抽一组</button>'
+          + '<button class="mini" data-act="talk-rand-prev">回到最后一条</button></div></div>'
+          + '</div>';
+      }
+      const ref = talkRandResolve(talkTab, b.list[pos]);
+      if (!ref) {
+        b.list.splice(pos, 1);
+        save();
+        return renderTalk();
+      }
+      talkCh = ref.chIdx;
+      talkIdx = ref.idx;
+      warmAudio("t|" + talkTab + "|" + talkCh, warmTalkChapter(talkTab, talkCh));
+      const item = talkItemHtml(ref.ch, ref.it, ref.idx);
+      return '<div class="read-wrap rd-talk-view">' + top + daily + modebar + steps + talkRandBarHtml(b)
+        + '<div class="mt-list">' + item + "</div>"
+        + pagerHtmlTalkRand(pos, total)
+        + "</div>";
     }
     const ch = talkItem();
     if (talkIdx >= ch.items.length) talkIdx = 0;
@@ -23256,8 +23504,7 @@ window.TALK = {
     }).join("");
     warmAudio("t|" + talkTab + "|" + talkCh, warmTalkChapter(talkTab, talkCh));
     const item = talkItemHtml(ch, ch.items[talkIdx], talkIdx);
-    const daily = isQa ? qaLightsHtml() : rdDailyHtml("speech");
-    return '<div class="read-wrap rd-talk-view">' + top + daily + steps
+    return '<div class="read-wrap rd-talk-view">' + top + daily + modebar + steps
       + '<div class="chips rd-talk-chips" id="talkChips">' + chips + "</div>"
       + '<div class="mt-list">' + item + "</div>"
       + pagerHtml("talk", talkIdx, ch.items.length)
@@ -23380,15 +23627,23 @@ window.TALK = {
     const a = btn.dataset.act;
     if (a === "talk-enter") {
       const tab = btn.dataset.tab === "qa" ? "qa" : "speech";
-      saveModPos("talk");
-      talkPos[talkTab] = { ch: talkCh, idx: talkIdx };   /* 口述 / 问答各记各的，回入口再进来不丢 */
+      if (talkOrder() === "seq" && talkSeqLive && !talkLanding) {
+        saveModPos("talk");
+        talkPos[talkTab] = { ch: talkCh, idx: talkIdx };   /* 口述 / 问答各记各的，回入口再进来不丢 */
+      }
       talkTab = tab;
-      const p = talkPos[talkTab] || { ch: 0, idx: 0 };
-      const books = talkBooks();
-      talkCh = Math.max(0, Math.min(books.length - 1, p.ch || 0));
-      talkIdx = Math.max(0, p.idx || 0);
-      const ch0 = talkItem();
-      if (ch0 && talkIdx >= ch0.items.length) talkIdx = 0;
+      if (talkOrder() === "seq") {
+        const p = talkPos[talkTab] || { ch: 0, idx: 0 };
+        const books = talkBooks();
+        talkCh = Math.max(0, Math.min(books.length - 1, p.ch || 0));
+        talkIdx = Math.max(0, p.idx || 0);
+        const ch0 = talkItem();
+        if (ch0 && talkIdx >= ch0.items.length) talkIdx = 0;
+        talkSeqLive = true;
+      } else {
+        talkRandApply(talkTab);
+        talkSeqLive = false;
+      }
       talkLanding = false;
       stopSaying();
       render();
@@ -23397,10 +23652,31 @@ window.TALK = {
       return;
     }
     if (a === "talk-home") {
+      if (talkOrder() === "seq" && talkSeqLive) talkPos[talkTab] = { ch: talkCh, idx: talkIdx };
+      talkSeqLive = false;
       talkLanding = true;
       stopSaying();
       render();
       try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      buzz("tap");
+      return;
+    }
+    if (a === "talk-order") {
+      setTalkOrder(btn.dataset.v);
+      return;
+    }
+    if (a === "talk-rand-roll") {
+      const b = rollTalkRand(talkTab, true);
+      render();
+      buzz("tap");
+      if (b.list.length) toast("换了一组，共 " + b.list.length + " 条");
+      return;
+    }
+    if (a === "talk-rand-prev") {
+      const b = talkRandEnsure(talkTab);
+      b.pos = Math.max(0, b.list.length - 1);
+      save();
+      render();
       buzz("tap");
       return;
     }
@@ -23770,7 +24046,11 @@ window.TALK = {
     saveModPos(k);
     if (k === "read") { readCh = i; readIdx = idx; area = "read"; }
     else if (k === "audio") { hearCh = i; hearIdx = idx; area = "audio"; }
-    else { talkCh = i; talkIdx = idx; area = "talk"; talkLanding = false; }
+    else {
+      if (talkOrder() === "rand") { st.talkOrder = "seq"; save(); }
+      talkPos[talkTab] = { ch: i, idx: idx };
+      talkCh = i; talkIdx = idx; area = "talk"; talkLanding = false;
+    }
     render();
     toast("跳到「" + p.name + "」第 " + p.n + " 条");
     buzz("tap");
