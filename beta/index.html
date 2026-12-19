@@ -4110,9 +4110,9 @@ html[data-ui-area="ai"] .panel {
   border-color: var(--line);
   box-shadow: 0 24px 46px -30px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .08);
 }
-html[data-theme="light"][data-area="word"] .panel,
-html[data-theme="light"][data-area="talk"] .panel,
-html[data-theme="light"][data-area="ai"] .panel {
+html[data-theme="light"][data-ui-area="word"] .panel,
+html[data-theme="light"][data-ui-area="talk"] .panel,
+html[data-theme="light"][data-ui-area="ai"] .panel {
   background: linear-gradient(160deg, rgba(255, 255, 255, .97) 0%, rgba(242, 249, 245, .88) 58%, rgba(249, 246, 238, .86) 100%), var(--panel);
   box-shadow: 0 20px 34px -26px rgba(25, 60, 55, .35), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
@@ -4121,19 +4121,26 @@ html[data-theme="light"][data-area="ai"] .panel {
 html[data-ui-area="word"] .stage > .card-wrap .face {
   border-radius: 26px;
   border-color: var(--line);
-  background: linear-gradient(160deg, rgba(255, 255, 255, .08) 0%, rgba(255, 255, 255, .025) 50%, rgba(255, 255, 255, .012) 100%), linear-gradient(160deg, var(--card1) 0%, var(--card2) 100%);
-  box-shadow: 0 26px 52px -30px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .09);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .045) 28%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(120% 90% at 100% 100%, rgba(var(--acc-rgb), .05), transparent 62%),
+    linear-gradient(160deg, var(--card1) 0%, var(--card2) 100%);
+  box-shadow: 0 26px 52px -30px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .12);
 }
-html[data-theme="light"][data-area="word"] .stage > .card-wrap .face {
+html[data-theme="light"][data-ui-area="word"] .stage > .card-wrap .face {
   box-shadow: 0 22px 36px -26px rgba(25, 60, 55, .35), inset 0 1px 0 rgba(255, 255, 255, .95);
 }
+/* 卡片只留一道很轻的斜向反光；不再铺大同心圆 */
 html[data-ui-area="word"] .stage > .card-wrap .face::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
-  background:
-    radial-gradient(circle at 50% 47%, transparent 0 33.5%, var(--compass-line) 34% 34.4%, transparent 34.8% 45.5%, var(--compass-line) 46% 46.4%, transparent 46.8% 57.5%, var(--compass-line) 58% 58.4%, transparent 58.8%);
+  background: linear-gradient(112deg, rgba(255, 255, 255, .11) 0%, rgba(255, 255, 255, .035) 22%, transparent 42%);
+  opacity: .55;
 }
 html[data-ui-area="word"] .stage > .card-wrap .face::after {
-  background: radial-gradient(circle at 82% 8%, var(--card-glow) 0%, transparent 52%), radial-gradient(520px 200px at 50% 0%, rgba(var(--acc-rgb), .06), transparent 70%);
+  background: radial-gradient(420px 260px at 88% 1%, rgba(var(--macc-rgb), .10) 0%, transparent 70%);
+}
+html[data-ui-area="word"] .stage > .card-wrap .face.front .word:not(.is-phrase) {
+  font-size: clamp(40px, 9.6vw, 58px);
 }
 html[data-ui-area="word"] .stage > .card-wrap .face .word,
 html[data-ui-area="word"] .stage > .card-wrap .face .zh,
@@ -4187,7 +4194,7 @@ html[data-ui-area="word"] .stage > .hint { color: var(--dim2); }
 .rd-modbar-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .rd-modbar-txt b { font-size: 15px; line-height: 1.35; color: var(--txt); }
 .rd-modbar-txt span { font-size: 10.5px; line-height: 1.45; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.read-wrap.rd-talk-landing { display: flex; flex-direction: column; gap: 12px; padding-bottom: 82px; min-height: 100%; }
+.read-wrap.rd-talk-landing { display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px; min-height: 0; }
 .rd-talk-cards { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; }
 .rd-talk-card {
   position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: stretch;
@@ -4199,7 +4206,7 @@ html[data-ui-area="word"] .stage > .hint { color: var(--dim2); }
 }
 html[data-theme="light"] .rd-talk-card { background: linear-gradient(160deg, rgba(255, 255, 255, .97) 0%, rgba(242, 249, 245, .88) 58%, rgba(249, 246, 238, .86) 100%), var(--panel); box-shadow: 0 20px 34px -26px rgba(25, 60, 55, .35), inset 0 1px 0 rgba(255, 255, 255, .9); }
 .rd-talk-card::before { content: ""; position: absolute; z-index: 0; right: -90px; top: -86px; width: 250px; height: 250px; border-radius: 50%; background: radial-gradient(circle, var(--card-glow), transparent 68%); pointer-events: none; }
-.rd-talk-card::after { content: ""; position: absolute; z-index: 0; right: -76px; bottom: -96px; width: 235px; height: 235px; border-radius: 50%; opacity: .26; pointer-events: none; background: radial-gradient(circle at center, transparent 0 55%, var(--macc-line) 55.5% 56%, transparent 56.5% 70%, var(--macc-line) 70.5% 71%, transparent 71.5%); }
+.rd-talk-card::after { content: ""; position: absolute; z-index: 0; right: -74px; bottom: -86px; width: 220px; height: 220px; border-radius: 50%; opacity: .5; pointer-events: none; background: radial-gradient(circle, var(--card-glow), transparent 70%); }
 .rd-talk-card > * { position: relative; z-index: 1; }
 .rtc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rtc-ico { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; border: 1px solid var(--macc-line); color: var(--macc); background: linear-gradient(145deg, var(--macc-soft), rgba(255, 255, 255, .03)); box-shadow: 0 0 20px -9px var(--macc), inset 0 1px 0 rgba(255, 255, 255, .16); }
@@ -4228,22 +4235,34 @@ html[data-theme="light"] .rd-talk-card { background: linear-gradient(160deg, rgb
 .rd-log-row > span:first-child { font-weight: 650; color: var(--txt); }
 .rd-log-row > span:last-child { color: var(--dim); font-size: 10.5px; }
 .rd-log-row i { font-style: normal; color: var(--acc); font-size: 14px; }
-.read-wrap.rd-talk-view { gap: 10px; }
-.rd-crumb { display: flex; align-items: center; gap: 8px; }
-.rd-crumb .mini { padding: 6px 10px; border-radius: 999px; font-size: 11px; }
-.rd-crumb > span { font-size: 12px; font-weight: 650; color: var(--dim); }
-.rd-talk-view .lib-tabs { border-radius: 14px; background: var(--glass-btn); border: 1px solid var(--glass-btn-line); }
-.rd-talk-view .lib-tabs button { border-radius: 11px; color: var(--dim); }
-.rd-talk-view .lib-tabs button.on { background: var(--acc-soft); color: var(--acc); }
-.rd-talk-view .talk-item { border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(255, 255, 255, .08) 0%, rgba(255, 255, 255, .03) 100%), var(--panel); box-shadow: 0 22px 44px -30px rgba(0, 0, 0, .7); padding: 16px; }
-html[data-theme="light"] .rd-talk-view .talk-item { background: linear-gradient(160deg, rgba(255, 255, 255, .97) 0%, rgba(242, 249, 245, .88) 100%); }
-.rd-talk-view .lib-intro { color: var(--dim); }
-.rd-talk-view .mod-bar { border-radius: 14px; background: var(--glass-btn); border: 1px solid var(--line2); padding: 8px 10px; }
-.rd-talk-view .mini { border-radius: 999px; }
-.rd-talk-view .mini.primary { background: var(--acc-soft); border-color: var(--acc-soft); color: var(--acc); }
+.read-wrap.rd-talk-view { gap: 8px; padding-bottom: 86px; }
+.rd-talk-top { margin: 0 0 4px; gap: 9px; align-items: center; }
+.rd-talk-top .rd-crumb-back { flex: none; padding: 6px 10px; border-radius: 999px; font-size: 10.5px; color: var(--txt); background: var(--glass-btn); border: 1px solid var(--glass-btn-line); }
+.rd-talk-top .rd-modico { width: 34px; height: 34px; border-radius: 11px; }
+.rd-talk-top .rd-modbar-txt { gap: 0; }
+.rd-talk-top .rd-modbar-txt b { font-size: 14.5px; }
+.rd-talk-top .rd-modbar-txt span { font-size: 10px; }
+.rd-log-btn { flex: none; padding: 6px 10px; border-radius: 999px; font-size: 10px; color: var(--dim); background: var(--glass-btn); border: 1px solid var(--glass-btn-line); white-space: nowrap; }
+.rd-talk-steps { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 9.5px; color: var(--dim); margin: 0 0 8px; }
+.rd-talk-steps em { font-style: normal; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--macc-line); background: var(--macc-soft); color: var(--txt); white-space: nowrap; }
+.rd-talk-steps i { font-style: normal; color: var(--dim2); font-size: 9px; }
+.rd-talk-view .lib-tabs { border-radius: 14px; background: var(--glass-btn); border: 1px solid var(--glass-btn-line); margin: 0 0 6px; padding: 3px; gap: 3px; }
+.rd-talk-view .lib-tabs button { border-radius: 11px; padding: 7px 8px; color: var(--dim); }
+.rd-talk-view .lib-tabs button.on { background: var(--macc-soft); color: var(--macc); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10); }
+.rd-talk-chips { margin: 0 0 4px; padding-bottom: 3px; }
+.rd-talk-chips .chip { background: var(--glass-btn); border-color: var(--glass-btn-line); color: var(--dim); border-radius: 999px; }
+.rd-talk-chips .chip.on { background: var(--macc-soft); border-color: var(--macc-line); color: var(--txt); }
+.rd-talk-chips .chip .n { color: var(--macc); }
+.rd-talk-view .talk-item { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .035) 52%, rgba(255, 255, 255, .02) 100%), var(--panel); box-shadow: 0 24px 46px -30px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .09); padding: 18px 18px 16px; }
+html[data-theme="light"] .rd-talk-view .talk-item { background: linear-gradient(160deg, rgba(255, 255, 255, .97) 0%, rgba(242, 249, 245, .88) 58%, rgba(249, 246, 238, .86) 100%); box-shadow: 0 20px 34px -26px rgba(25, 60, 55, .35), inset 0 1px 0 rgba(255, 255, 255, .9); }
+.rd-talk-view .talk-item::before { content: ""; position: absolute; right: -64px; bottom: -76px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, var(--card-glow), transparent 70%); pointer-events: none; opacity: .7; z-index: 0; }
+.rd-talk-view .talk-item > * { position: relative; z-index: 1; }
+.rd-talk-view .talk-item .mini { border-radius: 999px; background: var(--glass-btn); border: 1px solid var(--glass-btn-line); color: var(--dim); }
+.rd-talk-view .talk-item .mini.primary { background: var(--macc-soft); border-color: var(--macc-line); color: var(--macc); }
+.rd-talk-view .talk-item .qa-in { border-radius: 14px; background: var(--input-bg); border: 1px solid var(--line); }
 
 /* ── AI 工具中心 / 自由对话 ── */
-.ai-page.ai-hub { display: flex; flex-direction: column; gap: 0; min-height: 100%; padding-bottom: 82px; }
+.ai-page.ai-hub { display: flex; flex-direction: column; gap: 0; min-height: 100%; padding-bottom: 14px; }
 .ai-hub .rd-modbar { margin-bottom: 12px; }
 .ai-hub .rd-modico.ai svg { width: 18px; height: 18px; }
 .ai-hub-compose {
@@ -4283,7 +4302,7 @@ html[data-theme="light"] .ai-hub-compose { background: linear-gradient(150deg, r
   box-shadow: 0 24px 46px -30px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .08);
 }
 html[data-theme="light"] .rd-ai-tool { background: linear-gradient(160deg, rgba(255, 255, 255, .97) 0%, rgba(242, 249, 245, .88) 58%, rgba(249, 246, 238, .86) 100%); box-shadow: 0 20px 34px -26px rgba(25, 60, 55, .35), inset 0 1px 0 rgba(255, 255, 255, .9); }
-.rd-ai-tool::before { content: ""; position: absolute; z-index: 0; right: -58px; bottom: -72px; width: 185px; height: 185px; border-radius: 50%; opacity: .2; pointer-events: none; background: radial-gradient(circle at center, transparent 0 56%, var(--macc-line) 56.5% 57%, transparent 57.5% 71%, var(--macc-line) 71.5% 72%, transparent 72.5%); }
+.rd-ai-tool::before { display: none; }
 .rd-ai-tool::after { content: ""; position: absolute; z-index: 0; right: -70px; bottom: -80px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, var(--card-glow), transparent 70%); pointer-events: none; }
 .rd-ai-tool > * { position: relative; z-index: 1; }
 .rd-tool-ico { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; border: 1px solid var(--macc-line); color: var(--macc); background: linear-gradient(145deg, var(--macc-soft), rgba(255, 255, 255, .03)); box-shadow: 0 0 20px -9px var(--macc), inset 0 1px 0 rgba(255, 255, 255, .16); font-family: Georgia, "Times New Roman", serif; font-size: 14px; font-weight: 700; line-height: 1; }
@@ -4303,7 +4322,7 @@ html[data-theme="light"] .rd-ai-tool { background: linear-gradient(160deg, rgba(
 .rd-recent-txt b { font-size: 11.5px; line-height: 1.5; font-weight: 650; color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rd-recent-txt small { font-size: 9.5px; color: var(--dim2); }
 .rd-recent-go { flex: none; color: var(--macc); font-size: 13px; }
-.ai-page.ai-chat-page { display: flex; flex-direction: column; min-height: 100%; padding-bottom: 82px; }
+.ai-page.ai-chat-page { display: flex; flex-direction: column; min-height: 100%; padding-bottom: 14px; }
 .ai-chat-page .rd-chat-head { gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
 .ai-chat-page .rd-chat-back { padding: 6px 10px; border-radius: 999px; font-size: 11px; }
 .ai-chat-page .ai-log { flex: 1 1 auto; min-height: 160px; overflow-y: auto; padding: 8px 2px 12px; }
@@ -4313,24 +4332,39 @@ html[data-theme="light"] .rd-ai-tool { background: linear-gradient(160deg, rgba(
 .ai-chat-page .ai-compose { display: flex; gap: 8px; align-items: flex-end; margin-top: 0; padding: 10px; border-radius: 18px; border: 1px solid var(--macc-line); background: linear-gradient(150deg, rgba(var(--macc-rgb), .10), rgba(255, 255, 255, .025)), var(--panel); box-shadow: 0 22px 44px -30px rgba(0, 0, 0, .6); }
 .ai-chat-page .ai-compose textarea { background: var(--glass-btn); border: 1px solid var(--glass-btn-line); border-radius: 12px; padding: 10px 11px; }
 .ai-chat-page .ai-compose .btn { flex: 0 0 auto; padding: 12px 15px; border-radius: 12px; background: var(--yes-bg) !important; color: var(--yes-ink) !important; border-color: var(--yes-bd) !important; }
+.rd-tool-mode { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--macc-line); background: var(--macc-soft); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+.rd-tool-mode-ico { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--macc-line); background: rgba(255, 255, 255, .04); color: var(--macc); font-family: Georgia, "Times New Roman", serif; font-size: 12px; font-weight: 700; line-height: 1; }
+.rd-tool-mode-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rd-tool-mode-txt b { font-size: 12px; color: var(--txt); }
+.rd-tool-mode-txt small { font-size: 10px; color: var(--dim); }
+.rd-tool-mode .mini { flex: none; padding: 5px 9px; border-radius: 999px; font-size: 10px; }
+
+/* 练习题顶部：压缩成一小条，颜色改回主题青绿，不再用发黄的警告底色 */
+.ex-note.tipbar {
+  align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 10px; border-radius: 14px;
+  border: 1px solid rgba(var(--acc-rgb), .24); border-left: 3px solid var(--acc);
+  background: linear-gradient(160deg, rgba(var(--acc-rgb), .10) 0%, rgba(var(--acc-rgb), .035) 72%, rgba(255, 255, 255, .02) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+  animation: none;
+}
+.ex-note .tb-ico { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; margin-top: 0; font-size: 11px; font-weight: 700; font-style: normal; line-height: 1; color: var(--acc); background: var(--acc-soft); }
+.ex-note .tb-t { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--txt); font-size: 12.5px; line-height: 1.45; }
+.ex-note .tb-t .tb-badge { margin-left: 0; padding: 2px 7px; border-radius: 999px; background: var(--acc-soft); color: var(--acc); font-size: 10px; letter-spacing: 0; }
+.ex-note .tb-s { margin-top: 2px; font-size: 11px; line-height: 1.6; color: var(--dim); }
+.ex-note .tb-s b { color: var(--txt); }
 @media (min-width: 700px) {
   .rd-talk-cards { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
 }
 
-/* ══════════ 真机大圆角避让 ══════════
-   无边屏 / 大 R 角手机：内容不能贴着屏幕底边，否则最下面一行按钮会被切掉。
-   这里的 28px 是给底边大圆角留的净空，再叠加壳传入的 safe-area。 */
-body { padding-bottom: calc(28px + var(--safe-bottom)); }
+/* ══════════ 真机大圆角：只挪按钮，不加底部横条 ══════════
+   页面底色铺到屏幕边；底部翻页 / 返回按钮单独抬高，不再给 body 垫一整条。 */
 .mod-nav { bottom: calc(var(--safe-bottom) + 30px); }
 .back-card { bottom: calc(28px + var(--safe-bottom)); }
 .back-card.high { bottom: calc(86px + var(--safe-bottom)); }
-.back-card.exam-back { bottom: calc(82px + var(--safe-bottom)); }
 @media (orientation: landscape) {
-  body { padding-bottom: calc(16px + var(--safe-bottom)); }
   .mod-nav { bottom: calc(var(--safe-bottom) + 18px); }
 }
 @media (max-height: 700px) {
-  body { padding-bottom: calc(22px + var(--safe-bottom)); }
   .mod-nav { bottom: calc(var(--safe-bottom) + 24px); }
   .back-card { bottom: calc(22px + var(--safe-bottom)); }
 }
@@ -12719,10 +12753,24 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.35";         /* 外显版本 */
-  const APP_BUILD = "5.6.35";           /* 内部构建号 */
+  const APP_VERSION = "5.6.36";         /* 外显版本 */
+  const APP_BUILD = "5.6.36";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.36",
+    "d": "2026-12-19",
+    "brief": "去掉底部垫条和卡片大圆，对话内容页统一成新卡片，题库提示精简换色",
+    "add": [],
+    "fix": [
+      "「翻译一句话 / 区分近义词」改成先填自己的句子或两个词，再发送给 AI",
+      "背单词卡片去掉大同心圆，改成干净的玻璃渐变和轻微反光",
+      "删掉右下角「📝 练习题 N / M」浮动按钮",
+      "口述题 / 问答题正文页换成和对话入口一致的卡片布局、图标和步骤条",
+      "练习题题库提示压成一行，颜色改成主题青绿",
+      "去掉屏幕底部额外垫条，只调整按钮位置避让真机大圆角"
+    ]
+  },
   {
     "v": "5.6.35",
     "d": "2026-12-19",
@@ -22959,14 +23007,26 @@ window.TALK = {
 
   function renderTalk() {
     if (talkLanding) return talkLandingHtml();
-    const back = '<div class="rd-crumb"><button class="mini rd-crumb-back" data-act="talk-home">‹ 对话</button><span>' + (talkTab === "qa" ? "问答题" : "口述题") + '</span></div>';
-    const tabs = '<div class="lib-tabs">'
-      + '<button class="' + (talkTab === "speech" ? "on" : "") + '" data-act="talk-tab" data-tab="speech">口述题</button>'
-      + '<button class="' + (talkTab === "qa" ? "on" : "") + '" data-act="talk-tab" data-tab="qa">问答题</button>'
+    const isQa = talkTab === "qa";
+    const modeTitle = isQa ? "问答题" : "口述题";
+    const modeSub = isQa ? "先自己答，再看要点和 AI 批改" : "听一句、跟一句、回放一句";
+    const tabs = '<div class="lib-tabs rd-talk-tabs">'
+      + '<button class="' + (!isQa ? "on" : "") + '" data-act="talk-tab" data-tab="speech">口述题</button>'
+      + '<button class="' + (isQa ? "on" : "") + '" data-act="talk-tab" data-tab="qa">问答题</button>'
       + "</div>";
+    const top = '<div class="rd-modbar rd-talk-top">'
+      + '<button class="mini rd-crumb-back" data-act="talk-home">‹ 对话</button>'
+      + '<div class="rd-modico talk">' + (isQa ? TALK_ICO.chat : TALK_ICO.wave) + '</div>'
+      + '<div class="rd-modbar-txt"><b>' + modeTitle + '</b><span>' + modeSub + '</span></div>'
+      + '<button class="mini rd-log-btn" data-act="open-log" data-mod="talk">学习记录</button>'
+      + '</div>';
+    const steps = '<div class="rd-talk-steps">'
+      + (isQa ? '<em>先作答</em><i>→</i><em>看答案</em><i>→</i><em>AI 批改</em>'
+        : '<em>听一句</em><i>→</i><em>跟一句</em><i>→</i><em>回放</em>')
+      + '</div>';
     const books = talkBooks();
     if (!books.length) {
-      return '<div class="read-wrap">' + tabs
+      return '<div class="read-wrap rd-talk-view">' + top + tabs + steps
         + '<div class="done-card"><div class="big">💬</div><h2>还没有内容</h2></div></div>';
     }
     const ch = talkItem();
@@ -22977,15 +23037,9 @@ window.TALK = {
     }).join("");
     warmAudio("t|" + talkTab + "|" + talkCh, warmTalkChapter(talkTab, talkCh));
     const item = talkItemHtml(ch, ch.items[talkIdx], talkIdx);
-    const qaLights = talkTab === "qa" ? qaLightsHtml() : "";
-    return '<div class="read-wrap rd-talk-view">' + back + tabs + qaLights
-      + '<div class="lib-intro">' + (talkTab === "speech"
-        ? "口述题：一句英文下面跟这句的中文；点单词看音标、点中文反查英文。🔊 听一遍，🎤 跟读一段对照。"
-        : "问答题：先自己答，再点「参考答案」看怎么说；🔊 是念问题。一次一条，左右滑或点下面翻。")
-      + "</div>"
-      + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="talk">📋 学习记录</button>'
-      + '<span class="hint">哪天过了哪几段、答了几题</span></div>'
-      + '<div class="chips" id="talkChips">' + chips + "</div>"
+    const qaLights = isQa ? qaLightsHtml() : "";
+    return '<div class="read-wrap rd-talk-view">' + top + tabs + steps + qaLights
+      + '<div class="chips rd-talk-chips" id="talkChips">' + chips + "</div>"
       + '<div class="mt-list">' + item + "</div>"
       + pagerHtml("talk", talkIdx, ch.items.length)
       + "</div>";
@@ -24102,27 +24156,9 @@ window.TALK = {
      **背单词页不浮**：那一页底下整条是判定按钮，浮上去正好压住「认识」；
      背单词里想跳用顶栏「⋯」菜单里那一项（同一个动作，`#examJump`）。 */
   function renderExamBack() {
-    let el = document.getElementById("examBack");
-    const E = examData();
-    /* v4.4.2：还要「这一次进过练习题」才浮 —— 没碰过练习题就别拿一颗按钮催人回去 */
-    const show = !!E && examTouched && area !== "exam" && area !== "word";
-    if (!show) { if (el) el.remove(); return; }
-    if (!el) {
-      el = document.createElement("button");
-      el.id = "examBack";
-      el.className = "back-card exam-back";
-      el.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        examTouched = true;
-        jumpToExam();
-      });
-      document.body.appendChild(el);
-    }
-    const sec = examSection(examCh);
-    const total = sec ? examAllOf(sec.id).length : 0;
-    const at = Math.min(total, examIdx + 1);
-    el.innerHTML = '<span class="bc-ico">📝</span>练习题 ' + at + " / " + total;
-    el.title = "回到练习题：" + (sec ? sec.name : "") + " 第 " + at + " 题";
+    /* 不再在屏幕右下浮「📝 练习题 N / M」——回练习题走顶栏「⋯」里的入口 */
+    const el = document.getElementById("examBack");
+    if (el) el.remove();
   }
 
   /* 顶栏「⋯」里那一项（v3.5.0）：跟右下角那颗做同一件事，背单词页也能一键回练习题 */
@@ -24720,6 +24756,7 @@ window.TALK = {
   let aiFreeErr = "";
   let aiFreeArmAt = 0;
   let aiChatOpen = false;   /* false = AI 工具中心；true = 自由对话 */
+  let aiPendingTool = null; /* translate / synonyms：先让用户填写自己的内容，再发送 */
 
   function aiFreeLoad() {
     if (aiFreeMsgs) return aiFreeMsgs;
@@ -24775,11 +24812,21 @@ window.TALK = {
     const ta = document.getElementById("aiPageIn");
     const text = ta ? String(ta.value || "").trim() : "";
     if (!text) { toast("先写一句想问的"); if (ta) ta.focus(); return; }
+    const pending = aiPendingTool;
+    const outbound = pending ? aiToolOutbound(pending, text) : text;
+    if (pending && !outbound) {
+      toast(pending === "synonyms" ? "写两个词，用 / 分开再发送" : "写下要翻译的内容再发送");
+      if (ta) ta.focus();
+      return;
+    }
     if (!aiBridgeReady()) { toast("AI 对话要先装新版安装包：设置 → 检查更新"); return; }
     const msgs = aiFreeLoad();
-    msgs.push({ role: "user", content: text });
+    msgs.push({ role: "user", content: outbound });
     if (msgs.length > 60) msgs.splice(0, msgs.length - 60);
-    if (ta) ta.value = "";
+    aiPendingTool = null;
+    const modeEl = document.getElementById("aiToolMode");
+    if (modeEl) modeEl.remove();
+    if (ta) { ta.value = ""; ta.placeholder = "想问什么就写…"; }
     aiFreeErr = "";
     aiFreeBusy = true;
     aiFreeSave();
@@ -24847,6 +24894,29 @@ window.TALK = {
     } catch (e) { /* ignore */ }
     return "";
   }
+  function aiChipsHtml() {
+    return '<button class="ai-chip" data-act="aichat-chip" data-q="出 3 道轮机英语选择题考我">出 3 道题考我</button>'
+      + '<button class="ai-chip" data-act="aichat-chip" data-tool="translate">翻译一句话</button>'
+      + '<button class="ai-chip" data-act="aichat-chip" data-tool="synonyms">区分近义词</button>';
+  }
+  function aiToolInfo(tool) {
+    if (tool === "translate") return { title: "翻译一句话", hint: "写下要翻译的句子，点发送" };
+    if (tool === "synonyms") return { title: "区分近义词", hint: "写下两个词，用 / 分开，点发送" };
+    return null;
+  }
+  function aiSynonymTerms(text) {
+    return String(text || "").split(/\s*(?:\/|,|，|、|;|；|\bvs\.?\b|\bversus\b|和|与)\s*/i)
+      .map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function aiToolOutbound(tool, text) {
+    if (tool === "translate") return "请翻译下面这句话（中文译成自然英语，英文译成中文），并说明关键词：" + text;
+    if (tool === "synonyms") {
+      const parts = aiSynonymTerms(text);
+      if (parts.length < 2) return "";
+      return "请区分下面这些词 / 短语的意思和用法，并各给一个轮机英语例句：" + parts.join(" / ");
+    }
+    return text;
+  }
   function aiHubHtml() {
     aiFreeLoad();
     const warn = aiBridgeReady() ? ""
@@ -24854,9 +24924,7 @@ window.TALK = {
     const recent = aiRecentQuestion();
     const spark = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>';
     const bulb = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M8.5 15a6.5 6.5 0 1111 0c-.9 1.1-2 1.9-2.5 3h-6c-.5-1.1-1.6-1.9-2.5-3z"/></svg>';
-    const chips = '<button class="ai-chip" data-act="aichat-chip" data-q="出 3 道轮机英语选择题考我">出 3 道题考我</button>'
-      + '<button class="ai-chip" data-act="aichat-chip" data-q="翻译：The main engine is running at full load.">翻译一句话</button>'
-      + '<button class="ai-chip" data-act="aichat-chip" data-q="帮我区分 main engine 和 auxiliary engine">区分近义词</button>';
+    const chips = aiChipsHtml();
     const tools = '<button class="rd-ai-tool panel" data-act="aihub-tool" data-tool="word">'
       + '<span class="rd-tool-ico">Aa</span><span class="rd-tool-txt"><b>AI 讲词</b><span>大白话讲怎么记，再配一句轮机英语例句</span></span><span class="rd-tool-go">去背单词</span></button>'
       + '<button class="rd-ai-tool panel" data-act="aihub-tool" data-tool="grade">'
@@ -24882,18 +24950,21 @@ window.TALK = {
     aiFreeLoad();
     const warn = aiBridgeReady() ? ""
       : '<div class="ai-page-warn">自由对话要先把预览版更新到带 AI 的安装包：设置 → 检查更新，装上就能聊。</div>';
+    const ti = aiToolInfo(aiPendingTool);
+    const modeBar = ti ? '<div class="rd-tool-mode" id="aiToolMode">'
+      + '<span class="rd-tool-mode-ico">' + (aiPendingTool === "translate" ? "译" : "Aa") + '</span>'
+      + '<span class="rd-tool-mode-txt"><b>' + ti.title + '</b><small>' + ti.hint + '</small></span>'
+      + '<button class="mini" data-act="aihub-cancel-tool">取消</button></div>' : "";
+    const ph = aiPendingTool === "translate" ? "输入要翻译的句子，点发送"
+      : (aiPendingTool === "synonyms" ? "输入两个词，用 / 分开，点发送" : "想问什么就写…");
     return '<div class="ai-page ai-chat-page">'
       + '<div class="ai-page-head rd-chat-head"><button class="mini rd-chat-back" data-act="aihub-home">‹ AI 工具</button><b>AI 对话</b><span class="hint">随便问 · 会记住这次聊的内容</span>'
       + '<button class="mini" id="aiPageClear" data-act="aichat-clear">清空</button></div>'
-      + warn
+      + warn + modeBar
       + '<div class="ai-log" id="aiLog">' + aiFreeHtml() + "</div>"
-      + '<div class="ai-chips">'
-      + '<button class="ai-chip" data-act="aichat-chip" data-q="出 3 道轮机英语选择题考我">出 3 道题考我</button>'
-      + '<button class="ai-chip" data-act="aichat-chip" data-q="翻译：The main engine is running at full load.">翻译一句话</button>'
-      + '<button class="ai-chip" data-act="aichat-chip" data-q="帮我区分 main engine 和 auxiliary engine">区分近义词</button>'
-      + "</div>"
+      + '<div class="ai-chips">' + aiChipsHtml() + "</div>"
       + '<div class="ai-compose">'
-      + '<textarea id="aiPageIn" rows="2" placeholder="想问什么就写…"></textarea>'
+      + '<textarea id="aiPageIn" rows="2" placeholder="' + ph + '"></textarea>'
       + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send">发送</button>'
       + "</div></div>";
   }
@@ -25253,18 +25324,19 @@ window.TALK = {
     if (!E || !E.items || !E.items.length) return "";
     const secs = (E.sections || []).map(function (s) {
       const k = examStats(s.id);
-      return esc(s.name) + " <b>" + k.total + "</b> 道";
+      const short = String(s.name || "").split(/\s+/)[0] || s.name;
+      return esc(short) + " <b>" + k.total + "</b> 道";
     });
     const last = (E.items.length ? E.items[E.items.length - 1] : null);
     const lastSec = last ? (E.sections || []).filter(function (s) { return String(s.id) === String(last.s); })[0] : null;
+    const lastShort = lastSec ? (String(lastSec.name || "").split(/\s+/)[0] || lastSec.name) : "";
     return '<div class="ex-note tipbar">'
-      + '<span class="tb-ico">⚠</span>'
+      + '<span class="tb-ico">i</span>'
       + '<div class="tb-body">'
-      + '<b class="tb-t">题库没录完<span class="tb-badge">现在只有 ' + E.items.length + " 道</span></b>"
-      + '<span class="tb-s">已录：' + secs.join(" · ")
-      + (lastSec ? "（「" + esc(lastSec.name) + "」已到第 <b>" + last.n + "</b> 题）" : "")
-      + "<br>还没录：第二节 " + ((last && last.n) ? (last.n + 1) : 1) + " 题往后、第二章往后（锅炉 / 泵 / 制冷空调 / 防污 / 分油机空压机 / 甲板机械 / 电气自动化 / 轮机管理 / 公约 / 关联题）——"
-      + "<em>后续按书页一页一页拍进来补</em>，补完这一条会自己更新。"
+      + '<b class="tb-t">题库没录完<span class="tb-badge">已录 ' + E.items.length + " 道</span></b>"
+      + '<span class="tb-s">' + secs.join(" · ")
+      + (lastSec ? "（已到第 <b>" + last.n + "</b> 题）" : "")
+      + "；后续按书页继续补。"
       + "</span>"
       + "</div>"
       + "</div>";
@@ -26376,7 +26448,7 @@ window.TALK = {
       stopSaying();
       area = ar.dataset.area || "word";
       if (area === "talk") talkLanding = true;
-      if (area === "ai") aiChatOpen = false;
+      if (area === "ai") { aiChatOpen = false; aiPendingTool = null; }
       /* 进朗读 / 听力 / 对话：回到上次看的那一条，并记一笔「今天看过这条」 */
       if (area === "read" || area === "audio" || area === "talk") {
         const mod = area === "read" ? "read" : area === "audio" ? "audio" : "talk";
@@ -26830,8 +26902,13 @@ window.TALK = {
         return;
       }
       if (a === "ai") { openAiForWord(cur()); return; }
-      if (a === "aihub-home") { aiChatOpen = false; aiFreeErr = ""; render(); return; }
-      if (a === "aihub-open-chat") { aiChatOpen = true; render(); window.setTimeout(aiFreeScroll, 40); return; }
+      if (a === "aihub-home") { aiChatOpen = false; aiPendingTool = null; aiFreeErr = ""; render(); return; }
+      if (a === "aihub-open-chat") { aiChatOpen = true; aiPendingTool = null; render(); window.setTimeout(aiFreeScroll, 40); return; }
+      if (a === "aihub-cancel-tool") {
+        aiPendingTool = null;
+        render();
+        return;
+      }
       if (a === "aihub-tool") {
         const tool = act.dataset.tool || "";
         stopSaying();
@@ -26875,11 +26952,22 @@ window.TALK = {
       }
       if (a === "aichat-clear") { aiFreeClear(); return; }
       if (a === "aichat-chip") {
+        const tool = act.dataset.tool || "";
+        if (tool === "translate" || tool === "synonyms") {
+          /* 先让用户填自己的句子 / 两个词，再生成提问，不再塞固定例句 */
+          aiPendingTool = tool;
+          aiChatOpen = true;
+          render();
+          const ta = document.getElementById("aiPageIn");
+          if (ta) { try { ta.focus(); } catch (e) { /* ignore */ } }
+          return;
+        }
         const q = act.dataset.q || "";
         if (!q) return;
+        aiPendingTool = null;
         if (!aiChatOpen) { aiChatOpen = true; render(); }
         aiFreeSug(q);
-        aiFreeSend();   /* 快捷问法点了就真的发出去，不是只把提示词塞进输入框 */
+        aiFreeSend();   /* 「出 3 道题」不用再填内容，直接发 */
         return;
       }
       if (a === "aichat-copy") { aiFreeCopy(Number(act.dataset.i)); return; }
