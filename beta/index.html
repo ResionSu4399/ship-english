@@ -7954,8 +7954,9 @@ window.MNE = {
 <script>
 /* 练习题题库（v3.3.0）
    来源：大连海事大学出版社《轮机英语（二／三管轮）（第 2 版）》选择题，
-   第一章 船舶主推进装置 · 第一节 / 第二节，p1–p13 逐页录入 96 道。
-   答案取自同书 p86–p88「参考答案」。
+   第一章 船舶主推进装置 · 第一节 / 第二节，p1–p54 逐页录入 349 道。
+   答案前 265 题取自同书 p86–p88「参考答案」；266–309 按题意补。
+   p54 末尾的 310 只拍到题干、选项未拍到，暂未录。
 
    字段：s = 第几节（对应 sections[].id）、n = 这一节里的题号、q = 题干、
         o = 四个选项（A/B/C/D 按顺序）、a = 正确答案的字母。
@@ -8275,7 +8276,52 @@ window.EXAM = {
     { s: 2, n: 262, q: "The function of lubricating oil is to ____.", o: ["maintain even distribution of bearing wear", "maintain a constant oil temperature", "maintain a pressurized fluid film between moving surfaces", "remove entrained water"], a: "C", qZh: "滑油的作用是 ____ 。", oZh: ["让轴承磨损均匀", "保持油温恒定", "在运动表面之间维持压力油膜", "除去夹带的水"] },
     { s: 2, n: 263, q: "In a bypass type lubrication system for a diesel engine, the dirty oil line to the centrifuge should be taken from the ____.", o: ["lube oil pump suction line", "lube oil pump discharge line", "bottom of the lube oil sump", "outlet from the lube oil header"], a: "C", qZh: "柴油机旁通式润滑系统里，去分油机的脏油管应从 ____ 引出。", oZh: ["滑油泵吸入管", "滑油泵排出管", "油底壳底部", "滑油总管出口"] },
     { s: 2, n: 264, q: "Lube oil filters remove contaminants from oil more efficiently if the oil being filtered is ____.", o: ["heated to reduce viscosity", "cooled to increase viscosity", "pumped rapidly through the filter", "pumped through the filter under high pressure"], a: "A", qZh: "被过滤的滑油如果 ____ ，滤器除杂效率更高。", oZh: ["加热降低粘度", "冷却提高粘度", "快速通过滤器", "高压通过滤器"] },
-    { s: 2, n: 265, q: "A large, slow speed, crosshead, main propulsion diesel engine using residual fuel oils must have a cylinder oil having a ____.", o: ["low TBN value", "high alkaline reserve", "low flash point", "high pour point"], a: "B", qZh: "烧渣油的大型低速十字头主推进柴油机，气缸油必须有 ____ 。", oZh: ["低总碱值", "高碱值储备", "低闪点", "高倾点"] }
+    { s: 2, n: 265, q: "A large, slow speed, crosshead, main propulsion diesel engine using residual fuel oils must have a cylinder oil having a ____.", o: ["low TBN value", "high alkaline reserve", "low flash point", "high pour point"], a: "B", qZh: "烧渣油的大型低速十字头主推进柴油机，气缸油必须有 ____ 。", oZh: ["低总碱值", "高碱值储备", "低闪点", "高倾点"] },
+    /* ── 润滑与冷却（p46–p54，266–309 题；310 选项未拍到，暂未录） ── */
+    { s: 2, n: 266, q: "The TBN value of diesel engine lube oil refers to its ability to ____.", o: ["resist changes in viscosity with changes in temperature","resist emulsification","neutralize acids","resist oxidation at high temperatures"], a: "C", qZh: "柴油机滑油的 TBN 值是指它 ____ 的能力。", oZh: ["抵抗粘度随温度变化","抗乳化","中和酸","高温抗氧化"] },
+    { s: 2, n: 267, q: "The following options are all the functions of lubricating oil except ____.", o: ["removing heat and deposits","neutralizing acidic products","lubricating","improving combustion efficiency"], a: "D", qZh: "下列选项都是滑油的功能，除了 ____ 。", oZh: ["带走热量和沉积物","中和酸性产物","润滑","提高燃烧效率"] },
+    { s: 2, n: 268, q: "In some diesel engine designs, the injection of cylinder oil is timed to impinge when the piston ____ and only impinge on ____.", o: ["is coming upward; cylinder ring belt","is going downward; piston ring belt","is coming upward; piston ring belt","is going downward; cylinder ring belt"], a: "C", qZh: "在某些柴油机设计中，气缸油的喷入定时为活塞 ____ 时，并且只喷到 ____ 。", oZh: ["上行；气缸环带","下行；活塞环带","上行；活塞环带","下行；气缸环带"] },
+    { s: 2, n: 269, q: "In some diesel engine designs, the injection of cylinder oil is timed to impinge when the piston is coming upward and only impinge on ____.", o: ["piston skirt","piston crown","piston ring belt","cylinder ring belt"], a: "C", qZh: "在某些柴油机设计中，气缸油的喷入定时为活塞上行时，并且只喷到 ____ 。", oZh: ["活塞裙","活塞顶","活塞环带","气缸环带"] },
+    { s: 2, n: 270, q: "Large crosshead type engine generally has two lubrication systems, a function performed only by crankcase oil system is ____.", o: ["lubricating","cooling","cleaning","neutralizing"], a: "B", qZh: "大型十字头式柴油机一般有两套润滑系统，只由曲轴箱油系统执行的功能是 ____ 。", oZh: ["润滑","冷却","清洁","中和"] },
+    { s: 2, n: 271, q: "The pistons are cooled by oil supplied from the ____ lubrication system.", o: ["forced","gravity","total loss","cylinder"], a: "A", qZh: "活塞由 ____ 润滑系统供给的油来冷却。", oZh: ["压力（强制）","重力","全损耗","气缸"] },
+    { s: 2, n: 272, q: "The drawing is about ____.", o: ["jacket water system","lube oil system","fuel oil system","cylinder oil system"], a: "B", qZh: "（图：冷却器、滑油泵、滤器、发动机、油底壳、液位计、透气管、测深管）这张图是关于 ____ 的。", oZh: ["缸套水系统","滑油系统","燃油系统","气缸油系统"] },
+    { s: 2, n: 273, q: "The position of the sump tank of the two-stroke diesel engine is often in the ____.", o: ["the double bottom","the crankcase","the coffer tank","the after peak tank"], a: "A", qZh: "二冲程柴油机油底壳（sump tank）的位置通常在 ____ 。", oZh: ["双层底","曲轴箱","隔离空舱","尾尖舱"] },
+    { s: 2, n: 274, q: "In the cooler the lubricant is cooled by ____.", o: ["fresh water","sea water","fresh water or sea water","fan"], a: "B", qZh: "（图：冷却器、滑油泵、滤器、发动机、油底壳）在冷却器里，滑油被 ____ 冷却。", oZh: ["淡水","海水","淡水或海水","风扇"] },
+    { s: 2, n: 275, q: "Before the lubricating oil is entered into the system again, it must be purified by the ____ in the drain tank.", o: ["separator","purifier","strainer","cleaner"], a: "C", qZh: "滑油再次进入系统之前，必须在泄油柜（drain tank）内由 ____ 净化。", oZh: ["分油机","净化器","滤网（粗滤器）","清洁器"] },
+    { s: 2, n: 276, q: "The lubricant is led through ____ to the cooler.", o: ["heaters","filters","purifiers","oily water separator"], a: "B", qZh: "（图：冷却器、滑油泵、滤器、发动机、油底壳）滑油被引导通过 ____ 进入冷却器。", oZh: ["加热器","滤器","分油机","油水分离器"] },
+    { s: 2, n: 277, q: "The successful operation of any engine or machine and its trouble free life depends on ____ which involves the formation and maintenance of a lubricating oil film between the moving parts.", o: ["maintenance","effective lubrication","the support","effective cooling"], a: "B", qZh: "任何发动机或机械的成功运行及其无故障寿命取决于 ____ ，这包括在运动部件之间形成并保持一层滑油膜。", oZh: ["维护","有效润滑","支撑","有效冷却"] },
+    { s: 2, n: 278, q: "Oil is supplied to the cylinder liner wall and the piston rings by means of ____ giving a carefully controlled oil feed, through injectors or quills.", o: ["electric magnet valve","common rail system","mechanical lubricators","inductors"], a: "C", qZh: "滑油通过 ____ 供给到气缸套壁和活塞环，由注油器或注油管（quills）实现精心控制的供油。", oZh: ["电磁阀","共轨系统","机械注油器","电感器"] },
+    { s: 2, n: 279, q: "In some designs, cylinder oil supplying is timed so that the oil impinges only on ____, thus ensuring the most efficient lubrication.", o: ["the piston ring belt","the piston crown","the piston skirt","the piston"], a: "A", qZh: "在某些设计中，气缸油的供给定时使油只喷射到 ____ ，从而保证最有效的润滑。", oZh: ["活塞环带","活塞顶","活塞裙","活塞"] },
+    { s: 2, n: 280, q: "Crank chamber oils must have good lubricating properties and be able to resist rupture of the film separating the moving parts in order to ____.", o: ["ensure minimum lubrication","ensure minimum friction losses","ensure proper cooling","keep touch with each other"], a: "B", qZh: "曲轴箱油必须具有良好的润滑性能，并能防止隔开运动部件的油膜破裂，以便 ____ 。", oZh: ["确保最小润滑","确保最小摩擦损失","确保适当冷却","保持相互接触"] },
+    { s: 2, n: 281, q: "In a trunk engine the cylinder-lubrication is done by the oil mist thrown up by ____.", o: ["the piston rod","the oil pump","the crank","the camshaft"], a: "C", qZh: "（图：筒形活塞柴油机曲轴箱）在筒形活塞发动机中，气缸润滑是由 ____ 甩起的油雾完成的。", oZh: ["活塞杆","滑油泵","曲柄","凸轮轴"] },
+    { s: 2, n: 282, q: "The oil-level is indicated with a level gauge and is measured through a ____.", o: ["sounding pipe","hole","ruler","checking window"], a: "A", qZh: "（图：发动机、油底壳、液位计、测深管）油位由液位计指示，并通过 ____ 测量。", oZh: ["测深管","孔","尺","检查窗"] },
+    { s: 2, n: 283, q: "Used oil is passed through ____ (S) before it returns to the sump tank.", o: ["the separators","the strainers","the cooler","the small fine filter"], a: "B", qZh: "（图：发动机回油管上的 S）用过的油在回到油底壳前，先通过 ____ （S）。", oZh: ["分油机","滤网","冷却器","细滤器"] },
+    { s: 2, n: 284, q: "The oil-level is indicated with a level gauge and is measured through ____.", o: ["a sounding pipe","crankcase","air vent","the manhole of the sump tank"], a: "A", qZh: "（图：发动机、油底壳、液位计、测深管）油位由液位计指示，并通过 ____ 测量。", oZh: ["测深管","曲轴箱","透气管","油底壳人孔"] },
+    { s: 2, n: 285, q: "In an auxiliary diesel engine, the reason for knurling(压花纹) the piston skirt is to ____.", o: ["improve skirt lubrication","allow for expansion","transmit forces evenly","improve the piston seal"], a: "A", qZh: "在辅柴油机中，活塞裙压花纹（knurling）的原因是 ____ 。", oZh: ["改善裙部润滑","允许膨胀","均匀传递力","改善活塞密封"] },
+    { s: 2, n: 286, q: "See the drawing, the oil-level is indicated with ____ and is measured through a sounding pipe.", o: ["a sounding tool","a sounding ruler","a sounding stick","a level gauge"], a: "D", qZh: "（图：发动机、油底壳、液位计、测深管）见附图，油位由 ____ 指示，并通过测深管测量。", oZh: ["测深工具","测深尺","测深杆","液位计"] },
+    { s: 2, n: 287, q: "Because of the high loadings on the small end bearings and the absence of complete ____ motion, an adequate supply of ____ is essential at all times.", o: ["rotary; coolant","reciprocating; coolant","rotary; lubricant","reciprocating; lubricant"], a: "D", qZh: "由于连杆小端轴承承受高载荷，且不存在完全的 ____ 运动，所以必须始终充分供给 ____ 。", oZh: ["旋转；冷却液","往复；冷却液","旋转；润滑剂","往复；润滑剂"] },
+    { s: 2, n: 288, q: "Which of the following methods is normally used to lubricate bearings in a small high speed diesel engine?", o: ["Splash lubrication.","Pressure lubrication.","Sight feed lubricators.","Mechanical lubricators."], a: "B", qZh: "下列哪种方法通常用于润滑小型高速柴油机的轴承？", oZh: ["飞溅润滑","压力润滑","滴油润滑器","机械注油器"] },
+    { s: 2, n: 289, q: "The lube oil pump used in a diesel engine is a ____ usually.", o: ["volute pump","centrifugal pump","diaphragm pump","gear pump"], a: "D", qZh: "柴油机所用的滑油泵通常是 ____ 。", oZh: ["涡壳泵","离心泵","隔膜泵","齿轮泵"] },
+    { s: 2, n: 290, q: "____ allows for expansion and water make up in the water cooling system.", o: ["A settling tank","A head tank","A head valve","A drain tank"], a: "B", qZh: "____ 可以在水冷却系统中适应膨胀和补水。", oZh: ["沉淀柜","高位水箱（头水箱）","头阀","泄放柜"] },
+    { s: 2, n: 291, q: "Constant cooling the various components of diesel engine has a number of functions except for ____.", o: ["good lubrication","low thermal stress","good mechanical properties","acid corrosion"], a: "D", qZh: "对柴油机各部件持续冷却有许多作用，除了 ____ 。", oZh: ["良好润滑","低热应力","良好机械性能","酸腐蚀"] },
+    { s: 2, n: 292, q: "Cooling of engines is achieved by circulating a cooling liquid around internal ____ within the engine.", o: ["air","passages","pipes","means"], a: "B", qZh: "发动机冷却是靠冷却液在发动机内部 ____ 周围循环实现的。", oZh: ["空气","通道","管路","手段"] },
+    { s: 2, n: 293, q: "The jacket water temperature in a diesel engine closed freshwater cooling system is normally controlled by ____.", o: ["regulating the level of corrosion inhibitor in the primary cooling system","the level of the freshwater expansion tank","varying the engine load to meet temperature requirements","the operation of the thermostatic valve"], a: "D", qZh: "柴油机闭式淡水冷却系统中的缸套水温度通常由 ____ 控制。", oZh: ["调节主冷却系统中缓蚀剂的浓度","淡水膨胀柜的液位","改变发动机负荷以满足温度要求","节温阀的动作"] },
+    { s: 2, n: 294, q: "In a central cooling system, used in some modern ships, sea water is supplied to cool ____ which will circulate to other individual cooler, greatly reducing the corrosion problems.", o: ["fresh water","sea water","cooling oil","emulsion"], a: "A", qZh: "在一些现代船舶采用的集中冷却系统中，海水用来冷却 ____ ，再循环到其他各个冷却器，大大减少腐蚀问题。", oZh: ["淡水","海水","冷却油","乳化液"] },
+    { s: 2, n: 295, q: "In a common oil cooler circulated by sea water, the oil is at a ____ pressure than the sea water.", o: ["higher","safety","lower","bursting"], a: "A", qZh: "在海水冷却的普通油冷却器中，油的压力比海水 ____ 。", oZh: ["高","安全","低","爆破"] },
+    { s: 2, n: 296, q: "In a general oil cooler circulated by sea water, the oil is at a higher pressure, the result being that any leak in the cooler will mean a loss of ____.", o: ["oil","sea water","air","fresh water"], a: "A", qZh: "在海水冷却的普通油冷却器中，油处于较高压力，结果是冷却器任何泄漏都意味着 ____ 的损失。", oZh: ["油","海水","空气","淡水"] },
+    { s: 2, n: 297, q: "The expansion tank for a diesel engine closed cooling system is designed to maintain a constant head on the system and ____.", o: ["reduce water temperature","reduce water turbulence","provide an air cushion","allow for an increase in water volume as the engine warms up"], a: "D", qZh: "柴油机闭式冷却系统的膨胀柜设计用来维持系统恒定压头，并 ____ 。", oZh: ["降低水温","减小水湍流","提供气垫","允许发动机暖机时水体积增大"] },
+    { s: 2, n: 298, q: "In any diesel engine closed freshwater cooling system, the lowest pressure exists at the ____.", o: ["jacket water outlet","cooling water pump outlet","heat exchanger outlet","expansion tank atmospheric vent"], a: "D", qZh: "在任何柴油机闭式淡水冷却系统中，最低压力存在于 ____ 。", oZh: ["缸套水出口","冷却水泵出口","热交换器出口","膨胀柜通大气口"] },
+    { s: 2, n: 299, q: "The outlet from an expansion tank of a closed freshwater cooling system should be piped to the ____.", o: ["cylinder head water outlet header","cylinder jacket inlet","main heat exchanger inlet connection","jacket water pump suction line"], a: "D", qZh: "闭式淡水冷却系统膨胀柜的出口应接到 ____ 。", oZh: ["气缸盖出水总管","缸套进口","主热交换器进口接头","缸套水泵吸入管"] },
+    { s: 2, n: 300, q: "The expansion tank in a diesel engine closed freshwater cooling system is located at ____.", o: ["the highest point in the system","the lowest point in the system","near the floor plate level","near the tank top level"], a: "A", qZh: "柴油机闭式淡水冷却系统的膨胀柜位于 ____ 。", oZh: ["系统的最高点","系统最低点","花钢板附近","舱柜顶部附近"] },
+    { s: 2, n: 301, q: "In a diesel engine closed freshwater cooling system, the amount of coolant flowing through the heat exchanger is controlled by the ____.", o: ["suction pressure regulator","thermostatic bypass valve","sea water temperature","water level in the expansion tank"], a: "B", qZh: "在柴油机闭式淡水冷却系统中，流经热交换器的冷却液量由 ____ 控制。", oZh: ["吸入压力调节器","节温旁通阀","海水温度","膨胀柜水位"] },
+    { s: 2, n: 302, q: "Shaker, circulation, and spray are the three general methods used in ____.", o: ["pre-injection fuel oil treatment","lube oil filtration","lube oil purification","piston cooling"], a: "D", qZh: "摇动、循环和喷射是用于 ____ 的三种一般方法。", oZh: ["喷油前燃油处理","滑油过滤","滑油净化","活塞冷却"] },
+    { s: 2, n: 303, q: "Because the circulating water is in a closed loop, ____ is installed to cater for expansion and contraction of the water at different conditions of operation.", o: ["an expansion joint","a drain tank","a head tank","a contraction tank"], a: "C", qZh: "由于循环水在闭式回路中，所以安装 ____ 来适应不同运行工况下水的膨胀和收缩。", oZh: ["膨胀接头","泄放柜","高位水箱（头水箱）","收缩柜"] },
+    { s: 2, n: 304, q: "A diesel engine cooling water system with a pH factor of 3.0 indicates a condition of ____.", o: ["slight acidity","slight alkalinity","excessive alkalinity","excessive acidity"], a: "D", qZh: "柴油机冷却水系统的 pH 值为 3.0，表明 ____ 状态。", oZh: ["轻微酸性","轻微碱性","过度碱性","过度酸性"] },
+    { s: 2, n: 305, q: "The ____ cooling system needs least maintenance work for ____ in this kind of system.", o: ["Open; the minimum components","Open; the high cooling efficiency","Central; there are more coolers and a extra set of pumps","Central; there is only one component contacts seawater"], a: "D", qZh: "在这种系统中，____ 冷却系统所需的维护工作最少，因为 ____ 。", oZh: ["开式；部件最少","开式；冷却效率高","集中式；有更多冷却器和一套额外泵","集中式；只有一个部件接触海水"] },
+    { s: 2, n: 306, q: "Cooling of engines is achieved by circulating ____ around internal passages within the engine usually.", o: ["sea water","lubricating oil","jacket water","a cooling liquid"], a: "D", qZh: "发动机冷却通常是通过让 ____ 在发动机内部通道周围循环来实现的。", oZh: ["海水","滑油","缸套水","冷却液"] },
+    { s: 2, n: 307, q: "In the engine system, heat exchanger tubes are frequently attacked by sea water because of ____ within the tubes causing pitting and eventual leakage.", o: ["hitting","circulating","locking","turbulence"], a: "D", qZh: "在发动机系统中，热交换器管经常受到海水的侵蚀，因为管内 ____ 导致点蚀并最终泄漏。", oZh: ["撞击","循环","锁定","湍流"] },
+    { s: 2, n: 308, q: "For a four-stroke diesel engine, it is necessary to keep the piston rings at temperatures sufficiently low for ____ surrounding them to survive.", o: ["the cooling oil","the cooling water","the cylinder oil","the lubricating oil"], a: "C", qZh: "对于四冲程柴油机，必须使活塞环温度足够低，以便围绕它们的 ____ 能够存留。", oZh: ["冷却油","冷却水","气缸油","滑油"] },
+    { s: 2, n: 309, q: "The cylinder jacket cooling water after leaving the engine passes to a sea water circulating cooler, ____ and then into the jacket water circulating pumps.", o: ["condenser","evaporator","separator","heat exchanger"], a: "D", qZh: "缸套冷却水离开发动机后，进入海水循环冷却器、____，然后进入缸套水循环泵。", oZh: ["冷凝器","蒸发器","分离器","热交换器"] }
   ]
 };
 
@@ -12864,10 +12910,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.40";         /* 外显版本 */
-  const APP_BUILD = "5.6.40";           /* 内部构建号 */
+  const APP_VERSION = "5.6.41";         /* 外显版本 */
+  const APP_BUILD = "5.6.41";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.41",
+    "d": "2026-12-19",
+    "brief": "练习题补到 349 道（第二节 266–309，p46–p54）",
+    "add": [
+      "p46–p54 的 44 道润滑与冷却题录进来（266–309），题干、四个选项、中文逐道补齐",
+      "上次被切掉 D 选项的 266 这次补全；266–309 的答案按题意补",
+      "p54 末尾的 310 只拍到题干、选项没拍全，暂未录；顶上提示自动变成已录 349 道、已到第 309 题"
+    ]
+  },
   {
     "v": "5.6.40",
     "d": "2026-12-19",
