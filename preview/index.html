@@ -4684,36 +4684,61 @@ html[data-theme="light"] .rd-hear-page .ls-item.rd-hear-card {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   v5.6.45 · 竖屏背单词按键区
-   底部只留「不认识 / 认识」两颗大的；「看中文 / 跟读」收进卡片右下角，
-   不再占一行，单手拇指够得到，也不会跟判定键挤成四个。
-   横屏值班台仍走原来的右侧一列，不受影响。
+   v5.6.46 · 竖屏背单词：卡片收矮，看中文/跟读做右侧工具栏
+   卡片不再撑满整屏；右边一列专门放两个小工具，不压卡片内容，
+   也不跟底部「不认识 / 认识」挤在一起。横屏值班台仍走原布局。
    ══════════════════════════════════════════════════════════════ */
+body:not(.wide) .stage:has(> .card-wrap) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 66px;
+  grid-template-areas:
+    "extra extra"
+    "card acts"
+    "judge judge"
+    "foot foot";
+  grid-template-rows: auto auto auto auto;
+  align-content: center;
+  column-gap: 10px;
+  row-gap: 0;
+}
+body:not(.wide) .stage:has(> .card-wrap) > .mne-note,
+body:not(.wide) .stage:has(> .card-wrap) > .rand-bar {
+  grid-area: extra; grid-column: 1 / -1; margin: 0 0 8px;
+}
+body:not(.wide) .stage:has(> .card-wrap) > .card-wrap {
+  grid-area: card; flex: none; height: clamp(270px, 34dvh, 320px); min-height: 0;
+}
+body:not(.wide) .stage:has(> .card-wrap) > .card-wrap .card {
+  height: 100%; min-height: 0;
+}
+body:not(.wide) .stage:has(> .card-wrap) > .card-wrap .face {
+  padding: 22px 18px;
+}
 body:not(.wide) .stage > .card-acts {
-  position: relative; flex: 0 0 0; height: 0; min-height: 0;
-  margin: 0; padding: 0; gap: 0; z-index: 6; pointer-events: none;
+  grid-area: acts; align-self: end; justify-self: stretch; flex: none;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+  margin: 0; padding: 0; height: auto; min-height: 0; z-index: 2; pointer-events: auto;
 }
 body:not(.wide) .stage > .card-acts .act-btn {
-  position: absolute; bottom: 10px; height: 38px; flex: none;
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  padding: 0; border-radius: 999px; pointer-events: auto;
-  font-size: 11px; font-weight: 650; color: var(--txt);
-  background: var(--glass-btn); border: 1px solid var(--glass-btn-line);
+  width: 66px; height: 48px; flex: none; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 16px; border: 1px solid var(--glass-btn-line);
+  background: var(--glass-btn); color: var(--txt); font-size: 10.5px; font-weight: 650;
+  line-height: 1.1;
   box-shadow: 0 10px 22px -16px rgba(25, 60, 55, .45), inset 0 1px 0 rgba(255, 255, 255, .55);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
-body:not(.wide) .stage > .card-acts .act-btn[data-act="flip"] { right: 94px; width: 82px; }
-body:not(.wide) .stage > .card-acts .act-btn.rec-btn { right: 10px; width: 76px; }
-body:not(.wide) .stage > .card-acts .act-btn .ic { width: 15px; height: 15px; }
+body:not(.wide) .stage > .card-acts .act-btn .ic { width: 16px; height: 16px; }
 body:not(.wide) .stage > .card-acts .act-btn .kbd { display: none; }
 body:not(.wide) .stage > .card-acts .rec-btn.rec {
   color: #ff6b6b; border-color: rgba(255, 107, 107, .6); background: rgba(255, 107, 107, .12);
 }
-/* 给卡片右下角那两个小按钮留出位置，长词/背面内容滑到底也不会被盖住 */
-body:not(.wide) .stage > .card-wrap .face { padding-bottom: 56px; }
-/* 判定只留两颗：加大一点、错开一点，减少误触 */
-body:not(.wide) .stage > .actions { gap: 12px; margin-top: 12px; }
+body:not(.wide) .stage > .actions {
+  grid-area: judge; position: static; margin: 12px 0 0; padding: 0;
+  gap: 12px; background: none; z-index: auto;
+}
 body:not(.wide) .stage > .actions .btn { min-height: 56px; border-radius: 16px; font-size: 15px; }
+body:not(.wide) .stage > .hint { grid-area: foot; margin: 12px 0 0; }
 
   </style>
 </head>
@@ -13383,10 +13408,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.45";         /* 外显版本 */
-  const APP_BUILD = "5.6.45";           /* 内部构建号 */
+  const APP_VERSION = "5.6.46";         /* 外显版本 */
+  const APP_BUILD = "5.6.46";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.46",
+    "d": "2026-12-19",
+    "brief": "背单词卡片收矮了，按键重新摆正",
+    "fix": [
+      "单词卡不再撑满整屏，改成更紧凑的方卡，长内容在卡内滚动",
+      "「看中文 / 跟读」从卡片右下角挪出来，变成卡片右侧独立的一列工具按钮",
+      "底部仍只有「不认识 / 认识」，按钮不互相遮挡，竖屏拇指好按"
+    ]
+  },
   {
     "v": "5.6.45",
     "d": "2026-12-19",
