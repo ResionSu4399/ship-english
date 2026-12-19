@@ -4978,6 +4978,41 @@ body:not(.wide) .rd-talk-view.talk-folded > .rd-randbar { display: none; }
 .read-wrap.rd-talk-view .talk-tool-btn { display: none; padding: 4px 8px; font-size: 10.5px; border-radius: 999px; }
 body:not(.wide) .rd-talk-view.talk-folded .talk-tool-btn { display: inline-flex; align-items: center; }
 
+/* ══════════ 6.0.02 · 全局搜索 / AI 遮罩层级 ══════════ */
+#searchMask { z-index: 60; }
+#aiMask { z-index: 70; }
+.search-sheet { display: flex; flex-direction: column; max-height: 88vh; }
+.search-sheet h3 { margin-bottom: 10px; }
+.s-bar { display: flex; gap: 8px; align-items: center; margin: 8px 0 6px; }
+.s-bar input {
+  flex: 1; min-width: 0; padding: 10px 12px; border-radius: 11px;
+  border: 1px solid var(--line); background: var(--panel2, var(--panel)); color: var(--txt);
+  font-size: 14px; outline: none;
+}
+.s-bar input:focus { border-color: rgba(var(--acc-rgb), .55); }
+.s-results { margin-top: 8px; overflow-y: auto; max-height: 58vh; flex: 1 1 auto; }
+.s-group { margin-top: 10px; }
+.s-ghead { padding: 0 2px 4px; font-size: 10.5px; color: var(--dim2); letter-spacing: .06em; }
+.s-res {
+  display: block; width: 100%; text-align: left; margin-top: 6px; padding: 9px 11px;
+  border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--txt);
+  cursor: pointer;
+}
+.s-res b { display: block; font-size: 13px; line-height: 1.5; font-weight: 600; }
+.s-res small { display: block; margin-top: 3px; font-size: 11px; line-height: 1.45; color: var(--dim2); }
+.s-empty { padding: 22px 8px; text-align: center; font-size: 12px; color: var(--dim2); line-height: 1.6; }
+
+/* ══════════ 6.0.02 · 背词 / 朗读 / 听力顶部滚动折叠 ══════════ */
+body:not(.wide) .app.word-folded > .stats,
+body:not(.wide) .app.word-folded > .orderbar,
+body:not(.wide) .app.word-folded > .order-units,
+body:not(.wide) .app.word-folded > .filters,
+body:not(.wide) .app.word-folded > .tabs { display: none !important; }
+body:not(.wide) .rd-read-page.rd-folded > .lib-intro,
+body:not(.wide) .rd-hear-page.rd-folded > .lib-intro,
+body:not(.wide) .rd-read-page.rd-folded > .rd-daily,
+body:not(.wide) .rd-hear-page.rd-folded > .rd-daily { display: none !important; }
+
   </style>
 </head>
 <body>
@@ -5128,6 +5163,8 @@ body:not(.wide) .rd-talk-view.talk-folded .talk-tool-btn { display: inline-flex;
     <button class="icon-btn" id="hdMore" title="更多">⋯</button>
     <!-- v3.0.0：四个入口从四个小图标改成带字的列表（图标 30px 太小，点不准也认不出） -->
     <div class="hd-menu" id="hdMenu">
+      <button class="hd-item" id="searchTop"><span class="hi">⌕</span><b>全局搜索</b><small>单词 · 题 · 朗读 · 听力 · 对话</small></button>
+      <button class="hd-item" id="foldTopBtn"><span class="hi">⌃</span><b>收起 / 展开顶部</b><small>统计 · 筛选 · 模式条</small></button>
       <button class="hd-item" id="examJump"><span class="hi">📝</span><b>练习题</b><small>接着上次那题</small></button>
       <button class="hd-item" id="logTop"><span class="hi">📋</span><b>学习记录</b><small>每天背了哪些</small></button>
       <button class="hd-item" id="fbQuick"><span class="hi">✎</span><b>纠错 / 反馈</b><small>带上当前页面和条目</small></button>
@@ -13651,10 +13688,23 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.01";         /* 外显版本 */
-  const APP_BUILD = "6.0.01";           /* 内部构建号 */
+  const APP_VERSION = "6.0.02";         /* 外显版本 */
+  const APP_BUILD = "6.0.02";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "6.0.02",
+    "d": "2026-12-19",
+    "brief": "AI 工具扩展 · 全局搜索 · 顶部折叠",
+    "add": [
+      "顶栏「⋯」新增全局搜索：单词、练习题、朗读、听力、口述题、问答题都能搜，点结果直接跳转；还能点「问 AI」基于本机搜索结果回答",
+      "练习题答完后新增「AI 变式」，按当前题出 3 道同类练习；学习记录新增「AI 周报」",
+      "拍照加词新增「AI 整理」：清理识别行、补全中文后可一键替换；背词卡新增「AI 巧记」，生成后可存为当前词的巧记",
+      "问答题新增「AI 模拟考官」：先追问，再按你的回答点评；朗读、听力、对话新增「AI 复述」",
+      "听力新增「AI 小结」：给关键词、理解题和中文小结",
+      "背词、朗读、听力向下滑时自动收起顶部统计 / 筛选 / 说明，滑回顶部恢复"
+    ]
+  },
   {
     "v": "6.0.01",
     "d": "2026-12-19",
@@ -16548,6 +16598,7 @@ window.TALK = {
     st.publicAt = 0;
   }
   if (!st.words) st.words = {};
+  if (!st.aiMne || typeof st.aiMne !== "object" || Array.isArray(st.aiMne)) st.aiMne = {};
   if (!Array.isArray(st.custom)) st.custom = [];
   if (!Array.isArray(st.banks)) st.banks = [];
   st.banks = st.banks.filter(function (b) { return b && b.id && Array.isArray(b.words); });
@@ -21188,7 +21239,10 @@ window.TALK = {
   function mneOf(en) {
     const M = window.MNE || {};
     const raw = en == null ? "" : String(en);
-    const v = M[raw.toLowerCase()] || M[raw];
+    let v = M[raw.toLowerCase()] || M[raw];
+    if ((typeof v !== "string" || !v) && st && st.aiMne) {
+      v = st.aiMne[raw.toLowerCase()] || st.aiMne[raw] || "";
+    }
     return typeof v === "string" ? v : "";
   }
   function mneWords() {
@@ -22149,6 +22203,7 @@ window.TALK = {
     return '<div class="read-wrap rd-read-page">'
       + '<div class="lib-intro">点单词看音标和中文，点句尾 🔊 念整句；一次一段，左右滑或点下面翻。</div>'
       + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="read">📋 学习记录</button>'
+      + '<button class="mini" data-act="ai-retell">AI 复述</button>'
       + '<span class="hint">哪天念了哪几段、跟读几次</span></div>'
       + '<div class="chips" id="readChips">' + chips + "</div>"
       + '<div class="mt-list">' + item + "</div>"
@@ -23656,6 +23711,7 @@ window.TALK = {
         + '<span class="ex-v">' + (ok ? "答对了" : "答错了") + " · 答案 " + it.a
         + (ok ? "" : "（你选了 " + picked + "）") + "</span>"
         + '<button class="mini" data-act="exam-ai">AI 讲讲</button>'
+        + '<button class="mini" data-act="exam-variants">AI 变式</button>'
         + '<button class="mini" data-exreset="one">重做这一题</button>'
         + (i < total - 1 ? '<button class="mini primary" data-expg="next">下一题 →</button>' : "")
         + "</div>"
@@ -23779,6 +23835,74 @@ window.TALK = {
     sync();
   }
 
+  function toggleTopFold() {
+    const app = document.querySelector(".app");
+    if (area === "word" && mode !== "list" && app) {
+      app.classList.toggle("word-folded");
+      return;
+    }
+    if (area === "read" || area === "audio") {
+      const wrap = document.querySelector(".rd-read-page, .rd-hear-page");
+      if (wrap) { wrap.classList.toggle("rd-folded"); return; }
+      toast("这一页没有可收起的顶部");
+      return;
+    }
+    toast("这一页没有可收起的顶部");
+  }
+
+  /* 6.0.02：背词页向上滑时把统计 / 顺序 / 筛选 / 模式条收起来；
+     朗读和听力正文向上滑时收起顶部说明和每日任务。滑回顶部自动展开。 */
+  function bindTopFold() {
+    const app = document.querySelector(".app");
+    const stage = document.getElementById("stage");
+    if (!stage) return;
+    const clearWord = function () { if (app) app.classList.remove("word-folded"); };
+    if (area !== "word" || mode === "list") clearWord();
+    if (stage.dataset.topFoldBound !== "1") {
+      stage.dataset.topFoldBound = "1";
+      let raf = 0, foldedAt = 0;
+      const sync = function () {
+        raf = 0;
+        if (area !== "word" || mode === "list") { clearWord(); return; }
+        if (stage.scrollTop > 24) {
+          if (app && !app.classList.contains("word-folded")) foldedAt = Date.now();
+          if (app) app.classList.add("word-folded");
+        } else if (app && app.classList.contains("word-folded") && Date.now() - foldedAt > 350) {
+          app.classList.remove("word-folded");
+        }
+      };
+      stage.addEventListener("scroll", function () {
+        if (raf) return;
+        raf = window.requestAnimationFrame(sync);
+      }, { passive: true });
+    }
+    window.requestAnimationFrame(function () { stage.dispatchEvent(new Event("scroll")); });
+
+    const wrap = document.querySelector(".rd-read-page, .rd-hear-page");
+    if (!wrap) return;
+    const list = wrap.querySelector(".mt-list");
+    if (!list) return;
+    if (list.dataset.rdFoldBound !== "1") {
+      list.dataset.rdFoldBound = "1";
+      let raf = 0, foldedAt = 0;
+      const sync = function () {
+        raf = 0;
+        if (!document.body.contains(wrap)) return;
+        if (list.scrollTop > 16) {
+          if (!wrap.classList.contains("rd-folded")) foldedAt = Date.now();
+          wrap.classList.add("rd-folded");
+        } else if (wrap.classList.contains("rd-folded") && Date.now() - foldedAt > 350
+          && list.scrollHeight > list.clientHeight + 4) {
+          wrap.classList.remove("rd-folded");
+        }
+      };
+      list.addEventListener("scroll", function () {
+        if (raf) return;
+        raf = window.requestAnimationFrame(sync);
+      }, { passive: true });
+    }
+  }
+
   /* ══════════ 听力（短对话理解） ══════════
      数据 window.LISTENING：每段 S1/S2 两句 + 一道理解题，中英各一份。
      点某一句念那一句，「播对话」两句连着念，答案默认藏着。 */
@@ -23875,6 +23999,8 @@ window.TALK = {
       + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="audio">📋 学习记录</button>'
       + '<button class="mini' + (st.hearZh !== false ? " primary" : "") + '" data-act="hear-zh" title="中文可以整条关掉，练纯听">'
       + "中文 " + (st.hearZh !== false ? "开" : "关") + "</button>"
+      + '<button class="mini" data-act="ai-retell">AI 复述</button>'
+      + '<button class="mini" data-act="ai-hear-brief">AI 小结</button>'
       + '<span class="hint">哪天听了哪几段、答了几题</span></div>'
       + '<div class="chips" id="hearChips">' + chips + "</div>"
       + '<div class="mt-list">' + item + "</div>"
@@ -24303,7 +24429,8 @@ window.TALK = {
       + '<div class="qa-tip">' + esc(tail) + "</div>"
       + '<div class="qa-ref">参考答案：' + qaMarkHtml(it.a || "", user) + "</div>"
       + '<div class="qa-mine">你答的：' + esc(user) + "</div>"
-      + '<div class="qa-aifoot"><button class="mini" data-act="aigrade" data-box="' + esc(boxId) + '">AI 批改</button></div>';
+      + '<div class="qa-aifoot"><button class="mini" data-act="aigrade" data-box="' + esc(boxId) + '">AI 批改</button>'
+      + '<button class="mini" data-act="aiexam" data-box="' + esc(boxId) + '">AI 模拟考官</button></div>';
     qaAiCtx[boxId] = { it: it, user: user, cmp: cmp };
     buzz(cmp.score >= 80 ? "ok" : (cmp.score < 40 ? "no" : "tap"));
   }
@@ -24656,6 +24783,7 @@ window.TALK = {
       + '<div class="rd-modbar-txt"><b>' + modeTitle + '</b><span>' + modeSub + '</span></div>'
       + '<button class="mini talk-tool-btn" data-act="talk-tools" title="展开顶部工具">工具 ▾</button>'
       + '<button class="mini rd-log-btn" data-act="open-log" data-mod="talk">学习记录</button>'
+      + '<button class="mini rd-log-btn" data-act="ai-retell">AI 复述</button>'
       + '</div>';
     /* v5.6.53：步骤已经写在页头副标题里，正文页不再重复占一行。 */
     const steps = "";
@@ -25318,6 +25446,7 @@ window.TALK = {
     return '<div class="learn-wrap">'
       + '<div class="learn-head">'
       + '<div class="learn-big">' + s.total + '<span>次 · 背了 ' + s.days + " 天</span></div>"
+      + '<button class="mini" data-learn="aiweek">AI 周报</button>'
       + (keys.length ? '<button class="mini" data-learn="csv">导出 CSV</button>' : "")
       + "</div>"
       + '<div class="learn-note">' + (s.days
@@ -25413,6 +25542,7 @@ window.TALK = {
     if (a === "repeat") { openStat("repeat"); return; }
     if (a === "review") { startReviewAll(); return; }
     if (a === "day") { startReviewDay(btn.dataset.day); return; }
+    if (a === "aiweek") { aiWeeklyReport(); return; }
     if (a === "csv") {
       const box = document.getElementById("learnCsv");
       if (!box) return;
@@ -26380,6 +26510,7 @@ window.TALK = {
       + '<div class="ai-foot">'
       + '<button class="mini" id="aiAgain">再讲一遍</button>'
       + '<button class="mini" id="aiCopy">复制</button>'
+      + '<button class="mini primary" id="aiApply" hidden></button>'
       + "</div>"
       + '<div class="ai-ask">'
       + '<input id="aiAskIn" autocomplete="off" spellcheck="false" placeholder="接着问，比如：为什么不是 B？">'
@@ -26394,6 +26525,15 @@ window.TALK = {
       if (t.closest("#aiCopy")) {
         if (!aiInitial) { toast("还没讲完"); return; }
         copyValue(aiInitial, "复制好了");
+        return;
+      }
+      if (t.closest("#aiApply")) {
+        if (!aiTask || typeof aiTask.onApply !== "function" || !aiInitial) return;
+        try {
+          const r = aiTask.onApply(aiInitial);
+          if (r === false) return;
+          d.classList.remove("show");
+        } catch (e) { toast("用这个结果时出错：" + ((e && e.message) || e)); }
         return;
       }
       if (t.closest("#aiSend")) { aiSendFollow(); }
@@ -26473,11 +26613,20 @@ window.TALK = {
     if (chatEl) chatEl.innerHTML = "";
     const again = document.getElementById("aiAgain");
     if (again) again.textContent = task.again || "再讲一遍";
+    const apply = document.getElementById("aiApply");
+    if (apply) {
+      apply.hidden = !(task.applyLabel && typeof task.onApply === "function");
+      apply.textContent = apply.hidden ? "" : task.applyLabel;
+    }
     const inp = document.getElementById("aiAskIn");
     if (inp) { inp.value = ""; inp.placeholder = task.placeholder || "接着问，比如：为什么不是 B？"; }
     aiPanelEl.classList.add("show");
     const cached = (!force && task.cacheKey) ? aiCacheGet(task.cacheKey) : "";
-    if (cached) { aiPaintInitial(cached, true); return; }
+    if (cached) {
+      aiPaintInitial(cached, true);
+      if (typeof task.onDone === "function") { try { task.onDone(cached); } catch (e) {} }
+      return;
+    }
     const bEl = document.getElementById("aiBody");
     if (bEl) bEl.innerHTML = '<div class="ai-wait"><i></i><i></i><i></i><span>正在问 AI，等一下…</span></div>';
     aiAskMsgs([{ role: "system", content: task.system }, { role: "user", content: task.prompt }], task.maxTokens || 700)
@@ -26485,6 +26634,7 @@ window.TALK = {
         if (turn !== aiTaskTurn) return;
         if (task.cacheKey) aiCachePut(task.cacheKey, t);
         aiPaintInitial(t, false);
+        if (typeof task.onDone === "function") { try { task.onDone(t); } catch (e) {} }
       }, function (err) {
         if (turn !== aiTaskTurn) return;
         if (bEl) bEl.innerHTML = '<div class="ai-err">' + esc(err && err.message ? err.message : String(err)) + "</div>";
@@ -26599,6 +26749,440 @@ window.TALK = {
       system: "你是一位耐心的轮机英语老师，批改准确、指出关键，不说空话。",
       prompt: lines.join("\n"), maxTokens: 800
     }, false);
+  }
+
+  /* ══════════ 6.0.02：AI 延伸工具 ══════════ */
+  function aiExamVariants() {
+    const it = examCurItem();
+    if (!it) return;
+    const opts = (it.o || []).map(function (t, j) { return "ABCD".charAt(j) + ". " + t; }).join("\n");
+    const ozh = (it.oZh || []).map(function (t, j) { return t ? "ABCD".charAt(j) + ". " + t : ""; }).filter(Boolean).join("\n");
+    const lines = [];
+    lines.push("下面是一道轮机英语选择题。请出 3 道同类型、同知识点、但换了角度或场景的单选题，面向航海职业院校学生。");
+    lines.push("原题：" + (it.q || ""));
+    if (it.qZh) lines.push("题干中文：" + it.qZh);
+    if (opts) lines.push("选项：\n" + opts);
+    if (ozh) lines.push("选项中文：\n" + ozh);
+    lines.push("原题正确答案：" + it.a);
+    lines.push("要求：每题 4 个选项 A-D，题干和选项用英文，每题后单独给答案和一句中文解析；总共 3 题，不要重复原题。");
+    lines.push("开头注明「AI 生成，供练习」，不要客套。");
+    aiBeginTask({
+      head: "AI 变式题", word: "练习题变式",
+      meta: (examSection(examCh) || {}).name || "",
+      system: "你是轮机英语出题老师，题目准确、选项清楚，紧扣考试常见表达。",
+      prompt: lines.join("\n"), maxTokens: 1300, again: "换一组变式"
+    }, false);
+  }
+
+  function aiWeekData() {
+    const days = [];
+    const keys = {};
+    let total = 0, right = 0, wrong = 0;
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() - i);
+      const k = todayStr(d);
+      keys[k] = 1;
+      const h = (st.hist && st.hist[k]) || {};
+      const n = Number(h.n) || 0, ok = Number(h.ok) || 0, no = Number(h.no) || 0;
+      total += n; right += ok; wrong += no;
+      days.push(k + "：判定 " + n + " 次（对 " + ok + "，错 " + no + "）");
+    }
+    let due = 0;
+    const weak = [];
+    (typeof WORDS !== "undefined" ? WORDS : []).forEach(function (w) {
+      try {
+        const c = card(w.en);
+        if (c.box > 0 && c.box < 5 && c.due <= now()) due++;
+        if ((c.wrong || 0) > 0) weak.push({ en: w.en, wrong: c.wrong || 0, right: c.right || 0 });
+      } catch (e) { /* ignore */ }
+    });
+    weak.sort(function (a, b) { return b.wrong - a.wrong; });
+    let examDone = 0, examRight = 0;
+    try {
+      const E = examData();
+      if (E) E.sections.forEach(function (s) { const k = examStats(s.id); examDone += k.done || 0; examRight += k.right || 0; });
+    } catch (e) { /* ignore */ }
+    function modWeek(k) {
+      const m = (st.mod && st.mod[k]) || {};
+      return Object.keys(m).filter(function (d) { return keys[d]; }).reduce(function (a, d) {
+        const v = m[d] || {};
+        return a + (Number(v.play) || 0) + (Number(v.act) || 0);
+      }, 0);
+    }
+    const L = [];
+    L.push("最近 7 天日期：");
+    L.push(days.join("\n"));
+    L.push("合计：判定 " + total + " 次，答对 " + right + "，答错 " + wrong + "；当前到期复习 " + due + " 个词。");
+    if (weak.length) L.push("错得最多的词：" + weak.slice(0, 12).map(function (x) { return x.en + "（错 " + x.wrong + " 次）"; }).join("、"));
+    else L.push("目前没有答错过的词。");
+    L.push("练习题：已答 " + examDone + " 题，答对 " + examRight + " 题。");
+    L.push("朗读 / 听力 / 对话的练习次数：" + modWeek("read") + " / " + modWeek("audio") + " / " + modWeek("talk") + "。");
+    if (!total && !examDone) L.push("这 7 天没有记录到学习数据。");
+    return L.join("\n");
+  }
+
+  function aiWeeklyReport() {
+    const data = aiWeekData();
+    aiBeginTask({
+      head: "AI 周报", word: "最近 7 天",
+      meta: "只根据下面的真实记录总结",
+      system: "你是轮机英语学习教练，只看数据说话，不编造没有记录的成绩。",
+      prompt: "下面是我最近 7 天的轮机英语学习记录：\n\n" + data + "\n\n"
+        + "请用简体中文写一份不超过 320 字的周报：\n"
+        + "1. 这周的实际完成情况（照数据说）；\n"
+        + "2. 最值得先补的两点（结合错词、到期复习、练习题）；\n"
+        + "3. 下周 3 个具体、能执行的小任务；\n"
+        + "4. 今天先做什么。\n"
+        + "如果数据不足就直说，不要编。不要客套。",
+      maxTokens: 700, again: "重新生成"
+    }, false);
+  }
+
+  function aiQaExaminer(ctx) {
+    if (!ctx || !ctx.it) return;
+    const it = ctx.it;
+    const lines = [];
+    lines.push("下面是一道轮机英语问答口试题，请你当考官，用口试的方式继续追问。");
+    lines.push("题目：" + (it.q || ""));
+    if (it.qZh) lines.push("题目中文：" + it.qZh);
+    if (it.a) lines.push("参考答案：" + it.a);
+    if (it.aZh) lines.push("参考答案中文：" + it.aZh);
+    if (ctx.user) lines.push("考生刚才的回答：" + ctx.user);
+    lines.push("现在只根据题目和考生的回答，提出 1 个有针对性的英文追问（可以要求解释原因、补充步骤或换一种说法）。");
+    lines.push("先不要给答案，也不要评分；等考生在下一条回复里回答后，再按口试标准点评。");
+    aiBeginTask({
+      head: "AI 模拟考官", word: "问答题口试",
+      meta: "先追问，作答后再点评",
+      system: "你是轮机英语口语考试考官，问题清楚、专业，按口试标准追问和点评。",
+      prompt: lines.join("\n"), maxTokens: 420, again: "换一个问题",
+      placeholder: "用英文回答刚才的追问…"
+    }, false);
+  }
+
+  function aiCurrentPassage() {
+    if (area === "read") {
+      const ch = readItem();
+      const it = ch && ch.items ? ch.items[readIdx] : null;
+      if (!it) return null;
+      return { label: "朗读", title: (ch.name || "") + " 第 " + (readIdx + 1) + " 段",
+        text: [it.en, it.zh].filter(Boolean).join("\n") };
+    }
+    if (area === "audio") {
+      const ch = hearItem();
+      const it = ch && ch.items ? ch.items[hearIdx] : null;
+      if (!it) return null;
+      return { label: "听力", title: (ch.name || "") + " 第 " + (it.n || hearIdx + 1) + " 段",
+        text: [it.s1, it.s2, it.s1b, it.q, it.a].filter(Boolean).join("\n") };
+    }
+    if (area === "talk") {
+      const ch = talkItem();
+      const it = ch && ch.items ? ch.items[talkIdx] : null;
+      if (!it) return null;
+      const qa = talkTab === "qa";
+      return { label: qa ? "问答" : "口述", title: (ch.name || "") + " 第 " + (it.n || talkIdx + 1) + " 题",
+        text: (qa ? [it.q, it.a, it.aZh] : [it.en, it.zh]).filter(Boolean).join("\n") };
+    }
+    return null;
+  }
+
+  function aiRetellCurrent() {
+    const p = aiCurrentPassage();
+    if (!p || !p.text) { toast("当前这一条没有可复述的原文"); return; }
+    const text = String(p.text).slice(0, 1800);
+    aiBeginTask({
+      head: "AI 复述检查", word: p.label,
+      meta: p.title,
+      system: "你是轮机英语口语老师，像考试一样让学生复述，然后根据原文指出漏掉或说错的关键点。",
+      prompt: "下面是一段轮机英语" + p.label + "材料：\n\n" + text + "\n\n"
+        + "请你现在用简体中文只做一件事：让学生用英文复述这段话的主要意思（不要给答案、不要提前点评）。\n"
+        + "等学生下一条回答后，再按内容是否完整、关键术语是否正确来点评，并给出改进说法。",
+      maxTokens: 260, again: "换一种复述要求",
+      placeholder: "用英文复述这段内容，或输入你的回答…"
+    }, false);
+  }
+
+  function aiHearBrief() {
+    const ch = hearItem();
+    const it = ch && ch.items ? ch.items[hearIdx] : null;
+    if (!it) { toast("还没有听力材料"); return; }
+    const text = [it.s1, it.s2, it.s1b, it.q, it.a].filter(Boolean).join("\n").slice(0, 1600);
+    aiBeginTask({
+      head: "AI 听力小结", word: "当前听力",
+      meta: (ch.name || "") + " 第 " + (it.n || hearIdx + 1) + " 段",
+      system: "你是轮机英语听力老师，只根据给定材料小结和出题，不编造材料里没有的信息。",
+      prompt: "下面是听力材料：\n\n" + text + "\n\n"
+        + "请用简体中文给出：\n1. 3 个关键词及中文；\n2. 2 道理解题（先题目，再给答案）；\n3. 不超过 80 字的中文小结。\n"
+        + "材料里没有的内容不要补。",
+      maxTokens: 550, again: "换一组问题"
+    }, false);
+  }
+
+  function aiParseCleanRows(txt) {
+    const rows = [];
+    String(txt || "").split(/\r?\n/).forEach(function (line) {
+      let s = line.replace(/^\s*[-*•\d]+[.、)．]?\s*/, "").replace(/[`*]/g, "").trim();
+      if (!s) return;
+      let en = "", zh = "";
+      const parts = s.split(/\s*[|｜\t]\s*/);
+      if (parts.length >= 2) { en = parts[0]; zh = parts.slice(1).join(" "); }
+      else {
+        const m = s.match(/^([A-Za-z][A-Za-z'’\-\/ ]{1,60})[\s：:—-]+(.+)$/);
+        if (m) { en = m[1]; zh = m[2]; }
+      }
+      en = String(en || "").replace(/[^A-Za-z'’\-\/ ]+/g, " ").replace(/\s+/g, " ").trim();
+      zh = String(zh || "").trim();
+      if (en.length >= 2 && /[A-Za-z]/.test(en)) rows.push({ en: en, zh: zh });
+    });
+    return rows;
+  }
+
+  function aiAddCleanup() {
+    if (addBusy) { toast("识别还在跑，等它完"); return; }
+    const list = addRows.filter(function (r) { return r && String(r.en || "").trim(); });
+    if (!list.length) { toast("先识别出几行，再让 AI 整理"); return; }
+    const lines = list.slice(0, 80).map(function (r) { return String(r.en || "").trim() + " | " + String(r.zh || "").trim(); }).join("\n");
+    aiBeginTask({
+      head: "AI 整理识别行", word: "拍照加词",
+      meta: "只改拼写和中文，不改原意",
+      system: "你是轮机英语词库编辑，只整理印刷体 OCR 识别出来的英文词条和中文释义。",
+      prompt: "下面是手机上识别出来的词条，格式是「英文 | 中文」，可能有拼写错、漏字母、中文为空或串到下一行。\n\n" + lines
+        + "\n\n请逐行整理：修正明显的 OCR 拼写错误；保留轮机英语专业词；补最短的中文释义；不改词义、不要添加原文没有的词。"
+        + "\n只输出整理后的词条，一行一条，严格用「英文 | 中文」格式，不要编号、标题、解释或空行。",
+      maxTokens: 1500, again: "重新整理",
+      applyLabel: "替换识别行",
+      onApply: function (txt) {
+        const rows = aiParseCleanRows(txt);
+        if (!rows.length) { toast("这份结果里没有可用的词条"); return false; }
+        addRows = rows; addCur = 0;
+        renderAdd();
+        addStatus("AI 整理好了 " + rows.length + " 行 —— 核对一下再导入");
+        toast("识别行已替换");
+        return true;
+      }
+    }, false);
+  }
+
+  function aiMneTask(w) {
+    if (!w) return;
+    aiBeginTask({
+      head: "AI 巧记", word: w.en,
+      meta: "只生成一句，可反复点换",
+      system: "你是轮机英语老师，只给一句短、能记住、不引入新英文词的中文巧记。",
+      prompt: "单词：" + w.en + (w.zh ? "（" + w.zh + "）" : "") + "\n"
+        + "请给这个词写一句中文巧记，帮助航海职业院校学生记住它。\n"
+        + "要求：一句话，尽量不超过 28 个汉字；可以用谐音、拆分、画面或船上场景；不要编造词根；不要用英文解释，不要分点，不要标题，只输出这一句。",
+      cacheKey: "aimne|" + String(w.en).toLowerCase(), maxTokens: 160, again: "换一句巧记",
+      applyLabel: "存为巧记",
+      onApply: function (txt) {
+        const line = String(txt || "").split(/\r?\n/).map(function (x) { return x.replace(/^\s*[-*•\d]+[.、)．]?\s*/, "").replace(/^["“”'‘’]+|["“”'‘’]+$/g, "").trim(); }).filter(Boolean)[0] || "";
+        if (!line) { toast("AI 没有给出可用的巧记"); return false; }
+        st.aiMne = st.aiMne || {};
+        st.aiMne[String(w.en).toLowerCase()] = line.slice(0, 80);
+        save();
+        render();
+        toast("已存为这件卡的巧记");
+        return true;
+      }
+    }, false);
+  }
+
+  /* ══════════ 6.0.02：全局搜索 + AI 搜索问答 ══════════ */
+  let SEARCH_HITS = [];
+  let searchOpenEl = null;
+
+  function globalSearch(q) {
+    const raw = String(q || "").trim().toLowerCase();
+    if (!raw) return [];
+    const terms = raw.split(/\s+/).filter(Boolean);
+    const hit = function () {
+      const s = Array.prototype.slice.call(arguments).filter(Boolean).join(" ").toLowerCase();
+      return terms.every(function (t) { return s.indexOf(t) >= 0; });
+    };
+    const short = function (s, n) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n || 90); };
+    const out = [];
+    const add = function (type, label, title, sub, jump) {
+      out.push({ type: type, label: label, title: title, sub: sub, jump: jump });
+    };
+    (typeof WORDS !== "undefined" ? WORDS : []).forEach(function (w) {
+      if (!w || !w.en) return;
+      if (!hit(w.en, w.zh, w.phrase, w.note, w.cat)) return;
+      add("word", "单词", w.en, [w.ipa, w.zh, w.phrase].filter(Boolean).join(" · "), { type: "word", en: w.en });
+    });
+    const E = (typeof examData === "function" ? examData() : null);
+    if (E) {
+      const secs = {};
+      E.sections.forEach(function (s) { secs[s.id] = s.name || ""; });
+      E.items.forEach(function (it) {
+        if (!hit(it.q, it.qZh, (it.o || []).join(" "), (it.oZh || []).join(" "), it.a, secs[it.s])) return;
+        add("exam", "练习题", it.q || "", (secs[it.s] || "") + " · 第 " + it.n + " 题", { type: "exam", s: it.s, n: it.n });
+      });
+    }
+    try {
+      readBooks().forEach(function (ch, ci) {
+        (ch.items || []).forEach(function (it, ii) {
+          if (!hit(it.en, it.zh, ch.name)) return;
+          add("read", "朗读", short(it.en, 100), (ch.name || "") + " · 第 " + (ii + 1) + " 段", { type: "read", ci: ci, ii: ii });
+        });
+      });
+    } catch (e) { /* ignore */ }
+    try {
+      hearBooks().forEach(function (ch, ci) {
+        (ch.items || []).forEach(function (it, ii) {
+          if (!hit(it.s1, it.s2, it.s1b, it.q, it.a, ch.name)) return;
+          add("audio", "听力", short([it.s1, it.s2].filter(Boolean).join(" "), 100), (ch.name || "") + " · 第 " + (it.n || ii + 1) + " 段", { type: "audio", ci: ci, ii: ii });
+        });
+      });
+    } catch (e) { /* ignore */ }
+    ["speech", "qa"].forEach(function (tab) {
+      try {
+        talkBooksFor(tab).forEach(function (ch, ci) {
+          (ch.items || []).forEach(function (it, ii) {
+            const qa = tab === "qa";
+            if (!hit(it.en, it.zh, it.q, it.a, it.qZh, it.aZh, ch.name)) return;
+            add("talk", qa ? "问答" : "口述", short(qa ? it.q : it.en, 100),
+              (ch.name || "") + " · 第 " + (it.n || ii + 1) + " 题", { type: "talk", tab: tab, ci: ci, ii: ii });
+          });
+        });
+      } catch (e) { /* ignore */ }
+    });
+    /* 每组最多 20 条，避免一次塞出几百条 */
+    const counts = {};
+    return out.filter(function (x) {
+      counts[x.type] = (counts[x.type] || 0) + 1;
+      return counts[x.type] <= 20;
+    });
+  }
+
+  function searchJump(h) {
+    if (!h) return;
+    const close = function () { const el = document.getElementById("searchMask"); if (el) el.classList.remove("show"); };
+    try { stopSaying(); } catch (e) { /* ignore */ }
+    if (h.type === "word") {
+      close();
+      try { showWordPop(h.en); } catch (e) { toast("没找到这个词条"); }
+      return;
+    }
+    if (h.type === "exam") {
+      const E = examData(); if (!E) return;
+      const ci = E.sections.findIndex(function (s) { return s.id === h.s; });
+      if (ci < 0) return;
+      close();
+      area = "exam"; examCh = ci; examOnlyWrong = false;
+      examIdx = Math.max(0, examAllOf(h.s).findIndex(function (it) { return it.n === h.n; }));
+      examSavePos(); render(); return;
+    }
+    if (h.type === "read" || h.type === "audio") {
+      close();
+      area = h.type;
+      if (h.type === "read") { readCh = h.ci; readIdx = h.ii; }
+      else { hearCh = h.ci; hearIdx = h.ii; }
+      render(); return;
+    }
+    if (h.type === "talk") {
+      close();
+      area = "talk"; talkLanding = false; talkTab = h.tab === "qa" ? "qa" : "speech";
+      talkCh = h.ci; talkIdx = h.ii;
+      if (talkPos && talkPos[talkTab]) { talkPos[talkTab].ch = talkCh; talkPos[talkTab].idx = talkIdx; }
+      render(); return;
+    }
+  }
+
+  function searchRender(q) {
+    const res = document.getElementById("searchRes");
+    const hint = document.getElementById("searchHint");
+    if (!res) return;
+    const raw = String(q || "").trim();
+    SEARCH_HITS = raw ? globalSearch(raw) : [];
+    if (!raw) { res.innerHTML = ""; if (hint) hint.textContent = "搜英文或中文：单词、练习题、朗读、听力、口述、问答。"; return; }
+    if (!SEARCH_HITS.length) {
+      res.innerHTML = '<div class="s-empty">没找到相关内容。可以换个关键词，或者点「问 AI」让它帮你找思路。</div>';
+      if (hint) hint.textContent = "共 0 条";
+      return;
+    }
+    let last = ""; let html = "";
+    SEARCH_HITS.forEach(function (h, i) {
+      if (h.type !== last) { if (last) html += "</div>"; html += '<div class="s-group"><div class="s-ghead">' + esc(h.label) + "</div>"; last = h.type; }
+      html += '<button class="s-res" data-si="' + i + '"><b>' + esc(fbOneLine(h.title || "").slice(0, 120)) + "</b>"
+        + (h.sub ? '<small>' + esc(fbOneLine(h.sub).slice(0, 120)) + "</small>" : "") + "</button>";
+    });
+    if (last) html += "</div>";
+    res.innerHTML = html;
+    if (hint) hint.textContent = "共 " + SEARCH_HITS.length + " 条";
+  }
+
+  function searchAskAi() {
+    const inp = document.getElementById("searchIn");
+    const q = inp ? String(inp.value || "").trim() : "";
+    if (!q) { toast("先输入要问的内容"); return; }
+    const hits = globalSearch(q).slice(0, 10);
+    const ctx = hits.length ? hits.map(function (h, i) {
+      return "[" + (i + 1) + "] " + h.label + "：" + fbOneLine(h.title) + (h.sub ? "（" + fbOneLine(h.sub) + "）" : "");
+    }).join("\n") : "（本机搜索没有找到直接匹配的内容）";
+    aiBeginTask({
+      head: "AI 搜索问答", word: q,
+      meta: "只根据本机搜索结果回答，并标出来源编号",
+      system: "你是轮机英语学习助手。优先使用用户提供的本机学习内容回答，不编造本机没有的条目；材料不够就直说。",
+      prompt: "用户的问题：" + q + "\n\n本机搜索到的相关内容：\n" + ctx + "\n\n"
+        + "请用简体中文回答，简洁、准确；引用内容时标出 [编号]。如果这些结果不足以回答，就说明缺什么，并给出下一步该搜什么。",
+      maxTokens: 700, again: "重新回答"
+    }, false);
+  }
+
+  function ensureSearchPanel() {
+    if (searchOpenEl) return searchOpenEl;
+    const d = document.createElement("div");
+    d.className = "mask";
+    d.id = "searchMask";
+    d.innerHTML = '<div class="sheet search-sheet" role="dialog" aria-modal="true">'
+      + '<h3><span>全局搜索</span><button class="x" id="searchClose" title="关闭">✕</button></h3>'
+      + '<div class="s-bar"><input id="searchIn" autocomplete="off" spellcheck="false" placeholder="英文或中文，比如 boiler / 锅炉 / 滑油">'
+      + '<button class="mini primary" id="searchAsk">问 AI</button></div>'
+      + '<div class="hint" id="searchHint">搜英文或中文：单词、练习题、朗读、听力、口述、问答。</div>'
+      + '<div class="s-results" id="searchRes"></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const t = e.target;
+      if (t === d || t.closest("#searchClose")) { d.classList.remove("show"); return; }
+      const hitEl = t.closest("[data-si]");
+      if (hitEl) { e.preventDefault(); searchJump(SEARCH_HITS[Number(hitEl.dataset.si)]); return; }
+      if (t.closest("#searchAsk")) { e.preventDefault(); searchAskAi(); return; }
+    });
+    const inp = d.querySelector("#searchIn");
+    if (inp) {
+      let timer = 0;
+      inp.addEventListener("input", function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { searchRender(inp.value); }, 120);
+      });
+      inp.addEventListener("keydown", function (e) {
+        e.stopPropagation();
+        if (e.key === "Escape") d.classList.remove("show");
+        if (e.key === "Enter") {
+          const q = String(inp.value || "").trim();
+          if (!q) return;
+          searchRender(q);
+          e.preventDefault();
+        }
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && d.classList.contains("show")) d.classList.remove("show");
+    });
+    searchOpenEl = d;
+    return d;
+  }
+
+  function openSearch(q) {
+    const d = ensureSearchPanel();
+    const inp = d.querySelector("#searchIn");
+    d.classList.add("show");
+    if (inp) {
+      if (typeof q === "string") inp.value = q;
+      setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} searchRender(inp.value); }, 30);
+    }
   }
 
   /* ══════════ AI 自由对话（v5.6.17） ══════════
@@ -26861,6 +27445,7 @@ window.TALK = {
     /* 右上角只剩收藏（低频，位置高一点无所谓）；跟读 / 翻面搬到下面拇指够得到的地方（v2.40.0） */
     const tools = '<div class="card-tools">'
       + '<button class="tool-btn ai-btn" data-act="ai" title="AI 讲讲这个词">AI</button>'
+      + '<button class="tool-btn ai-btn" data-act="ai-mne" title="AI 生成一句巧记">巧</button>'
       + '<button class="tool-btn' + (c.fav ? " on" : "") + '" data-act="fav" title="收藏 / 取消收藏">' + (c.fav ? "★" : "☆") + "</button>"
       + "</div>";
     /* v4.10.6：反向模式（看中文想英文）—— 正面摆中文，背面才是英文 + 音标 + 谐音 */
@@ -27306,6 +27891,7 @@ window.TALK = {
     bindLibRows();
     bindExamFold();          // v5.6.49：练习题向上滑时收顶部说明条
     bindTalkFold();          // v5.6.53：对话正文向上滑时收顶部任务/出题方式条
+    bindTopFold();           // 6.0.02：背词 / 朗读 / 听力也收顶部
     renderBackCard();
     renderExamBack();        // v3.5.0：别处那行「📝 练习题 N / M」
     refreshExamJump();       // 顶栏「⋯」里那一项的小字
@@ -28869,10 +29455,19 @@ window.TALK = {
       }
       if (a === "aichat-copy") { aiFreeCopy(Number(act.dataset.i)); return; }
       if (a === "ai-word") { aiWordExplainWrong(cur(), act.dataset.kind || mode); return; }
+      if (a === "ai-mne") { aiMneTask(cur()); return; }
       if (a === "exam-ai") { aiExamExplain(); return; }
+      if (a === "exam-variants") { aiExamVariants(); return; }
+      if (a === "ai-retell") { aiRetellCurrent(); return; }
+      if (a === "ai-hear-brief") { aiHearBrief(); return; }
       if (a === "aigrade") {
         const ctx = qaAiCtx[act.dataset.box || ""];
         if (ctx) aiQaGrade(ctx.it, ctx.user, ctx.cmp);
+        return;
+      }
+      if (a === "aiexam") {
+        const ctx = qaAiCtx[act.dataset.box || ""];
+        if (ctx) aiQaExaminer(ctx);
         return;
       }
       if (a === "flip") { toggleCard(); return; }
@@ -28913,6 +29508,8 @@ window.TALK = {
       if (a === "area-word") { area = "word"; render(); return; }
     }
 
+    if (t.closest("#searchTop")) { openSearch(""); return; }
+    if (t.closest("#foldTopBtn")) { toggleTopFold(); return; }
     if (t.closest("#fbQuick")) {
       const os = document.getElementById("openSet");
       if (os) os.click();
@@ -30852,6 +31449,7 @@ window.TALK = {
       + '<div class="add-libhint" id="addLibHint"></div>'
       + '<div class="add-target-row"><span class="hint">导入到</span><select id="addTarget" class="add-target"></select></div>'
       + '<div class="add-foot">'
+      + '<button class="mini" id="addAiClean">✨ AI 整理</button>'
       + '<button class="mini" id="addRowBtn">+ 加一行</button>'
       + '<button class="mini primary" id="addImport">全部导入</button>'
       + "</div>"
@@ -30937,6 +31535,7 @@ window.TALK = {
       }
       if (t.closest("#pickGal")) { const i = document.getElementById("pickGalIn"); if (i) i.click(); return; }
       if (t.closest("#ocrAll")) { ocrAll(); return; }
+      if (t.closest("#addAiClean")) { aiAddCleanup(); return; }
       if (t.closest("#addRowBtn")) { addRows.push({ en: "", zh: "" }); renderAdd(); return; }
       if (t.closest("#addImport")) { importAddRows(); return; }
     });
