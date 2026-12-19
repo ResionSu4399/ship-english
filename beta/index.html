@@ -5263,6 +5263,113 @@ html[data-ui-area="ai"] .ai-hub-compose { border-color: var(--macc-line); }
 html[data-ui-area="ai"] .ai-hub .rd-section b { color: var(--macc); letter-spacing: .06em; }
 html[data-ui-area="ai"] .ai-send-btn { box-shadow: 0 10px 20px -12px rgba(var(--macc-rgb), .75); }
 
+/* ══════════════════════════════════════════════════════════════
+   6.0.04 · 听力声纳播放台
+   先听再看：默认只显示大播放盘；原文 / 中文 / 题目三个页签按需展开。
+   ══════════════════════════════════════════════════════════════ */
+html[data-ui-area="audio"] .rd-hear-page .ls-item.rd-hear-card.hear-listen {
+  flex: 0 0 auto; padding: 13px 13px 12px; border-radius: 22px;
+  border-color: rgba(var(--acc-rgb), .30);
+  background: linear-gradient(160deg, var(--card1), var(--card2));
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-head { margin-bottom: 7px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-pos {
+  flex: 0 0 auto; margin-left: 6px; font-size: 9.5px; color: var(--dim2); white-space: nowrap;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-stage {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 178px; margin: 0 0 10px; padding-top: 10px; overflow: hidden;
+  border: 1px solid rgba(var(--acc-rgb), .26); border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(var(--acc-rgb), .20), transparent 58%),
+    linear-gradient(160deg, var(--card1), var(--card2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), inset 0 0 34px rgba(0, 0, 0, .16);
+}
+html[data-theme="light"][data-ui-area="audio"] .rd-hear-page .hear-stage {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(var(--acc-rgb), .14), transparent 60%),
+    linear-gradient(160deg, #f8fcff, #edf5fb);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 28px rgba(47, 111, 176, .05);
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-rings {
+  position: absolute; left: 50%; top: 50%; width: 250px; height: 250px;
+  transform: translate(-50%, -50%); color: var(--acc); opacity: .28; pointer-events: none;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-big-wave {
+  position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 26px;
+  color: var(--acc); opacity: .8; pointer-events: none;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-big-wave i {
+  display: block; width: 3px; border-radius: 2px; background: currentColor;
+}
+html[data-ui-area="audio"] .hear-big-wave i:nth-child(1) { height: 7px; }
+html[data-ui-area="audio"] .hear-big-wave i:nth-child(2) { height: 17px; }
+html[data-ui-area="audio"] .hear-big-wave i:nth-child(3) { height: 11px; }
+html[data-ui-area="audio"] .hear-big-wave i:nth-child(4) { height: 23px; }
+html[data-ui-area="audio"] .hear-big-wave i:nth-child(5) { height: 14px; }
+html[data-ui-area="audio"] .hear-big-wave i:nth-child(6) { height: 26px; }
+html[data-ui-area="audio"] .hear-big-wave i:nth-child(7) { height: 15px; }
+html[data-ui-area="audio"] .hear-big-wave i:nth-child(8) { height: 20px; }
+html[data-ui-area="audio"] .hear-big-wave i:nth-child(9) { height: 8px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-play-big {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 78px; height: 78px; margin-top: 16px; padding: 0;
+  border: 1px solid rgba(var(--acc-rgb), .62); border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, rgba(255, 255, 255, .28), rgba(var(--acc-rgb), .14) 54%, rgba(var(--acc-rgb), .06) 100%);
+  color: var(--acc); font: inherit; cursor: pointer;
+  box-shadow: 0 0 0 7px rgba(var(--acc-rgb), .08), 0 0 0 14px rgba(var(--acc-rgb), .035), 0 12px 26px -16px rgba(var(--acc-rgb), .9);
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme="light"][data-ui-area="audio"] .rd-hear-page .hear-play-big {
+  background: radial-gradient(circle at 38% 30%, rgba(255, 255, 255, .95), rgba(var(--acc-rgb), .18) 58%, rgba(var(--acc-rgb), .08));
+  box-shadow: 0 0 0 7px rgba(var(--acc-rgb), .07), 0 0 0 14px rgba(var(--acc-rgb), .03), 0 12px 24px -18px rgba(var(--acc-rgb), .8);
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-play-big:active { transform: scale(.95); }
+html[data-ui-area="audio"] .rd-hear-page .hear-play-ico { font-size: 19px; line-height: 1; margin-left: 3px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-play-txt { font-size: 9px; line-height: 1.2; font-weight: 700; letter-spacing: .02em; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage-cap {
+  position: absolute; left: 0; right: 0; bottom: 11px; text-align: center;
+  font-size: 8px; line-height: 1; letter-spacing: .15em; color: var(--dim2); opacity: .82;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-tabs {
+  display: flex; gap: 6px; margin: 0 0 10px;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-tab {
+  flex: 1 1 0; min-width: 0; padding: 8px 6px; border: 1px solid var(--glass-btn-line); border-radius: 999px;
+  background: var(--glass-btn); color: var(--dim); font: inherit; font-size: 11px; line-height: 1.2;
+  font-weight: 650; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-tab.on {
+  border-color: rgba(var(--acc-rgb), .55); background: rgba(var(--acc-rgb), .16); color: var(--acc);
+  box-shadow: 0 0 0 3px rgba(var(--acc-rgb), .045);
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-pane { display: none; margin-top: 2px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-pane.on { display: block; animation: hearPaneIn .18s ease both; }
+@keyframes hearPaneIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+html[data-ui-area="audio"] .rd-hear-page .hear-pane-text .ls-line {
+  padding: 9px 0; border-bottom: 1px dashed var(--line2);
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-pane-text .ls-line:last-child { border-bottom: 0; }
+html[data-ui-area="audio"] .rd-hear-page .hear-pane-zh .ls-zh {
+  margin: 0; padding: 8px 0 8px 10px; border-left: 2px solid rgba(var(--acc-rgb), .36);
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-pane-zh .ls-zh + .ls-zh { margin-top: 8px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-pane-q .ls-q {
+  margin-top: 0; padding-top: 0; border-top: 0;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-q-head { display: flex; justify-content: flex-end; margin-bottom: 9px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-q-head .mini {
+  padding: 5px 11px; min-height: 0; border-radius: 999px;
+  color: var(--acc); border-color: var(--macc-line); background: var(--acc-soft);
+  font-size: 11px; line-height: 1.4;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-empty {
+  padding: 12px 4px; text-align: center; font-size: 11.5px; color: var(--dim2); line-height: 1.6;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-chips { margin-top: 0; }
+html[data-ui-area="audio"] .rd-hear-page .hear-tools { margin-top: 2px; }
+
   </style>
 </head>
 <body>
@@ -13938,10 +14045,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.03";         /* 外显版本 */
-  const APP_BUILD = "6.0.03";           /* 内部构建号 */
+  const APP_VERSION = "6.0.04";         /* 外显版本 */
+  const APP_BUILD = "6.0.04";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "6.0.04",
+    "d": "2026-12-19",
+    "brief": "听力声纳播放台 · 拍照 AI 识图",
+    "add": [
+      "听力改成先听再看：中央声纳大播放键，原文 / 中文 / 题目三个页签按需展开；听整段、中文开关、作答、AI 复述和 AI 小结都保留",
+      "拍照加词新增「AI 识图」：用视觉模型直接读照片里的英文词条和中文释义，返回可编辑的英文 | 中文行，再批量导入",
+      "AI 识图失败、断网或模型没认出内容时自动改用本地 Tesseract 识别；加图、旋转、裁剪后会重新识别"
+    ]
+  },
   {
     "v": "6.0.03",
     "d": "2026-12-19",
@@ -24179,6 +24296,7 @@ window.TALK = {
      点某一句念那一句，「播对话」两句连着念，答案默认藏着。 */
   let hearCh = 0;
   let hearIdx = 0;
+  let hearPane = "none";       // 6.0.04：none=纯听，text=原文，zh=中文，q=题目
   const hearOpen = {};
 
   function hearBooks() {
@@ -24195,49 +24313,70 @@ window.TALK = {
     const open = !!hearOpen[ch.name + "#" + i];
     const qaKey = "hear#" + ch.name + "#" + i;
     const zhOn = st.hearZh !== false;          // v3.0.0：中文可以整条关掉，纯听
-    const line = function (who, en, zh, key) {
-      if (!en) return "";
-      const whoKey = key || who;
-      return '<div class="ls-line"><span class="who' + (who === "S2" ? " s2" : "") + '">' + who + "</span>"
-        + '<span class="say">' + wordsHtml(en)
-        + '<button class="sent-play" data-act="ls-say" data-i="' + i + '" data-who="' + whoKey
-        + '" title="念这一句">🔊</button></span></div>'
-        + (zh && zhOn ? '<div class="ls-zh">' + zhHtml(zh) + "</div>" : "");
-    };
-    return '<div class="ls-item rd-hear-card">'
-      + '<div class="ls-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
+    const total = ch.items.length || 1;
+    const pane = function (name) { return "hear-pane hear-pane-" + name + (hearPane === name ? " on" : ""); };
+
+    let enLines = "", zhLines = "";
+    [["S1", it.s1, it.s1Zh, "S1"], ["S2", it.s2, it.s2Zh, "S2"], ["S1", it.s1b, it.s1bZh, "S1B"]]
+      .forEach(function (x) {
+        const who = x[0], en = x[1], zh = x[2], whoKey = x[3];
+        if (!en) return;
+        enLines += '<div class="ls-line"><span class="who' + (who === "S2" ? " s2" : "") + '">' + who + "</span>"
+          + '<span class="say">' + wordsHtml(en)
+          + '<button class="sent-play" data-act="ls-say" data-i="' + i + '" data-who="' + whoKey
+          + '" title="念这一句">🔊</button></span></div>';
+        if (zh && zhOn) zhLines += '<div class="ls-zh">' + zhHtml(zh) + "</div>";
+      });
+
+    const qPane = it.q
+      ? '<div class="hear-q-head"><button class="mini" data-act="ls-toggle" data-i="' + i + '">'
+        + (open ? "收起答案" : "参考答案") + "</button></div>"
+        + '<div class="ls-q"><span class="q-tag">Q</span><span class="q-say">' + wordsHtml(it.q)
+        + '<button class="sent-play" data-act="ls-qsay" data-i="' + i + '" title="只念这道题（Question …）">🔊</button></span></div>'
+        + (it.qZh && zhOn ? '<div class="ls-zh">' + zhHtml(it.qZh) + "</div>" : "")
+        /* 理解题先自己答一句 —— 跟问答题同一套：打字或 🎤，提交后按实词覆盖率给分、逐词标红绿 */
+        + '<div class="qa-box" data-qakey="' + qaKey + '">'
+        + '<textarea class="qa-in" data-hqi="' + i + '" rows="2" placeholder="先自己用英文答一句，再对答案">'
+        + esc(qaDraft[qaKey] || "") + "</textarea>"
+        + '<div class="qa-btns">'
+        + '<button class="mini" data-act="hqa-mic" data-i="' + i + '">🎤 说出来</button>'
+        + '<button class="mini primary" data-act="hqa-submit" data-i="' + i + '">提交</button>'
+        + '<button class="mini" data-act="hqa-clear" data-i="' + i + '">清空</button>'
+        + '<button class="mini" data-act="hqa-hint" data-i="' + i + '" title="答案每个词给首字母，剩下的用下划线">🅰 首字母</button>'
+        + "</div>"
+        + '<div class="qa-hint" id="hqaHint-' + i + '" hidden></div>'
+        + '<div class="qa-res" id="hqaRes-' + i + '"></div>'
+        + "</div>"
+        + (open
+          ? '<div class="ls-a">' + ansHeadHtml(i, "ls-ansay") + sentsHtml(it.a || "", true)
+            + (it.aZh && zhOn ? '<div class="ls-zh">' + zhHtml(it.aZh) + "</div>" : "") + "</div>"
+          : "")
+      : '<div class="hear-empty">这一段没有理解题，先听对话。</div>';
+
+    return '<div class="ls-item rd-hear-card hear-listen">'
+      + '<div class="ls-head hear-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
       + '<span class="hear-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>'
-      /* v3.0.1：答案按钮搬到顶上跟「听整段」并排 —— 底下那排按钮就能一行放下，整条一屏看得完 */
-      + (it.q ? '<button class="mini" data-act="ls-toggle" data-i="' + i + '">' + (open ? "收起答案" : "参考答案") + "</button>" : "")
-      + '<button class="mini" data-act="ls-play" data-i="' + i + '" title="像考试那样：对话 + 问题连着念，每句前有一声提示音">🔊 听整段</button></div>'
-      + line("S1", it.s1, it.s1Zh)
-      + line("S2", it.s2, it.s2Zh)
-      + line("S1", it.s1b, it.s1bZh, "S1B")
-      /* v3.2.0：题干不再「一句一行」—— 以前断句断在 No. 上会折成两行，句尾的 🔊 还被挤到第三行。
-         题干本来就一两句，现在整句流着排，喇叭跟着句尾走。 */
-      + (it.q ? '<div class="ls-q"><span class="q-tag">Q</span><span class="q-say">' + wordsHtml(it.q)
-        + '<button class="sent-play" data-act="ls-qsay" data-i="' + i + '" title="只念这道题（Question …）">🔊</button></span></div>' : "")
-      + (it.qZh && zhOn ? '<div class="ls-zh">' + zhHtml(it.qZh) + "</div>" : "")
-      /* 理解题先自己答一句 —— 跟问答题同一套：打字或 🎤，提交后按实词覆盖率给分、逐词标红绿 */
-      + (it.q
-        ? '<div class="qa-box" data-qakey="' + qaKey + '">'
-          + '<textarea class="qa-in" data-hqi="' + i + '" rows="2" placeholder="先自己用英文答一句，再对答案">'
-          + esc(qaDraft[qaKey] || "") + "</textarea>"
-          + '<div class="qa-btns">'
-          + '<button class="mini" data-act="hqa-mic" data-i="' + i + '">🎤 说出来</button>'
-          + '<button class="mini primary" data-act="hqa-submit" data-i="' + i + '">提交</button>'
-          + '<button class="mini" data-act="hqa-clear" data-i="' + i + '">清空</button>'
-          /* v3.0.0：卡壳时给答案的首字母（每个词留首字母 + 下划线），想看再点 */
-          + '<button class="mini" data-act="hqa-hint" data-i="' + i + '" title="答案每个词给首字母，剩下的用下划线">🅰 首字母</button>'
-          + "</div>"
-          + '<div class="qa-hint" id="hqaHint-' + i + '" hidden></div>'
-          + '<div class="qa-res" id="hqaRes-' + i + '"></div>'
-          + "</div>"
-        : "")
-      + (open
-        ? '<div class="ls-a">' + ansHeadHtml(i, "ls-ansay") + sentsHtml(it.a || "", true)
-          + (it.aZh && zhOn ? '<div class="ls-zh">' + zhHtml(it.aZh) + "</div>" : "") + "</div>"
-        : "")
+      + '<span class="hear-pos">第 ' + (i + 1) + " / " + total + " 段</span></div>"
+      + '<div class="hear-stage">'
+      + '<svg class="hear-rings" viewBox="0 0 260 260" fill="none" stroke="currentColor" aria-hidden="true">'
+      + '<circle cx="130" cy="130" r="122" opacity=".45"/><circle cx="130" cy="130" r="96" opacity=".65"/>'
+      + '<circle cx="130" cy="130" r="72" stroke-dasharray="2 7"/><circle cx="130" cy="130" r="48" opacity=".55"/>'
+      + '<path d="M130 0v44M130 216v44M0 130h44M216 130h44" opacity=".5"/></svg>'
+      + '<div class="hear-big-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+      + '<button class="hear-play-big" data-act="ls-play" data-i="' + i + '" title="像考试那样：对话 + 问题连着念，每句前有一声提示音">'
+      + '<span class="hear-play-ico">▶</span><span class="hear-play-txt">听整段</span></button>'
+      + '<div class="hear-stage-cap">PLAY CONVERSATION · 先听再看原文</div>'
+      + "</div>"
+      + '<div class="hear-tabs" role="tablist" aria-label="听力内容">'
+      + '<button class="hear-tab' + (hearPane === "text" ? " on" : "") + '" data-act="ls-view" data-view="text" aria-pressed="' + (hearPane === "text") + '">原文</button>'
+      + '<button class="hear-tab' + (hearPane === "zh" ? " on" : "") + '" data-act="ls-view" data-view="zh" aria-pressed="' + (hearPane === "zh") + '">中文</button>'
+      + '<button class="hear-tab' + (hearPane === "q" ? " on" : "") + '" data-act="ls-view" data-view="q" aria-pressed="' + (hearPane === "q") + '">题目</button>'
+      + "</div>"
+      + '<div class="hear-panes">'
+      + '<div class="' + pane("text") + '">' + enLines + "</div>"
+      + '<div class="' + pane("zh") + '">' + (zhLines || '<div class="hear-empty">中文已关掉，点上方「中文 开」再显示。</div>') + "</div>"
+      + '<div class="' + pane("q") + '">' + qPane + "</div>"
+      + "</div>"
       + "</div>";
   }
 
@@ -24268,15 +24407,15 @@ window.TALK = {
     const hearNo = ("0" + (hearCh + 1)).slice(-2);
     return '<div class="read-wrap rd-hear-page">'
       + '<div class="lib-intro"><span class="hear-ch">◉ CH ' + hearNo + '</span>听整段 = 对话 + Question；每句前有提示音</div>'
+      + '<div class="chips hear-chips" id="hearChips">' + chips + "</div>"
+      + '<div class="mt-list">' + item + "</div>"
       + rdDailyHtml("audio")
-      + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="audio">📋 学习记录</button>'
+      + '<div class="mod-bar hear-tools"><button class="mini" data-act="open-log" data-mod="audio">📋 学习记录</button>'
       + '<button class="mini' + (st.hearZh !== false ? " primary" : "") + '" data-act="hear-zh" title="中文可以整条关掉，练纯听">'
       + "中文 " + (st.hearZh !== false ? "开" : "关") + "</button>"
       + '<button class="mini" data-act="ai-retell">AI 复述</button>'
       + '<button class="mini" data-act="ai-hear-brief">AI 小结</button>'
       + '<span class="hint">哪天听了哪几段、答了几题</span></div>'
-      + '<div class="chips" id="hearChips">' + chips + "</div>"
-      + '<div class="mt-list">' + item + "</div>"
       + pagerHtml("audio", hearIdx, ch.items.length)
       + "</div>";
   }
@@ -25119,6 +25258,13 @@ window.TALK = {
   const HEAR_P2 = 0.7;
 
   function handleHearAct(btn) {
+    if (btn.dataset.act === "ls-view") {
+      const v = btn.dataset.view || "text";
+      hearPane = hearPane === v ? "none" : v;
+      render();
+      buzz("tap");
+      return;
+    }
     const ch = hearItem();
     if (!ch) return;
     const i = Number(btn.dataset.i);
@@ -25212,14 +25358,15 @@ window.TALK = {
       const key = ch.name + "#" + i;
       hearOpen[key] = !hearOpen[key];
       const item = btn.closest(".ls-item");
+      const host = item ? (item.querySelector(".hear-pane-q") || item) : null;
       const old = item ? item.querySelector(".ls-a") : null;
       if (old) old.parentNode.removeChild(old);
-      if (hearOpen[key] && item) {
+      if (hearOpen[key] && item && host) {
         const div = document.createElement("div");
         div.className = "ls-a";
         div.innerHTML = ansHeadHtml(i, "ls-ansay") + sentsHtml(it.a || "", true)
           + (it.aZh ? '<div class="ls-zh">' + esc(it.aZh) + "</div>" : "");
-        item.appendChild(div);
+        host.appendChild(div);
       }
       btn.textContent = hearOpen[key] ? "收起答案" : "参考答案";
       return;
@@ -29361,6 +29508,7 @@ window.TALK = {
     /* 听力：整条中文开 / 关（v3.0.0） */
     if (t.closest('[data-act="hear-zh"]')) {
       st.hearZh = st.hearZh === false;
+      if (!st.hearZh && hearPane === "zh") hearPane = "none";
       save(); render(); buzz("tap");
       toast(st.hearZh ? "中文打开" : "中文关掉，先听英文");
       return;
@@ -31240,7 +31388,8 @@ window.TALK = {
       exitCrop();
       closeViewer();
       renderAdd();
-      addStatus("裁好了 —— 可以再点「识别印刷体」，或者直接照着打");
+      addStatus("裁好了 —— 正在重新识别…");
+      scheduleAutoRecognize(160);
     } catch (e) {
       toast("裁不动这张图");
     }
@@ -31420,8 +31569,8 @@ window.TALK = {
     addCur = addShots.length - 1;
     if (!addRows.length) addRows.push({ en: "", zh: "" });
     renderAdd();
-    addStatus("拍好了 —— 正在认…（手写的认不出来，照着改就行）");
-    ocrAll();
+    addStatus("拍好了 —— 正在识别…（AI 失败会自动改用本地识别）");
+    scheduleAutoRecognize(120);
   };
   window.__snapFail = function (msg) { toast(msg || "没拍成"); };
 
@@ -31432,15 +31581,16 @@ window.TALK = {
       shrinkImage(f).then(function (url) {
         addShots.push({ url: url, done: false });
         renderAdd();
+        scheduleAutoRecognize(600);
       }).catch(function (e) {
         toast(String((e && e.message) || e));
       });
     });
     // 给了照片就顺手开一行空的，照着打不用再点「+ 加一行」
     if (!addRows.length) addRows.push({ en: "", zh: "" });
-    addStatus("加了 " + arr.length + " 张 —— 正在认…（手写的认不出来，照着改就行）");
+    addStatus("加了 " + arr.length + " 张 —— 正在识别…（AI 失败会自动改用本地识别）");
     renderAdd();
-    window.setTimeout(function () { if (addShots.some(function (s) { return !s.done; })) ocrAll(); }, 260);
+    scheduleAutoRecognize(600);
   }
 
   /* 手机拍出来常常是横着的：转正再识别，准确率差一大截 */
@@ -31460,7 +31610,8 @@ window.TALK = {
         s.url = cv.toDataURL("image/jpeg", 0.9);
         s.done = false;
         renderAdd();
-        addStatus("转正了，再点一次「识别」");
+        addStatus("转正了，重新识别中…");
+        scheduleAutoRecognize(160);
       } catch (e) {
         toast("转不动这张图");
       }
@@ -31505,6 +31656,226 @@ window.TALK = {
       added++;
     });
     return added;
+  }
+
+  /* ══════════ 6.0.04：AI 识图（视觉模型直接读照片） ══════════
+     沿用原生 AI 桥发多模态请求；钥匙留在壳里，页面只拿到模型返回的 JSON。
+     网络、额度或模型失败时回退到原来的本地 Tesseract OCR。 */
+  function aiVisionShrink(url) {
+    return new Promise(function (resolve) {
+      let done = false;
+      const finish = function (v) { if (done) return; done = true; resolve(v); };
+      const timer = window.setTimeout(function () { finish(url); }, 2600);
+      try {
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+            const k = Math.min(1, 1280 / Math.max(w, h));
+            const cv = document.createElement("canvas");
+            cv.width = Math.max(1, Math.round(w * k));
+            cv.height = Math.max(1, Math.round(h * k));
+            const cx = cv.getContext("2d");
+            cx.fillStyle = "#fff";
+            cx.fillRect(0, 0, cv.width, cv.height);
+            cx.drawImage(img, 0, 0, cv.width, cv.height);
+            const out = cv.toDataURL("image/jpeg", 0.74);
+            clearTimeout(timer);
+            finish(out || url);
+          } catch (e) {
+            clearTimeout(timer);
+            finish(url);
+          }
+        };
+        img.onerror = function () { clearTimeout(timer); finish(url); };
+        img.src = url;
+      } catch (e) {
+        clearTimeout(timer);
+        finish(url);
+      }
+    });
+  }
+
+  function aiVisionParse(text) {
+    let s = String(text || "").trim();
+    if (!s) return [];
+    s = s.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+    let arr = null;
+    try {
+      const o = JSON.parse(s);
+      if (Array.isArray(o)) arr = o;
+      else if (o && Array.isArray(o.words)) arr = o.words;
+      else if (o && Array.isArray(o.rows)) arr = o.rows;
+    } catch (e) { /* 继续从文本里找 JSON 数组 */ }
+    if (!arr) {
+      const m = s.match(/\[[\s\S]*\]/);
+      if (m) {
+        try { const o = JSON.parse(m[0]); if (Array.isArray(o)) arr = o; } catch (e) { /* ignore */ }
+      }
+    }
+    if (!arr) return aiParseCleanRows(s);
+    const seen = {}, rows = [];
+    arr.forEach(function (item) {
+      if (!item) return;
+      if (typeof item === "string") {
+        aiParseCleanRows(item).forEach(function (r) { rows.push(r); });
+        return;
+      }
+      if (typeof item !== "object") return;
+      let en = String(item.en || item.english || item.word || "").trim();
+      en = en.replace(/^\s*[-*•\d]+[.、)．]?\s*/, "").replace(/[^A-Za-z'’\-\/ ]+/g, " ").replace(/\s+/g, " ").trim();
+      const zh = String(item.zh || item.cn || item.chinese || item.meaning || "").trim();
+      if (en.length < 2 || !/[A-Za-z]/.test(en)) return;
+      const k = en.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1;
+      rows.push({ en: en, zh: zh });
+    });
+    return rows;
+  }
+
+  function aiVisionAsk(dataUrl) {
+    return new Promise(function (resolve, reject) {
+      if (!aiBridgeReady()) { reject(new Error("AI 要先装带 AI 的安装包")); return; }
+      if (!dataUrl) { reject(new Error("图片是空的")); return; }
+      const id = "vi" + (++aiNum);
+      const body = JSON.stringify({
+        model: "glm-4v-flash",
+        messages: [
+          {
+            role: "system",
+            content: "你是轮机英语词库识别员。只输出严格 JSON 数组，每项格式 {\"en\":\"英文\",\"zh\":\"中文\"}。不要 Markdown 代码块，不要解释，不要编造图片里没有的词。"
+          },
+          {
+            role: "user",
+            content: [
+              { type: "image_url", image_url: { url: dataUrl } },
+              {
+                type: "text",
+                text: "识别图片里的英文词条和中文释义。图片可能是教材词表、笔记或投影。逐行输出：英文要保留原词组和缩写；中文没有就留空；最多 40 行；只输出 JSON 数组。"
+              }
+            ]
+          }
+        ],
+        temperature: 0.1,
+        max_tokens: 1600,
+        stream: false
+      });
+      const timer = setTimeout(function () {
+        if (!aiPending[id]) return;
+        delete aiPending[id];
+        reject(new Error("等太久了，没回话"));
+      }, 95000);
+      aiPending[id] = {
+        timer: timer,
+        done: function (code, text) {
+          let j = null;
+          try { j = JSON.parse(text); } catch (e) { j = null; }
+          if (code >= 200 && code < 300) {
+            const msg = j && j.choices && j.choices[0] && j.choices[0].message;
+            const out = msg && (msg.content || msg.reasoning_content);
+            if (out && String(out).trim()) { resolve(String(out).trim()); return; }
+            reject(new Error("AI 没认出内容"));
+            return;
+          }
+          let err = "";
+          if (code === 401 || code === 403) err = "AI 接口钥匙不对";
+          else if (code === 429) err = "问得太快了，等一会儿再试";
+          else if (j && j.error && j.error.message) err = j.error.message;
+          else if (code <= 0) err = text || "网络不通";
+          else err = (text || "").slice(0, 120) || ("AI 接口报错 " + code);
+          reject(new Error(err));
+        }
+      };
+      try { window.AndroidAI.chat(id, body); }
+      catch (e) { clearTimeout(timer); delete aiPending[id]; reject(e); }
+    });
+  }
+
+  function aiPhotoAll() {
+    if (addBusy) { toast("识别还在跑，等它完"); return; }
+    if (!aiBridgeReady()) {
+      if (addShots.some(function (s) { return !s.done; })) {
+        addStatus("没有 AI 桥，改用本地识别…");
+        ocrAll();
+      } else {
+        toast(addShots.length ? "这些图都识别过了" : "先拍一张，或者从相册选几张");
+      }
+      return;
+    }
+    const todo = [];
+    addShots.forEach(function (s, i) { if (!s.done) todo.push({ shot: s, idx: i }); });
+    if (!todo.length) {
+      toast(addShots.length ? "这些图都识别过了" : "先拍一张，或者从相册选几张");
+      return;
+    }
+    addBusy = true;
+    addWarn = false;
+    addStatus("AI 识图中 1/" + todo.length + "…");
+    renderAdd();
+    let n = 0;
+
+    function fallback(msg) {
+      addBusy = false;
+      addStatus(msg || "AI 识图没成，改用本地识别…");
+      renderAdd();
+      window.setTimeout(function () { ocrAll(); }, 30);
+    }
+
+    function step() {
+      if (n >= todo.length) {
+        addBusy = false;
+        if (looksLikeGarbage(addRows)) {
+          addWarn = true;
+          renderAdd();
+          addStatus("AI 认出来的不太像单词 —— 清空后照着照片打，或者再识别一次");
+        } else {
+          addWarn = false;
+          renderAdd();
+          addStatus("AI 识图完成 · " + addRows.length + " 行，核对一下再导入");
+        }
+        buzz("done");
+        if (addShots.some(function (s) { return !s.done; })) scheduleAutoRecognize(500);
+        return;
+      }
+      const item = todo[n];
+      addCur = item.idx;
+      addStatus("AI 识图中 " + (n + 1) + "/" + todo.length + "…");
+      renderAdd();
+      aiVisionShrink(item.shot.url).then(aiVisionAsk).then(function (txt) {
+        const got = aiVisionParse(txt);
+        if (!got.length) throw new Error("AI 没认出词条");
+        /* 只在原来的行全是空白时清掉占位行；用户已经改过的行保留 */
+        if (addRows.length && addRows.every(function (r) {
+          return !String(r.en || "").trim() && !String(r.zh || "").trim();
+        })) addRows = [];
+        got.forEach(function (r) { addRows.push({ en: r.en, zh: r.zh }); });
+        item.shot.done = true;
+        n++;
+        addStatus("AI 已认 " + n + "/" + todo.length + " 张 · 共 " + addRows.length + " 行");
+        renderAdd();
+        window.setTimeout(step, 80);
+      }).catch(function (err) {
+        item.shot.done = false;
+        fallback("AI 识图没成（" + ((err && err.message) || err) + "），改用本地识别…");
+      });
+    }
+    step();
+  }
+
+  let addAutoTimer = 0;
+  function scheduleAutoRecognize(delay) {
+    if (addAutoTimer) clearTimeout(addAutoTimer);
+    addAutoTimer = window.setTimeout(function () {
+      addAutoTimer = 0;
+      if (addBusy) {
+        if (addShots.some(function (s) { return !s.done; })) scheduleAutoRecognize(600);
+        return;
+      }
+      if (!addShots.some(function (s) { return !s.done; })) return;
+      if (aiBridgeReady()) aiPhotoAll();
+      else ocrAll();
+    }, delay || 450);
   }
 
   function ocrAll() {
@@ -31697,6 +32068,13 @@ window.TALK = {
       ocr.disabled = addBusy || !left;
       ocr.textContent = addBusy ? "识别中…" : (left ? "识别印刷体（" + left + " 张）" : "识别印刷体");
     }
+    const aiSee = document.getElementById("addAiSee");
+    if (aiSee) {
+      const left = addShots.filter(function (s) { return !s.done; }).length;
+      aiSee.disabled = addBusy || !left;
+      aiSee.textContent = addBusy ? "识别中…" : "✨ AI 识图";
+      aiSee.title = aiBridgeReady() ? "用视觉模型直接读照片里的词条；失败会自动改用本地识别" : "这个安装包没有 AI 桥，会改用本地识别";
+    }
     const stEl = document.getElementById("addStatus");
     if (stEl && stEl.textContent !== addMsg) stEl.textContent = addMsg;
   }
@@ -31713,12 +32091,13 @@ window.TALK = {
       + '<div class="add-actions">'
       + '<button class="mini primary" id="pickCam">📷 拍一张</button>'
       + '<button class="mini" id="pickGal">从相册选</button>'
+      + '<button class="mini" id="addAiSee">✨ AI 识图</button>'
       /* 识别改成加完照片自动跑，界面上不再单放一个按钮（v2.40.1） */
       + '<button class="mini" id="ocrAll" hidden>识别印刷体</button>'
       + "</div>"
       + '<div class="add-status hint" id="addStatus"></div>'
-      + '<div class="add-tip">📷 只能识别<b>印刷版</b>（打印出来的字）：拍正、拍清楚就能认。'
-      + "手写的、拍糊的认不准 —— 手写笔记就对着照片自己打，或者发给我，我热更进词库。</div>"
+      + '<div class="add-tip">📷 AI 识图优先：能认清晰的<b>印刷版</b>词表和较工整的<b>手写</b>，拍正、拍清楚更稳。'
+      + "拍糊、断网或模型失败时会自动改用本地识别；手写内容认不准就直接对着照片改。</div>"
       + '<div class="add-warn" id="addWarn" style="display:none">'
       + "<span>这张认出来的不像单词 —— 手写笔记基本认不了，清空了自己打更快</span>"
       + '<button class="mini danger" data-add="clearocr">清空识别结果</button>'
@@ -31814,6 +32193,7 @@ window.TALK = {
         return;
       }
       if (t.closest("#pickGal")) { const i = document.getElementById("pickGalIn"); if (i) i.click(); return; }
+      if (t.closest("#addAiSee")) { aiPhotoAll(); return; }
       if (t.closest("#ocrAll")) { ocrAll(); return; }
       if (t.closest("#addAiClean")) { aiAddCleanup(); return; }
       if (t.closest("#addRowBtn")) { addRows.push({ en: "", zh: "" }); renderAdd(); return; }
@@ -32810,6 +33190,7 @@ window.TALK = {
       push: function (url) { addShots.push({ url: url, done: false }); addCur = addShots.length - 1; renderAdd(); },
       shots: function () { return addShots.length; },
       ocr: function () { ocrAll(); },
+      ai: function () { aiPhotoAll(); },
       rows: function () { return addRows.slice(); },
       setRows: function (rows) { addRows = (rows || []).slice(); renderAdd(); },
       importRows: importAddRows,
