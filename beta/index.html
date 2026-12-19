@@ -4001,7 +4001,8 @@ html[data-theme="light"] .face-art.fa-dark { display: none; }
    v5.6.35 · 背单词 / 对话 / AI 统一改版
    同一片深海底（浅色薄荷底）+ 玻璃面板；模块只在图标、光晕、细线上留一点颜色。
    ══════════════════════════════════════════════════════════════ */
-html[data-ui-area="word"], html[data-ui-area="talk"], html[data-ui-area="ai"] {
+html[data-ui-area="word"], html[data-ui-area="talk"], html[data-ui-area="ai"],
+html[data-ui-area="exam"], html[data-ui-area="read"], html[data-ui-area="audio"] {
   --bg: #08151f;
   --bg2: #0c202b;
   --panel: rgba(18, 38, 50, .72);
@@ -4050,7 +4051,10 @@ html[data-ui-area="word"], html[data-ui-area="talk"], html[data-ui-area="ai"] {
 }
 html[data-ui-area="word"][data-theme="light"],
 html[data-ui-area="talk"][data-theme="light"],
-html[data-ui-area="ai"][data-theme="light"] {
+html[data-ui-area="ai"][data-theme="light"],
+html[data-ui-area="exam"][data-theme="light"],
+html[data-ui-area="read"][data-theme="light"],
+html[data-ui-area="audio"][data-theme="light"] {
   --bg: #edf5ef;
   --bg2: #f5f6f1;
   --panel: rgba(255, 255, 255, .86);
@@ -4105,14 +4109,20 @@ html[data-ui-area="ai"][data-theme="light"] { --macc: #6558d9; --macc-rgb: 101, 
 /* 面板统一成带渐变和高光的玻璃表面 */
 html[data-ui-area="word"] .panel,
 html[data-ui-area="talk"] .panel,
-html[data-ui-area="ai"] .panel {
+html[data-ui-area="ai"] .panel,
+html[data-ui-area="exam"] .panel,
+html[data-ui-area="read"] .panel,
+html[data-ui-area="audio"] .panel {
   background: linear-gradient(160deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .04) 52%, rgba(255, 255, 255, .02) 100%), var(--panel);
   border-color: var(--line);
   box-shadow: 0 24px 46px -30px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .08);
 }
 html[data-theme="light"][data-ui-area="word"] .panel,
 html[data-theme="light"][data-ui-area="talk"] .panel,
-html[data-theme="light"][data-ui-area="ai"] .panel {
+html[data-theme="light"][data-ui-area="ai"] .panel,
+html[data-theme="light"][data-ui-area="exam"] .panel,
+html[data-theme="light"][data-ui-area="read"] .panel,
+html[data-theme="light"][data-ui-area="audio"] .panel {
   background: linear-gradient(160deg, rgba(255, 255, 255, .97) 0%, rgba(242, 249, 245, .88) 58%, rgba(249, 246, 238, .86) 100%), var(--panel);
   box-shadow: 0 20px 34px -26px rgba(25, 60, 55, .35), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
@@ -4480,6 +4490,198 @@ html[data-theme="light"] .ls-item.rd-hear-card {
   .back-card { bottom: calc(22px + var(--safe-bottom)); }
 }
 
+
+/* ══════════════════════════════════════════════════════════════
+   v5.6.44 · 练习题 / 朗读 / 听力 统一主界面风格
+   三段页面现在跟背单词同一套：薄荷底 + 玻璃卡片 + 青绿胶囊按钮。
+   只改外观和间距，功能、题号、按钮文字都不动。
+   ══════════════════════════════════════════════════════════════ */
+.rd-exam-page, .rd-read-page, .rd-hear-page { gap: 9px; }
+
+.rd-exam-page > .lib-intro,
+.rd-read-page > .lib-intro,
+.rd-hear-page > .lib-intro {
+  flex: 0 0 auto; margin: 0 3px; font-size: 11px; line-height: 1.6;
+  color: var(--dim2);
+}
+
+/* 顶上的工具按钮：跟背单词的胶囊筛选同一套 */
+.rd-exam-page .mod-bar,
+.rd-read-page .mod-bar,
+.rd-hear-page .mod-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; row-gap: 7px; margin: 0;
+}
+.rd-exam-page .mod-bar .mini,
+.rd-read-page .mod-bar .mini,
+.rd-hear-page .mod-bar .mini,
+.rd-exam-page .ex-head .mini,
+.rd-read-page .mt-head .mini,
+.rd-read-page .ls-head .mini,
+.rd-hear-page .mt-head .mini,
+.rd-hear-page .ls-head .mini {
+  margin-left: 0; padding: 8px 12px; border-radius: 999px;
+  border: 1px solid var(--glass-btn-line); background: var(--glass-btn);
+  color: var(--dim); font-size: 11.5px; line-height: 1.25; font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+.rd-exam-page .mod-bar .mini:hover,
+.rd-read-page .mod-bar .mini:hover,
+.rd-hear-page .mod-bar .mini:hover,
+.rd-exam-page .ex-head .mini:hover,
+.rd-read-page .mt-head .mini:hover,
+.rd-hear-page .ls-head .mini:hover { color: var(--txt); border-color: rgba(var(--acc-rgb), .32); }
+.rd-exam-page .mod-bar .mini.primary,
+.rd-read-page .mod-bar .mini.primary,
+.rd-hear-page .mod-bar .mini.primary,
+.rd-exam-page .ex-head .mini.primary,
+.rd-read-page .mt-head .mini.primary,
+.rd-hear-page .ls-head .mini.primary {
+  background: var(--acc-soft); border-color: rgba(var(--acc-rgb), .38); color: var(--acc);
+}
+.rd-exam-page .mod-bar .hint,
+.rd-read-page .mod-bar .hint,
+.rd-hear-page .mod-bar .hint {
+  flex: 1 1 auto; min-width: 0; padding: 0 3px; font-size: 10.5px;
+  color: var(--dim2); white-space: normal; line-height: 1.45;
+}
+.rd-exam-page .ex-bar .hint { flex: 1 1 auto; }
+.rd-exam-page .ex-bar .mini,
+.rd-read-page .mod-bar .mini,
+.rd-hear-page .mod-bar .mini { flex: 0 0 auto; }
+.rd-exam-page .mod-bar .mini { padding: 7px 11px; }
+
+/* 章节胶囊：选中用柔和的青绿填充 */
+#examChips, #readChips, #hearChips { flex: 0 0 auto; gap: 8px; margin: 0; padding: 1px 0 2px; }
+#examChips .chip, #readChips .chip, #hearChips .chip {
+  flex: 0 0 auto; padding: 8px 13px; border-radius: 999px;
+  border: 1px solid var(--glass-btn-line); background: var(--glass-btn);
+  color: var(--dim); font-size: 11.5px; line-height: 1.25; box-shadow: none;
+}
+#examChips .chip.on, #readChips .chip.on, #hearChips .chip.on {
+  background: var(--acc-soft); border-color: rgba(var(--acc-rgb), .4); color: var(--acc); font-weight: 650;
+}
+#examChips .chip .n, #readChips .chip .n, #hearChips .chip .n { color: var(--dim2); }
+#examChips .chip.on .n, #readChips .chip.on .n, #hearChips .chip.on .n { color: var(--acc); }
+
+/* 三块主体卡片统一成背单词那张玻璃卡 */
+.rd-exam-page .ex-item,
+.rd-read-page .mt-item,
+.rd-hear-page .ls-item.rd-hear-card {
+  position: relative; border-radius: 26px; padding: 16px;
+  border: 1px solid var(--line); color: var(--txt);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .045) 28%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(120% 90% at 100% 100%, rgba(var(--acc-rgb), .05), transparent 62%),
+    linear-gradient(160deg, var(--card1) 0%, var(--card2) 100%);
+  box-shadow: 0 26px 52px -30px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+html[data-theme="light"] .rd-exam-page .ex-item,
+html[data-theme="light"] .rd-read-page .mt-item,
+html[data-theme="light"] .rd-hear-page .ls-item.rd-hear-card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .97) 0%, rgba(242, 249, 245, .88) 58%, rgba(249, 246, 238, .86) 100%), var(--panel);
+  box-shadow: 0 20px 34px -26px rgba(25, 60, 55, .35), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+.rd-exam-page .ex-item > *, .rd-read-page .mt-item > *, .rd-hear-page .ls-item.rd-hear-card > * { position: relative; z-index: 1; }
+.rd-exam-page .ex-item { padding: 14px; }
+
+/* 卡片头部：题号/段号 + 小胶囊 */
+.rd-exam-page .ex-head, .rd-read-page .mt-head, .rd-hear-page .ls-head,
+.rd-hear-page .mt-head {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+}
+.rd-exam-page .ex-head { margin-bottom: 8px; }
+.rd-exam-page .ex-head .mt-n, .rd-read-page .mt-head .mt-n,
+.rd-hear-page .ls-head .mt-n, .rd-hear-page .mt-head .mt-n {
+  flex: 0 0 auto; min-width: 26px; height: 26px; line-height: 26px; padding: 0 7px;
+  display: inline-grid; place-items: center; border-radius: 9px;
+  font-size: 11px; font-weight: 700; color: var(--acc); background: var(--acc-soft);
+  border: 1px solid rgba(var(--acc-rgb), .16);
+}
+.rd-exam-page .ex-sec { color: var(--dim2); font-size: 10.5px; }
+
+/* 题干：同主卡片的字色和呼吸感 */
+.rd-exam-page .ex-q { font-size: 14px; line-height: 1.85; color: var(--txt); letter-spacing: .01em; }
+.rd-exam-page .ex-qzh { font-size: 11.5px; line-height: 1.7; color: var(--dim2); margin-top: 3px; }
+.rd-exam-page .ex-opts { gap: 7px; margin-top: 2px; }
+.rd-exam-page .ex-opt-row { gap: 7px; }
+.rd-exam-page .ex-opt {
+  padding: 9px 11px; border-radius: 14px; border-color: var(--glass-btn-line);
+  background: var(--glass-btn); color: var(--txt); font-size: 13px; line-height: 1.7;
+}
+.rd-exam-page .ex-opt .ex-l {
+  width: 21px; height: 21px; line-height: 21px; border-radius: 7px;
+  background: var(--acc-soft); color: var(--acc); font-size: 11px;
+}
+.rd-exam-page .ex-opt .ex-tzh { font-size: 11px; color: var(--dim2); line-height: 1.55; }
+.rd-exam-page .ex-say {
+  width: 38px; border-radius: 14px; border-color: var(--glass-btn-line);
+  background: var(--glass-btn); color: var(--dim);
+}
+.rd-exam-page .ex-opt.right { border-color: rgba(var(--acc-rgb), .52); background: rgba(var(--acc-rgb), .12); }
+.rd-exam-page .ex-opt.right .ex-l { background: rgba(var(--acc-rgb), .22); color: var(--ok); }
+.rd-exam-page .ex-opt.wrong { border-color: rgba(199, 109, 104, .5); background: rgba(199, 109, 104, .12); }
+.rd-exam-page .ex-opt.wrong .ex-l { background: rgba(199, 109, 104, .2); color: var(--bad); }
+.rd-exam-page .ex-res { padding-top: 6px; margin-top: 2px; border-top: 1px solid var(--line2); }
+.rd-exam-page .ex-res .mini.primary {
+  background: var(--yes-bg); border-color: var(--yes-bd); color: var(--yes-ink);
+  box-shadow: 0 10px 20px -16px rgba(63, 196, 170, .8), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.rd-exam-page .ex-tip { color: var(--dim2); }
+
+/* 朗读：正文更舒展，中文对照跟着主色走 */
+.rd-read-page .mt-en { font-size: 14px; line-height: 1.9; color: var(--txt); }
+.rd-read-page .mt-en.paired .rl { margin-bottom: 10px; }
+.rd-read-page .mt-en.paired .rl-zh {
+  margin-top: 3px; padding-left: 9px; border-left: 2px solid rgba(var(--acc-rgb), .28);
+  font-size: 11.5px; line-height: 1.65; color: var(--dim);
+}
+.rd-read-page .mt-zh { font-size: 12px; line-height: 1.8; color: var(--dim); border-top-color: var(--line2); }
+
+/* 听力：对话、问题、输入区跟同一套卡片语言 */
+.rd-hear-page .ls-line { font-size: 13.5px; line-height: 1.75; gap: 8px; }
+.rd-hear-page .ls-line .who {
+  min-width: 24px; text-align: center; padding: 2px 6px; border-radius: 7px;
+  font-size: 10px; font-weight: 700; color: var(--acc); background: var(--acc-soft);
+}
+.rd-hear-page .ls-zh { margin-left: 32px; font-size: 11.5px; line-height: 1.65; color: var(--dim2); }
+.rd-hear-page .ls-q { margin-top: 10px; padding-top: 10px; border-top-color: var(--line2); color: var(--acc); font-size: 13.5px; }
+.rd-hear-page .ls-a { font-size: 13px; line-height: 1.75; }
+.rd-hear-page .qa-in {
+  min-height: 54px; padding: 10px 12px; border-radius: 14px;
+  border-color: var(--glass-btn-line); background: var(--input-bg); color: var(--txt);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .04);
+}
+.rd-hear-page .qa-in:focus { border-color: rgba(var(--acc-rgb), .5); box-shadow: 0 0 0 3px rgba(var(--acc-rgb), .08); }
+.rd-hear-page .qa-btns { gap: 7px; }
+.rd-hear-page .qa-btns .mini {
+  padding: 7px 11px; border-radius: 999px; border: 1px solid var(--glass-btn-line);
+  background: var(--glass-btn); color: var(--dim); font-size: 11.5px; line-height: 1.25;
+}
+.rd-hear-page .qa-btns .mini.primary { background: var(--acc-soft); border-color: rgba(var(--acc-rgb), .38); color: var(--acc); }
+
+/* 今日任务条：轻量玻璃条，不再是一张抢戏的独立卡片 */
+.rd-hear-page .rd-daily {
+  flex: 0 0 auto; padding: 11px 13px; border-radius: 18px;
+  border: 1px solid var(--glass-btn-line); background: var(--glass-btn);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+.rd-hear-page .rd-daily-ico {
+  width: 34px; height: 34px; border-radius: 12px;
+  border: 1px solid rgba(var(--acc-rgb), .2); background: var(--acc-soft); color: var(--acc);
+}
+.rd-hear-page .rd-daily-top b { font-size: 12px; }
+.rd-hear-page .rd-daily-bar { height: 5px; background: var(--barbg); }
+
+/* 底部翻页：同一套玻璃浮层 */
+.rd-exam-page .nav-btn, .rd-read-page .nav-btn, .rd-hear-page .nav-btn {
+  background: var(--sheet-bg); border-color: var(--line); color: var(--acc);
+}
+.rd-exam-page .nav-n, .rd-read-page .nav-n, .rd-hear-page .nav-n {
+  border-radius: 18px; border-color: var(--line); background: var(--panel);
+}
+.rd-exam-page .nav-bar b, .rd-read-page .nav-bar b, .rd-hear-page .nav-bar b {
+  background: linear-gradient(90deg, var(--acc), var(--acc2));
+}
 
   </style>
 </head>
@@ -13149,10 +13351,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.43";         /* 外显版本 */
-  const APP_BUILD = "5.6.43";           /* 内部构建号 */
+  const APP_VERSION = "5.6.44";         /* 外显版本 */
+  const APP_BUILD = "5.6.44";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.44",
+    "d": "2026-12-19",
+    "brief": "练习题、朗读、听力的界面跟主界面统一",
+    "add": [
+      "练习题、朗读、听力换成同一套薄荷底、玻璃卡片和青绿胶囊按钮",
+      "题号、章节、翻页、选项和听力输入区统一圆角、间距与配色",
+      "深色模式同步适配，题目内容与操作方式不变"
+    ]
+  },
   {
     "v": "5.6.43",
     "d": "2026-12-19",
@@ -21351,7 +21563,7 @@ window.TALK = {
       + '<div class="mt-en' + (paired ? " paired" : "") + '">' + sents + "</div>"
       + (it.zh && !paired && zhOn ? '<div class="mt-zh">' + zhHtml(it.zh) + "</div>" : "")
       + "</div>";
-    return '<div class="read-wrap">'
+    return '<div class="read-wrap rd-read-page">'
       + '<div class="lib-intro">点单词看音标和中文，点句尾 🔊 念整句；一次一段，左右滑或点下面翻。</div>'
       + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="read">📋 学习记录</button>'
       + '<span class="hint">哪天念了哪几段、跟读几次</span></div>'
@@ -22880,7 +23092,7 @@ window.TALK = {
       ? examItemHtml(sec, list[examIdx], examIdx, list.length)
       : '<div class="done-card"><div class="big">✅</div><h2>没有做错的题</h2>'
         + "<p>这一节要么还没答，要么全对 —— 关掉「只看错题」接着做。</p></div>";
-    return '<div class="read-wrap">'
+    return '<div class="read-wrap rd-exam-page">'
       + '<div class="lib-intro">教材选择题 · 已录 ' + E.items.length + " 道：点一个选项当场判对错，英文词能点开查。</div>"
       + examNotice()
       + '<div class="mod-bar ex-bar"><button class="mini" data-act="open-log" data-mod="exam">📋 学习记录</button>'
