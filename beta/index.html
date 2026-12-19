@@ -4684,41 +4684,113 @@ html[data-theme="light"] .rd-hear-page .ls-item.rd-hear-card {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   v5.6.47 · 竖屏背单词：卡片居中、收矮，工具做一颗悬浮胶囊
-   卡片回到整行居中，不再往左让位；「看中文 / 跟读」合成一颗
-   横向胶囊挂在卡片正下方边缘中间。底部仍然只留两颗判定键。
+   v5.6.48 · 背单词：卡片正面加搭配 + 熟练度，工具收到底部
+   卡片保持铺满中间区域；看中文 / 跟读做成卡片底部的轻文字按钮，
+   「不认识」改回淡红，「认识」保持青绿。
    ══════════════════════════════════════════════════════════════ */
-body:not(.wide) .stage > .card-wrap {
-  flex: none; width: 100%; height: clamp(286px, 35dvh, 330px); min-height: 0;
-}
-body:not(.wide) .stage:has(> .card-wrap) .card { height: 100%; min-height: 0; }
-body:not(.wide) .stage > .card-wrap .face { padding: 22px 18px 36px; }
-body:not(.wide) .stage > .card-acts {
-  flex: 0 0 auto; width: 196px; height: 42px; margin: -30px auto -10px;
-  padding: 3px; gap: 0; align-items: center; justify-content: center;
-  position: relative; z-index: 6;
-  border-radius: 999px; border: 1px solid var(--glass-btn-line);
+body:not(.wide) .stage > .card-wrap .face { padding: 26px 22px 98px; }
+
+/* 卡片正面那条英文搭配 */
+.stage > .card-wrap .front-phrase {
+  width: 86%; max-width: 340px; margin-top: 8px; padding: 10px 12px;
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  border-radius: 15px; border: 1px solid var(--glass-btn-line);
   background: var(--glass-btn);
-  box-shadow: 0 14px 28px -20px rgba(25, 60, 55, .55), inset 0 1px 0 rgba(255, 255, 255, .55);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+.front-phrase .fp-tag {
+  flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; line-height: 1;
+  font-size: 9.5px; font-weight: 700; color: var(--warn); background: rgba(184, 137, 62, .11);
+}
+.front-phrase .fp-txt {
+  flex: 1 1 auto; min-width: 0; font-size: 12px; line-height: 1.55; color: var(--dim);
+  word-break: break-word;
+}
+.front-phrase .fp-say {
+  flex: 0 0 30px; width: 30px; height: 30px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid rgba(var(--acc-rgb), .25); background: var(--acc-soft); color: var(--acc);
+}
+.front-phrase .fp-say .ic { width: 15px; height: 15px; }
+
+/* 熟练度：原 5 格横条加标签，挪到卡片底部、工具分隔线上方 */
+body:not(.wide) .stage > .card-wrap .face > .hint.card-level {
+  position: absolute; left: 22px; right: 22px; bottom: 64px; margin: 0;
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px;
+  text-align: left;
+}
+body:not(.wide) .stage > .card-wrap .face > .hint.card-level .lv-lab,
+body:not(.wide) .stage > .card-wrap .face > .hint.card-level .lv-num {
+  flex: 0 0 auto; font-size: 10px; line-height: 1; color: var(--dim2); font-variant-numeric: tabular-nums;
+}
+body:not(.wide) .stage > .card-wrap .face > .hint.card-level .lv {
+  flex: 1 1 auto; display: flex; gap: 5px; width: auto; justify-content: stretch;
+}
+body:not(.wide) .stage > .card-wrap .face > .hint.card-level .lv i {
+  flex: 1 1 0; width: auto; height: 4px;
+}
+
+/* 看中文 / 跟读：卡片底部居中，无白底、无边框、无胶囊 */
+body:not(.wide) .stage > .card-acts {
+  position: relative; z-index: 6; flex: 0 0 auto; width: 100%; height: 46px;
+  margin: -58px auto 14px; padding: 0; gap: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+body:not(.wide) .stage > .card-acts::before {
+  content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px;
+  background: var(--line2);
 }
 body:not(.wide) .stage > .card-acts .act-btn {
-  flex: 1 1 0; width: auto; height: 100%; min-width: 0; padding: 0 8px;
-  display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 5px;
+  flex: 0 0 auto; width: auto; height: 34px; padding: 0 16px; margin: 0;
+  display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px;
   border: 0; border-radius: 999px; background: transparent; box-shadow: none;
+  font-size: 11.5px; font-weight: 600; line-height: 1.2;
   -webkit-backdrop-filter: none; backdrop-filter: none;
-  color: var(--txt); font-size: 11.5px; font-weight: 650; line-height: 1.2;
 }
-body:not(.wide) .stage > .card-acts .act-btn:active { background: var(--acc-soft); transform: scale(.97); }
-body:not(.wide) .stage > .card-acts .act-btn + .act-btn { box-shadow: inset 1px 0 0 var(--glass-btn-line); }
-body:not(.wide) .stage > .card-acts .act-btn .ic { width: 15px; height: 15px; }
+body:not(.wide) .stage > .card-acts .act-btn[data-act="flip"] { color: var(--warn); }
+body:not(.wide) .stage > .card-acts .act-btn.rec-btn { color: var(--acc); }
+body:not(.wide) .stage > .card-acts .act-btn .ic { color: currentColor; width: 15px; height: 15px; }
 body:not(.wide) .stage > .card-acts .act-btn .kbd { display: none; }
-body:not(.wide) .stage > .card-acts .rec-btn.rec { color: #ff6b6b; background: rgba(255, 107, 107, .12); }
-body:not(.wide) .stage > .actions {
-  position: static; margin: 24px 0 0; padding: 0; gap: 12px; background: none; z-index: auto;
+body:not(.wide) .stage > .card-acts .act-btn[data-act="flip"]:active { background: rgba(184, 137, 62, .12); transform: scale(.97); }
+body:not(.wide) .stage > .card-acts .act-btn.rec-btn:active { background: var(--acc-soft); transform: scale(.97); }
+body:not(.wide) .stage > .card-acts .act-btn + .act-btn { position: relative; }
+body:not(.wide) .stage > .card-acts .act-btn + .act-btn::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 12px;
+  background: var(--line); transform: translateY(-50%);
 }
-body:not(.wide) .stage > .actions .btn { min-height: 56px; border-radius: 16px; font-size: 15px; }
-body:not(.wide) .stage > .hint { margin-top: 12px; }
+body:not(.wide) .stage > .card-acts .rec-btn.rec {
+  color: #ff6b6b; background: rgba(255, 107, 107, .10);
+}
+
+/* 判定键：不认识淡红，认识青绿 */
+html[data-ui-area="word"] .stage > .actions .btn.bad {
+  background: rgba(199, 109, 104, .13) !important;
+  border-color: rgba(199, 109, 104, .38) !important;
+  color: var(--bad) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28) !important;
+}
+body.wide .stage > .card-wrap .face .lv-lab,
+body.wide .stage > .card-wrap .face .lv-num { display: none; }
+
+/* v5.6.48 修正：主题里的旧 act-btn 规则更具体，底部工具要压回轻文字样式 */
+html[data-ui-area="word"] body:not(.wide) .stage > .card-acts .act-btn {
+  flex: 0 0 auto; width: auto; height: 34px; padding: 0 16px; margin: 0;
+  border: 0 !important; border-radius: 999px !important;
+  background: transparent !important; box-shadow: none !important;
+  font-size: 11.5px; font-weight: 600; gap: 6px;
+}
+html[data-ui-area="word"] body:not(.wide) .stage > .card-acts .act-btn .ic {
+  color: currentColor; width: 15px; height: 15px;
+}
+html[data-ui-area="word"] body:not(.wide) .stage > .card-acts .act-btn[data-act="flip"] { color: var(--warn); }
+html[data-ui-area="word"] body:not(.wide) .stage > .card-acts .act-btn.rec-btn { color: var(--acc); }
+html[data-ui-area="word"] body:not(.wide) .stage > .card-acts .act-btn[data-act="flip"]:active { background: rgba(184, 137, 62, .12) !important; }
+html[data-ui-area="word"] body:not(.wide) .stage > .card-acts .act-btn.rec-btn:active { background: var(--acc-soft) !important; }
+html[data-ui-area="word"] body:not(.wide) .stage > .card-acts .rec-btn.rec {
+  color: #ff6b6b; background: rgba(255, 107, 107, .10) !important;
+}
 
   </style>
 </head>
@@ -13388,10 +13460,21 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.47";         /* 外显版本 */
-  const APP_BUILD = "5.6.47";           /* 内部构建号 */
+  const APP_VERSION = "5.6.48";         /* 外显版本 */
+  const APP_BUILD = "5.6.48";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.48",
+    "d": "2026-12-19",
+    "brief": "背单词卡片加了搭配和熟练度",
+    "add": [
+      "卡片正面加一条英文搭配，带小喇叭；只在英→中正面显示",
+      "原来的 5 格熟练度横条加上「熟练度 x / 5」标签",
+      "看中文 / 跟读收进卡片底部居中，改成轻文字按钮：看中文暖金、跟读青绿",
+      "「不认识」改回淡红，「认识」保持青绿，一红一绿"
+    ]
+  },
   {
     "v": "5.6.47",
     "d": "2026-12-19",
@@ -25205,6 +25288,20 @@ window.TALK = {
     return s + "</span>";
   }
 
+  /* v5.6.48：卡片正面只取搭配里的英文部分 —— 中文留给背面，别在英→中正面透题 */
+  function phraseEnOf(w) {
+    const raw = String((w && w.phrase) || "").replace(/\s+/g, " ").trim();
+    if (!raw) return "";
+    const cut = raw.search(/[\u4e00-\u9fff]/);
+    return (cut >= 0 ? raw.slice(0, cut) : raw).replace(/[；;，,。.!！?？:：]+$/, "").trim();
+  }
+
+  /* v5.6.48：熟练度进度加文字标签，填一点卡片底部的空 */
+  function masteryLine(box) {
+    return '<div class="hint card-level"><span class="lv-lab">熟练度</span>'
+      + levelBar(box) + '<span class="lv-num">' + box + " / 5</span></div>";
+  }
+
   /* 一键回到正在背的那个词：在词库 / 列表 / 朗读里翻着，点一下就回卡片原位（队列和位置都没动过） */
   function renderBackCard() {
     let el = document.getElementById("backCard");
@@ -26114,13 +26211,20 @@ window.TALK = {
         + '<button class="ex-play" data-act="say-phrase">' + icoSpeaker + ' 听搭配</button></div>'
         + '<div class="ex-en">' + body + "</div></div>";
     })() : "";
+    /* v5.6.48：正面加一小条英文搭配，只有英→中正面有；反向正面不显示，免得透题 */
+    const frontPhraseTxt = !reverse ? phraseEnOf(w) : "";
+    const frontPhraseBlock = frontPhraseTxt
+      ? '<div class="front-phrase"><span class="fp-tag">搭配</span>'
+        + '<span class="fp-txt">' + esc(frontPhraseTxt) + "</span>"
+        + '<button class="fp-say" data-act="say-front-phrase" title="听搭配">' + icoSpeaker + "</button></div>"
+      : "";
     el.innerHTML =
       '<div class="card-wrap"><div class="card' + (cardFlipped ? " flipped" : "") + '" data-act="speak">'
       + '<div class="face front">'
       + tools
       + faceArt
-      + (reverse ? '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + zhBlock + mneLine + hom : enBlock)
-      + '<div class="hint card-level">' + levelBar(c.box) + "</div>"
+      + (reverse ? '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + zhBlock + mneLine + hom : enBlock + frontPhraseBlock)
+      + masteryLine(c.box)
       /* 跟读就地在卡片上录（v2.36.0）：放在正面里面，跟着卡片的排版走，
          别甩到卡片外面去 —— 那样会被 stage 裁掉半行（v2.36.1 修的） */
       + '<div class="card-rec" id="cardRec" hidden>'
@@ -26142,7 +26246,7 @@ window.TALK = {
           + (phraseBlock ? '<div class="card-line"></div>' + phraseBlock : "")
           + (w.ipa ? '<div class="back-word">' + esc(w.ipa) + "</div>" : "")
           + (w.hom && st.showHom ? '<div class="hom small"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>" : ""))
-      + '<div class="hint card-level">' + levelBar(c.box) + "</div>"
+      + masteryLine(c.box)
       + "</div></div>"
       + (cfx ? '<span class="card-fx fx-' + cfx.cls + '" aria-hidden="true">' + cfx.ico + "</span>" : "")
       + "</div>"
@@ -28070,6 +28174,7 @@ window.TALK = {
       if (a === "flip") { toggleCard(); return; }
       if (a === "rd-daily-goal") { openDailyGoalPanel(act.dataset.kind || "speech"); return; }
       if (a === "say-phrase") { const w = cur(); if (w && w.phrase) { sayPlain(w.phrase); buzz("tap"); } return; }
+      if (a === "say-front-phrase") { const t = phraseEnOf(cur()); if (t) { sayPlain(t); buzz("tap"); } return; }
       if (a === "read") { const w = cur(); if (w) openReadPanel(w); return; }
       /* 卡片上的跟读：点一下开录、再点一下停（v2.36.0，不弹面板） */
       if (a === "card-read") { startCardRead(); return; }
