@@ -1601,6 +1601,7 @@ body.wide .sp-hero { display: none; }
   background: var(--toastbg); border: 1px solid var(--toastline); color: var(--txt);
   padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 99;
   box-shadow: 0 12px 34px var(--shadowdeep); transition: opacity .28s;
+  pointer-events: none; /* 只提示，不挡底下的翻页 / 按钮 */
 }
 /* 录音条抬着的时候，提示往上让一格（条高 127px） */
 .toast.over-asr { bottom: calc(150px + var(--safe-bottom)); }
@@ -2834,6 +2835,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .hd .mode-btn b { font-weight: 600; }
 .hd .mode-btn i { font-style: normal; font-size: 9px; color: var(--dim2); }
 .hd .mode-btn:hover { border-color: var(--acc); color: var(--acc); }
+/* 背词模式只属于背单词页；在练习 / 朗读 / 听力 / 对话 / AI 页不显示，免得点了没反应却偷偷改背词模式 */
+.app.solo #modeBtn, .app.solo #modePop { display: none !important; }
 
 .mode-pop {
   position: absolute; right: 6px; top: calc(100% + 8px); z-index: 40;
@@ -4339,6 +4342,7 @@ html[data-theme="light"] .rd-ai-tool { background: linear-gradient(160deg, rgba(
 .rd-ai-tool::before { display: none; }
 .rd-ai-tool::after { content: ""; position: absolute; z-index: 0; right: -70px; bottom: -80px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, var(--card-glow), transparent 70%); pointer-events: none; }
 .rd-ai-tool > * { position: relative; z-index: 1; }
+.rd-ai-tool[disabled] { opacity: .55; cursor: default; }
 .rd-tool-ico { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; border: 1px solid var(--macc-line); color: var(--macc); background: linear-gradient(145deg, var(--macc-soft), rgba(255, 255, 255, .03)); box-shadow: 0 0 20px -9px var(--macc), inset 0 1px 0 rgba(255, 255, 255, .16); font-family: Georgia, "Times New Roman", serif; font-size: 14px; font-weight: 700; line-height: 1; }
 .rd-tool-ico svg { width: 18px; height: 18px; }
 .rd-tool-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; }
@@ -4476,6 +4480,8 @@ html[data-theme="light"] .ls-item.rd-hear-card {
 /* 左右滑交给 JS 判断，竖滑仍归页面滚动；否则安卓 WebView 会吞掉横向手势 */
 .mt-list { touch-action: pan-y; overflow-x: hidden; }
 .talk-item { touch-action: pan-y; }
+/* 列表是 flex 列：听力卡片不许被压扁，否则参考答案末尾会被裁掉且列表滚不动 */
+.mt-list > .ls-item.rd-hear-card { flex: 0 0 auto; }
 
 /* ══════════ 真机大圆角：只挪按钮，不加底部横条 ══════════
    页面底色铺到屏幕边；底部翻页 / 返回按钮单独抬高，不再给 body 垫一整条。 */
@@ -13644,10 +13650,22 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.54";         /* 外显版本 */
-  const APP_BUILD = "5.6.54";           /* 内部构建号 */
+  const APP_VERSION = "6.0.00";         /* 外显版本 */
+  const APP_BUILD = "6.0.00";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "6.0.00",
+    "d": "2026-12-19",
+    "brief": "听力答案不被裁 · 更新失败会重试 · 底部提示不挡翻页",
+    "fix": [
+      "听力里的长内容和参考答案现在可以完整滚动，不再被卡片裁掉",
+      "自动更新失败后，即使开屏页还开着，也会继续自动重试；取消系统安装回到 App 后也会重新检查",
+      "底部提示条不再挡住翻页按钮",
+      "非背词页不再显示背词模式切换按钮，避免点了没反应",
+      "缺少新版安装包时，AI 页会写清楚当前通道的更新提示，AI 工具入口先置灰"
+    ]
+  },
   {
     "v": "5.6.54",
     "d": "2026-12-19",
@@ -18591,6 +18609,7 @@ window.TALK = {
   const TG_ON = !LJ_PRE && !LJ_BETA;
   let tgFetching = false, tgWaiters = [];
   let updLaunch = "";
+  let apkInstallPending = false;   // 安装包已交给系统安装器，等用户回来后再允许重试
   function tgNorm(o) {
     if (!o || typeof o !== "object" || !o.version) return null;
     const v = String(o.version);
@@ -18622,7 +18641,7 @@ window.TALK = {
     const key = pd.v + (pd.apk ? "a" : "h");
     if (auto) {
       /* v5.6.54：只要查到有新版就自动装，背到一半 / 正在开屏 / 要换壳都不再挡。 */
-      if (splashEl) return;            // 开屏页那条路已经排上自动更新
+      if (splashEl) { splashSayUpdate(pd, true); return; }   // 开屏页那条路按版本标记排自动更新
       if (updLaunch === key) return;   // 这一份已经在下 / 已经交给安装器了
       if (!pd.apk && st.lastAutoUpd === pd.v) return;  // 内容换过还是旧版，别反复刷新
       if (!pd.apk) { st.lastAutoUpd = pd.v; save(); }
@@ -18661,9 +18680,9 @@ window.TALK = {
       try { refreshUpdLabels(); } catch (e) { /* ignore */ }
       try {
         const pd = pendingUpdate();
-        if (pd && splashEl && oldKey !== newKey) splashSayUpdate(pd, true);
+        if (pd && splashEl && (oldKey !== newKey || autoWant)) splashSayUpdate(pd, true);
       } catch (e) { /* ignore */ }
-      if (oldKey !== newKey) tgApplyOnce(autoWant);
+      if (oldKey !== newKey || autoWant) tgApplyOnce(autoWant);
     };
     urls.forEach(function (u) {
       const fail = function () { if (--left <= 0) finish(); };
@@ -19042,7 +19061,17 @@ window.TALK = {
   let updLastAt = 0;
 
   /* 壳（2.10.0 起）回到前台会喊这一声 —— 比 visibilitychange 稳 */
-  window.__resumeTick = function () { autoUpdCheck(true); };
+  window.__resumeTick = function () {
+    /* 从系统安装器回来：安装取消 / 失败但 App 还在跑时，清掉这一份的启动锁，
+       让下一轮自动检查还能继续重试；延后 60 秒，避免刚从安装器回来就立刻又弹一次。 */
+    if (apkInstallPending) {
+      apkInstallPending = false;
+      updLaunch = "";
+      splashAutoVer = "";
+      updLastAt = now();
+    }
+    autoUpdCheck(true);
+  };
 
   function autoUpdCheck(force) {
     if (!updHasApp()) return;
@@ -19097,6 +19126,10 @@ window.TALK = {
     if (!apkQueue.length) apkQueue = apkCandidates();
     const url = apkQueue.shift();
     if (!url) {
+      updLaunch = "";
+      splashAutoVer = "";
+      apkAutoRetry = 0;
+      apkInstallPending = false;
       toast("几条线都没下成，过一会儿再点一次「更新」");
       return;
     }
@@ -19185,6 +19218,7 @@ window.TALK = {
     }
     const o = activeUpd();
     updLaunch = p.v + (p.apk ? "a" : "h");
+    apkInstallPending = false;
     if (p.apk) {
       // 壳新：装壳最稳 —— 装完自带新内容，而且不用再点一次
       toast("这次要装一次新版本 v" + p.apkV + "，正在下…");
@@ -19302,7 +19336,9 @@ window.TALK = {
       hideUpdStrip();
       /* 这一轮没换成：把自动尝试标记清掉，下次联网 / 回前台还会自己再试 */
       updLaunch = "";
-      if (st.lastAutoUpd === ((updPending && updPending.version) || "")) {
+      splashAutoVer = "";
+      const uv = ((activeUpd() || {}).version) || "";
+      if (st.lastAutoUpd === uv) {
         st.lastAutoUpd = "";
         try { save(); } catch (e) { /* ignore */ }
       }
@@ -19313,9 +19349,10 @@ window.TALK = {
     updStripStop();
     showUpdStrip("装好了，正在重开页面…", true);
     snapshotStudy();     // 以真正重开这一刻所在的位置为准（开屏页 / 哪个模块 / 哪张卡）
-    st.afterUpdate = (updPending && updPending.version) || "";
+    const uv = ((activeUpd() || {}).version) || "";
+    st.afterUpdate = uv;
     save();
-    toast("已更新到 v" + ((updPending && updPending.version) || "") + "，正在重开页面");
+    toast("已更新到 v" + uv + "，正在重开页面");
     window.setTimeout(relaunch, 700);
   };
 
@@ -19335,12 +19372,15 @@ window.TALK = {
       }
       /* 这一轮没下成：清掉自动尝试标记，下次联网 / 回前台自己再试 */
       updLaunch = "";
+      splashAutoVer = "";
       apkAutoRetry = 0;
+      apkInstallPending = false;
       toast("安装包没下成：" + (msg || "未知原因") + "，过会儿会自动再试");
       return;
     }
     apkAutoRetry = 0;
     apkQueue = [];
+    apkInstallPending = true;
     buzz("done");
     toast("下好了，点「安装」覆盖旧版 —— 背词进度不动");
   };
@@ -26663,19 +26703,24 @@ window.TALK = {
     }
     return text;
   }
+  function aiShellMissingHtml() {
+    const ch = LJ_CH_NAME || "正式版";
+    return '<div class="ai-page-warn">自由对话要先把' + ch + '更新到带 AI 的安装包：设置 → 检查更新，装上就能聊。</div>';
+  }
   function aiHubHtml() {
     aiFreeLoad();
-    const warn = aiBridgeReady() ? ""
-      : '<div class="ai-page-warn">自由对话要先把预览版更新到带 AI 的安装包：设置 → 检查更新，装上就能聊。</div>';
+    const warn = aiBridgeReady() ? "" : aiShellMissingHtml();
+    const aiOff = !aiBridgeReady();
+    const dis = aiOff ? ' disabled aria-disabled="true"' : "";
     const recent = aiRecentQuestion();
     const spark = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>';
     const bulb = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M8.5 15a6.5 6.5 0 1111 0c-.9 1.1-2 1.9-2.5 3h-6c-.5-1.1-1.6-1.9-2.5-3z"/></svg>';
     const chips = aiChipsHtml();
-    const tools = '<button class="rd-ai-tool panel" data-act="aihub-tool" data-tool="word">'
+    const tools = '<button class="rd-ai-tool panel" data-act="aihub-tool" data-tool="word"' + dis + '>'
       + '<span class="rd-tool-ico">Aa</span><span class="rd-tool-txt"><b>AI 讲词</b><span>大白话讲怎么记，再配一句轮机英语例句</span></span><span class="rd-tool-go">去背单词</span></button>'
-      + '<button class="rd-ai-tool panel" data-act="aihub-tool" data-tool="grade">'
+      + '<button class="rd-ai-tool panel" data-act="aihub-tool" data-tool="grade"' + dis + '>'
       + '<span class="rd-tool-ico">✓</span><span class="rd-tool-txt"><b>AI 批改</b><span>问答题给分、划出漏掉的要点</span></span><span class="rd-tool-go">去问答题</span></button>'
-      + '<button class="rd-ai-tool panel" data-act="aihub-tool" data-tool="explain">'
+      + '<button class="rd-ai-tool panel" data-act="aihub-tool" data-tool="explain"' + dis + '>'
       + '<span class="rd-tool-ico">' + bulb + '</span><span class="rd-tool-txt"><b>AI 讲讲</b><span>选择题讲清为什么选这个</span></span><span class="rd-tool-go">去练习题</span></button>';
     return '<div class="ai-page ai-hub">'
       + '<div class="rd-modbar"><div class="rd-modico ai">' + spark + '</div>'
@@ -26694,8 +26739,7 @@ window.TALK = {
   }
   function renderAiChatPage() {
     aiFreeLoad();
-    const warn = aiBridgeReady() ? ""
-      : '<div class="ai-page-warn">自由对话要先把预览版更新到带 AI 的安装包：设置 → 检查更新，装上就能聊。</div>';
+    const warn = aiBridgeReady() ? "" : aiShellMissingHtml();
     const ti = aiToolInfo(aiPendingTool);
     const modeBar = ti ? '<div class="rd-tool-mode" id="aiToolMode">'
       + '<span class="rd-tool-mode-ico">' + (aiPendingTool === "translate" ? "译" : "Aa") + '</span>'
