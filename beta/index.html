@@ -4194,11 +4194,11 @@ html[data-ui-area="word"] .stage > .hint { color: var(--dim2); }
 .rd-modbar-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .rd-modbar-txt b { font-size: 15px; line-height: 1.35; color: var(--txt); }
 .rd-modbar-txt span { font-size: 10.5px; line-height: 1.45; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.read-wrap.rd-talk-landing { display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px; height: auto; min-height: 0; }
-.rd-talk-cards { display: flex; flex-direction: column; gap: 12px; flex: 0 0 auto; min-height: 0; }
+.read-wrap.rd-talk-landing { display: flex; flex-direction: column; gap: 8px; padding-bottom: 4px; height: 100%; overflow: hidden; min-height: 0; }
+.rd-talk-cards { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 0; }
 .rd-talk-card {
   position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: stretch;
-  flex: 0 0 auto; min-height: 242px; width: 100%; padding: 18px 18px 15px;
+  flex: 1 1 0; min-height: 0; width: 100%; padding: 12px 14px 10px;
   border-radius: 20px; border: 1px solid var(--line);
   background: linear-gradient(160deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .04) 52%, rgba(255, 255, 255, .02) 100%), var(--panel);
   box-shadow: 0 24px 46px -30px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .08);
@@ -4230,6 +4230,33 @@ html[data-theme="light"] .rd-talk-card { background: linear-gradient(160deg, rgb
 .rtc-count i { width: 5px; height: 5px; border-radius: 50%; background: var(--macc); box-shadow: 0 0 8px var(--macc); }
 .rtc-arrow { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--macc-soft); border: 1px solid var(--macc-line); color: var(--macc); }
 .rtc-arrow svg { width: 14px; height: 14px; }
+/* 对话入口：压成一屏，不上下滑；预览块收起，只留图标 / 标题 / 说明 / 步骤 / 数量 */
+.rd-talk-landing .rd-talk-cards { justify-content: flex-start; }
+.rd-talk-landing .rd-talk-card { flex: 1 1 auto; max-height: 222px; }
+.rd-talk-landing .rd-modbar { margin: 0 0 2px; gap: 9px; }
+.rd-talk-landing .rd-modbar .rd-modico { width: 32px; height: 32px; border-radius: 10px; }
+.rd-talk-landing .rd-modbar .rd-modbar-txt b { font-size: 14.5px; }
+.rd-talk-landing .rd-modbar .rd-modbar-txt span { font-size: 10px; }
+.rd-talk-landing .rd-daily { margin-bottom: 0; padding: 7px 10px; gap: 8px; }
+.rd-talk-landing .rd-daily-ico { width: 24px; height: 24px; border-radius: 8px; font-size: 12px; }
+.rd-talk-landing .rd-daily-top b { font-size: 11.5px; }
+.rd-talk-landing .rd-daily-target { font-size: 10px; }
+.rd-talk-landing .rd-talk-card { padding: 11px 13px 9px; border-radius: 16px; }
+.rd-talk-landing .rtc-preview { margin-top: 6px; padding: 6px 8px; gap: 7px; border-radius: 10px; }
+.rd-talk-landing .rtc-preview .rtc-wave { height: 16px; gap: 1px; transform: scale(.72); transform-origin: left center; }
+.rd-talk-landing .rtc-preview .rtc-q { width: 22px; height: 22px; border-radius: 7px; font-size: 10px; }
+.rd-talk-landing .rtc-ptxt b { font-size: 10px; line-height: 1.4; }
+.rd-talk-landing .rtc-ptxt small { display: none; }
+.rd-talk-landing .rtc-ico { width: 28px; height: 28px; border-radius: 9px; }
+.rd-talk-landing .rtc-ico svg { width: 14px; height: 14px; }
+.rd-talk-landing .rtc-tag { font-size: 9px; }
+.rd-talk-landing .rtc-title { margin-top: 7px; font-size: 18px; line-height: 1.25; }
+.rd-talk-landing .rtc-desc { margin-top: 2px; font-size: 10.5px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-talk-landing .rtc-steps { margin-top: 6px; gap: 5px; font-size: 9px; }
+.rd-talk-landing .rtc-steps em { padding: 2px 6px; }
+.rd-talk-landing .rtc-bottom { padding-top: 4px; }
+.rd-talk-landing .rtc-arrow { width: 25px; height: 25px; }
+.rd-talk-landing .rtc-count { font-size: 9.5px; }
 .rd-log-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 46px; padding: 0 16px; border-radius: 15px; border: 1px solid var(--line); background: var(--panel); color: var(--txt); font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; }
 .rd-log-row > span { display: inline-flex; align-items: center; gap: 8px; }
 .rd-log-row > span:first-child { font-weight: 650; color: var(--txt); }
@@ -4388,6 +4415,8 @@ html[data-theme="light"] .rd-ai-tool { background: linear-gradient(160deg, rgba(
 .rd-daily-target em { font-style: normal; font-weight: 700; color: var(--acc); font-variant-numeric: tabular-nums; }
 .rd-daily-talk .rd-daily-target em { color: var(--macc); }
 .rd-daily-target i { font-style: normal; margin-left: 4px; opacity: .55; font-size: 10px; }
+.rd-daily-goalgrp { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 3px; min-width: 0; }
+.rd-daily-dot { font-style: normal; color: var(--dim3); font-size: 10px; }
 
 /* 听力卡片换成本轮统一的玻璃卡片；和口述 / 问答正文同一套圆角、边框、阴影 */
 .ls-item.rd-hear-card {
@@ -12802,10 +12831,22 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.38";         /* 外显版本 */
-  const APP_BUILD = "5.6.38";           /* 内部构建号 */
+  const APP_VERSION = "5.6.39";         /* 外显版本 */
+  const APP_BUILD = "5.6.39";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.39",
+    "d": "2026-12-19",
+    "brief": "每日任务数量可自定义、口述和问答分别设置；对话入口压成一屏",
+    "add": [
+      "点每日任务右侧的 ⇄ 会弹出数量设置，1 ~ 999 随便填；口述、问答、听力各自保存，改一个不影响其他"
+    ],
+    "fix": [
+      "口述和问答的每日数量分开设置，不再绑在一起",
+      "对话入口的大卡片压缩布局：预览块缩小、学习记录移到顶栏，两张大卡片一屏放下，不用上下滑"
+    ]
+  },
   {
     "v": "5.6.38",
     "d": "2026-12-19",
@@ -15444,7 +15485,7 @@ window.TALK = {
   let WORDS = [];
 
   const fresh = () => ({
-    perDay: 20, dailyGoal: 5, autoSpeak: false, sound: true, showHom: true, spellHint: "first", ttsRate: 0.88, haptic: true,
+    perDay: 20, dailyGoal: 5, dailyGoals: { speech: 5, qa: 5, audio: 5 }, autoSpeak: false, sound: true, showHom: true, spellHint: "first", ttsRate: 0.88, haptic: true,
     dir: "en2zh",            // v4.10.6：背单词的正面 = 英文（默认）/ 中文（反向：看中文想英文）
     accent: "us",            // v4.12.0：发音口音 —— us 美式 / uk 英式 / in 印度 / jp 日式
     randSize: 0,             // 「随机 N」抽多少个（0 = 跟每日目标走）
@@ -22840,10 +22881,73 @@ window.TALK = {
       return Math.max(0, Number(e.sub) || 0);
     } catch (e) { return 0; }
   }
-  const RD_DAILY_GOALS = [5, 10, 15, 20, 30];
-  function rdDailyGoal() {
-    const v = Number(st && st.dailyGoal);
-    return RD_DAILY_GOALS.indexOf(v) >= 0 ? v : 5;
+  function rdDailyName(kind) {
+    return kind === "speech" ? "口述" : kind === "qa" ? "问答" : "听力";
+  }
+  function rdDailyUnit(kind) {
+    return kind === "audio" ? "段" : kind === "qa" ? "题" : "条";
+  }
+  function rdDailyGoal(kind) {
+    const k = kind === "speech" || kind === "qa" ? kind : "audio";
+    let raw = st && st.dailyGoals && st.dailyGoals[k];
+    if (raw == null) raw = st && st.dailyGoal;   /* 旧版全局数量：没分开设置之前沿用 */
+    const v = Math.round(Number(raw));
+    return Number.isFinite(v) ? Math.max(1, Math.min(999, v)) : 5;
+  }
+  function openDailyGoalPanel(kind) {
+    const key = kind === "speech" || kind === "qa" || kind === "audio" ? kind : "speech";
+    const name = rdDailyName(key);
+    const unit = rdDailyUnit(key);
+    const old = document.getElementById("rdGoalMask");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    const mask = document.createElement("div");
+    mask.className = "mask show";
+    mask.id = "rdGoalMask";
+    mask.innerHTML = '<div class="sheet set-sheet rd-goal-sheet" role="dialog" aria-modal="true">'
+      + '<h3 class="set-head"><span>' + name + '每日数量</span><span class="set-head-sub">只改这一项，其他模式各自记</span><button class="x" id="rdGoalClose">✕</button></h3>'
+      + '<div class="set-card"><div class="set-row"><div class="lab">每天' + name + '多少' + unit + '<small>1 ~ 999 ' + unit + '，自己填</small></div>'
+      + '<div class="step-ctl"><button class="mini" id="rdGoalMinus">−</button>'
+      + '<input type="number" id="rdGoalInput" min="1" max="999" step="1">'
+      + '<button class="mini" id="rdGoalPlus">＋</button></div></div>'
+      + '<div class="mini-btns"><button class="mini" id="rdGoalCancel">取消</button>'
+      + '<button class="mini primary" id="rdGoalSave">保存</button></div></div></div>';
+    document.body.appendChild(mask);
+    const input = document.getElementById("rdGoalInput");
+    if (input) input.value = String(rdDailyGoal(key));
+    const close = function () {
+      if (mask.parentNode) mask.parentNode.removeChild(mask);
+    };
+    const read = function () {
+      const v = Math.round(Number(input ? input.value : 5));
+      return Number.isFinite(v) ? Math.max(1, Math.min(999, v)) : 5;
+    };
+    const bump = function (n) {
+      if (!input) return;
+      input.value = String(Math.max(1, Math.min(999, (Math.round(Number(input.value)) || 1) + n)));
+    };
+    const bind = function (id, fn) {
+      const el = document.getElementById(id);
+      if (el) el.onclick = fn;
+    };
+    bind("rdGoalClose", close);
+    bind("rdGoalCancel", close);
+    bind("rdGoalMinus", function () { bump(-1); });
+    bind("rdGoalPlus", function () { bump(1); });
+    bind("rdGoalSave", function () {
+      const v = read();
+      if (!st.dailyGoals || typeof st.dailyGoals !== "object" || Array.isArray(st.dailyGoals)) st.dailyGoals = {};
+      st.dailyGoals[key] = v;
+      save();
+      close();
+      updateRdDaily();
+      if (document.getElementById("qaLights")) updateQaLights();
+      toast(name + "每日数量：每天 " + v + " " + unit);
+      buzz("tap");
+    });
+    mask.addEventListener("click", function (e) {
+      if (e.target === mask) close();
+    });
+    window.setTimeout(function () { if (input) { try { input.focus(); input.select(); } catch (e) { /* ignore */ } } }, 60);
   }
   function rdDailyRaw(kind) {
     try {
@@ -22857,31 +22961,35 @@ window.TALK = {
       }
       if (kind === "qa") return qaDoneCount();
       if (kind === "talk") {
-        const goal = rdDailyGoal();
-        return Math.min(goal, rdDailyRaw("speech")) + Math.min(goal, rdDailyRaw("qa"));
+        return Math.min(rdDailyGoal("speech"), rdDailyRaw("speech")) + Math.min(rdDailyGoal("qa"), rdDailyRaw("qa"));
       }
     } catch (e) { /* ignore */ }
     return 0;
   }
   function rdDailyHtml(kind) {
-    const goal = rdDailyGoal();
     if (kind === "talk") {
       const s = rdDailyRaw("speech"), q = rdDailyRaw("qa");
-      const pct = Math.max(0, Math.min(100, Math.round((Math.min(goal, s) + Math.min(goal, q)) / (goal * 2) * 100)));
+      const gs = rdDailyGoal("speech"), gq = rdDailyGoal("qa");
+      const pct = Math.max(0, Math.min(100, Math.round((Math.min(gs, s) + Math.min(gq, q)) / (gs + gq) * 100)));
       return '<div class="rd-daily panel rd-daily-talk" id="rdDaily" data-daily="talk">'
         + '<span class="rd-daily-ico">◎</span>'
         + '<div class="rd-daily-main"><div class="rd-daily-top"><b>今日任务</b>'
-        + '<button class="rd-daily-target" data-act="rd-daily-goal" title="点一下切换每日任务目标">口述 <em>' + s + "</em>/" + goal + " 条 · 问答 <em>" + q + "</em>/" + goal + ' 题<i>⇄</i></button></div>'
+        + '<span class="rd-daily-goalgrp">'
+        + '<button class="rd-daily-target" data-act="rd-daily-goal" data-kind="speech" title="设置口述每日数量">口述 <em>' + s + "</em>/" + gs + "<i>⇄</i></button>"
+        + '<i class="rd-daily-dot">·</i>'
+        + '<button class="rd-daily-target" data-act="rd-daily-goal" data-kind="qa" title="设置问答每日数量">问答 <em>' + q + "</em>/" + gq + "<i>⇄</i></button>"
+        + '</span></div>'
         + '<div class="rd-daily-bar"><i style="width:' + pct + '%"></i></div></div></div>';
     }
+    const goal = rdDailyGoal(kind);
     const raw = rdDailyRaw(kind);
     const pct = Math.max(0, Math.min(100, Math.round(raw / goal * 100)));
-    const label = kind === "speech" ? "口述" : "听力";
-    const unit = kind === "speech" ? "条" : "段";
-    return '<div class="rd-daily panel rd-daily-' + (kind === "speech" ? "talk" : "audio") + '" id="rdDaily" data-daily="' + kind + '">'
+    const label = rdDailyName(kind);
+    const unit = rdDailyUnit(kind);
+    return '<div class="rd-daily panel rd-daily-' + (kind === "audio" ? "audio" : "talk") + '" id="rdDaily" data-daily="' + kind + '">'
       + '<span class="rd-daily-ico">◎</span>'
       + '<div class="rd-daily-main"><div class="rd-daily-top"><b>今日任务 · ' + label + "</b>"
-      + '<button class="rd-daily-target" data-act="rd-daily-goal" title="点一下切换每日任务目标"><em>' + raw + "</em> / " + goal + " " + unit + (raw >= goal ? " · 已完成" : "") + "<i>⇄</i></button></div>"
+      + '<button class="rd-daily-target" data-act="rd-daily-goal" data-kind="' + kind + '" title="设置' + label + '每日数量"><em>' + raw + "</em> / " + goal + " " + unit + (raw >= goal ? " · 已完成" : "") + "<i>⇄</i></button></div>"
       + '<div class="rd-daily-bar"><i style="width:' + pct + '%"></i></div></div></div>';
   }
   function updateRdDaily() {
@@ -22892,12 +23000,12 @@ window.TALK = {
   }
   function qaLightsInner() {
     const n = qaDoneCount();
-    const goal = rdDailyGoal();
+    const goal = rdDailyGoal("qa");
     const on = Math.min(5, Math.ceil(Math.min(1, n / goal) * 5));
     let lamps = "";
     for (let i = 0; i < 5; i++) lamps += '<i class="' + (i < on ? "on" : "") + '"></i>';
     return '<div class="rd-daily-top"><b>今日任务 · 问答</b>'
-      + '<button class="rd-daily-target" data-act="rd-daily-goal" title="点一下切换每日任务目标">今日口试 ' + n + " / " + goal + ' 题<i>⇄</i></button></div>'
+      + '<button class="rd-daily-target" data-act="rd-daily-goal" data-kind="qa" title="设置问答每日数量">今日口试 ' + n + " / " + goal + ' 题<i>⇄</i></button></div>'
       + '<div class="qa-lamps">' + lamps + "</div>"
       + (n >= goal ? '<span class="qa-done">今天口试收工</span>' : "");
   }
@@ -23096,7 +23204,8 @@ window.TALK = {
     const waveBars = '<span class="rtc-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
     return '<div class="read-wrap rd-wrap rd-talk-landing">'
       + '<div class="rd-modbar"><div class="rd-modico talk">' + TALK_ICO.wave + '</div>'
-      + '<div class="rd-modbar-txt"><b>对话</b><span>口述 ' + sp + ' 段 · 问答 ' + qa + ' 题 · 一次一条</span></div></div>'
+      + '<div class="rd-modbar-txt"><b>对话</b><span>口述 ' + sp + ' 段 · 问答 ' + qa + ' 题 · 一次一条</span></div>'
+      + '<button class="mini rd-log-btn" data-act="open-log" data-mod="talk">学习记录</button></div>'
       + rdDailyHtml("talk")
       + '<div class="rd-talk-cards">'
       + '<button class="rd-talk-card panel" data-act="talk-enter" data-tab="speech">'
@@ -23116,7 +23225,6 @@ window.TALK = {
       + '<span class="rtc-bottom"><span class="rtc-count"><i></i>' + qa + ' 题</span><span class="rtc-arrow">' + TALK_ICO.arrow + '</span></span>'
       + '</button>'
       + '</div>'
-      + '<button class="rd-log-row panel" data-act="open-log" data-mod="talk"><span><i>◷</i>学习记录</span><span>哪天练了哪几段 →</span></button>'
       + '</div>';
   }
 
@@ -27082,18 +27190,7 @@ window.TALK = {
         return;
       }
       if (a === "flip") { toggleCard(); return; }
-      if (a === "rd-daily-goal") {
-        const list = RD_DAILY_GOALS;
-        const cur = rdDailyGoal();
-        const next = list[(list.indexOf(cur) + 1) % list.length];
-        st.dailyGoal = next;
-        save();
-        updateRdDaily();
-        if (document.getElementById("qaLights")) updateQaLights();
-        toast("每日任务目标：每天 " + next + " 条");
-        buzz("tap");
-        return;
-      }
+      if (a === "rd-daily-goal") { openDailyGoalPanel(act.dataset.kind || "speech"); return; }
       if (a === "say-phrase") { const w = cur(); if (w && w.phrase) { sayPlain(w.phrase); buzz("tap"); } return; }
       if (a === "read") { const w = cur(); if (w) openReadPanel(w); return; }
       /* 卡片上的跟读：点一下开录、再点一下停（v2.36.0，不弹面板） */
