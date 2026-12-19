@@ -4001,7 +4001,7 @@ html[data-theme="light"] .face-art.fa-dark { display: none; }
    v5.6.35 · 背单词 / 对话 / AI 统一改版
    同一片深海底（浅色薄荷底）+ 玻璃面板；模块只在图标、光晕、细线上留一点颜色。
    ══════════════════════════════════════════════════════════════ */
-html[data-area="word"], html[data-area="talk"], html[data-area="ai"] {
+html[data-ui-area="word"], html[data-ui-area="talk"], html[data-ui-area="ai"] {
   --bg: #08151f;
   --bg2: #0c202b;
   --panel: rgba(18, 38, 50, .72);
@@ -4048,9 +4048,9 @@ html[data-area="word"], html[data-area="talk"], html[data-area="ai"] {
   --macc: #63d4bb; --macc-rgb: 99, 212, 187;
   --macc-soft: rgba(99, 212, 187, .13); --macc-line: rgba(99, 212, 187, .32);
 }
-html[data-area="word"][data-theme="light"],
-html[data-area="talk"][data-theme="light"],
-html[data-area="ai"][data-theme="light"] {
+html[data-ui-area="word"][data-theme="light"],
+html[data-ui-area="talk"][data-theme="light"],
+html[data-ui-area="ai"][data-theme="light"] {
   --bg: #edf5ef;
   --bg2: #f5f6f1;
   --panel: rgba(255, 255, 255, .86);
@@ -4097,15 +4097,15 @@ html[data-area="ai"][data-theme="light"] {
   --macc: #1d8b78; --macc-rgb: 29, 139, 120;
   --macc-soft: rgba(29, 139, 120, .10); --macc-line: rgba(29, 139, 120, .28);
 }
-html[data-area="talk"] { --macc: #e7b265; --macc-rgb: 231, 178, 101; --macc-soft: rgba(231, 178, 101, .12); --macc-line: rgba(231, 178, 101, .30); --card-glow: rgba(231, 178, 101, .16); }
-html[data-area="talk"][data-theme="light"] { --macc: #a77a2b; --macc-rgb: 167, 122, 43; --macc-soft: rgba(167, 122, 43, .08); --macc-line: rgba(167, 122, 43, .24); --card-glow: rgba(167, 122, 43, .10); }
-html[data-area="ai"] { --macc: #a69bff; --macc-rgb: 166, 155, 255; --macc-soft: rgba(166, 155, 255, .13); --macc-line: rgba(166, 155, 255, .31); --card-glow: rgba(166, 155, 255, .13); }
-html[data-area="ai"][data-theme="light"] { --macc: #6558d9; --macc-rgb: 101, 88, 217; --macc-soft: rgba(101, 88, 217, .08); --macc-line: rgba(101, 88, 217, .23); --card-glow: rgba(101, 88, 217, .07); }
+html[data-ui-area="talk"] { --macc: #e7b265; --macc-rgb: 231, 178, 101; --macc-soft: rgba(231, 178, 101, .12); --macc-line: rgba(231, 178, 101, .30); --card-glow: rgba(231, 178, 101, .16); }
+html[data-ui-area="talk"][data-theme="light"] { --macc: #a77a2b; --macc-rgb: 167, 122, 43; --macc-soft: rgba(167, 122, 43, .08); --macc-line: rgba(167, 122, 43, .24); --card-glow: rgba(167, 122, 43, .10); }
+html[data-ui-area="ai"] { --macc: #a69bff; --macc-rgb: 166, 155, 255; --macc-soft: rgba(166, 155, 255, .13); --macc-line: rgba(166, 155, 255, .31); --card-glow: rgba(166, 155, 255, .13); }
+html[data-ui-area="ai"][data-theme="light"] { --macc: #6558d9; --macc-rgb: 101, 88, 217; --macc-soft: rgba(101, 88, 217, .08); --macc-line: rgba(101, 88, 217, .23); --card-glow: rgba(101, 88, 217, .07); }
 
 /* 面板统一成带渐变和高光的玻璃表面 */
-html[data-area="word"] .panel,
-html[data-area="talk"] .panel,
-html[data-area="ai"] .panel {
+html[data-ui-area="word"] .panel,
+html[data-ui-area="talk"] .panel,
+html[data-ui-area="ai"] .panel {
   background: linear-gradient(160deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .04) 52%, rgba(255, 255, 255, .02) 100%), var(--panel);
   border-color: var(--line);
   box-shadow: 0 24px 46px -30px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .08);
@@ -4118,7 +4118,7 @@ html[data-theme="light"][data-area="ai"] .panel {
 }
 
 /* ── 背单词卡片 ── */
-html[data-area="word"] .stage > .card-wrap .face {
+html[data-ui-area="word"] .stage > .card-wrap .face {
   border-radius: 26px;
   border-color: var(--line);
   background: linear-gradient(160deg, rgba(255, 255, 255, .08) 0%, rgba(255, 255, 255, .025) 50%, rgba(255, 255, 255, .012) 100%), linear-gradient(160deg, var(--card1) 0%, var(--card2) 100%);
@@ -4127,58 +4127,58 @@ html[data-area="word"] .stage > .card-wrap .face {
 html[data-theme="light"][data-area="word"] .stage > .card-wrap .face {
   box-shadow: 0 22px 36px -26px rgba(25, 60, 55, .35), inset 0 1px 0 rgba(255, 255, 255, .95);
 }
-html[data-area="word"] .stage > .card-wrap .face::before {
+html[data-ui-area="word"] .stage > .card-wrap .face::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
   background:
     radial-gradient(circle at 50% 47%, transparent 0 33.5%, var(--compass-line) 34% 34.4%, transparent 34.8% 45.5%, var(--compass-line) 46% 46.4%, transparent 46.8% 57.5%, var(--compass-line) 58% 58.4%, transparent 58.8%);
 }
-html[data-area="word"] .stage > .card-wrap .face::after {
+html[data-ui-area="word"] .stage > .card-wrap .face::after {
   background: radial-gradient(circle at 82% 8%, var(--card-glow) 0%, transparent 52%), radial-gradient(520px 200px at 50% 0%, rgba(var(--acc-rgb), .06), transparent 70%);
 }
-html[data-area="word"] .stage > .card-wrap .face .word,
-html[data-area="word"] .stage > .card-wrap .face .zh,
-html[data-area="word"] .stage > .card-wrap .face .meta-line,
-html[data-area="word"] .stage > .card-wrap .face .mne,
-html[data-area="word"] .stage > .card-wrap .face .hom,
-html[data-area="word"] .stage > .card-wrap .face .hint,
-html[data-area="word"] .stage > .card-wrap .face .wnote,
-html[data-area="word"] .stage > .card-wrap .face .ex-block,
-html[data-area="word"] .stage > .card-wrap .face .back-word,
-html[data-area="word"] .stage > .card-wrap .face .cat-tag { position: relative; z-index: 1; }
-html[data-area="word"] .stage > .card-wrap .face.front .word {
+html[data-ui-area="word"] .stage > .card-wrap .face .word,
+html[data-ui-area="word"] .stage > .card-wrap .face .zh,
+html[data-ui-area="word"] .stage > .card-wrap .face .meta-line,
+html[data-ui-area="word"] .stage > .card-wrap .face .mne,
+html[data-ui-area="word"] .stage > .card-wrap .face .hom,
+html[data-ui-area="word"] .stage > .card-wrap .face .hint,
+html[data-ui-area="word"] .stage > .card-wrap .face .wnote,
+html[data-ui-area="word"] .stage > .card-wrap .face .ex-block,
+html[data-ui-area="word"] .stage > .card-wrap .face .back-word,
+html[data-ui-area="word"] .stage > .card-wrap .face .cat-tag { position: relative; z-index: 1; }
+html[data-ui-area="word"] .stage > .card-wrap .face.front .word {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 700; letter-spacing: -.025em; line-height: 1.08;
   color: var(--word-ink);
   text-shadow: 0 8px 30px rgba(247, 240, 225, .10);
 }
-html[data-area="word"] .stage > .card-wrap .face.front .meta-line { justify-content: center; }
-html[data-area="word"] .stage > .card-wrap .face.front .ipa { color: var(--acc2); opacity: .86; }
-html[data-area="word"] .stage > .card-wrap .face .hint.card-level { margin-top: 14px; color: var(--dim2); display: flex; align-items: center; justify-content: center; gap: 6px; }
-html[data-area="word"] .stage > .card-wrap .face .hint.card-level .lv { display: inline-flex; gap: 4px; }
-html[data-area="word"] .stage > .card-wrap .face .hint.card-level .lv i { width: 23px; height: 4px; border-radius: 3px; background: var(--lvbg); }
-html[data-area="word"] .stage > .card-wrap .face .hint.card-level .lv i.f { background: linear-gradient(90deg, var(--acc), var(--acc2)); box-shadow: 0 0 10px -2px var(--acc); }
-html[data-area="word"] .stage > .card-wrap .face .mne { background: var(--panel2); border-radius: 12px; border-left: 0; padding: 9px 12px; max-width: 92%; }
-html[data-area="word"] .stage > .card-wrap .card-tools { gap: 10px; top: 16px; right: 16px; }
-html[data-area="word"] .stage > .card-wrap .card-tools .tool-btn {
+html[data-ui-area="word"] .stage > .card-wrap .face.front .meta-line { justify-content: center; }
+html[data-ui-area="word"] .stage > .card-wrap .face.front .ipa { color: var(--acc2); opacity: .86; }
+html[data-ui-area="word"] .stage > .card-wrap .face .hint.card-level { margin-top: 14px; color: var(--dim2); display: flex; align-items: center; justify-content: center; gap: 6px; }
+html[data-ui-area="word"] .stage > .card-wrap .face .hint.card-level .lv { display: inline-flex; gap: 4px; }
+html[data-ui-area="word"] .stage > .card-wrap .face .hint.card-level .lv i { width: 23px; height: 4px; border-radius: 3px; background: var(--lvbg); }
+html[data-ui-area="word"] .stage > .card-wrap .face .hint.card-level .lv i.f { background: linear-gradient(90deg, var(--acc), var(--acc2)); box-shadow: 0 0 10px -2px var(--acc); }
+html[data-ui-area="word"] .stage > .card-wrap .face .mne { background: var(--panel2); border-radius: 12px; border-left: 0; padding: 9px 12px; max-width: 92%; }
+html[data-ui-area="word"] .stage > .card-wrap .card-tools { gap: 10px; top: 16px; right: 16px; }
+html[data-ui-area="word"] .stage > .card-wrap .card-tools .tool-btn {
   width: 28px; height: 28px; border-radius: 999px; padding: 0;
   background: var(--glass-btn); border: 1px solid var(--glass-btn-line); color: var(--dim);
   font-size: 11px; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10);
 }
-html[data-area="word"] .stage > .card-wrap .card-tools .tool-btn.ai-btn { color: var(--acc); border-color: var(--acc-soft); background: var(--acc-soft); width: auto; padding: 0 10px; border-radius: 999px; }
-html[data-area="word"] .stage > .card-wrap .card-tools .tool-btn.on { color: var(--warn); background: rgba(214, 179, 106, .14); }
-html[data-area="word"] .stage > .card-wrap .face-art { opacity: .34; }
-html[data-area="word"] .stage > .card-acts .act-btn,
-html[data-area="word"] .stage > .card-wrap + .card-acts .act-btn {
+html[data-ui-area="word"] .stage > .card-wrap .card-tools .tool-btn.ai-btn { color: var(--acc); border-color: var(--acc-soft); background: var(--acc-soft); width: auto; padding: 0 10px; border-radius: 999px; }
+html[data-ui-area="word"] .stage > .card-wrap .card-tools .tool-btn.on { color: var(--warn); background: rgba(214, 179, 106, .14); }
+html[data-ui-area="word"] .stage > .card-wrap .face-art { opacity: .34; }
+html[data-ui-area="word"] .stage > .card-acts .act-btn,
+html[data-ui-area="word"] .stage > .card-wrap + .card-acts .act-btn {
   height: 46px; border-radius: 14px; gap: 8px; font-size: 12.5px; font-weight: 650; color: var(--txt);
   background: var(--glass-btn); border: 1px solid var(--glass-btn-line);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
 }
-html[data-area="word"] .card-acts .act-btn .ic { width: 17px; height: 17px; color: var(--acc); }
-html[data-area="word"] .actions { gap: 10px; margin-top: 10px; }
-html[data-area="word"] .actions .btn { min-height: 50px; border-radius: 14px; font-size: 14px; font-weight: 700; }
-html[data-area="word"] .actions .btn.bad { background: var(--glass-btn) !important; border-color: var(--glass-btn-line) !important; color: var(--txt) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
-html[data-area="word"] .actions .btn.ok { background: var(--yes-bg) !important; border-color: var(--yes-bd) !important; color: var(--yes-ink) !important; box-shadow: 0 12px 24px -16px rgba(63, 196, 170, .8), inset 0 1px 0 rgba(255, 255, 255, .35); }
-html[data-area="word"] .stage > .hint { color: var(--dim2); }
+html[data-ui-area="word"] .card-acts .act-btn .ic { width: 17px; height: 17px; color: var(--acc); }
+html[data-ui-area="word"] .actions { gap: 10px; margin-top: 10px; }
+html[data-ui-area="word"] .actions .btn { min-height: 50px; border-radius: 14px; font-size: 14px; font-weight: 700; }
+html[data-ui-area="word"] .actions .btn.bad { background: var(--glass-btn) !important; border-color: var(--glass-btn-line) !important; color: var(--txt) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+html[data-ui-area="word"] .actions .btn.ok { background: var(--yes-bg) !important; border-color: var(--yes-bd) !important; color: var(--yes-ink) !important; box-shadow: 0 12px 24px -16px rgba(63, 196, 170, .8), inset 0 1px 0 rgba(255, 255, 255, .35); }
+html[data-ui-area="word"] .stage > .hint { color: var(--dim2); }
 
 /* ── 对话入口 ── */
 .rd-modbar { display: flex; align-items: center; gap: 12px; margin: 2px 0 14px; min-width: 0; }
@@ -25352,7 +25352,7 @@ window.TALK = {
   function render() {
     usageView(usageScreenKey());
     try { document.documentElement.setAttribute("data-tint", area || "word"); } catch (e) { /* ignore */ }
-    try { document.documentElement.setAttribute("data-area", area || "word"); } catch (e) { /* ignore */ }
+    try { document.documentElement.setAttribute("data-ui-area", area || "word"); } catch (e) { /* ignore */ }
     /* v4.15.0：换模块 / 换模式 / 换层 / 换筛选 —— 横屏那个抽屉自己收。
        放在 render 里而不是点击那一处：点选、测试口子、别处的代码调用都能统一收掉。 */
     const sig = area + "|" + mode + "|" + scope + "|" + filter;
