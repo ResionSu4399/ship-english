@@ -4194,11 +4194,11 @@ html[data-ui-area="word"] .stage > .hint { color: var(--dim2); }
 .rd-modbar-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .rd-modbar-txt b { font-size: 15px; line-height: 1.35; color: var(--txt); }
 .rd-modbar-txt span { font-size: 10.5px; line-height: 1.45; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.read-wrap.rd-talk-landing { display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px; min-height: 0; }
-.rd-talk-cards { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; }
+.read-wrap.rd-talk-landing { display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px; height: auto; min-height: 0; }
+.rd-talk-cards { display: flex; flex-direction: column; gap: 12px; flex: 0 0 auto; min-height: 0; }
 .rd-talk-card {
   position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: stretch;
-  flex: 1 1 0; min-height: 242px; width: 100%; padding: 18px 18px 15px;
+  flex: 0 0 auto; min-height: 242px; width: 100%; padding: 18px 18px 15px;
   border-radius: 20px; border: 1px solid var(--line);
   background: linear-gradient(160deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .04) 52%, rgba(255, 255, 255, .02) 100%), var(--panel);
   box-shadow: 0 24px 46px -30px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .08);
@@ -4380,42 +4380,30 @@ html[data-theme="light"] .rd-ai-tool { background: linear-gradient(160deg, rgba(
 .rd-daily .qa-lamps { gap: 5px; }
 .rd-daily .qa-done { align-self: flex-start; font-size: 10.5px; }
 
-.rd-flip-btn {
-  flex: none; margin-left: 0; padding: 4px 9px; border-radius: 999px;
-  background: var(--panel); border: 1px solid var(--line); color: var(--dim);
-  font-size: 10px; line-height: 1.4; white-space: nowrap;
+.rd-daily-target {
+  flex: none; min-width: 0; padding: 2px 0; margin: 0; border: 0; border-radius: 6px; background: transparent;
+  color: var(--dim); font: inherit; font-size: 10.5px; line-height: 1.4; text-align: right;
+  white-space: nowrap; cursor: pointer;
 }
-.rd-flip-btn[aria-pressed="true"], .rd-flip-card.flipped .rd-flip-btn { color: var(--macc); border-color: var(--macc-line); background: var(--macc-soft); }
-.rd-talk-view .talk-head .rd-flip-btn { margin-left: auto; }
-.rd-flip-front { display: block; min-width: 0; }
-.rd-flip-back { display: none; min-width: 0; flex-direction: column; gap: 10px; }
-.rd-flip-card.flipped .rd-flip-front { display: none; }
-.rd-flip-card.flipped .rd-flip-back { display: flex; animation: rdFlipIn .2s ease-out 1; }
-@keyframes rdFlipIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-.rd-fb-title { font-size: 11px; font-weight: 650; letter-spacing: .04em; color: var(--macc); }
-.rd-fb-text { font-size: 13.5px; line-height: 1.9; color: var(--txt); }
-.rd-fb-line { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.75; color: var(--txt); }
-.rd-fb-who {
-  flex: none; min-width: 22px; padding: 1px 5px; margin-top: 3px; border-radius: 5px; text-align: center;
-  font-size: 10px; line-height: 1.45; color: var(--acc); background: var(--acc-soft);
-}
-.rd-fb-ans { font-size: 13px; line-height: 1.8; color: var(--txt); }
-.rd-fb-zh { font-size: 12px; line-height: 1.7; color: var(--dim); }
-.rd-fb-sep { height: 1px; background: var(--line); margin: 1px 0; }
-.rd-fb-empty { font-size: 12px; line-height: 1.7; color: var(--dim2); }
+.rd-daily-target em { font-style: normal; font-weight: 700; color: var(--acc); font-variant-numeric: tabular-nums; }
+.rd-daily-talk .rd-daily-target em { color: var(--macc); }
+.rd-daily-target i { font-style: normal; margin-left: 4px; opacity: .55; font-size: 10px; }
 
 /* 听力卡片换成本轮统一的玻璃卡片；和口述 / 问答正文同一套圆角、边框、阴影 */
-.ls-item.rd-flip-card {
+.ls-item.rd-hear-card {
   position: relative; overflow: hidden; border-radius: 22px; border: 1px solid var(--line);
   background: linear-gradient(160deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .035) 52%, rgba(255, 255, 255, .02) 100%), var(--panel);
   box-shadow: 0 24px 46px -30px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .09);
-  padding: 18px 18px 16px;
+  padding: 18px 18px 16px; touch-action: pan-y;
 }
-html[data-theme="light"] .ls-item.rd-flip-card {
+html[data-theme="light"] .ls-item.rd-hear-card {
   background: linear-gradient(160deg, rgba(255, 255, 255, .97) 0%, rgba(242, 249, 245, .88) 58%, rgba(249, 246, 238, .86) 100%);
   box-shadow: 0 20px 34px -26px rgba(25, 60, 55, .35), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
-.ls-item.rd-flip-card > * { position: relative; z-index: 1; }
+.ls-item.rd-hear-card > * { position: relative; z-index: 1; }
+/* 左右滑交给 JS 判断，竖滑仍归页面滚动；否则安卓 WebView 会吞掉横向手势 */
+.mt-list { touch-action: pan-y; overflow-x: hidden; }
+.talk-item { touch-action: pan-y; }
 
 /* ══════════ 真机大圆角：只挪按钮，不加底部横条 ══════════
    页面底色铺到屏幕边；底部翻页 / 返回按钮单独抬高，不再给 body 垫一整条。 */
@@ -12814,10 +12802,24 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "5.6.37";         /* 外显版本 */
-  const APP_BUILD = "5.6.37";           /* 内部构建号 */
+  const APP_VERSION = "5.6.38";         /* 外显版本 */
+  const APP_BUILD = "5.6.38";           /* 内部构建号 */
   const APP_DATE = "2026-12-19";
   const CHANGELOG = [
+  {
+    "v": "5.6.38",
+    "d": "2026-12-19",
+    "brief": "去掉翻面，改成左右滑切题；修好对话入口错位；每日任务目标可以切换",
+    "add": [
+      "每日任务右侧的 ⇄ 可以自由切换目标：5 / 10 / 15 / 20 / 30 条，口述、问答、听力一起生效并记住",
+      "听力、口述、问答卡片支持左右滑直接切上一条 / 下一条，竖滑仍然滚页面"
+    ],
+    "fix": [
+      "去掉听力、口述、问答卡片上的「翻面」按钮，不再翻到背面看翻译",
+      "左右滑时只给一点跟手反馈，松手真的切题，不再把卡片顶到左右边框",
+      "修好对话入口内容变多后卡片互相叠住、学习记录压住问答题的问题，现在按顺序排开能滚动"
+    ]
+  },
   {
     "v": "5.6.37",
     "d": "2026-12-19",
@@ -15442,7 +15444,7 @@ window.TALK = {
   let WORDS = [];
 
   const fresh = () => ({
-    perDay: 20, autoSpeak: false, sound: true, showHom: true, spellHint: "first", ttsRate: 0.88, haptic: true,
+    perDay: 20, dailyGoal: 5, autoSpeak: false, sound: true, showHom: true, spellHint: "first", ttsRate: 0.88, haptic: true,
     dir: "en2zh",            // v4.10.6：背单词的正面 = 英文（默认）/ 中文（反向：看中文想英文）
     accent: "us",            // v4.12.0：发音口音 —— us 美式 / uk 英式 / in 印度 / jp 日式
     randSize: 0,             // 「随机 N」抽多少个（0 = 跟每日目标走）
@@ -22513,11 +22515,11 @@ window.TALK = {
         + '" title="念这一句">🔊</button></span></div>'
         + (zh && zhOn ? '<div class="ls-zh">' + zhHtml(zh) + "</div>" : "");
     };
-    const fb = function (who, zh) {
-      if (!zh) return "";
-      return '<div class="rd-fb-line"><span class="rd-fb-who">' + who + "</span><span>" + zhHtml(zh) + "</span></div>";
-    };
-    const front = '<div class="rd-flip-front">'
+    return '<div class="ls-item rd-hear-card">'
+      + '<div class="ls-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
+      /* v3.0.1：答案按钮搬到顶上跟「听整段」并排 —— 底下那排按钮就能一行放下，整条一屏看得完 */
+      + (it.q ? '<button class="mini" data-act="ls-toggle" data-i="' + i + '">' + (open ? "收起答案" : "参考答案") + "</button>" : "")
+      + '<button class="mini" data-act="ls-play" data-i="' + i + '" title="像考试那样：对话 + 问题连着念，每句前有一声提示音">🔊 听整段</button></div>'
       + line("S1", it.s1, it.s1Zh)
       + line("S2", it.s2, it.s2Zh)
       + line("S1", it.s1b, it.s1bZh, "S1B")
@@ -22547,20 +22549,6 @@ window.TALK = {
           + (it.aZh && zhOn ? '<div class="ls-zh">' + zhHtml(it.aZh) + "</div>" : "") + "</div>"
         : "")
       + "</div>";
-    const zhLines = fb("S1", it.s1Zh) + fb("S2", it.s2Zh) + fb("S1", it.s1bZh) + fb("Q", it.qZh);
-    const back = '<div class="rd-flip-back">'
-      + '<div class="rd-fb-title">中文对照</div>'
-      + (zhLines || '<div class="rd-fb-empty">这一条还没有中文对照</div>')
-      + (it.a ? '<div class="rd-fb-sep"></div><div class="rd-fb-title">参考答案</div><div class="rd-fb-ans">' + sentsHtml(it.a, true) + "</div>"
-        + (it.aZh ? '<div class="rd-fb-zh">' + zhHtml(it.aZh) + "</div>" : "") : "")
-      + "</div>";
-    return '<div class="ls-item rd-flip-card">'
-      + '<div class="ls-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
-      /* v3.0.1：答案按钮搬到顶上跟「听整段」并排 —— 底下那排按钮就能一行放下，整条一屏看得完 */
-      + (it.q ? '<button class="mini" data-act="ls-toggle" data-i="' + i + '">' + (open ? "收起答案" : "参考答案") + "</button>" : "")
-      + '<button class="mini" data-act="ls-play" data-i="' + i + '" title="像考试那样：对话 + 问题连着念，每句前有一声提示音">🔊 听整段</button>'
-      + '<button class="mini rd-flip-btn" data-act="rd-flip" aria-pressed="false">翻面</button></div>'
-      + front + back + "</div>";
   }
 
   /* 答案的「首字母提示」：每个词首字母大写 + 剩下的用下划线占位（v3.0.0） */
@@ -22852,7 +22840,11 @@ window.TALK = {
       return Math.max(0, Number(e.sub) || 0);
     } catch (e) { return 0; }
   }
-  const RD_DAILY_GOAL = 5;
+  const RD_DAILY_GOALS = [5, 10, 15, 20, 30];
+  function rdDailyGoal() {
+    const v = Number(st && st.dailyGoal);
+    return RD_DAILY_GOALS.indexOf(v) >= 0 ? v : 5;
+  }
   function rdDailyRaw(kind) {
     try {
       if (kind === "audio") {
@@ -22864,19 +22856,22 @@ window.TALK = {
         return (e.v || []).length;
       }
       if (kind === "qa") return qaDoneCount();
-      if (kind === "talk") return Math.min(RD_DAILY_GOAL, rdDailyRaw("speech")) + Math.min(RD_DAILY_GOAL, rdDailyRaw("qa"));
+      if (kind === "talk") {
+        const goal = rdDailyGoal();
+        return Math.min(goal, rdDailyRaw("speech")) + Math.min(goal, rdDailyRaw("qa"));
+      }
     } catch (e) { /* ignore */ }
     return 0;
   }
   function rdDailyHtml(kind) {
-    const goal = RD_DAILY_GOAL;
+    const goal = rdDailyGoal();
     if (kind === "talk") {
       const s = rdDailyRaw("speech"), q = rdDailyRaw("qa");
       const pct = Math.max(0, Math.min(100, Math.round((Math.min(goal, s) + Math.min(goal, q)) / (goal * 2) * 100)));
       return '<div class="rd-daily panel rd-daily-talk" id="rdDaily" data-daily="talk">'
         + '<span class="rd-daily-ico">◎</span>'
         + '<div class="rd-daily-main"><div class="rd-daily-top"><b>今日任务</b>'
-        + '<span>口述 <em>' + s + "</em>/" + goal + " 条 · 问答 <em>" + q + "</em>/" + goal + " 题</span></div>"
+        + '<button class="rd-daily-target" data-act="rd-daily-goal" title="点一下切换每日任务目标">口述 <em>' + s + "</em>/" + goal + " 条 · 问答 <em>" + q + "</em>/" + goal + ' 题<i>⇄</i></button></div>'
         + '<div class="rd-daily-bar"><i style="width:' + pct + '%"></i></div></div></div>';
     }
     const raw = rdDailyRaw(kind);
@@ -22886,7 +22881,7 @@ window.TALK = {
     return '<div class="rd-daily panel rd-daily-' + (kind === "speech" ? "talk" : "audio") + '" id="rdDaily" data-daily="' + kind + '">'
       + '<span class="rd-daily-ico">◎</span>'
       + '<div class="rd-daily-main"><div class="rd-daily-top"><b>今日任务 · ' + label + "</b>"
-      + '<span><em>' + raw + "</em> / " + goal + " " + unit + (raw >= goal ? " · 已完成" : "") + "</span></div>"
+      + '<button class="rd-daily-target" data-act="rd-daily-goal" title="点一下切换每日任务目标"><em>' + raw + "</em> / " + goal + " " + unit + (raw >= goal ? " · 已完成" : "") + "<i>⇄</i></button></div>"
       + '<div class="rd-daily-bar"><i style="width:' + pct + '%"></i></div></div></div>';
   }
   function updateRdDaily() {
@@ -22897,12 +22892,14 @@ window.TALK = {
   }
   function qaLightsInner() {
     const n = qaDoneCount();
-    const on = Math.min(5, n);
+    const goal = rdDailyGoal();
+    const on = Math.min(5, Math.ceil(Math.min(1, n / goal) * 5));
     let lamps = "";
     for (let i = 0; i < 5; i++) lamps += '<i class="' + (i < on ? "on" : "") + '"></i>';
-    return '<div class="rd-daily-top"><b>今日任务 · 问答</b><span class="qa-lt">今日口试 ' + n + " / 5 题</span></div>"
+    return '<div class="rd-daily-top"><b>今日任务 · 问答</b>'
+      + '<button class="rd-daily-target" data-act="rd-daily-goal" title="点一下切换每日任务目标">今日口试 ' + n + " / " + goal + ' 题<i>⇄</i></button></div>'
       + '<div class="qa-lamps">' + lamps + "</div>"
-      + (n >= 5 ? '<span class="qa-done">今天口试收工</span>' : "");
+      + (n >= goal ? '<span class="qa-done">今天口试收工</span>' : "");
   }
   function qaLightsHtml() {
     return '<div class="rd-daily panel rd-daily-talk rd-daily-qa">'
@@ -23025,34 +23022,28 @@ window.TALK = {
 
   function talkItemHtml(ch, it, i) {
     const open = !!talkOpen[talkTab + "#" + ch.name + "#" + i];
-    const flipBtn = '<button class="mini rd-flip-btn" data-act="rd-flip" aria-pressed="false">翻面</button>';
     if (talkTab === "speech") {
       const zhOn = st.talkZh !== false;
-      const zhText = String(it.zh || "").trim();
-      return '<div class="talk-item rd-flip-card">'
+      return '<div class="talk-item">'
         + '<div class="talk-head"><span class="mt-n">' + (it.n || (i + 1)) + "</span>"
-        + '<b class="talk-title">' + esc(it.title || "") + "</b>" + flipBtn + "</div>"
-        + '<div class="rd-flip-front">'
+        + '<b class="talk-title">' + esc(it.title || "") + "</b></div>"
         + '<div class="talk-tools">'
         + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊 听这一段</button>'
         + '<button class="mini" data-act="talk-read" data-i="' + i + '">🎤 跟读</button>'
         + '<button class="mini' + (zhOn ? " primary" : "") + '" data-act="talk-zh" title="一句英文下面跟这句中文，看不惯就关掉">'
         + "中文 " + (zhOn ? "开" : "关") + "</button></div>"
-        + '<div class="talk-en paired">' + speechBodyHtml(it, i) + "</div></div>"
-        + '<div class="rd-flip-back"><div class="rd-fb-title">中文对照</div>'
-        + (zhText ? '<div class="rd-fb-text">' + zhHtml(zhText) + "</div>" : '<div class="rd-fb-empty">这一条还没有中文翻译</div>')
-        + "</div></div>";
+        + '<div class="talk-en paired">' + speechBodyHtml(it, i) + "</div>"
+        + "</div>";
     }
     /* v3.12.2：问答也补上「中文 开 / 关」—— 题目的中文译文和参考答案的中文一起收放 */
     const qaZh = st.qaZh !== false;
-    return '<div class="talk-item rd-flip-card" data-qakey="' + talkTab + "#" + ch.name + "#" + i + '">'
+    return '<div class="talk-item" data-qakey="' + talkTab + "#" + ch.name + "#" + i + '">'
       + '<div class="mt-head">'
       + (it.key ? '<span class="mt-key" title="重点题" aria-label="重点题">★</span>' : "")
       + '<span class="mt-n">' + (it.n || (i + 1)) + "</span>"
       + '<button class="mini' + (qaZh ? " primary" : "") + '" data-act="qa-zh" title="题目的中文译文也能关掉，只看英文">'
       + "中文 " + (qaZh ? "开" : "关") + "</button>"
-      + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊 问</button>' + flipBtn + "</div>"
-      + '<div class="rd-flip-front">'
+      + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊 问</button></div>'
       + '<div class="talk-q">' + sentsHtml(it.q || "", true) + "</div>"
       + (qaZh && it.qZh ? '<div class="talk-qzh">' + zhHtml(it.qZh) + "</div>" : "")
       + '<div class="qa-box">'
@@ -23067,10 +23058,7 @@ window.TALK = {
       + '<div class="qa-res" id="qaRes-' + i + '"></div>'
       + "</div>"
       + (open ? qaAnswerHtml(it, qaZh, i) : "")
-      + "</div>"
-      + '<div class="rd-flip-back"><div class="rd-fb-title">参考答案</div>'
-      + (it.a ? qaAnswerInner(it, qaZh, i) : '<div class="rd-fb-empty">这一题还没有参考答案</div>')
-      + "</div></div>";
+      + "</div>";
   }
 
   const TALK_ICO = {
@@ -26250,9 +26238,10 @@ window.TALK = {
     modSwipe.dx = dx;
     const el = modCardEl();
     if (!el) return;
-    const damp = Math.max(-110, Math.min(110, dx));            // 拖到 110px 就打住，像拉橡皮筋
+    /* 只给一点跟手反馈，别把整张卡拖到屏幕边上去 */
+    const damp = Math.max(-36, Math.min(36, dx * 0.42));
     el.style.transform = "translateX(" + damp + "px)";
-    el.style.opacity = String(1 - Math.min(0.3, Math.abs(damp) / 380));
+    el.style.opacity = String(1 - Math.min(0.12, Math.abs(dx) / 700));
   }, { passive: true });
   document.addEventListener("pointerup", function () {
     if (!modSwipe) return;
@@ -26260,14 +26249,21 @@ window.TALK = {
     modSwipe = null;
     const el = modCardEl();
     if (el) {
-      el.style.transition = "transform .18s ease-out, opacity .18s";
+      el.style.transition = "transform .16s ease-out, opacity .16s";
       el.style.transform = "";
       el.style.opacity = "";
     }
-    if (s.lock !== 1 || Math.abs(s.dx) < 55) return;              // 没拖够：当没动
+    if (s.lock !== 1 || Math.abs(s.dx) < 42) return;              // 没拖够：当没动
+    suppressClick = now() + 220;                                   // 松手那一下不再触发词卡 / 按钮
     if (area === "exam") { examGo(s.dx < 0 ? 1 : -1); return; }   // 练习题：左右滑翻题（跟另外三个模块一样）
     if (area !== "read" && area !== "audio" && area !== "talk") return;
     moveMod(area === "read" ? "read" : area === "audio" ? "audio" : "talk", s.dx < 0 ? 1 : -1);
+  });
+  document.addEventListener("pointercancel", function () {
+    if (!modSwipe) return;
+    const el = modCardEl();
+    if (el) { el.style.transition = "transform .16s ease-out, opacity .16s"; el.style.transform = ""; el.style.opacity = ""; }
+    modSwipe = null;
   });
 
   /* 词库多选：按住 220ms 之后滑动 = 连选（列表照常跟着滚）；短按仍是点选 */
@@ -27086,12 +27082,15 @@ window.TALK = {
         return;
       }
       if (a === "flip") { toggleCard(); return; }
-      if (a === "rd-flip") {
-        const card = act.closest(".rd-flip-card");
-        if (!card) return;
-        const flipped = card.classList.toggle("flipped");
-        act.textContent = flipped ? "翻回" : "翻面";
-        act.setAttribute("aria-pressed", flipped ? "true" : "false");
+      if (a === "rd-daily-goal") {
+        const list = RD_DAILY_GOALS;
+        const cur = rdDailyGoal();
+        const next = list[(list.indexOf(cur) + 1) % list.length];
+        st.dailyGoal = next;
+        save();
+        updateRdDaily();
+        if (document.getElementById("qaLights")) updateQaLights();
+        toast("每日任务目标：每天 " + next + " 条");
         buzz("tap");
         return;
       }
