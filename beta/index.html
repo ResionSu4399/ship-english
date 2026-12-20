@@ -5975,6 +5975,101 @@ html[data-theme="light"] .rd-hear-page .nav-n {
 .read-wrap.rd-hear-page { padding-bottom: 92px; }
 .read-wrap.rd-hear-page > .mt-list { padding-bottom: 0; }
 
+/* 6.0.23：问答题 AI 入口放大，「背完这题」单独占一行并加强主色 */
+.qa-btns { align-items: stretch; }
+.qa-btns .qa-done-btn {
+  flex: 1 0 100%;
+  order: 10;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border-color: rgba(var(--acc-rgb), .60) !important;
+  background: linear-gradient(180deg, rgba(var(--acc-rgb), .18), rgba(var(--acc-rgb), .10)) !important;
+  color: var(--acc) !important;
+  font-size: 14px;
+  font-weight: 750;
+  box-shadow: 0 8px 20px -14px rgba(var(--acc-rgb), .55), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.qa-btns .qa-done-btn:active { transform: scale(.985); }
+.qa-aifoot {
+  display: flex;
+  gap: 8px;
+  justify-content: stretch;
+  margin-top: 12px;
+}
+.qa-aifoot .mini {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  font-size: 13.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.qa-aifoot .mini:first-child {
+  background: var(--acc-soft) !important;
+  border-color: rgba(var(--acc-rgb), .50) !important;
+  color: var(--acc) !important;
+}
+.qa-aifoot .mini:last-child {
+  background: var(--glass-btn) !important;
+  border-color: var(--glass-btn-line) !important;
+  color: var(--txt) !important;
+}
+
+/* 6.0.23：AI 页从跳转入口改成能直接开始的练习台 */
+.ai-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.ai-quick-act {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 68px;
+  padding: 10px 10px 9px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--glass-btn);
+  color: var(--txt);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .15s ease, transform .15s ease, background .15s ease;
+}
+.ai-quick-act b { font-size: 12px; line-height: 1.35; font-weight: 700; color: var(--txt); }
+.ai-quick-act span { font-size: 9.5px; line-height: 1.4; color: var(--dim2); }
+.ai-quick-act:hover { border-color: rgba(var(--acc-rgb), .42); background: rgba(var(--acc-rgb), .08); }
+.ai-quick-act:active { transform: scale(.98); }
+.ai-quick-act[disabled] { opacity: .55; }
+.ai-word-ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 7px 8px 7px 12px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--glass-btn);
+}
+.ai-word-ask input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--txt);
+  font: inherit;
+  font-size: 12.5px;
+}
+.ai-word-ask input::placeholder { color: var(--dim2); }
+.ai-word-ask .mini { flex: none; padding: 8px 12px; border-radius: 10px; font-size: 11.5px; }
+.ai-hub .rd-section { margin-top: 12px; }
+.ai-hub .ai-quick-actions + .rd-section { margin-top: 10px; }
+
   </style>
 </head>
 <body>
@@ -14646,10 +14741,23 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.22";         /* 外显版本 */
-  const APP_BUILD = "6.0.22";           /* 内部构建号 */
+  const APP_VERSION = "6.0.23";         /* 外显版本 */
+  const APP_BUILD = "6.0.23";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.23",
+    "d": "2026-12-20",
+    "brief": "收拢难懂的 AI 复述入口 · 放大问答 AI 和背完按钮",
+    "fix": [
+      "听力页移除第一次用难以理解的「AI 复述」按钮，保留 AI 精听复盘和 AI 小结",
+      "问答页移除「AI 复述」入口；提交后的大号 AI 批改 / AI 模拟考官更容易找到",
+      "AI 听力小结要求列出英文关键词并配中文释义，禁止中文解释中文；两道理解题不要重复",
+      "AI 讲词第四条改成必须给具体易混词或易错搭配，不再显示「无」；AI 缓存升到新版本",
+      "AI 页增加直接开始的今日计划、学习周报、随机讲词和输入词直接讲；聊天支持 5 题闯关与改一句英文",
+      "「背完这题」改成单独占一整行的强调按钮，高度和字重都加大；保留可重复背和防误触"
+    ]
+  },
   {
     "v": "6.0.22",
     "d": "2026-12-20",
@@ -25329,7 +25437,6 @@ window.TALK = {
       + '<div class="mod-bar hear-tools"><button class="mini" data-act="open-log" data-mod="audio">📋 学习记录</button>'
       + '<button class="mini' + (st.hearZh !== false ? " primary" : "") + '" data-act="hear-zh" title="中文可以整条关掉，练纯听">'
       + "中文 " + (st.hearZh !== false ? "开" : "关") + "</button>"
-      + '<button class="mini" data-act="ai-retell">AI 复述</button>'
       + '<button class="mini" data-act="ai-hear-brief">AI 小结</button>'
       + '<span class="hint">哪天听了哪几段、答了几题</span></div>'
       + pagerHtml("audio", hearIdx, ch.items.length)
@@ -26167,7 +26274,7 @@ window.TALK = {
       + '<div class="rd-modbar-txt"><b>' + modeTitle + '</b><span>' + modeSub + '</span></div>'
       + '<button class="mini talk-tool-btn" data-act="talk-tools" title="展开顶部工具">工具 ▾</button>'
       + '<button class="mini rd-log-btn" data-act="open-log" data-mod="talk">学习记录</button>'
-      + '<button class="mini rd-log-btn" data-act="ai-retell">AI 复述</button>'
+      + (isQa ? "" : '<button class="mini rd-log-btn" data-act="ai-retell">AI 复述</button>')
       + '</div>';
     /* v5.6.53：步骤已经写在页头副标题里，正文页不再重复占一行。 */
     const steps = "";
@@ -28295,7 +28402,7 @@ window.TALK = {
      卡片右上角「AI」按钮 → 弹层；请求体和解析都在页面，真正发请求的是壳里的
      AndroidAI（原生 POST，绕开 WebView 跨域，钥匙也不落在页面源码里）。 */
 
-  const AI_CACHE_KEY = "ship-english-ai-v1";
+  const AI_CACHE_KEY = "ship-english-ai-v2";
   const aiPending = {};
   let aiNum = 0;
   let aiPanelEl = null;
@@ -28358,7 +28465,7 @@ window.TALK = {
     p.push("1. 用大白话解释意思和用法，别照抄中文释义");
     p.push("2. 怎么记住它（词根、拆分、谐音或联想，选最合适的）");
     p.push("3. 一句地道、跟轮机 / 船上有关的英文例句，附中文翻译");
-    p.push("4. 容易和哪个词混（有就写，没有就写「无」）");
+    p.push("4. 最容易混的词或易错搭配：必须给出一个具体的词或搭配，说明区别或易错点；不能写「无」。没有真正易混词，就给同场景近义词、形近词或常见错误搭配。");
     p.push("只输出这四点，不要开场白，不要客套。");
     return p.join("\n");
   }
@@ -28542,7 +28649,8 @@ window.TALK = {
     const inp = document.getElementById("aiAskIn");
     if (inp) { inp.value = ""; inp.placeholder = task.placeholder || "接着问，比如：为什么不是 B？"; }
     aiPanelEl.classList.add("show");
-    const cached = (!force && task.cacheKey) ? aiCacheGet(task.cacheKey) : "";
+    const cachedRaw = (!force && task.cacheKey) ? aiCacheGet(task.cacheKey) : "";
+    const cached = cachedRaw && typeof task.clean === "function" ? task.clean(cachedRaw) : cachedRaw;
     if (cached) {
       aiPaintInitial(cached, true);
       if (typeof task.onDone === "function") { try { task.onDone(cached); } catch (e) {} }
@@ -28553,6 +28661,7 @@ window.TALK = {
     aiAskMsgs([{ role: "system", content: task.system }, { role: "user", content: task.prompt }], task.maxTokens || 700)
       .then(function (t) {
         if (turn !== aiTaskTurn) return;
+        if (typeof task.clean === "function") { try { t = task.clean(t); } catch (e) { /* keep raw */ } }
         if (task.cacheKey) aiCachePut(task.cacheKey, t);
         aiPaintInitial(t, false);
         if (typeof task.onDone === "function") { try { task.onDone(t); } catch (e) {} }
@@ -28573,13 +28682,21 @@ window.TALK = {
     return p;
   }
 
+  function aiCleanWordExplain(txt) {
+    return String(txt || "")
+      .replace(/(^|\n)[ \t]*(?:\*\*)?4[.、)．]\s*(无|暂无|没有)[。.]?(?:\*\*)?[ \t]*(?=\n|$)/g, "$1")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
   function aiBegin(w, force) {
     if (!w) return;
     aiBeginTask({
       head: "AI 讲词", word: w.en,
       meta: [w.pos, w.ipa, w.zh].filter(Boolean).join(" · "),
-      system: "你是一位耐心的轮机英语老师，讲得准、讲得短，不说空话。",
-      prompt: aiPrompt(w), cacheKey: w.en, maxTokens: 700
+      system: "你是一位耐心的轮机英语老师，讲得准、讲得短，不说空话。第四条必须给出具体的易混词或易错搭配，不要写「无」。",
+      prompt: aiPrompt(w), cacheKey: w.en, maxTokens: 700,
+      clean: aiCleanWordExplain
     }, force);
   }
 
@@ -28834,12 +28951,15 @@ window.TALK = {
     aiBeginTask({
       head: "AI 复述检查", word: p.label,
       meta: p.title,
-      system: "你是轮机英语口语老师，像考试一样让学生复述，然后根据原文指出漏掉或说错的关键点。",
+      system: "你是轮机英语口语老师，先给学生一个清楚的英文复述任务，等学生回答后再按原文点评。",
       prompt: "下面是一段轮机英语" + p.label + "材料：\n\n" + text + "\n\n"
-        + "请你现在用简体中文只做一件事：让学生用英文复述这段话的主要意思（不要给答案、不要提前点评）。\n"
-        + "等学生下一条回答后，再按内容是否完整、关键术语是否正确来点评，并给出改进说法。",
+        + "请用简体中文直接对学生说一段不超过 80 字的任务说明，只做任务说明，不要点评、不要给答案。\n"
+        + "必须说清：1. 用 2-3 句英文复述这段话的主要意思，不要逐字背原文；\n"
+        + "2. 发送英文回答后，我会指出漏掉或说错的关键点；\n"
+        + "3. 给一个英文开头示例，例如：The passage is about ...。\n"
+        + "不要用「学生」这种第三人称，不要分点，不要客套。",
       maxTokens: 260, again: "换一种复述要求",
-      placeholder: "用英文复述这段内容，或输入你的回答…"
+      placeholder: "用英文复述，例如：The passage is about ..."
     }, false);
   }
 
@@ -28851,9 +28971,12 @@ window.TALK = {
     aiBeginTask({
       head: "AI 听力小结", word: "当前听力",
       meta: (ch.name || "") + " 第 " + (it.n || hearIdx + 1) + " 段",
-      system: "你是轮机英语听力老师，只根据给定材料小结和出题，不编造材料里没有的信息。",
+      system: "你是轮机英语听力老师，只根据给定材料小结和出题；关键词必须是英文，中文只作释义，不编造材料里没有的信息。",
       prompt: "下面是听力材料：\n\n" + text + "\n\n"
-        + "请用简体中文给出：\n1. 3 个关键词及中文；\n2. 2 道理解题（先题目，再给答案）；\n3. 不超过 80 字的中文小结。\n"
+        + "请用简体中文输出：\n"
+        + "1. 关键词（3 个）：每个写成「英文关键词（中文意思）」。英文关键词必须直接来自材料，必须是英文单词或短语；中文只作释义，不能与关键词相同；禁止出现「感觉：感觉」这种中文解释中文。\n"
+        + "2. 理解题（2 道）：两道题必须考察不同信息，不要换句话重复同一题。每题先写英文问题，再写中文翻译，最后写答案。\n"
+        + "3. 中文小结：不超过 80 字。\n"
         + "材料里没有的内容不要补。",
       maxTokens: 550, again: "换一组问题"
     }, false);
@@ -29302,7 +29425,8 @@ window.TALK = {
     const pending = aiPendingTool;
     const outbound = pending ? aiToolOutbound(pending, text) : text;
     if (pending && !outbound) {
-      toast(pending === "synonyms" ? "写两个词，用 / 分开再发送" : "写下要翻译的内容再发送");
+      toast(pending === "synonyms" ? "写两个词，用 / 分开再发送"
+        : (pending === "correct" ? "写一句英文再发送" : "写下要翻译的内容再发送"));
       if (ta) ta.focus();
       return;
     }
@@ -29382,13 +29506,15 @@ window.TALK = {
     return "";
   }
   function aiChipsHtml() {
-    return '<button class="ai-chip" data-act="aichat-chip" data-q="出 3 道轮机英语选择题考我">出 3 道题考我</button>'
+    return '<button class="ai-chip" data-act="aichat-chip" data-q="请当我的轮机英语老师，和我做 5 道选择题闯关。一次只出 1 道题，题干和四个选项用英文，等我回答后再判对错、给一句中文解析，然后出下一题；不要提前给答案，也不要一次把 5 道题全列出来。">5 题闯关</button>'
       + '<button class="ai-chip" data-act="aichat-chip" data-tool="translate">翻译一句话</button>'
-      + '<button class="ai-chip" data-act="aichat-chip" data-tool="synonyms">区分近义词</button>';
+      + '<button class="ai-chip" data-act="aichat-chip" data-tool="synonyms">区分近义词</button>'
+      + '<button class="ai-chip" data-act="aichat-chip" data-tool="correct">改一句英文</button>';
   }
   function aiToolInfo(tool) {
     if (tool === "translate") return { title: "翻译一句话", hint: "写下要翻译的句子，点发送" };
     if (tool === "synonyms") return { title: "区分近义词", hint: "写下两个词，用 / 分开，点发送" };
+    if (tool === "correct") return { title: "改一句英文", hint: "写下你的英文句子，点发送" };
     return null;
   }
   function aiSynonymTerms(text) {
@@ -29402,6 +29528,7 @@ window.TALK = {
       if (parts.length < 2) return "";
       return "请区分下面这些词 / 短语的意思和用法，并各给一个轮机英语例句：" + parts.join(" / ");
     }
+    if (tool === "correct") return "请检查并改写下面这句英文的语法、搭配和表达，保留原意，给一版更自然的英文，并用简体中文说明关键修改：" + text;
     return text;
   }
   function aiShellMissingHtml() {
@@ -29423,6 +29550,15 @@ window.TALK = {
       + '<span class="rd-tool-ico">✓</span><span class="rd-tool-txt"><b>AI 批改</b><span>问答题给分、划出漏掉的要点</span></span><span class="rd-tool-go">去问答题</span></button>'
       + '<button class="rd-ai-tool panel" data-act="aihub-tool" data-tool="explain"' + dis + '>'
       + '<span class="rd-tool-ico">' + bulb + '</span><span class="rd-tool-txt"><b>AI 讲讲</b><span>选择题讲清为什么选这个</span></span><span class="rd-tool-go">去练习题</span></button>';
+    const quick = '<div class="rd-section"><b>直接开始</b><span>不用跳页</span></div>'
+      + '<div class="ai-quick-actions">'
+      + '<button class="ai-quick-act panel" data-act="aihub-plan"' + dis + '><b>今日计划</b><span>按最近 7 天记录排今天</span></button>'
+      + '<button class="ai-quick-act panel" data-act="aihub-week"' + dis + '><b>学习周报</b><span>看这周的强弱项</span></button>'
+      + '<button class="ai-quick-act panel" data-act="aihub-random-word"' + dis + '><b>随机讲词</b><span>抽一个词直接讲</span></button>'
+      + '</div>'
+      + '<div class="ai-word-ask panel">'
+      + '<input id="aiQuickWord" autocomplete="off" spellcheck="false" placeholder="输入一个英文词，直接让 AI 讲">'
+      + '<button class="mini primary" data-act="aihub-quick-word"' + dis + '>讲词</button></div>';
     return '<div class="ai-page ai-hub">'
       + '<div class="rd-modbar"><div class="rd-modico ai">' + spark + '</div>'
       + '<div class="rd-modbar-txt"><b>AI 助教</b><span>自由对话 · 讲词 · 批改 · 讲讲</span></div></div>'
@@ -29431,6 +29567,7 @@ window.TALK = {
       + '<textarea id="aiPageIn" rows="2" placeholder="问点什么……&#10;比如：帮我区分 main engine 和 auxiliary engine"></textarea>'
       + '<div class="ai-hub-foot"><div class="ai-chips">' + chips + '</div>'
       + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send" title="发送">→</button></div></div>'
+      + quick
       + '<div class="rd-section"><b>AI 工具</b><span>点一下直接去用</span></div>'
       + '<div class="rd-ai-tools">' + tools + '</div>'
       + (recent ? '<div class="rd-ai-recent panel"><div class="rd-recent-head"><b>最近对话</b><span>继续 →</span></div>'
@@ -29443,11 +29580,12 @@ window.TALK = {
     const warn = aiBridgeReady() ? "" : aiShellMissingHtml();
     const ti = aiToolInfo(aiPendingTool);
     const modeBar = ti ? '<div class="rd-tool-mode" id="aiToolMode">'
-      + '<span class="rd-tool-mode-ico">' + (aiPendingTool === "translate" ? "译" : "Aa") + '</span>'
+      + '<span class="rd-tool-mode-ico">' + (aiPendingTool === "translate" ? "译" : (aiPendingTool === "correct" ? "✎" : "Aa")) + '</span>'
       + '<span class="rd-tool-mode-txt"><b>' + ti.title + '</b><small>' + ti.hint + '</small></span>'
       + '<button class="mini" data-act="aihub-cancel-tool">取消</button></div>' : "";
     const ph = aiPendingTool === "translate" ? "输入要翻译的句子，点发送"
-      : (aiPendingTool === "synonyms" ? "输入两个词，用 / 分开，点发送" : "想问什么就写…");
+      : (aiPendingTool === "synonyms" ? "输入两个词，用 / 分开，点发送"
+        : (aiPendingTool === "correct" ? "输入一句英文，点发送" : "想问什么就写…"));
     return '<div class="ai-page ai-chat-page">'
       + '<div class="ai-page-head rd-chat-head"><button class="mini rd-chat-back" data-act="aihub-home">‹ AI 工具</button><b>AI 对话</b><span class="hint">随便问 · 会记住这次聊的内容</span>'
       + '<button class="mini" id="aiPageClear" data-act="aichat-clear">清空</button></div>'
@@ -31448,6 +31586,28 @@ window.TALK = {
         render();
         return;
       }
+      if (a === "aihub-plan") { aiDailyPlan(); return; }
+      if (a === "aihub-week") { aiWeeklyReport(); return; }
+      if (a === "aihub-random-word") {
+        const words = (typeof WORDS !== "undefined" ? WORDS : []).filter(function (w) { return w && w.en; });
+        if (!words.length) { toast("还没有词库"); return; }
+        aiBegin(words[Math.floor(Math.random() * words.length)], false);
+        return;
+      }
+      if (a === "aihub-quick-word") {
+        const inp = document.getElementById("aiQuickWord");
+        const q = inp ? String(inp.value || "").trim() : "";
+        if (!q) { toast("先输入一个英文词"); if (inp) { try { inp.focus(); } catch (e) { /* ignore */ } } return; }
+        if (!/[A-Za-z]/.test(q)) { toast("请输入英文单词或短语"); if (inp) { try { inp.focus(); } catch (e) { /* ignore */ } } return; }
+        const all = (typeof WORDS !== "undefined" ? WORDS : []);
+        let found = null;
+        for (let wi = 0; wi < all.length; wi++) {
+          const w = all[wi];
+          if (w && String(w.en || "").toLowerCase() === q.toLowerCase()) { found = w; break; }
+        }
+        aiBegin(found || { en: q, zh: "", pos: "", ipa: "" }, false);
+        return;
+      }
       if (a === "aihub-tool") {
         const tool = act.dataset.tool || "";
         stopSaying();
@@ -31492,7 +31652,7 @@ window.TALK = {
       if (a === "aichat-clear") { aiFreeClear(); return; }
       if (a === "aichat-chip") {
         const tool = act.dataset.tool || "";
-        if (tool === "translate" || tool === "synonyms") {
+        if (tool === "translate" || tool === "synonyms" || tool === "correct") {
           /* 先让用户填自己的句子 / 两个词，再生成提问，不再塞固定例句 */
           aiPendingTool = tool;
           aiChatOpen = true;
