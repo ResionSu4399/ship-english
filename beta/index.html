@@ -5415,6 +5415,42 @@ html[data-ui-area="audio"] .rd-hear-page .hear-tools { margin-top: 2px; }
 .fb-report b { color: var(--txt); }
 .fb-sheet .sp-btns { margin-top: 12px; }
 
+/* ══════════════════════════════════════════════════════════════
+   6.0.06 · 班级 / 好友榜
+   ══════════════════════════════════════════════════════════════ */
+.lb-sheet { max-height: 92vh; overflow-y: auto; padding: 15px 14px 18px; }
+.lb-intro { margin: 0 2px 12px; font-size: 12px; line-height: 1.7; color: var(--dim); }
+.lb-form { display: flex; flex-direction: column; gap: 9px; }
+.lb-form label { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: var(--dim2); }
+.lb-form input {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 11px;
+  border: 1px solid var(--line2); background: var(--panel); color: var(--txt); font-size: 14px;
+}
+.lb-form input::placeholder { color: var(--dim2); }
+.lb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lb-actions .mini { padding: 7px 12px; min-height: 0; border-radius: 99px; font-size: 11.5px; }
+.lb-note { margin-top: 11px; font-size: 10px; line-height: 1.6; color: var(--dim2); }
+.lb-me { padding: 11px 12px; border: 1px solid var(--line2); border-radius: 14px; background: var(--glass-btn); }
+.lb-me-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lb-me-top b { font-size: 12px; color: var(--dim); }
+.lb-code { margin-right: auto; font-size: 20px; font-weight: 800; letter-spacing: .14em; color: var(--acc); font-variant-numeric: tabular-nums; }
+.lb-me-top .mini { padding: 4px 9px; min-height: 0; border-radius: 99px; font-size: 10px; }
+.lb-me-sub { margin-top: 6px; font-size: 10.5px; color: var(--dim2); }
+.lb-summary { margin: 11px 2px 6px; font-size: 10.5px; color: var(--dim2); }
+.lb-list { display: flex; flex-direction: column; gap: 6px; }
+.lb-row {
+  display: flex; align-items: center; gap: 9px; padding: 9px 10px;
+  border: 1px solid var(--line2); border-radius: 12px; background: var(--panel); min-width: 0;
+}
+.lb-row.me { border-color: var(--acc); background: rgba(var(--acc-rgb), .10); }
+.lb-rank { flex: 0 0 24px; text-align: center; font-size: 15px; font-weight: 800; color: var(--dim2); font-variant-numeric: tabular-nums; }
+.lb-row.top .lb-rank { color: var(--acc); }
+.lb-name { flex: 1 1 auto; min-width: 0; font-size: 12px; color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-score { flex: 0 0 auto; font-size: 15px; font-weight: 800; color: var(--txt); color: var(--acc); font-variant-numeric: tabular-nums; }
+.lb-score small { margin-left: 2px; font-size: 9px; font-weight: 600; color: var(--dim2); }
+.lb-streak { flex: 0 0 auto; font-size: 9.5px; color: var(--dim2); white-space: nowrap; }
+.lb-empty { padding: 18px 10px; text-align: center; font-size: 11.5px; line-height: 1.6; color: var(--dim2); }
+
   </style>
 </head>
 <body>
@@ -5570,6 +5606,7 @@ html[data-ui-area="audio"] .rd-hear-page .hear-tools { margin-top: 2px; }
       <button class="hd-item" id="examJump"><span class="hi">📝</span><b>练习题</b><small>接着上次那题</small></button>
       <button class="hd-item" id="logTop"><span class="hi">📋</span><b>学习记录</b><small>每天背了哪些</small></button>
       <button class="hd-item" id="weekTop"><span class="hi">📊</span><b>学习看板</b><small>周报 · 连续 · 错题曲线</small></button>
+      <button class="hd-item" id="leagueTop"><span class="hi">🏆</span><b>班级 / 好友榜</b><small>邀请码 · 无需登录</small></button>
       <button class="hd-item" id="fbQuick"><span class="hi">✎</span><b>纠错 / 反馈</b><small>带上当前页面和条目</small></button>
       <button class="hd-item" id="addTop"><span class="hi">📷</span><b>拍照加词</b><small>拍书页自动认</small></button>
       <button class="hd-item" id="themeBtn"><span class="hi" id="themeIco">☾</span><b>白天 / 夜间</b><small>跟着系统或手动</small></button>
@@ -14091,10 +14128,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.05";         /* 外显版本 */
-  const APP_BUILD = "6.0.05";           /* 内部构建号 */
+  const APP_VERSION = "6.0.06";         /* 外显版本 */
+  const APP_BUILD = "6.0.06";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.06",
+    "d": "2026-12-20",
+    "brief": "班级 / 好友榜 · 邀请码 · 无需登录",
+    "add": [
+      "顶栏「⋯」新增「班级 / 好友榜」：创建班级榜或好友榜会生成邀请码，把邀请码发给同学 / 朋友即可加入",
+      "榜单按最近 7 天学习项排序，显示昵称、本周学习项、连续学习天数和自己的名次；每次进入会同步本机学习数据",
+      "不用登录：昵称 + 设备号识别，邀请码只在小范围里用；学习看板里也加了「班级榜」入口"
+    ]
+  },
   {
     "v": "6.0.05",
     "d": "2026-12-20",
@@ -16984,6 +17031,7 @@ window.TALK = {
     today: { d: todayStr(), n: 0 },
     usage: { days: {} },
     streak: { n: 0, last: null },
+    lb: null,               // v6.0.06：班级 / 好友榜 { type, code, nickname }
     hist: {},
     /* 朗读 / 听力 / 对话 / 练习题 各自的记录（v2.9.7）：{ read:{ 日期:{v:[条目], play:n, act:n} }, … } */
     mod: { read: {}, audio: {}, talk: {}, exam: {} },
@@ -25902,7 +25950,8 @@ window.TALK = {
       + '<div class="fb-goals">' + goals + "</div></section>"
       + '<section class="fb-section"><div class="fb-sec-head"><b>本周小结</b><span>本地生成</span></div>'
       + report + "</section>"
-      + '<div class="sp-btns"><button class="mini" data-fb="aiweek">AI 周报</button>'
+      + '<div class="sp-btns"><button class="mini" data-fb="league">班级榜</button>'
+      + '<button class="mini" data-fb="aiweek">AI 周报</button>'
       + '<button class="mini" data-fb="log">学习记录 →</button>'
       + '<button class="mini primary" data-fb="refresh">刷新</button></div>';
   }
@@ -25937,6 +25986,7 @@ window.TALK = {
           return;
         }
         if (a === "modgoal") { openDailyGoalPanel(b.dataset.kind || "audio"); return; }
+        if (a === "league") { closeFeedback(); openLeague(); return; }
         if (a === "aiweek") { aiWeeklyReport(); return; }
         if (a === "log") { closeFeedback(); openLog("word"); return; }
         if (a === "refresh") { renderFeedback(); buzz("tap"); return; }
@@ -25944,6 +25994,248 @@ window.TALK = {
     }
     fbPanelEl.classList.add("show");
     renderFeedback();
+    buzz("tap");
+  }
+
+  /* ══════════ 6.0.06：班级 / 好友榜（CloudBase 后端，无需登录） ══════════ */
+  const LB_API = "https://ship-leaderboard-d3ed9mjbee84def-1326713578.ap-shanghai.app.tcloudbase.com/api/leaderboard";
+  let lbPanelEl = null;
+  let lbBusy = false;
+  let lbLast = null;
+  let lbErr = "";
+  let lbDraftCode = "";
+  let lbDraftNick = "";
+
+  function lbStats() {
+    let d = { weekItems: 0, accuracy: null };
+    let total = 0, streak = 0;
+    try { d = fbWeekData(); } catch (e) { /* ignore */ }
+    try { total = splashAllNums().total || 0; } catch (e) { total = d.weekItems || 0; }
+    try { streak = fbStreak(); } catch (e) { streak = 0; }
+    return {
+      week_items: d.weekItems || 0,
+      total_items: total,
+      streak: streak,
+      accuracy: d.accuracy
+    };
+  }
+
+  function lbRequest(action, payload, cb) {
+    const body = Object.assign({ action: action }, payload || {});
+    let done = false;
+    const finish = function (err, data) {
+      if (done) return;
+      done = true;
+      cb(err, data);
+    };
+    try {
+      const x = new XMLHttpRequest();
+      x.open("POST", LB_API, true);
+      x.setRequestHeader("Content-Type", "application/json; charset=utf-8");
+      x.timeout = 15000;
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        let data = null;
+        try { data = JSON.parse(x.responseText || "{}"); } catch (e) { data = null; }
+        if (x.status >= 200 && x.status < 300 && data && data.ok) {
+          finish(null, data);
+          return;
+        }
+        const msg = (data && (data.error || data.detail)) || ("HTTP " + x.status);
+        finish(new Error(String(msg)));
+      };
+      x.onerror = function () { finish(new Error("网络连接失败")); };
+      x.ontimeout = function () { finish(new Error("请求超时")); };
+      x.send(JSON.stringify(body));
+    } catch (e) {
+      finish(new Error("网络连接失败"));
+    }
+  }
+
+  function lbErrText(err) {
+    const m = String((err && err.message) || err || "");
+    if (/GROUP_NOT_FOUND/.test(m)) return "邀请码不存在，检查一下再试。";
+    if (/BAD_CODE|BAD_DEVICE|BAD_JSON|UNKNOWN_ACTION/.test(m)) return "输入有误，检查邀请码和昵称。";
+    if (/timeout|超时/i.test(m)) return "请求超时，检查网络后再试。";
+    if (/网络|network|failed to fetch|load failed/i.test(m)) return "网络连接失败，稍后再试。";
+    if (/CODE_GENERATE_FAILED/.test(m)) return "邀请码生成失败，再试一次。";
+    return "同步失败，稍后再试。";
+  }
+
+  function lbRowsHtml(data) {
+    const list = (data && Array.isArray(data.list)) ? data.list : [];
+    if (!list.length) return '<div class="lb-empty">还没有成绩，点“同步成绩”开始。</div>';
+    const myRank = data.me && data.me.rank;
+    return list.map(function (x) {
+      const top = x.rank <= 3 ? " top" : "";
+      const mine = myRank && x.rank === myRank ? " me" : "";
+      return '<div class="lb-row' + top + mine + '">'
+        + '<span class="lb-rank">' + x.rank + "</span>"
+        + '<span class="lb-name">' + esc(x.nickname || "同学") + "</span>"
+        + '<span class="lb-score">' + (Number(x.week_items) || 0) + "<small>项</small></span>"
+        + '<span class="lb-streak">连续 ' + (Number(x.streak) || 0) + " 天</span>"
+        + "</div>";
+    }).join("");
+  }
+
+  function lbPanelHtml() {
+    const joined = !!(st.lb && st.lb.code);
+    let body = "";
+    if (!joined) {
+      body = '<div class="lb-intro">和同学、朋友比最近 7 天的学习量。不用登录，创建或输入邀请码就能加入。</div>'
+        + '<div class="lb-form">'
+        + '<label><span>邀请码</span><input id="lbCode" maxlength="12" autocomplete="off" placeholder="例如 ABC123" value="' + esc(lbDraftCode) + '"></label>'
+        + '<label><span>昵称</span><input id="lbNick" maxlength="20" autocomplete="off" placeholder="最多 20 个字" value="' + esc(lbDraftNick) + '"></label>'
+        + "</div>"
+        + '<div class="lb-actions">'
+        + '<button class="mini primary" data-lb="join">加入榜单</button>'
+        + '<button class="mini" data-lb="create" data-type="class">新建班级榜</button>'
+        + '<button class="mini" data-lb="create" data-type="friend">新建好友榜</button>'
+        + "</div>"
+        + '<div class="lb-note">创建后会生成邀请码，发给同学或朋友加入。榜单只保存昵称、设备号和学习统计。</div>';
+      if (lbErr) body = '<div class="lb-empty">' + esc(lbErr) + "</div>" + body;
+    } else {
+      const typeName = st.lb.type === "friend" ? "好友榜" : "班级榜";
+      const data = lbLast;
+      body = '<div class="lb-me">'
+        + '<div class="lb-me-top"><b>' + typeName + '</b><span class="lb-code">' + esc(st.lb.code) + '</span>'
+        + '<button class="mini" data-lb="copy">复制邀请码</button></div>'
+        + '<div class="lb-me-sub">昵称：' + esc(st.lb.nickname || "同学") + "</div>"
+        + "</div>"
+        + '<div class="lb-actions">'
+        + '<button class="mini primary" data-lb="refresh">同步成绩</button>'
+        + '<button class="mini" data-lb="leave">换一个榜</button>'
+        + "</div>";
+      if (lbBusy) {
+        body += '<div class="lb-empty">正在同步成绩…</div>';
+      } else if (lbErr) {
+        body += '<div class="lb-empty">' + esc(lbErr) + "</div>";
+      } else if (!data) {
+        body += '<div class="lb-empty">点“同步成绩”开始。</div>';
+      } else {
+        body += '<div class="lb-summary">共 ' + (Number(data.total) || 0) + " 人"
+          + (data.me ? " · 我的名次：第 " + data.me.rank + " 名" : "") + "</div>"
+          + '<div class="lb-list">' + lbRowsHtml(data) + "</div>"
+          + '<div class="lb-note">排名按最近 7 天学习项数排序；同分看累计学习项。榜单只显示最近同步过的同学。</div>';
+      }
+    }
+    return '<div class="fb-head"><span class="fb-title">班级 / 好友榜</span>'
+      + '<span class="fb-sub">邀请码 · 无需登录</span><button class="x" data-lb="close" title="关掉">✕</button></div>'
+      + body;
+  }
+
+  function renderLeague() {
+    const body = document.getElementById("lbBody");
+    if (body) body.innerHTML = lbPanelHtml();
+  }
+
+  function lbRefresh() {
+    if (!st.lb || !st.lb.code || lbBusy) return;
+    lbBusy = true;
+    lbErr = "";
+    renderLeague();
+    const stt = lbStats();
+    lbRequest("sync", {
+      code: st.lb.code,
+      nickname: st.lb.nickname || ("同学" + ensureDevId().slice(-4)),
+      device: ensureDevId(),
+      week_items: stt.week_items,
+      total_items: stt.total_items,
+      streak: stt.streak,
+      accuracy: stt.accuracy
+    }, function (err, data) {
+      lbBusy = false;
+      if (err) {
+        lbErr = lbErrText(err);
+        renderLeague();
+        return;
+      }
+      lbLast = data;
+      lbErr = "";
+      renderLeague();
+    });
+  }
+
+  function lbJoin(kind, type) {
+    if (lbBusy) return;
+    const cEl = document.getElementById("lbCode");
+    const nEl = document.getElementById("lbNick");
+    const code = String(cEl ? cEl.value : "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const nickname = String(nEl ? nEl.value : "").trim().slice(0, 20);
+    if (kind === "join" && !code) { toast("先填邀请码"); return; }
+    if (!nickname) { toast("先填昵称"); return; }
+    lbDraftCode = code;
+    lbDraftNick = nickname;
+    lbBusy = true;
+    lbErr = "";
+    renderLeague();
+    const payload = { nickname: nickname, device: ensureDevId() };
+    if (kind === "create") payload.type = type === "friend" ? "friend" : "class";
+    else payload.code = code;
+    lbRequest(kind === "create" ? "create" : "join", payload, function (err, data) {
+      lbBusy = false;
+      if (err) {
+        lbErr = lbErrText(err);
+        renderLeague();
+        return;
+      }
+      if (kind === "create") {
+        st.lb = { type: data.type || type || "class", code: data.code, nickname: nickname };
+        lbLast = null;
+        save();
+        lbRefresh();
+        return;
+      }
+      st.lb = {
+        type: (data.group && data.group.type) || "class",
+        code: (data.group && data.group.code) || code,
+        nickname: nickname
+      };
+      lbErr = "";
+      save();
+      lbRefresh();
+    });
+  }
+
+  function closeLeague() {
+    if (lbPanelEl) lbPanelEl.classList.remove("show");
+  }
+
+  function openLeague() {
+    if (!lbPanelEl || !document.body.contains(lbPanelEl)) {
+      lbPanelEl = document.createElement("div");
+      lbPanelEl.className = "mask fb-mask";
+      lbPanelEl.id = "leaguePanel";
+      lbPanelEl.innerHTML = '<div class="sheet sp-sheet lb-sheet" id="lbBody" role="dialog" aria-modal="true"></div>';
+      document.body.appendChild(lbPanelEl);
+      lbPanelEl.addEventListener("click", function (e) {
+        if (e.target === lbPanelEl) { closeLeague(); return; }
+        e.stopPropagation();
+        const t = e.target;
+        const b = t.closest ? t.closest("[data-lb]") : null;
+        if (!b) return;
+        const a = b.dataset.lb;
+        if (a === "close") { closeLeague(); return; }
+        if (a === "join") { lbJoin("join"); return; }
+        if (a === "create") { lbJoin("create", b.dataset.type || "class"); return; }
+        if (a === "refresh") { lbRefresh(); return; }
+        if (a === "copy") { copyPlain(st.lb ? st.lb.code : "", "邀请码已复制"); return; }
+        if (a === "leave") {
+          st.lb = null;
+          lbLast = null;
+          lbErr = "";
+          lbDraftCode = "";
+          lbDraftNick = "";
+          save();
+          renderLeague();
+          return;
+        }
+      });
+    }
+    lbErr = "";
+    lbPanelEl.classList.add("show");
+    renderLeague();
+    if (st.lb && st.lb.code) lbRefresh();
     buzz("tap");
   }
 
@@ -29655,6 +29947,7 @@ window.TALK = {
 
     if (t.closest("#logTop")) { openLog("word"); return; }
     if (t.closest("#weekTop")) { openFeedback(); return; }
+    if (t.closest("#leagueTop")) { openLeague(); return; }
     if (t.closest("#examJump")) { jumpToExam(); return; }   // v3.5.0：接着上次那题
     const oplog = t.closest("[data-act='open-log']");
     if (oplog) { openLog(oplog.dataset.mod || "word"); return; }
@@ -32987,6 +33280,7 @@ window.TALK = {
     };
     if (shown("wnMask")) { closeWhatsNew(); return 1; }
     if (shown("feedbackPanel")) { closeFeedback(); return 1; }
+    if (shown("leaguePanel")) { closeLeague(); return 1; }
     if (shown("statPanel")) { closeStat(); return 1; }
     if (wordPopEl && wordPopEl.classList.contains("show")) { closeWordPop(); return 1; }
     const pop = document.getElementById("morePop");
