@@ -6281,6 +6281,52 @@ html.liquid-preview[data-theme="light"] .qa-in {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .92), 0 18px 40px -28px rgba(44, 65, 56, .28) !important;
 }
 
+/* 6.0.27 预览版：底部翻页箭头 / 进度胶囊再透明一档，接近全透明，避免遮住正文 */
+html.liquid-preview {
+  --lg-base: rgba(18, 38, 48, .10);
+  --lg-rim: rgba(255, 255, 255, .28);
+  --lg-hi: rgba(255, 255, 255, .28);
+  --lg-tint: rgba(var(--acc-rgb), .10);
+}
+html.liquid-preview[data-theme="light"] {
+  --lg-base: rgba(255, 255, 255, .08);
+  --lg-rim: rgba(255, 255, 255, .36);
+  --lg-hi: rgba(255, 255, 255, .36);
+  --lg-tint: rgba(var(--acc-rgb), .06);
+}
+html.liquid-preview .mod-nav .nav-btn,
+html.liquid-preview .mod-nav .nav-n,
+html.liquid-preview body.wide .mod-nav .nav-btn,
+html.liquid-preview body.wide .mod-nav .nav-n,
+html.liquid-preview .rd-exam-page .nav-btn,
+html.liquid-preview .rd-exam-page .nav-n,
+html.liquid-preview .rd-read-page .nav-btn,
+html.liquid-preview .rd-read-page .nav-n,
+html.liquid-preview .rd-hear-page .nav-btn,
+html.liquid-preview .rd-hear-page .nav-n {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .025) 55%, rgba(var(--acc-rgb), .04) 100%),
+    var(--lg-base) !important;
+  background-blend-mode: normal;
+  border: 1px solid var(--lg-rim) !important;
+  box-shadow:
+    0 10px 26px -20px rgba(0, 0, 0, .35),
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    inset 0 -1px 0 rgba(255, 255, 255, .05) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.22);
+  backdrop-filter: blur(8px) saturate(1.22);
+}
+html.liquid-preview .mod-nav .nav-btn::before,
+html.liquid-preview .mod-nav .nav-n::before,
+html.liquid-preview body.wide .mod-nav .nav-btn::before,
+html.liquid-preview body.wide .mod-nav .nav-n::before {
+  opacity: .18;
+}
+html.liquid-preview .mod-nav .nav-n::before,
+html.liquid-preview body.wide .mod-nav .nav-n::before {
+  opacity: .12;
+}
+
   </style>
 </head>
 <body>
@@ -14952,10 +14998,18 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.26";         /* 外显版本 */
-  const APP_BUILD = "6.0.26";           /* 内部构建号 */
+  const APP_VERSION = "6.0.27";         /* 外显版本 */
+  const APP_BUILD = "6.0.27";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.27",
+    "d": "2026-12-20",
+    "brief": "预览版底部翻页控件更通透",
+    "fix": [
+      "预览版底部翻页箭头和进度胶囊降低底色透明度，只保留模糊、细边和柔和高光，减少对正文的遮挡"
+    ]
+  },
   {
     "v": "6.0.26",
     "d": "2026-12-20",
