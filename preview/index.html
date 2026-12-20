@@ -6162,6 +6162,125 @@ html.liquid-preview body.wide .mod-nav .nav-n:active {
     inset 0 0 24px var(--lg-tint) !important;
 }
 
+/* 6.0.25 预览版全局液态玻璃试验：统一把面板、卡片、按钮和浮层换成半透明玻璃。
+   只在 html.liquid-preview 下生效，正式版和测试版保持原样。 */
+html.liquid-preview {
+  --panel: rgba(25, 41, 53, .58);
+  --panel2: rgba(28, 45, 57, .46);
+  --line: rgba(255, 255, 255, .23);
+  --line2: rgba(255, 255, 255, .13);
+  --card1: rgba(39, 59, 70, .68);
+  --card2: rgba(26, 43, 55, .52);
+  --cardB1: rgba(38, 59, 70, .68);
+  --cardB2: rgba(25, 42, 54, .52);
+  --sheet-bg: rgba(21, 35, 46, .82);
+  --input-bg: rgba(25, 41, 53, .48);
+  --seg-bg: rgba(25, 41, 53, .42);
+  --tabon1: rgba(255, 255, 255, .18);
+  --tabon2: rgba(255, 255, 255, .08);
+  --stat2: rgba(26, 42, 53, .48);
+  --barbg: rgba(255, 255, 255, .20);
+  --toolbg: rgba(255, 255, 255, .10);
+  --idxbg: rgba(255, 255, 255, .12);
+  --upd1: rgba(26, 42, 53, .70);
+  --upd2: rgba(22, 36, 48, .55);
+  --switchbg: rgba(255, 255, 255, .16);
+  --glass-btn: rgba(255, 255, 255, .14);
+  --glass-btn-line: rgba(255, 255, 255, .34);
+}
+html.liquid-preview[data-theme="light"] {
+  --panel: rgba(255, 255, 255, .58);
+  --panel2: rgba(255, 255, 255, .40);
+  --line: rgba(255, 255, 255, .76);
+  --line2: rgba(255, 255, 255, .58);
+  --card1: rgba(255, 255, 255, .72);
+  --card2: rgba(255, 255, 255, .48);
+  --cardB1: rgba(255, 255, 255, .72);
+  --cardB2: rgba(255, 255, 255, .48);
+  --sheet-bg: rgba(255, 255, 255, .82);
+  --input-bg: rgba(255, 255, 255, .55);
+  --seg-bg: rgba(255, 255, 255, .46);
+  --tabon1: rgba(255, 255, 255, .86);
+  --tabon2: rgba(255, 255, 255, .54);
+  --stat2: rgba(255, 255, 255, .48);
+  --barbg: rgba(255, 255, 255, .70);
+  --toolbg: rgba(255, 255, 255, .45);
+  --idxbg: rgba(255, 255, 255, .55);
+  --upd1: rgba(255, 255, 255, .78);
+  --upd2: rgba(255, 255, 255, .52);
+  --switchbg: rgba(255, 255, 255, .62);
+  --glass-btn: rgba(255, 255, 255, .30);
+  --glass-btn-line: rgba(255, 255, 255, .72);
+}
+html.liquid-preview .icon-btn,
+html.liquid-preview .areas-main,
+html.liquid-preview .area-more,
+html.liquid-preview .mode-pop,
+html.liquid-preview .more-pop,
+html.liquid-preview .hd-menu,
+html.liquid-preview .face,
+html.liquid-preview .panel,
+html.liquid-preview .sheet,
+html.liquid-preview .word-pop,
+html.liquid-preview .stat,
+html.liquid-preview .chip,
+html.liquid-preview .tabs,
+html.liquid-preview .scopes button,
+html.liquid-preview .btn,
+html.liquid-preview .mini,
+html.liquid-preview .opt,
+html.liquid-preview .mt-item,
+html.liquid-preview .ls-item,
+html.liquid-preview .talk-item,
+html.liquid-preview .ex-item,
+html.liquid-preview .qa-in,
+html.liquid-preview .ai-compose,
+html.liquid-preview .ai-quick-act,
+html.liquid-preview .rd-ai-tool,
+html.liquid-preview .ai-word-ask,
+html.liquid-preview .rd-tool-mode {
+  -webkit-backdrop-filter: blur(16px) saturate(1.45);
+  backdrop-filter: blur(16px) saturate(1.45);
+}
+html.liquid-preview .panel,
+html.liquid-preview .face,
+html.liquid-preview .sheet,
+html.liquid-preview .word-pop,
+html.liquid-preview .areas-main,
+html.liquid-preview .mode-pop,
+html.liquid-preview .more-pop,
+html.liquid-preview .hd-menu,
+html.liquid-preview .mt-item,
+html.liquid-preview .ls-item,
+html.liquid-preview .talk-item,
+html.liquid-preview .ex-item,
+html.liquid-preview .ai-compose,
+html.liquid-preview .ai-quick-act,
+html.liquid-preview .rd-ai-tool,
+html.liquid-preview .ai-word-ask,
+html.liquid-preview .qa-in {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .48), 0 18px 40px -28px rgba(0, 0, 0, .52) !important;
+}
+html.liquid-preview[data-theme="light"] .face,
+html.liquid-preview[data-theme="light"] .panel,
+html.liquid-preview[data-theme="light"] .sheet,
+html.liquid-preview[data-theme="light"] .word-pop,
+html.liquid-preview[data-theme="light"] .areas-main,
+html.liquid-preview[data-theme="light"] .mode-pop,
+html.liquid-preview[data-theme="light"] .more-pop,
+html.liquid-preview[data-theme="light"] .hd-menu,
+html.liquid-preview[data-theme="light"] .mt-item,
+html.liquid-preview[data-theme="light"] .ls-item,
+html.liquid-preview[data-theme="light"] .talk-item,
+html.liquid-preview[data-theme="light"] .ex-item,
+html.liquid-preview[data-theme="light"] .ai-compose,
+html.liquid-preview[data-theme="light"] .ai-quick-act,
+html.liquid-preview[data-theme="light"] .rd-ai-tool,
+html.liquid-preview[data-theme="light"] .ai-word-ask,
+html.liquid-preview[data-theme="light"] .qa-in {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .92), 0 18px 40px -28px rgba(44, 65, 56, .28) !important;
+}
+
   </style>
 </head>
 <body>
@@ -14843,7 +14962,7 @@ window.TALK = {
     "brief": "代码清理与文档维护",
     "fix": [
       "清理重复的日期函数、旧的更新横幅和不再使用的历史函数",
-      "预览版小范围试装液态玻璃底部翻页控件，仅预览通道显示",
+      "预览版试装液态玻璃全局主题（含底部翻页控件），仅预览通道显示",
       "在线词库的谐音按音节生成、只取第一个音标变体，修复 classroom / from / plug / spark / speaker 等词谐音逐音素硬拆的问题",
       "清掉旧版 AI 缓存，补充 AI 工作台、讲词第四条和移除 AI 复述的回归检查",
       "更新 README 和交接文档中的版本、词量、安装包与联网说明"
