@@ -6070,6 +6070,15 @@ html[data-theme="light"] .rd-hear-page .nav-n {
 .ai-hub .rd-section { margin-top: 12px; }
 .ai-hub .ai-quick-actions + .rd-section { margin-top: 10px; }
 
+/* 6.0.24：朗读/听力/题库卡片在滚动列表里不许被 flex 压扁，长内容要撑开列表才能滚动 */
+.read-wrap .mt-list > .mt-item,
+.read-wrap .mt-list > .ls-item,
+.read-wrap .mt-list > .talk-item,
+.read-wrap .mt-list > .ex-item {
+  flex: 0 0 auto;
+  min-height: max-content;
+}
+
   </style>
 </head>
 <body>
@@ -14741,10 +14750,19 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.23";         /* 外显版本 */
-  const APP_BUILD = "6.0.23";           /* 内部构建号 */
+  const APP_VERSION = "6.0.24";         /* 外显版本 */
+  const APP_BUILD = "6.0.24";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.24",
+    "d": "2026-12-20",
+    "brief": "朗读长卡片可滚动 · 全部移除 AI 复述",
+    "fix": [
+      "修复朗读长段落被 flex 压扁、内容被 overflow:hidden 裁掉导致列表无法滚动的问题；卡片按内容撑开，列表可上下滚动",
+      "朗读题和口述题也移除剩余「AI 复述」入口，相关函数一并删掉；保留 AI 点评、AI 口试、AI 精听复盘和 AI 小结"
+    ]
+  },
   {
     "v": "6.0.23",
     "d": "2026-12-20",
@@ -23578,7 +23596,6 @@ window.TALK = {
       + '<div class="rd-modico talk" aria-hidden="true">' + TALK_ICO.book + '</div>'
       + '<div class="rd-modbar-txt"><b>朗读题</b><span>第 ' + (i + 1) + " / " + ch.items.length + ' 篇</span></div>'
       + '<button class="mini rd-log-btn" data-act="open-log" data-mod="read">学习记录</button>'
-      + '<button class="mini rd-log-btn" data-act="ai-retell">AI 复述</button>'
       + "</div>"
       + '<div class="chips" id="readChips">' + chips + "</div>"
       + '<div class="mt-list">' + item + "</div>"
@@ -26274,7 +26291,6 @@ window.TALK = {
       + '<div class="rd-modbar-txt"><b>' + modeTitle + '</b><span>' + modeSub + '</span></div>'
       + '<button class="mini talk-tool-btn" data-act="talk-tools" title="展开顶部工具">工具 ▾</button>'
       + '<button class="mini rd-log-btn" data-act="open-log" data-mod="talk">学习记录</button>'
-      + (isQa ? "" : '<button class="mini rd-log-btn" data-act="ai-retell">AI 复述</button>')
       + '</div>';
     /* v5.6.53：步骤已经写在页头副标题里，正文页不再重复占一行。 */
     const steps = "";
@@ -28915,51 +28931,6 @@ window.TALK = {
       system: "你是轮机英语口语考试考官，问题清楚、专业，按口试标准追问和点评。",
       prompt: lines.join("\n"), maxTokens: 420, again: "换一个问题",
       placeholder: "用英文回答刚才的追问…"
-    }, false);
-  }
-
-  function aiCurrentPassage() {
-    if (area === "read") {
-      const ch = readItem();
-      const it = ch && ch.items ? ch.items[readIdx] : null;
-      if (!it) return null;
-      return { label: "朗读", title: (ch.name || "") + " 第 " + (readIdx + 1) + " 段",
-        text: [it.en, it.zh].filter(Boolean).join("\n") };
-    }
-    if (area === "audio") {
-      const ch = hearItem();
-      const it = ch && ch.items ? ch.items[hearIdx] : null;
-      if (!it) return null;
-      return { label: "听力", title: (ch.name || "") + " 第 " + (it.n || hearIdx + 1) + " 段",
-        text: [it.s1, it.s2, it.s1b, it.q, it.a].filter(Boolean).join("\n") };
-    }
-    if (area === "talk") {
-      const ch = talkItem();
-      const it = ch && ch.items ? ch.items[talkIdx] : null;
-      if (!it) return null;
-      const qa = talkTab === "qa";
-      return { label: qa ? "问答题" : "口述题", title: (ch.name || "") + " 第 " + (it.n || talkIdx + 1) + " 题",
-        text: (qa ? [it.q, it.a, it.aZh] : [it.en, it.zh]).filter(Boolean).join("\n") };
-    }
-    return null;
-  }
-
-  function aiRetellCurrent() {
-    const p = aiCurrentPassage();
-    if (!p || !p.text) { toast("当前这一条没有可复述的原文"); return; }
-    const text = String(p.text).slice(0, 1800);
-    aiBeginTask({
-      head: "AI 复述检查", word: p.label,
-      meta: p.title,
-      system: "你是轮机英语口语老师，先给学生一个清楚的英文复述任务，等学生回答后再按原文点评。",
-      prompt: "下面是一段轮机英语" + p.label + "材料：\n\n" + text + "\n\n"
-        + "请用简体中文直接对学生说一段不超过 80 字的任务说明，只做任务说明，不要点评、不要给答案。\n"
-        + "必须说清：1. 用 2-3 句英文复述这段话的主要意思，不要逐字背原文；\n"
-        + "2. 发送英文回答后，我会指出漏掉或说错的关键点；\n"
-        + "3. 给一个英文开头示例，例如：The passage is about ...。\n"
-        + "不要用「学生」这种第三人称，不要分点，不要客套。",
-      maxTokens: 260, again: "换一种复述要求",
-      placeholder: "用英文复述，例如：The passage is about ..."
     }, false);
   }
 
@@ -31674,7 +31645,6 @@ window.TALK = {
       if (a === "ai-mne") { aiMneTask(cur()); return; }
       if (a === "exam-ai") { aiExamExplain(); return; }
       if (a === "exam-variants") { aiExamVariants(); return; }
-      if (a === "ai-retell") { aiRetellCurrent(); return; }
       if (a === "ai-hear-brief") { aiHearBrief(); return; }
       if (a === "aigrade") {
         const ctx = qaAiCtx[act.dataset.box || ""];
