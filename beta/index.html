@@ -5593,6 +5593,68 @@ html[data-ui-area="audio"] .rd-hear-page .hear-q-head { gap: 6px; }
 html[data-ui-area="talk"] .rd-read-page .mt-head { flex-wrap: wrap; }
 html[data-ui-area="talk"] .rd-talk-view .talk-tools { flex-wrap: wrap; }
 
+/* ══════════ 6.0.14：可交互位置的轻量动态反馈 ══════════
+   只在按下 / 悬停 / 判对时动，平时不一直晃。全部只动 transform / opacity。 */
+button, .chip, .area, .stat, .tool-btn, .tab { -webkit-tap-highlight-color: transparent; }
+
+button:not(:disabled):active,
+.chip:active,
+.area:active,
+.stat:active,
+.tool-btn:active,
+.tab:active { transform: scale(.97); }
+
+.area, .chip, .stat, .tool-btn,
+.rd-talk-card, .rd-ai-tool { transition: transform .16s ease, box-shadow .2s ease, background .16s ease, border-color .16s ease, color .16s ease; }
+.area:hover { transform: translateY(-1px); }
+.chip:hover { transform: translateY(-1px); }
+.tool-btn:hover { transform: translateY(-1px) scale(1.03); }
+.rd-talk-card:hover, .rd-ai-tool:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -18px rgba(var(--acc-rgb), .75); }
+
+/* 主按钮扫光：只在悬停 / 按下时扫一次 */
+.btn.primary { position: relative; overflow: hidden; }
+.btn.primary::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -45%; width: 34%;
+  pointer-events: none; transform: skewX(-18deg);
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .28), transparent);
+  transition: left .45s ease;
+}
+.btn.primary:hover::after, .btn.primary:focus-visible::after, .btn.primary:active::after { left: 125%; }
+
+/* 按压水波：JS 在指针位置放一个 span */
+.has-ripple { position: relative; overflow: hidden; isolation: isolate; }
+.tap-ripple {
+  position: absolute; z-index: 0; width: 10px; height: 10px; border-radius: 50%;
+  pointer-events: none; transform: translate(-50%, -50%) scale(.2); opacity: .85;
+  background: radial-gradient(circle, rgba(var(--acc-rgb), .34) 0%, rgba(var(--acc-rgb), .08) 55%, transparent 72%);
+  animation: tapRipple .56s cubic-bezier(.22, .61, .36, 1) forwards;
+}
+@keyframes tapRipple {
+  0% { transform: translate(-50%, -50%) scale(.2); opacity: .85; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+/* 答题结果轻轻弹一下（原有错误抖动保留） */
+.opt.correct, .ex-opt.right { animation: answerPop .22s ease-out; }
+@keyframes answerPop {
+  0% { transform: scale(.985); }
+  55% { transform: scale(1.012); }
+  100% { transform: scale(1); }
+}
+
+/* 键盘聚焦时给清楚但不刺眼的轮廓 */
+:where(button, .chip, .area, .stat, .tool-btn, .tab):focus-visible {
+  outline: 2px solid rgba(var(--acc-rgb), .8);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-ripple, .btn.primary::after { animation: none !important; transition: none !important; }
+  .opt.correct, .ex-opt.right { animation: none !important; }
+  button:not(:disabled):active, .chip:active, .area:active, .stat:active, .tool-btn:active, .tab:active { transform: none !important; }
+  .area:hover, .chip:hover, .tool-btn:hover, .rd-talk-card:hover, .rd-ai-tool:hover { transform: none !important; }
+}
+
   </style>
 </head>
 <body>
@@ -14264,10 +14326,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.13";         /* 外显版本 */
-  const APP_BUILD = "6.0.13";           /* 内部构建号 */
+  const APP_VERSION = "6.0.14";         /* 外显版本 */
+  const APP_BUILD = "6.0.14";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.14",
+    "d": "2026-12-20",
+    "brief": "按键和可交互位置的轻量动态反馈",
+    "add": [
+      "按键、标签、卡片按下时有快速缩放和水波反馈；主按钮悬停 / 按下带一次扫光",
+      "答题正确时轻轻弹一下，错误抖动保留；键盘聚焦增加主题色轮廓",
+      "所有动效只作用于操作瞬间，支持系统「减少动态效果」设置"
+    ]
+  },
   {
     "v": "6.0.13",
     "d": "2026-12-20",
@@ -34089,6 +34161,34 @@ window.TALK = {
      想手动回收还留着 `__se.recycle()`。 */
   buildQueue();
   render();
+
+  /* 6.0.14：按键 / 标签 / 可点卡片的按压水波（只负责视觉反馈，不拦事件） */
+  document.addEventListener("pointerdown", function (e) {
+    try {
+      if (e.button && e.button !== 0) return;
+      const target = e.target;
+      const el = target && target.closest
+        ? target.closest("button, .chip, .area, .stat, .tool-btn, .tab")
+        : null;
+      if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+      if (el.dataset && el.dataset.noRipple === "1") return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const d = Math.max(r.width, r.height) * 1.7;
+      const span = document.createElement("span");
+      span.className = "tap-ripple";
+      span.style.width = d + "px";
+      span.style.height = d + "px";
+      span.style.left = (Number.isFinite(e.clientX) ? e.clientX - r.left : r.width / 2) + "px";
+      span.style.top = (Number.isFinite(e.clientY) ? e.clientY - r.top : r.height / 2) + "px";
+      el.classList.add("has-ripple");
+      el.appendChild(span);
+      window.setTimeout(function () {
+        try { span.remove(); } catch (err) { /* ignore */ }
+        if (!el.querySelector(".tap-ripple")) el.classList.remove("has-ripple");
+      }, 620);
+    } catch (err) { /* 视觉反馈失败不影响点击 */ }
+  });
 
   /* v5.6.4：同机学习进度互通 —— 启动后安静合并一次（正式版 / 预览版，有壳才动） */
   if (LJ_SYNC_ON) {
