@@ -5576,6 +5576,17 @@ html[data-ui-area="audio"] .rd-hear-page .hear-q-always .hear-q-head {
   margin-bottom: 9px;
 }
 
+/* 6.0.10：听力页纵向收紧，尽量让题目不滚动就完整露出 */
+html[data-ui-area="audio"] .rd-hear-page .ls-item.rd-hear-card.hear-listen { padding: 10px 12px 10px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-head { margin-bottom: 4px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage { height: 140px; margin-bottom: 7px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-play-big { width: 72px; height: 72px; margin-top: 12px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-tabs { gap: 5px; margin-bottom: 7px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-tab { padding: 6px 6px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-q-always { margin-top: 8px; padding-top: 8px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-q-always .hear-q-head { margin-bottom: 5px; }
+html[data-ui-area="audio"] .rd-hear-page .hear-q-always .qa-in { min-height: 48px; }
+
   </style>
 </head>
 <body>
@@ -14247,10 +14258,18 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.09";         /* 外显版本 */
-  const APP_BUILD = "6.0.09";           /* 内部构建号 */
+  const APP_VERSION = "6.0.10";         /* 外显版本 */
+  const APP_BUILD = "6.0.10";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.10",
+    "d": "2026-12-20",
+    "brief": "短对话理解题目尽量不滚动就能看全",
+    "add": [
+      "压缩声纳舞台、页签和题目区间距；常用手机高度下，题目不用点开也不用先滚动就能完整看到，作答区也尽量露出"
+    ]
+  },
   {
     "v": "6.0.09",
     "d": "2026-12-20",
