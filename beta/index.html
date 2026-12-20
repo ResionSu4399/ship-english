@@ -5451,6 +5451,94 @@ html[data-ui-area="audio"] .rd-hear-page .hear-tools { margin-top: 2px; }
 .lb-streak { flex: 0 0 auto; font-size: 9.5px; color: var(--dim2); white-space: nowrap; }
 .lb-empty { padding: 18px 10px; text-align: center; font-size: 11.5px; line-height: 1.6; color: var(--dim2); }
 
+/* 6.0.07：按教材背的子开关（本节顺序 / 本节内乱序） */
+.order-units { display: flex; flex-direction: column; gap: 6px; }
+.order-units .ord-subswitch { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--panel2, var(--panel)); }
+.order-units .ord-subbtn {
+  flex: 1; min-width: 0; border: 0; border-radius: 7px; padding: 5px 8px;
+  background: transparent; color: var(--dim); font: inherit; font-size: 11.5px;
+  white-space: nowrap; cursor: pointer; transition: .14s;
+}
+.order-units .ord-subbtn.on { background: var(--acc-soft); color: var(--acc); font-weight: 650; }
+.order-units .ord-subbtn:active { transform: scale(.985); }
+
+/* 6.0.07：问答题的“背完这题”按钮 */
+.qa-btns .qa-done-btn { border-color: rgba(var(--acc-rgb), .35); background: var(--acc-soft); color: var(--acc); font-weight: 650; }
+
+/* 6.0.07：设置页每日学习目标（四项） */
+.set-goals { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
+.set-goal { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.set-goal > span { font-size: 12px; color: var(--dim); }
+.set-goal .step-ctl input[type="number"] { width: 58px; }
+
+/* ══════════════════════════════════════════════════════════════
+   6.0.07 · 听力声纳：单圆盘居中 + 中央播放键自己动
+   ══════════════════════════════════════════════════════════════ */
+html[data-ui-area="audio"] .rd-hear-page .hear-halo {
+  position: absolute; left: 50%; top: 50%; width: 124px; height: 124px;
+  transform: translate(-50%, -50%); border: 1px solid rgba(var(--acc-rgb), .28);
+  border-radius: 50%; opacity: .75; pointer-events: none;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-ripple {
+  position: absolute; left: 50%; top: 50%; width: 96px; height: 96px;
+  transform: translate(-50%, -50%); border: 1px solid rgba(var(--acc-rgb), .42);
+  border-radius: 50%; opacity: 0; pointer-events: none;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-play-big {
+  margin-top: 0;
+  box-shadow: 0 0 0 5px rgba(var(--acc-rgb), .07), 0 14px 26px -18px rgba(var(--acc-rgb), .85);
+}
+html[data-theme="light"][data-ui-area="audio"] .rd-hear-page .hear-play-big {
+  box-shadow: 0 0 0 5px rgba(var(--acc-rgb), .06), 0 14px 26px -18px rgba(var(--acc-rgb), .75);
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-play-ico {
+  position: relative; display: block; width: 22px; height: 22px; margin: 0 0 1px;
+  font-size: 0; line-height: 0;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-play-ico::before {
+  content: ""; position: absolute; left: 3px; top: 2px;
+  border-left: 13px solid currentColor; border-top: 9px solid transparent; border-bottom: 9px solid transparent;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-play-ico::after {
+  content: ""; display: none; position: absolute; left: 3px; top: 2px;
+  width: 5px; height: 18px; border-radius: 1px; background: currentColor;
+  box-shadow: 9px 0 0 currentColor;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-play-ico::before { display: none; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-play-ico::after { display: block; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-play-big {
+  animation: hearBtnPulse 1.8s ease-in-out infinite;
+  box-shadow: 0 0 0 6px rgba(var(--acc-rgb), .10), 0 16px 30px -16px rgba(var(--acc-rgb), .95);
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-ripple {
+  animation: hearRipple 1.8s ease-out infinite;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-halo { opacity: 1; }
+@keyframes hearBtnPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+@keyframes hearRipple {
+  0% { transform: translate(-50%, -50%) scale(.90); opacity: .55; }
+  100% { transform: translate(-50%, -50%) scale(1.85); opacity: 0; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   6.0.07 · 背词卡片底部：横线分界，左右各半区都能点
+   视觉仍是轻文字按钮，只是把命中区放大，不跟判定键抢视觉
+   ══════════════════════════════════════════════════════════════ */
+html[data-ui-area="word"] body:not(.wide) .stage > .card-acts {
+  height: 48px; align-items: stretch;
+}
+html[data-ui-area="word"] body:not(.wide) .stage > .card-acts .act-btn {
+  flex: 1 1 0; width: 50%; height: 100%; padding: 0; margin: 0;
+  border-radius: 0 !important; justify-content: center;
+  touch-action: manipulation;
+}
+html[data-ui-area="word"] body:not(.wide) .stage > .card-acts .act-btn + .act-btn::before {
+  top: 50%; height: 14px;
+}
+
   </style>
 </head>
 <body>
@@ -5630,18 +5718,12 @@ html[data-ui-area="audio"] .rd-hear-page .hear-tools { margin-top: 2px; }
       <span class="k">掌握</span>
       <span class="v" id="statMastered">0<small>/0</small></span>
     </button>
-    <button class="stat" data-stat="today" title="点开看今天背了多少">
-      <span class="k">今日</span>
-      <span class="v" id="statToday">0<small>/20</small></span>
-    </button>
     <button class="stat" data-stat="due" title="点开看到期要复习的词">
       <span class="k">待复习</span>
       <span class="v" id="statDue">0</span>
     </button>
-    <button class="stat" data-stat="streak" title="点开看连续记录">
-      <span class="k">连续</span>
-      <span class="v" id="statStreak">0</span>
-    </button>
+    <span id="statToday" hidden></span>
+    <span id="statStreak" hidden></span>
   </section>
 
   <!-- v5.6.52：背词母选项（乱序 / 按单元顺序）和教材单元快捷条 -->
@@ -14128,10 +14210,21 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.06";         /* 外显版本 */
-  const APP_BUILD = "6.0.06";           /* 内部构建号 */
+  const APP_VERSION = "6.0.07";         /* 外显版本 */
+  const APP_BUILD = "6.0.07";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.07",
+    "d": "2026-12-20",
+    "brief": "按教材背 · 本节内乱序 · 问答背完就记 · 听力单圆盘",
+    "add": [
+      "背词改为「乱序背 / 按教材背」；按教材背下可选本节顺序或本节内乱序，判定后词仍留在本节固定队列，不再分学新词 / 复习",
+      "问答题新增「背完这题」：只看题背答案也能记一次完成，不用录音或提交；同一题 10 秒内、全局 1 秒内防误触，可重复背",
+      "背词页统计只留掌握 / 待复习；设置里的每日目标改成背单词 / 听力 / 口述 / 问答四项",
+      "听力声纳改成居中单圆盘，点中间的播放键会自己切换播放 / 暂停并带动波纹；背词卡的看中文 / 跟读扩大触控区但保持轻量样式"
+    ]
+  },
   {
     "v": "6.0.06",
     "d": "2026-12-20",
@@ -17019,7 +17112,8 @@ window.TALK = {
   const fresh = () => ({
     perDay: 20, dailyGoal: 5, dailyGoals: { speech: 5, qa: 5, audio: 5 }, autoSpeak: false, sound: true, showHom: true, spellHint: "first", ttsRate: 0.88, haptic: true,
     dir: "en2zh",            // v4.10.6：背单词的正面 = 英文（默认）/ 中文（反向：看中文想英文）
-    wordOrder: "random",     // v5.6.52：背单词母选项 random 乱序 / unit 按单元顺序
+    wordOrder: "random",     // v5.6.52：背单词母选项 random 乱序 / unit 按教材背
+    unitShuffle: false,      // v6.0.07：按教材背时，本节顺序 / 本节内乱序
     accent: "us",            // v4.12.0：发音口音 —— us 美式 / uk 英式 / in 印度 / jp 日式
     randSize: 0,             // 「随机 N」抽多少个（0 = 跟每日目标走）
     rand: null,              // 当前这一批随机词（v2.16.0）：{ size, list:[en…] }，学完一个少一个，不会被点一下打散
@@ -17093,6 +17187,7 @@ window.TALK = {
   /* v4.12.0：发音口音。老档没有这一项就是美式（以前只有它） */
   if (["us", "uk"].indexOf(st.accent) < 0) st.accent = "us";
   if (st.wordOrder !== "unit") st.wordOrder = "random";
+  if (typeof st.unitShuffle !== "boolean") st.unitShuffle = false;
   if (["none", "first", "length"].indexOf(st.spellHint) < 0) st.spellHint = "first";
   if (["auto", "sun", "light", "dark"].indexOf(st.theme) < 0) st.theme = "auto";
   st.fsGlobal = (typeof st.fsGlobal === "number" && st.fsGlobal > 0) ? Math.max(0.8, Math.min(1.4, st.fsGlobal)) : 1;
@@ -18851,6 +18946,7 @@ window.TALK = {
   let sayOn = false;      // 现在有没有东西在出声
   let sayTimer = 0;       // 系统 TTS 不回话，按字数估一个上限，到点自己收回按钮
   let sayKind = "";       // track（音轨）/ tts（壳的朗读）/ web（浏览器语音）
+  let hearPlayingKey = ""; // 6.0.07：正在播整段的听力条目（章名#段号），让中央播放键自己显示状态
   /* 壳是「先把文件下到本地、下完才开播」：刚点暂停时它可能还在下，
      下完那一下照样会响。所以把这条 URL 记下来，停的时候补喊两声（见 stopSaying）。 */
   let auPending = "";
@@ -18893,10 +18989,16 @@ window.TALK = {
     sayTimer = window.setTimeout(function () { sayTimer = 0; sayDone(); }, cap);
     updateSayBtn();
     syncNightAmbience();
+    try { updateHearPlayUi(); } catch (e) { /* ignore */ }
   }
   /* 念完 / 被掐掉：按钮回到「自动 / 手动」 */
   function sayDone() {
     if (sayTimer) { window.clearTimeout(sayTimer); sayTimer = 0; }
+    const wasHear = !!hearPlayingKey;
+    if (wasHear) {
+      hearPlayingKey = "";
+      try { updateHearPlayUi(); } catch (e) { /* ignore */ }
+    }
     if (!sayOn) return;
     sayOn = false;
     sayKind = "";
@@ -18985,6 +19087,20 @@ window.TALK = {
   function sayHearLine(ci, ii, who, text, anchor) {
     sayAudio(auHearLine(ci, ii, who), function () { speak(text, who === "S2" ? HEAR_P2 : HEAR_P1); }, anchor);
   }
+  function updateHearPlayUi() {
+    const stage = document.querySelector(".hear-stage");
+    if (!stage) return;
+    const on = !!hearPlayingKey && !!sayOn;
+    stage.classList.toggle("playing", on);
+    const btn = stage.querySelector(".hear-play-big");
+    if (btn) {
+      btn.classList.toggle("playing", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      const txt = btn.querySelector(".hear-play-txt");
+      if (txt) txt.textContent = on ? "暂停" : "听整段";
+    }
+  }
+
   function sayHearAll(ci, ii, s1, s2, anchor, s1b) {
     sayAudio(auHear(ci, ii), function () {
       if (window.AndroidTTS && typeof window.AndroidTTS.seq === "function") {
@@ -21712,6 +21828,8 @@ window.TALK = {
   function wordOrderUnit() { return st.wordOrder === "unit"; }
 
   function inScope(w) {
+    /* 按单元顺序是一条固定的教材队列：不再分学新词 / 复习 / 巧记，学过与否都不把词挪走 */
+    if (wordOrderUnit()) return true;
     /* v3.7.0：巧记那一层只走「写了巧记」的词 —— 是一个小测试池，跟学新词 / 复习各走各的 */
     if (scope === "mne") return !!mneOf(w.en);
     return scope === "old" ? isLearned(w) : !isLearned(w);
@@ -21774,6 +21892,25 @@ window.TALK = {
         }
         return WORDS.indexOf(a) - WORDS.indexOf(b);
       });
+      if (st.unitShuffle) {
+        if (isLessonFilter(filter)) {
+          shuffle(list);
+        } else {
+          /* 全部单元时按每节内部分别打乱，节与节之间的先后不变 */
+          let s = 0;
+          while (s < list.length) {
+            const key = lessonOf(list[s]);
+            let e = s + 1;
+            while (e < list.length && lessonOf(list[e]) === key) e++;
+            if (key) {
+              const seg = list.slice(s, e);
+              shuffle(seg);
+              for (let k = 0; k < seg.length; k++) list[s + k] = seg[k];
+            }
+            s = e;
+          }
+        }
+      }
     } else if (scope !== "mne") {
       /* 巧记那一层：按词库顺序一个一个走（就十几个词，一屏一个，跳来跳去反而看不住） */
       shuffle(list);
@@ -23855,7 +23992,7 @@ window.TALK = {
     html += '<div class="wp-btns">'
       + '<button class="mini primary" data-wp="say">🔊 念这个</button>'
       + (canAdd ? '<button class="mini" data-wp="add">＋ 加入单词表</button>' : "")
-      + (hit && isLearned(hit) ? '<button class="mini" data-wp="reset">↺ 放回学新词</button>' : "")
+      + (hit && isLearned(hit) && !wordOrderUnit() ? '<button class="mini" data-wp="reset">↺ 放回学新词</button>' : "")
       + '<button class="mini" data-wp="close">关掉</button></div>';
     wordPopEl.innerHTML = html;
     if (!ipa0) fillPopIpa(enNow, hit ? hit.en : raw, !pending);
@@ -24462,13 +24599,11 @@ window.TALK = {
       + '<span class="hear-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>'
       + '<span class="hear-pos">第 ' + (i + 1) + " / " + total + " 段</span></div>"
       + '<div class="hear-stage">'
-      + '<svg class="hear-rings" viewBox="0 0 260 260" fill="none" stroke="currentColor" aria-hidden="true">'
-      + '<circle cx="130" cy="130" r="122" opacity=".45"/><circle cx="130" cy="130" r="96" opacity=".65"/>'
-      + '<circle cx="130" cy="130" r="72" stroke-dasharray="2 7"/><circle cx="130" cy="130" r="48" opacity=".55"/>'
-      + '<path d="M130 0v44M130 216v44M0 130h44M216 130h44" opacity=".5"/></svg>'
+      + '<div class="hear-halo" aria-hidden="true"></div>'
+      + '<div class="hear-ripple" aria-hidden="true"></div>'
       + '<div class="hear-big-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
       + '<button class="hear-play-big" data-act="ls-play" data-i="' + i + '" title="像考试那样：对话 + 问题连着念，每句前有一声提示音">'
-      + '<span class="hear-play-ico">▶</span><span class="hear-play-txt">听整段</span></button>'
+      + '<span class="hear-play-ico" aria-hidden="true"></span><span class="hear-play-txt">听整段</span></button>'
       + '<div class="hear-stage-cap">PLAY CONVERSATION · 先听再看原文</div>'
       + "</div>"
       + '<div class="hear-tabs" role="tablist" aria-label="听力内容">'
@@ -24770,11 +24905,13 @@ window.TALK = {
   /* ══════════ v5.6.11：问答题视效彩蛋（纯装饰，不挡操作） ══════════ */
   const qaGoldSeen = {};
   const qaAiCtx = {};
+  const qaDoneSeen = {};
+  let qaDoneAllAt = 0;
   function qaDoneCount() {
     try {
       const u = usageDay();
       const e = (u.eff && u.eff["talk:qa"]) || {};
-      return Math.max(0, Number(e.sub) || 0);
+      return Math.max(0, Number(e.sub) || 0) + Math.max(0, Number(e.done) || 0);
     } catch (e) { return 0; }
   }
   function rdDailyName(kind) {
@@ -24907,7 +25044,7 @@ window.TALK = {
     let lamps = "";
     for (let i = 0; i < 5; i++) lamps += '<i class="' + (i < on ? "on" : "") + '"></i>';
     return '<div class="rd-daily-top"><b>今日任务 · 问答</b>'
-      + '<button class="rd-daily-target" data-act="rd-daily-goal" data-kind="qa" title="设置问答每日数量">今日口试 ' + n + " / " + goal + ' 题<i>⇄</i></button></div>'
+      + '<button class="rd-daily-target" data-act="rd-daily-goal" data-kind="qa" title="设置问答每日数量">今日问答 ' + n + " / " + goal + ' 题<i>⇄</i></button></div>'
       + '<div class="qa-lamps">' + lamps + "</div>"
       + (n >= goal ? '<span class="qa-done">今天口试收工</span>' : "");
   }
@@ -24974,6 +25111,38 @@ window.TALK = {
     modMark("talk", ch.name + "#" + (it.n || (i + 1)), "act");
     usageEff("talk:qa", "sub", ch.name + "#" + (it.n || (i + 1)));
     updateQaLights();
+  }
+
+  /* 看题背答案、不录音也不提交的人，用这个手动记一次完成；同题 10 秒、全局 1 秒防误触 */
+  function qaDone(i) {
+    if (talkTab !== "qa") return;
+    const ch = talkItem();
+    if (!ch) return;
+    const it = ch.items[i];
+    if (!it) return;
+    const key = ch.name + "#" + (it.n || (i + 1));
+    const ts = Date.now();
+    if (ts - qaDoneAllAt < 1000) return;
+    if (qaDoneSeen[key] && ts - qaDoneSeen[key] < 10000) {
+      toast("这题刚记过一次，10 秒后再点");
+      return;
+    }
+    qaDoneAllAt = ts;
+    qaDoneSeen[key] = ts;
+    modMark("talk", key, "act");
+    usageEff("talk:qa", "done", key);
+    updateQaLights();
+    beep("ok");
+    buzz("ok");
+    if (talkOrder() === "rand") {
+      moveTalkRand(1);
+      return;
+    }
+    if (i < ch.items.length - 1) {
+      moveMod("talk", 1);
+    } else {
+      toast("这一章背完了，这题已记一次");
+    }
   }
 
   function talkBooksFor(k) {
@@ -25221,6 +25390,7 @@ window.TALK = {
       + '<button class="mini primary" data-act="qa-submit" data-i="' + i + '">提交</button>'
       + '<button class="mini" data-act="qa-clear" data-i="' + i + '">清空</button>'
       + '<button class="mini" data-act="talk-open" data-i="' + i + '">' + (open ? "收起答案" : "参考答案") + "</button>"
+      + '<button class="mini qa-done-btn" data-act="qa-done" data-i="' + i + '">✓ 背完这题</button>'
       + "</div>"
       + '<div class="qa-res" id="qaRes-' + i + '"></div>'
       + "</div>"
@@ -25437,10 +25607,22 @@ window.TALK = {
     }
 
     if (a === "ls-play") {
+      if (hearPlayingKey === key && sayOn) {
+        stopSaying();
+        toast("已暂停");
+        buzz("tap");
+        return;
+      }
+      if (hearPlayingKey) {
+        hearPlayingKey = "";
+        updateHearPlayUi();
+      }
       modMark("audio", key, "play");
       /* 优先放做好的音：S1 女声、S2 男声，一个文件里两个人各念一句；
          放不出来才退到壳里串着念（老办法：靠音高假装两个人） */
       sayHearAll(hearCh, i, it.s1, it.s2, btn.closest(".ls-item"), it.s1b);
+      hearPlayingKey = key;
+      updateHearPlayUi();
       buzz("tap");
       return;
     }
@@ -25611,6 +25793,7 @@ window.TALK = {
       openReadPanel({ en: it.en, zh: it.zh, ipa: "", pos: "" }); return;
     }
     if (a === "qa-submit") { qaSubmit(i); return; }
+    if (a === "qa-done") { qaDone(i); return; }
     if (a === "qa-clear") {
       const key = talkTab + "#" + ch.name + "#" + i;
       const el = document.querySelector('[data-qakey="' + key + '"] .qa-in');
@@ -26623,7 +26806,25 @@ window.TALK = {
     render();
     if (mode === "card") autoSpeakCurrent();
     buzz("tap");
-    toast(want === "unit" ? "按单元顺序背 · 教材单词" : "乱序背");
+    toast(want === "unit" ? "按教材背 · 教材单词" : "乱序背");
+  }
+
+  function setUnitShuffle(next) {
+    if (!wordOrderUnit()) return;
+    const want = !!next;
+    if (!!st.unitShuffle === want) { render(); return; }
+    st.unitShuffle = want;
+    save();
+    const keep = cur() ? cur().en : "";
+    buildQueue();
+    const i = keep ? queue.findIndex(function (w) { return w.en === keep; }) : -1;
+    qpos = i >= 0 ? i : 0;
+    finished = queue.length === 0;
+    catOpen = false;
+    filterOpen = false;
+    render();
+    buzz("tap");
+    toast(want ? "本节内乱序" : "本节顺序");
   }
 
   function renderOrderBar() {
@@ -26636,7 +26837,7 @@ window.TALK = {
     el.innerHTML = '<span class="ord-lab">背词顺序</span>'
       + '<div class="ord-switch">'
       + '<button class="ord-btn' + (u ? "" : " on") + '" data-wordorder="random" title="当前筛选里乱序背">乱序背</button>'
-      + '<button class="ord-btn' + (u ? " on" : "") + '" data-wordorder="unit" title="教材单词按 Unit / Lesson 顺序">按单元顺序</button>'
+      + '<button class="ord-btn' + (u ? " on" : "") + '" data-wordorder="unit" title="教材单词按 Unit / Lesson 顺序">按教材背</button>'
       + '</div>';
   }
 
@@ -26747,6 +26948,9 @@ window.TALK = {
   function renderOrderUnits() {
     const el = document.getElementById("orderUnits");
     if (!el) return;
+    /* 按教材背时，单元选择已经承担范围选择；筛选 / 分类那排不再重复露面 */
+    const fRow = document.getElementById("filters");
+    if (fRow) fRow.style.display = (area === "word" && wordOrderUnit()) ? "none" : "";
     const show = area === "word" && wordOrderUnit();
     el.style.display = show ? "" : "none";
     if (!show) { el.innerHTML = ""; closeUnitSheet(); return; }
@@ -26759,7 +26963,11 @@ window.TALK = {
       + '<span class="ord-pick-lab">教材单元</span>'
       + '<span class="ord-pick-cur">' + esc(cur) + "</span>"
       + '<span class="ord-pick-n">' + n + "</span>"
-      + '<span class="ord-pick-car">▾</span></button>';
+      + '<span class="ord-pick-car">▾</span></button>'
+      + '<div class="ord-subswitch">'
+      + '<button type="button" class="ord-subbtn' + (st.unitShuffle ? "" : " on") + '" data-unitshuffle="0">本节顺序</button>'
+      + '<button type="button" class="ord-subbtn' + (st.unitShuffle ? " on" : "") + '" data-unitshuffle="1" title="全部单元时按每节内部分别乱序">本节内乱序</button>'
+      + "</div>";
   }
 
   function renderChips() {
@@ -26917,12 +27125,18 @@ window.TALK = {
       if (isLearned(w)) oldN++; else newN++;
       if (mneOf(w.en)) mneN++;
     });
-    el.innerHTML = ["new", "old", "mne"].map(function (k) {
-      const n = k === "new" ? newN : k === "old" ? oldN : mneN;
-      return '<button class="' + (scope === k ? "on" : "") + '" data-scope="' + k + '"'
-        + (k === "mne" ? ' title="巧记 · 测试功能，当前仅作功能演示"' : "") + ">"
-        + SCOPE_LABEL[k] + '<span class="n">' + n + "</span></button>";
-    }).join("");
+    if (wordOrderUnit()) {
+      el.style.display = "none";
+      el.innerHTML = "";
+    } else {
+      el.style.display = "";
+      el.innerHTML = ["new", "old", "mne"].map(function (k) {
+        const n = k === "new" ? newN : k === "old" ? oldN : mneN;
+        return '<button class="' + (scope === k ? "on" : "") + '" data-scope="' + k + '"'
+          + (k === "mne" ? ' title="巧记 · 测试功能，当前仅作功能演示"' : "") + ">"
+          + SCOPE_LABEL[k] + '<span class="n">' + n + "</span></button>";
+      }).join("");
+    }
 
     /* v4.10.8：背法（英→中 / 中→英）单独一行做成两格的分段开关 ——
        之前那颗「英→中」小胶囊贴在卡片右上角，看着像「看翻译」的按钮，第一次用会误以为是翻面。 */
@@ -28524,9 +28738,9 @@ window.TALK = {
       + "</div>"
       + '<div class="hint" style="text-align:center;margin-top:12px">第 ' + (qpos + 1) + " / " + queue.length
       + " 个 · 左右滑翻词，1/2 判定 · " + (reverse ? "点卡片翻到英文" : "点单词朗读")
-      + (((c.right || 0) + (c.wrong || 0)) > 0 ? " · 学过 " + ((c.right || 0) + (c.wrong || 0)) + " 次" : "")
-      /* 复习里：学过的词能一键放回新词（v2.13.0） */
-      + (isLearned(w) ? '<br><button class="link-btn" data-act="reset-new" id="resetNew">↺ 放回「学新词」</button>' : "")
+      + (!wordOrderUnit() && (((c.right || 0) + (c.wrong || 0)) > 0) ? " · 学过 " + ((c.right || 0) + (c.wrong || 0)) + " 次" : "")
+      /* 复习里：学过的词能一键放回新词（v2.13.0）；按单元顺序时不分层，这个按钮不出现 */
+      + (!wordOrderUnit() && isLearned(w) ? '<br><button class="link-btn" data-act="reset-new" id="resetNew">↺ 放回「学新词」</button>' : "")
       + "</div>";
     /* v3.1.0：整张卡进场时轻轻上浮一下（每次换词都重画，所以动画每次都会放） */
     const cardEl = el.querySelector(".card");
@@ -28903,6 +29117,7 @@ window.TALK = {
     }
     updateBrandMark();
     updateMilestoneStars();
+    updateHearPlayUi();
   }
 
   /* ══════════ 交互 ══════════ */
@@ -30210,6 +30425,8 @@ window.TALK = {
     /* v5.6.52：背词母选项和教材单元选择面板 */
     const wOrd = t.closest("[data-wordorder]");
     if (wOrd) { setWordOrder(wOrd.dataset.wordorder || "random"); return; }
+    const uShuf = t.closest("[data-unitshuffle]");
+    if (uShuf) { setUnitShuffle(uShuf.dataset.unitshuffle === "1"); return; }
     const uOpen = t.closest("[data-open-unit-sheet]");
     if (uOpen) { openUnitSheet(); return; }
     const uClose = t.closest("[data-unit-close]");
@@ -31050,11 +31267,24 @@ window.TALK = {
       // ── 常用：每天调的最上面
       + '<div class="set-sec">学习</div>'
       + '<div class="set-card">'
-      + '<div class="set-row"><div class="lab">每日目标<small>1 ~ 100 个，只影响顶部那个百分比</small></div>'
-      + '<div class="step-ctl">'
+      + '<div class="set-row set-goals-row" style="display:block"><div class="lab">每日学习目标<small>只做进度提醒，不限制学习</small></div>'
+      + '<div class="set-goals">'
+      + '<div class="set-goal"><span>背单词</span><div class="step-ctl">'
       + '<button class="mini" id="perMinus">−</button>'
       + '<input type="number" id="setPerDay" min="1" max="100" step="1">'
-      + '<button class="mini" id="perPlus">＋</button>'
+      + '<button class="mini" id="perPlus">＋</button></div></div>'
+      + '<div class="set-goal"><span>听力</span><div class="step-ctl">'
+      + '<button class="mini" id="goalAudioMinus">−</button>'
+      + '<input type="number" id="setGoalAudio" min="1" max="999" step="1">'
+      + '<button class="mini" id="goalAudioPlus">＋</button></div></div>'
+      + '<div class="set-goal"><span>口述</span><div class="step-ctl">'
+      + '<button class="mini" id="goalSpeechMinus">−</button>'
+      + '<input type="number" id="setGoalSpeech" min="1" max="999" step="1">'
+      + '<button class="mini" id="goalSpeechPlus">＋</button></div></div>'
+      + '<div class="set-goal"><span>问答</span><div class="step-ctl">'
+      + '<button class="mini" id="goalQaMinus">−</button>'
+      + '<input type="number" id="setGoalQa" min="1" max="999" step="1">'
+      + '<button class="mini" id="goalQaPlus">＋</button></div></div>'
       + "</div></div>"
       + '<div class="set-row"><div class="lab">朗读方式<small>自动＝翻到新词就念；手动＝只点单词（顶栏也能切）</small></div>'
       + '<div class="seg" id="setSpeakMode"><button data-v="off">手动</button><button data-v="on">自动</button></div></div>'
@@ -31230,6 +31460,12 @@ window.TALK = {
     const rt = mask.querySelector("#setRate");
     const rateVal = mask.querySelector("#rateVal");
     pd.value = st.perDay;
+    const goalAudio = mask.querySelector("#setGoalAudio");
+    const goalSpeech = mask.querySelector("#setGoalSpeech");
+    const goalQa = mask.querySelector("#setGoalQa");
+    if (goalAudio) goalAudio.value = rdDailyGoal("audio");
+    if (goalSpeech) goalSpeech.value = rdDailyGoal("speech");
+    if (goalQa) goalQa.value = rdDailyGoal("qa");
     sd.classList.toggle("on", st.sound);
     if (hp) hp.classList.toggle("on", !!st.haptic);
     hm.classList.toggle("on", st.showHom);
@@ -31279,6 +31515,32 @@ window.TALK = {
     const perPlus = mask.querySelector("#perPlus");
     if (perMinus) perMinus.addEventListener("click", () => stepPer(-5));
     if (perPlus) perPlus.addEventListener("click", () => stepPer(5));
+    const bindModuleGoal = function (input, key, minus, plus) {
+      if (!input) return;
+      const clamp = function (raw) {
+        let v = parseInt(raw, 10);
+        if (!v || v < 1) v = 1;
+        if (v > 999) v = 999;
+        return v;
+      };
+      const apply = function (raw, tap) {
+        const v = clamp(raw);
+        input.value = v;
+        if (!st.dailyGoals || typeof st.dailyGoals !== "object" || Array.isArray(st.dailyGoals)) st.dailyGoals = {};
+        st.dailyGoals[key] = v;
+        save();
+        render();
+        if (tap) buzz("tap");
+      };
+      input.addEventListener("change", function () { apply(input.value, false); });
+      const m = minus ? mask.querySelector(minus) : null;
+      const p = plus ? mask.querySelector(plus) : null;
+      if (m) m.addEventListener("click", function () { apply((parseInt(input.value, 10) || rdDailyGoal(key)) - 1, true); });
+      if (p) p.addEventListener("click", function () { apply((parseInt(input.value, 10) || rdDailyGoal(key)) + 1, true); });
+    };
+    bindModuleGoal(goalAudio, "audio", "#goalAudioMinus", "#goalAudioPlus");
+    bindModuleGoal(goalSpeech, "speech", "#goalSpeechMinus", "#goalSpeechPlus");
+    bindModuleGoal(goalQa, "qa", "#goalQaMinus", "#goalQaPlus");
     sd.addEventListener("click", () => { st.sound = !st.sound; sd.classList.toggle("on", st.sound); save(); syncNightAmbience(); });
     if (hp) hp.addEventListener("click", () => {
       st.haptic = !st.haptic;
@@ -33517,6 +33779,7 @@ window.TALK = {
     logs: function () { return shownLog().map(function (c) { return c.v; }); },
     allLogs: function () { return CHANGELOG.map(function (c) { return c.v; }); },
     get st() { return st; },
+    openStat: openStat,
     /* 发音口音（v4.12.0）：now() 现在哪一档 / dir() 音轨目录 / word() 这个词的音轨路径 / set() 换档 */
     accent: {
       list: function () { return ACCENTS.map(function (a) { return a.key; }); },
