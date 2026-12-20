@@ -14750,10 +14750,21 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.24";         /* 外显版本 */
-  const APP_BUILD = "6.0.24";           /* 内部构建号 */
+  const APP_VERSION = "6.0.25";         /* 外显版本 */
+  const APP_BUILD = "6.0.25";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.25",
+    "d": "2026-12-20",
+    "brief": "代码清理与文档维护",
+    "fix": [
+      "清理重复的日期函数、旧的更新横幅和不再使用的历史函数",
+      "在线词库的谐音按音节生成、只取第一个音标变体，修复 classroom / from / plug / spark / speaker 等词谐音逐音素硬拆的问题",
+      "清掉旧版 AI 缓存，补充 AI 工作台、讲词第四条和移除 AI 复述的回归检查",
+      "更新 README 和交接文档中的版本、词量、安装包与联网说明"
+    ]
+  },
   {
     "v": "6.0.24",
     "d": "2026-12-20",
@@ -18330,18 +18341,6 @@ window.TALK = {
     });
     return { days: keys.length, total: total, best: best, bestD: bestD, first: keys[0] || "", last: keys[keys.length - 1] || "" };
   }
-  const WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-  /* 2026-11-29 → 今天 / 昨天 / 11-29 周六 */
-  function dayLabel(d) {
-    const t = todayStr();
-    const y = todayStr(Date.now() - DAY);
-    const dt = new Date(d + "T12:00:00");
-    const wk = isNaN(dt.getTime()) ? "" : WEEK[dt.getDay()];
-    if (d === t) return "今天 · " + d.slice(5) + " " + wk;
-    if (d === y) return "昨天 · " + d.slice(5) + " " + wk;
-    return d.slice(5) + " " + wk;
-  }
-
   /* ══════════ 白天 / 夜间 ══════════
      四档：跟随系统 / 日出日落 / 一直白天 / 一直夜间。
      只往 <html> 上挂 data-theme，颜色全在 style.css 的变量里，不重绘页面。 */
@@ -20862,20 +20861,6 @@ window.TALK = {
 
   /* ══════════ 开屏更新提示 ══════════
      打开 App 静默查一次，有新版就在顶部挂一条横幅：点「更新」一键装好，点 ✕ 今天不再烦你。 */
-  function showUpdateBanner(o, p) {
-    const el = document.getElementById("banner");
-    if (!el) return;
-    el.innerHTML = '<span class="bn-txt">有新版 <b>v' + esc(p.v) + "</b>"
-      + (p.apk ? " · 要先装一次包" : "") + "</span>"
-      + '<button class="bn-go" id="bnGo">更新</button>'
-      + '<button class="bn-x" id="bnClose" title="先不更新">✕</button>';
-    el.classList.add("show");
-    const go = document.getElementById("bnGo");
-    const x = document.getElementById("bnClose");
-    if (go) go.addEventListener("click", function () { applyUpdate(); });
-    if (x) x.addEventListener("click", function () { el.classList.remove("show"); });
-  }
-
   /* ══════════ 自己加词（v2.24.0） ══════════
      在「背单词」的筛选那一行最后有个「＋ 加词」：一行一个词，用 | 分开——
        英文 | 中文 | 分类（分类可以不写，默认「自加」）
@@ -21298,12 +21283,6 @@ window.TALK = {
     };
   }
 
-  function splashBriefText(b) {
-    if (b.todayN === 0 && b.left === b.goal) return "今天还没开始";
-    if (b.left > 0) return "今天还差 " + b.left + " 个";
-    return "";   // 量够了就不再摆那句大字，留白给下面的统计
-  }
-
   /* ══════════ v5.6.29：开屏页跨模块统计 ══════════
      开屏不再只盯背单词：四个格子是朗读 / 听力 / 对话 / 练习题累计看过的段（练习按题），
      上面一行是「连续学习 N 天 · 累计 M 项」，底下进度条也是跨模块的今日项数。 */
@@ -21672,7 +21651,7 @@ window.TALK = {
     } catch (e) { /* ignore */ }
   }
   /* ══════════ v5.6.15：会自动冒出来的视听彩蛋 ══════════ */
-  let hourFxKey = "", fogTimer = 0, paTimer = 0, xmasSleighTimer = 0, xmasChimeTimer = 0, studyMin = 0, ambTimers = false;
+  let fogTimer = 0, paTimer = 0, xmasSleighTimer = 0, xmasChimeTimer = 0, studyMin = 0, ambTimers = false;
   function nightAmbAllowed() {
     /* v5.6.37：关掉不操作时自己冒出来的环境音和夜间底噪；只保留点击、发送、回复的音效 */
     return false;
@@ -21713,17 +21692,6 @@ window.TALK = {
       gn.gain.exponentialRampToValueAtTime(0.012, actx.currentTime + 1.6);
       nightAmb = { src: src, gain: gn };
     } catch (e) { /* 没有 WebAudio 就安静 */ }
-  }
-  function checkHourBell() {
-    try {
-      const d = new Date();
-      if (d.getMinutes() !== 0) return;
-      const k = todayStr() + "-" + d.getHours();
-      if (hourFxKey === k) return;
-      hourFxKey = k;
-      flashAmbient("hour-pulse", 2200);
-      fxSound("bell");
-    } catch (e) { /* ignore */ }
   }
   function scheduleFog() {
     window.clearTimeout(fogTimer);
@@ -22526,11 +22494,6 @@ window.TALK = {
     const k = String(en || "");
     return st.custom.some(function (w) { return w && w.en === k; });
   }
-  function mineCount() {
-    const live = WORDS.filter(function (w) { return isMine(w.en) && !card(w.en).skip; });
-    return live.filter(inScope).length;
-  }
-
   /* ── 词的来源（v4.2.0）：总词库按「这个词从哪来」分四档 ─────────────────
      all  总词库       —— 全部（教材 + 习题 + 自加，就是一个总数）
      book 教材单词     —— words.js 里写了 src: "book" 的（书末词表 / 教材 New Words 收进来的）
@@ -24511,51 +24474,140 @@ window.TALK = {
     return null;
   }
 
-  /* 音标 → 中文谐音（粗排）：辅音、元音各配一个字，一个元音一节 */
-  const HOM_V = [
-    ["eɪ", "埃"], ["aɪ", "艾"], ["ɔɪ", "奥伊"], ["aʊ", "奥"], ["oʊ", "欧"],
-    ["ɪə", "伊厄"], ["eə", "埃厄"], ["ʊə", "乌厄"],
-    ["iː", "伊"], ["uː", "乌"], ["ɑː", "啊"], ["ɔː", "奥"], ["ɜː", "厄"],
-    ["i", "伊"], ["ɪ", "伊"], ["e", "埃"], ["æ", "艾"], ["ʌ", "阿"],
-    ["ə", "厄"], ["ʊ", "乌"], ["u", "乌"], ["ɔ", "奥"], ["ɑ", "啊"], ["a", "阿"]
+  /* 音标 → 中文谐音（按音节取一个自然读法；在线词典用 ; 给两个变体时只取第一个） */
+  const HOM_VOWEL = [
+    ["eɪ", "e"], ["aɪ", "ai"], ["ɔɪ", "oi"], ["aʊ", "au"], ["oʊ", "o"],
+    ["ɪə", "ie"], ["eə", "ea"], ["ʊə", "ua"],
+    ["iː", "i"], ["uː", "u"], ["ɑː", "a"], ["ɔː", "o"], ["ɜː", "x"], ["ɝ", "x"], ["ɚ", "x"], ["ɒ", "o"],
+    ["i", "i"], ["ɪ", "i"], ["e", "e"], ["æ", "a"], ["ʌ", "a"], ["ə", "x"], ["ʊ", "u"], ["u", "u"], ["ɔ", "o"], ["ɑ", "a"], ["a", "a"]
   ];
-  const HOM_C = {
-    "tʃ": "奇", "dʒ": "吉", "θ": "斯", "ð": "兹", "ʃ": "什", "ʒ": "日", "ŋ": "昂",
-    b: "布", d: "德", f: "夫", g: "格", h: "赫", j: "伊", k: "克", l: "尔", m: "姆",
+  const HOM_CONS = {
+    "tʃ": "ch", "dʒ": "dg", "θ": "th", "ð": "dh", "ʃ": "sh", "ʒ": "zh", "ŋ": "ng",
+    b: "b", d: "d", f: "f", g: "g", "ɡ": "g", h: "h", j: "y", k: "k", l: "l", m: "m",
+    n: "n", p: "p", r: "r", "ɹ": "r", s: "s", t: "t", v: "v", w: "w", z: "z"
+  };
+  const HOM_VCLASS = ["i", "e", "a", "o", "u", "ai", "au", "oi", "ie", "ea", "ua", "x"];
+  const HOM_SYL = {
+    b: ["比", "贝", "巴", "博", "布", "拜", "鲍", "博伊", "比尔", "贝尔", "布尔", "布"],
+    p: ["皮", "佩", "帕", "波", "普", "派", "保", "波伊", "皮尔", "佩尔", "普尔", "普"],
+    m: ["米", "梅", "马", "莫", "穆", "迈", "毛", "莫伊", "米尔", "梅尔", "穆尔", "姆"],
+    f: ["菲", "费", "法", "福", "富", "法", "福", "福伊", "菲尔", "费尔", "富尔", "弗"],
+    v: ["维", "韦", "瓦", "沃", "武", "瓦", "沃", "沃伊", "维尔", "韦尔", "武尔", "夫"],
+    d: ["迪", "戴", "达", "多", "杜", "戴", "道", "多伊", "迪尔", "戴尔", "杜尔", "德"],
+    t: ["提", "泰", "塔", "托", "图", "泰", "陶", "托伊", "蒂尔", "泰尔", "图尔", "特"],
+    n: ["尼", "内", "纳", "诺", "努", "奈", "瑙", "诺伊", "尼尔", "内尔", "努尔", "恩"],
+    l: ["利", "莱", "拉", "洛", "鲁", "莱", "劳", "洛伊", "利尔", "莱尔", "鲁尔", "勒"],
+    r: ["瑞", "雷", "拉", "罗", "鲁", "赖", "劳", "罗伊", "里尔", "雷尔", "鲁尔", "若"],
+    s: ["西", "赛", "萨", "索", "苏", "赛", "绍", "索伊", "西尔", "赛尔", "苏尔", "斯"],
+    z: ["齐", "泽", "扎", "佐", "祖", "宰", "藻", "佐伊", "齐尔", "泽尔", "祖尔", "兹"],
+    k: ["基", "凯", "卡", "科", "库", "凯", "考", "科伊", "基尔", "凯尔", "库尔", "克"],
+    g: ["吉", "盖", "加", "戈", "古", "盖", "高", "戈伊", "吉尔", "盖尔", "古尔", "格"],
+    h: ["希", "黑", "哈", "霍", "胡", "海", "豪", "霍伊", "希尔", "海尔", "胡尔", "赫"],
+    y: ["伊", "耶", "亚", "约", "尤", "亚", "尧", "约伊", "伊尔", "耶尔", "尤尔", "耶"],
+    w: ["威", "韦", "瓦", "沃", "伍", "怀", "沃", "沃伊", "威尔", "韦尔", "伍尔", "沃"],
+    sh: ["希", "谢", "沙", "肖", "舒", "夏", "绍", "绍伊", "希尔", "谢尔", "舒尔", "什"],
+    ch: ["奇", "切", "查", "乔", "丘", "柴", "乔", "乔伊", "奇尔", "切尔", "丘尔", "彻"],
+    dg: ["吉", "杰", "贾", "乔", "朱", "贾", "焦", "焦伊", "吉尔", "杰尔", "朱尔", "哲"],
+    th: ["西", "塞", "萨", "索", "苏", "赛", "绍", "索伊", "西尔", "塞尔", "苏尔", "斯"],
+    dh: ["泽", "泽", "扎", "佐", "祖", "宰", "藻", "佐伊", "齐尔", "泽尔", "祖尔", "兹"]
+  };
+  const HOM_SINGLE = { i: "伊", e: "埃", a: "阿", o: "奥", u: "乌", ai: "艾", au: "奥", oi: "奥伊", ie: "伊尔", ea: "埃尔", ua: "乌尔", x: "厄" };
+  const HOM_C_BASE = {
+    ch: "奇", dg: "吉", th: "斯", dh: "兹", sh: "什", zh: "日", ng: "昂",
+    b: "布", d: "德", f: "弗", g: "格", h: "赫", y: "伊", k: "克", l: "勒", m: "姆",
+    n: "恩", p: "普", r: "若", s: "斯", t: "特", v: "夫", w: "乌", z: "兹"
+  };
+  const HOM_CODA = {
+    ch: "奇", dg: "吉", th: "斯", dh: "兹", sh: "什", zh: "日", ng: "昂",
+    b: "布", d: "德", f: "夫", g: "格", h: "赫", y: "伊", k: "克", l: "尔", m: "姆",
     n: "恩", p: "普", r: "尔", s: "斯", t: "特", v: "夫", w: "乌", z: "兹"
   };
-  function homFromIpa(ipa) {
-    const src = String(ipa || "").replace(/^\/|\/$/g, "").replace(/[ˈˌ]/g, "·").trim();
-    if (!src) return "";
-    const vowelAt = function (s, i) {
-      for (let k = 0; k < HOM_V.length; k++) if (s.startsWith(HOM_V[k][0], i)) return HOM_V[k];
-      return null;
-    };
-    const parts = src.split(/\s+/).map(function (word) {
-      const out = [];
-      let cur = "";
-      let i = 0;
-      while (i < word.length) {
-        if (word[i] === "·") { if (cur) { out.push(cur); cur = ""; } i++; continue; }
-        const v = vowelAt(word, i);
-        if (v) {
-          cur += v[1];
-          i += v[0].length;
-          /* 元音后面如果还有「辅音 + 元音」，那就是下一节 */
-          let j = i;
-          while (j < word.length && word[j] !== "·" && !vowelAt(word, j)) j++;
-          if (j < word.length && word[j] !== "·" && cur) { out.push(cur); cur = ""; }
-          continue;
+  const HOM_EN = { t: "腾", d: "登", p: "彭", b: "本", k: "肯", g: "根", m: "门", n: "嫩", l: "伦", r: "伦", s: "森", z: "曾", f: "芬", v: "文", h: "亨", w: "温", y: "延", ch: "琴", dg: "金" };
+  const HOM_VKEYS = HOM_VOWEL.map(function (x) { return x[0]; }).sort(function (a, b) { return b.length - a.length; });
+  const HOM_CKEYS = Object.keys(HOM_CONS).sort(function (a, b) { return b.length - a.length; });
+  function homTokenize(word) {
+    const out = [];
+    let i = 0;
+    while (i < word.length) {
+      const rest = word.slice(i);
+      if (/^[\s.·ˌˈ\-]/.test(rest)) { i++; continue; }
+      let ok = false;
+      for (let k = 0; k < HOM_VKEYS.length; k++) {
+        const key = HOM_VKEYS[k];
+        if (rest.startsWith(key)) {
+          let cls = "";
+          for (let j = 0; j < HOM_VOWEL.length; j++) if (HOM_VOWEL[j][0] === key) { cls = HOM_VOWEL[j][1]; break; }
+          out.push({ t: "v", s: key, c: cls });
+          i += key.length;
+          ok = true;
+          break;
         }
-        const two = word.substr(i, 2);
-        if (HOM_C[two]) { cur += HOM_C[two]; i += 2; continue; }
-        if (HOM_C[word[i]]) { cur += HOM_C[word[i]]; i++; continue; }
-        i++;   // 长音符、重音残渣之类，跳过
       }
-      if (cur) out.push(cur);
-      return out.join("");
+      if (ok) continue;
+      for (let k = 0; k < HOM_CKEYS.length; k++) {
+        const key = HOM_CKEYS[k];
+        if (rest.startsWith(key)) {
+          out.push({ t: "c", s: HOM_CONS[key] });
+          i += key.length;
+          ok = true;
+          break;
+        }
+      }
+      if (!ok) i++;
+    }
+    return out;
+  }
+  function homWord(word) {
+    const tokens = homTokenize(word);
+    const syls = [];
+    let idx = 0, carry = [];
+    while (idx < tokens.length) {
+      let onset = carry;
+      carry = [];
+      while (idx < tokens.length && tokens[idx].t === "c") onset.push(tokens[idx++].s);
+      if (idx >= tokens.length || tokens[idx].t !== "v") { if (syls.length) syls[syls.length - 1].coda.push.apply(syls[syls.length - 1].coda, onset); break; }
+      const v = tokens[idx++];
+      const cluster = [];
+      while (idx < tokens.length && tokens[idx].t === "c") cluster.push(tokens[idx++].s);
+      let coda = cluster;
+      if (idx < tokens.length && tokens[idx].t === "v" && cluster.length) {
+        if (cluster.length === 1) { coda = []; carry = [cluster[0]]; }
+        else { coda = cluster.slice(0, -1); carry = [cluster[cluster.length - 1]]; }
+      }
+      syls.push({ on: onset, v: v, coda: coda });
+    }
+    let out = "";
+    syls.forEach(function (sy, si) {
+      const onset = sy.on;
+      if (sy.v.s === "ə" && sy.coda.length === 1 && sy.coda[0] === "n" && onset.length) {
+        const en = HOM_EN[onset[onset.length - 1]];
+        if (en) { out += en; return; }
+      }
+      if (!onset.length) out += HOM_SINGLE[sy.v.c] || "";
+      else {
+        for (let k = 0; k < onset.length - 1; k++) out += HOM_C_BASE[onset[k]] || "";
+        const last = onset[onset.length - 1];
+        let ch = HOM_SYL[last] ? HOM_SYL[last][HOM_VCLASS.indexOf(sy.v.c)] : "";
+        if (last === "r" && sy.v.s === "ʌ") ch = "若";
+        if (!ch) ch = (HOM_C_BASE[last] || "") + (HOM_SINGLE[sy.v.c] || "");
+        out += ch;
+      }
+      let coda = sy.coda.slice();
+      const finalSyl = si === syls.length - 1;
+      if (coda.indexOf("r") >= 0) {
+        const keepR = finalSyl && coda.length === 1 && ["ɪ", "ɪə", "eə"].indexOf(sy.v.s) >= 0;
+        if (!keepR) coda = coda.filter(function (x) { return x !== "r"; });
+      }
+      if (coda.length === 2 && coda[0] === "sh" && coda[1] === "n") { out += "申"; coda = []; }
+      coda.forEach(function (x) { out += HOM_CODA[x] || ""; });
     });
-    return parts.join(" · ");
+    return out;
+  }
+  function homFromIpa(ipa) {
+    let src = String(ipa || "").trim().replace(/^\/|\/$/g, "");
+    src = src.split(/[;；]/)[0].replace(/[ˈˌ]/g, "").trim();
+    if (!src) return "";
+    return src.split(/\s+/).filter(Boolean).map(homWord).join(" · ");
   }
 
   function ipaLocal(en) {
@@ -28419,6 +28471,7 @@ window.TALK = {
      AndroidAI（原生 POST，绕开 WebView 跨域，钥匙也不落在页面源码里）。 */
 
   const AI_CACHE_KEY = "ship-english-ai-v2";
+  let aiOldCacheCleaned = false;
   const aiPending = {};
   let aiNum = 0;
   let aiPanelEl = null;
@@ -28441,6 +28494,10 @@ window.TALK = {
   }
 
   function aiCacheLoad() {
+    if (!aiOldCacheCleaned) {
+      aiOldCacheCleaned = true;
+      try { localStorage.removeItem("ship-english-ai-v1"); } catch (e) { /* ignore */ }
+    }
     try {
       const raw = localStorage.getItem(AI_CACHE_KEY);
       const o = raw ? JSON.parse(raw) : {};
@@ -29931,29 +29988,6 @@ window.TALK = {
 
   /* 练习题顶上的「题库没录完」（v3.12.0）：用户要「醒目提示标明题目不全和当前仅到的位置，并表明后续工作」。
      数字都按 exam.js 现算，不写死 —— 补了题这一条自己就对。 */
-  function examNotice() {
-    const E = examData();
-    if (!E || !E.items || !E.items.length) return "";
-    const secs = (E.sections || []).map(function (s) {
-      const k = examStats(s.id);
-      const short = String(s.name || "").split(/\s+/)[0] || s.name;
-      return esc(short) + " <b>" + k.total + "</b> 道";
-    });
-    const last = (E.items.length ? E.items[E.items.length - 1] : null);
-    const lastSec = last ? (E.sections || []).filter(function (s) { return String(s.id) === String(last.s); })[0] : null;
-    const lastShort = lastSec ? (String(lastSec.name || "").split(/\s+/)[0] || lastSec.name) : "";
-    const ch1Done = (E.sections || []).length >= 3;
-    return '<div class="ex-note tipbar">'
-      + '<span class="tb-ico">i</span>'
-      + '<div class="tb-body">'
-      + '<b class="tb-t">' + (ch1Done ? "第一章已录完" : "题库没录完") + '<span class="tb-badge">已录 ' + E.items.length + " 道</span></b>"
-      + '<span class="tb-s">' + secs.join(" · ")
-      + (ch1Done ? "；后续章节按书页继续补。" : ((lastSec ? "（已到第 <b>" + last.n + "</b> 题）" : "") + "；后续按书页继续补。"))
-      + "</span>"
-      + "</div>"
-      + "</div>";
-  }
-
   /* ══════════ 横屏：第二套界面（v3.8.0 起，v3.9.0 全局面，v3.10.0 做减法） ══════════
      用户三步走的意见：
        v3.8.0「横屏使用率不高，只做高频功能；横屏可以换一套 UI」→ 先做了背单词两栏；
@@ -34773,6 +34807,8 @@ window.TALK = {
   }
 
   window.__se = {
+    aiPrompt: aiPrompt,
+    aiCacheKey: function () { return AI_CACHE_KEY; },
     /* v5.6.4：正式 ↔ 预览学习进度互通（回归验合并规则 / 自动同步 / 卡片） */
     sync: {
       on: syncHasBridge, now: syncNow, payload: syncPayload, merge: syncMergePayloads,
