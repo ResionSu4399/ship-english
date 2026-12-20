@@ -305,8 +305,8 @@
           <h1>把轮机英语，<br><em>装进每一次航行。</em></h1>
           <p class="hero-lead">从单词卡片到听力、会话和章节题库，一套安静、能离线用的学习工具。每天打开，就有一件事可做。</p>
           <div class="hero-actions">
-            <a class="btn lg" href="../lunji-words.apk" download>⬇ 下载正式版 v6.0.30</a>
-            <a class="btn lg ghost" href="../preview/lunji-words-preview.apk" download>下载预览版 v6.0.29</a>
+            <a class="btn lg" href="../lunji-words.apk" download>⬇ 下载正式版 <span id="heroStableVer">v6.0.30</span></a>
+            <a class="btn lg ghost" href="../preview/lunji-words-preview.apk" download>下载预览版 <span id="heroPreviewVer">v6.0.31</span></a>
           </div>
           <p class="hero-meta">安卓 7.0 及以上 · 免费 · 无需注册 · 离线可用</p>
         </div>
@@ -420,10 +420,10 @@
     <div class="wrap">
       <p class="kicker">Download</p>
       <h2>今天装好，今天就能开始。</h2>
-      <p class="section-lead">正式版现在是 6.0.30：液态玻璃界面、AI 助教、学习看板和重构后的板块一起上线。预览版是试装通道，会更早拿到下一批改动。两个安装包包名不同，可以同时装在一台手机上。</p>
+      <p class="section-lead">正式版现在是 <span id="leadStableVer">6.0.30</span>：液态玻璃界面、AI 助教、学习看板和重构后的板块一起上线。预览版是试装通道，会更早拿到下一批改动。两个安装包包名不同，可以同时装在一台手机上。</p>
       <div class="dl-grid">
         <article class="dl">
-          <div class="channel">正式版 · 6.0.30</div>
+          <div class="channel">正式版 · <span id="stableChannel">6.0.30</span></div>
           <h3>Full Ahead</h3>
           <p class="desc">6.0 正式版：液态玻璃界面、AI 助教、学习看板和重构后的学习板块；背词、听说、会话和题库完整可用。</p>
           <div class="version-row">
@@ -443,7 +443,7 @@
           <h3>Full Ahead Preview</h3>
           <p class="desc">试装下一批改动，更新更快，也可能会遇到小问题；适合想先看新功能的用户。</p>
           <div class="version-row">
-            <span>页面 <b id="p-ver">v6.0.29</b></span>
+            <span>页面 <b id="p-ver">v6.0.31</b></span>
             <span>壳 <b id="p-apk">5.6.15</b></span>
             <span>更新 <b id="p-date">2026-12-20</b></span>
             <span>约 <b>0.8 MB</b></span>
@@ -498,7 +498,7 @@
       <div class="faq-list">
         <details open>
           <summary>正式版和预览版怎么选？</summary>
-          <p>日常使用选 6.0.30 正式版：液态玻璃界面、AI 助教和学习看板都在里面，版本更稳、优先修问题。预览版是试装通道，会更早拿到下一批改动。</p>
+          <p>日常使用选 <span id="faqStableVer">6.0.30</span> 正式版：液态玻璃界面、AI 助教和学习看板都在里面，版本更稳、优先修问题。预览版是试装通道，会更早拿到下一批改动。</p>
         </details>
         <details>
           <summary>两个版本可以同时装吗？</summary>
@@ -524,7 +524,7 @@
 <footer>
   <div class="wrap footer-in">
     <div class="footer-brand"><img src="icon.png" alt="" width="24" height="24"><span>Full Ahead · 轮机英语</span></div>
-    <div>正式版 <b id="f-stable">v6.0.30</b> · 预览版 <b id="f-preview">v6.0.29</b></div>
+    <div>正式版 <b id="f-stable">v6.0.30</b> · 预览版 <b id="f-preview">v6.0.31</b></div>
     <div><a href="#top">回到顶部 ↑</a></div>
   </div>
 </footer>
@@ -532,40 +532,57 @@
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
-  function set(id, v) { var e = $(id); if (e && v) e.textContent = v; }
+  function set(id, v) { var e = $(id); if (e && v != null && v !== "") e.textContent = v; }
   function dateOf(s) { return String(s || "").slice(0, 10); }
-  function load(url, cb) {
+  function loadOne(urls, cb, i) {
+    i = i || 0;
+    if (i >= urls.length) return;
     try {
-      fetch(url + "?t=" + Date.now(), { cache: "no-store" })
+      fetch(urls[i] + (urls[i].indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .then(cb).catch(function () {});
-    } catch (e) {}
+        .then(function (j) {
+          if (j && j.version) cb(j);
+          else loadOne(urls, cb, i + 1);
+        })
+        .catch(function () { loadOne(urls, cb, i + 1); });
+    } catch (e) { loadOne(urls, cb, i + 1); }
   }
-  function vcmp(a, b) {
-    var pa = String(a || "").split("."), pb = String(b || "").split(".");
-    for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
-      var x = parseInt(pa[i], 10) || 0, y = parseInt(pb[i], 10) || 0;
-      if (x !== y) return x > y ? 1 : -1;
-    }
-    return 0;
+  function applyStable(j) {
+    var v = String(j.version || "");
+    if (!v) return;
+    set("s-ver", "v" + v);
+    if (j.apkVersion) set("s-apk", j.apkVersion);
+    if (j.built) set("s-date", dateOf(j.built));
+    set("f-stable", "v" + v);
+    set("heroStableVer", "v" + v);
+    set("leadStableVer", v);
+    set("stableChannel", v);
+    set("faqStableVer", v);
   }
-  load("../update.json", function (j) {
-    if (!j) return;
-    var v = j.version || "", a = j.apkVersion || "";
-    if (!v || vcmp(v, "6.0.30") < 0) return;   // 线上正式包还没切到 6.0.30 时，页面先按 6.0.30 介绍
-    set("s-ver", v ? "v" + v : "");
-    set("s-apk", a || "");
-    set("s-date", dateOf(j.built));
-    set("f-stable", v ? "v" + v : "");
-  });
-  load("../preview/update.json", function (j) {
-    if (!j) return;
-    var v = j.version || "", a = j.apkVersion || "";
-    set("p-ver", v ? "v" + v : "");
-    set("p-apk", a || "");
-    set("p-date", dateOf(j.built));
-    set("f-preview", v ? "v" + v : "");
-  });
+  function applyPreview(j) {
+    var v = String(j.version || "");
+    if (!v) return;
+    set("p-ver", "v" + v);
+    if (j.apkVersion) set("p-apk", j.apkVersion);
+    if (j.built) set("p-date", dateOf(j.built));
+    set("f-preview", "v" + v);
+    set("heroPreviewVer", "v" + v);
+  }
+  function refresh() {
+    loadOne([
+      "../update.json",
+      "https://gitee.com/resionsu/ship-english/raw/master/update.json",
+      "https://raw.githubusercontent.com/ResionSu4399/ship-english/main/update.json"
+    ], applyStable);
+    loadOne([
+      "../preview/update.json",
+      "https://gitee.com/resionsu/ship-english/raw/master/preview/update.json",
+      "https://raw.githubusercontent.com/ResionSu4399/ship-english/main/preview/update.json"
+    ], applyPreview);
+  }
+  refresh();
+  setInterval(refresh, 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
 })();
 </script>
 </body>
