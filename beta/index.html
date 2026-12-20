@@ -5655,6 +5655,97 @@ button:not(:disabled):active,
   .area:hover, .chip:hover, .tool-btn:hover, .rd-talk-card:hover, .rd-ai-tool:hover { transform: none !important; }
 }
 
+/* ══════════ 6.0.15：即时反馈统一到所有可点区域 + 不操作时的常驻轻动效 ══════════ */
+/* 列表里的可点行（词库 / 单词列表） */
+.row, .lib-row { transition: transform .16s ease, box-shadow .2s ease, background .16s ease, border-color .16s ease; }
+.row:active, .lib-row:active { transform: scale(.985); }
+
+/* 背词卡：按下时一层很轻的光，不碰 3D 翻面 */
+.card-wrap::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: var(--r);
+  pointer-events: none; opacity: 0; transition: opacity .16s ease;
+  background: radial-gradient(circle at 50% 46%, rgba(var(--acc-rgb), .15), transparent 68%);
+}
+.card-wrap:active::after { opacity: 1; }
+
+/* 常驻：当前选中的 chip / tab 轻微呼吸，不闪 */
+.chip.on, .tab.on { animation: selectBreath 4.6s ease-in-out infinite; }
+@keyframes selectBreath {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--acc-rgb), 0); }
+  50% { box-shadow: 0 0 0 4px rgba(var(--acc-rgb), .055), 0 4px 14px -10px rgba(var(--acc-rgb), .45); }
+}
+
+/* 常驻：模块标题图标（会话 / 朗读 / 听力 / AI）柔光呼吸 */
+.rd-modico { animation: modIconGlow 4.4s ease-in-out infinite; }
+@keyframes modIconGlow {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(var(--macc-rgb), .10)); }
+  50% { filter: drop-shadow(0 0 9px rgba(var(--macc-rgb), .32)); }
+}
+
+/* 背词卡：卡片平面的径向光慢慢呼吸 */
+html[data-ui-area="word"] .card .face::after { animation: wordCardGlow 5.2s ease-in-out infinite; }
+@keyframes wordCardGlow {
+  0%, 100% { opacity: .62; }
+  50% { opacity: 1; }
+}
+
+/* 短对话理解：不播放时声纳圆环和波形也保持轻微呼吸 */
+html[data-ui-area="audio"] .rd-hear-page .hear-stage:not(.playing) .hear-halo { animation: sonarIdle 5.4s ease-in-out infinite; }
+@keyframes sonarIdle {
+  0%, 100% { transform: translate(-50%, -50%) scale(.97); opacity: .22; }
+  50% { transform: translate(-50%, -50%) scale(1.045); opacity: .38; }
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-stage:not(.playing) .hear-big-wave i {
+  animation: waveIdle 3.4s ease-in-out infinite; transform-origin: center bottom;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-stage:not(.playing) .hear-big-wave i:nth-child(3n+1) { animation-delay: -.8s; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage:not(.playing) .hear-big-wave i:nth-child(3n+2) { animation-delay: -1.6s; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage:not(.playing) .hear-big-wave i:nth-child(3n) { animation-delay: -2.4s; }
+@keyframes waveIdle {
+  0%, 100% { transform: scaleY(.55); opacity: .55; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* 会话：VHF 声纹起伏 + 频道图标闪一下 */
+html[data-ui-area="talk"] .rtc-wave i { animation: vhfIdle 2.8s ease-in-out infinite; transform-origin: center; }
+html[data-ui-area="talk"] .rtc-wave i:nth-child(2n) { animation-delay: -.9s; }
+html[data-ui-area="talk"] .rtc-wave i:nth-child(3n) { animation-delay: -1.7s; }
+@keyframes vhfIdle {
+  0%, 100% { transform: scaleY(.45); opacity: .55; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+html[data-ui-area="talk"] .rd-modico.talk[data-ch]::after { animation: channelGlow 3.8s ease-in-out infinite; }
+@keyframes channelGlow {
+  0%, 100% { opacity: .72; box-shadow: none; }
+  50% { opacity: 1; box-shadow: 0 0 10px rgba(var(--macc-rgb), .28); }
+}
+
+/* 题库：机舱检查灯慢慢呼吸 */
+html[data-ui-area="exam"] .ex-lamps-dots i.on { animation: lampIdle 3.8s ease-in-out infinite; }
+html[data-ui-area="exam"] .ex-lamps-dots i.on:nth-child(2n) { animation-delay: -.9s; }
+@keyframes lampIdle {
+  0%, 100% { filter: brightness(1); opacity: .78; }
+  50% { filter: brightness(1.35); opacity: 1; }
+}
+
+/* AI：星盘背景缓慢漂移，像领航员在看星图 */
+html[data-ui-area="ai"] .ai-page::before { animation: starDrift 18s ease-in-out infinite alternate; transform-origin: 62% 42%; }
+@keyframes starDrift {
+  from { transform: rotate(-2.5deg) scale(1); }
+  to { transform: rotate(2.5deg) scale(1.035); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip.on, .tab.on, .rd-modico, .card .face::after,
+  html[data-ui-area="audio"] .rd-hear-page .hear-stage:not(.playing) .hear-halo,
+  html[data-ui-area="audio"] .rd-hear-page .hear-stage:not(.playing) .hear-big-wave i,
+  html[data-ui-area="talk"] .rtc-wave i,
+  html[data-ui-area="talk"] .rd-modico.talk[data-ch]::after,
+  html[data-ui-area="exam"] .ex-lamps-dots i.on,
+  html[data-ui-area="ai"] .ai-page::before { animation: none !important; }
+  .card-wrap::after { transition: none !important; }
+}
+
   </style>
 </head>
 <body>
@@ -14326,10 +14417,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.14";         /* 外显版本 */
-  const APP_BUILD = "6.0.14";           /* 内部构建号 */
+  const APP_VERSION = "6.0.15";         /* 外显版本 */
+  const APP_BUILD = "6.0.15";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.15",
+    "d": "2026-12-20",
+    "brief": "统一即时反馈 · 各模块常驻轻动效",
+    "add": [
+      "按压水波和按压缩放统一到按钮、标签、模块页签、统计格、工具按钮、可点列表行和背词卡",
+      "背词卡加按压柔光；短对话理解的声纳圆环 / 波形、会话的 VHF 声纹 / 频道灯、题库的检查灯、AI 的星盘加入不操作时的缓慢呼吸",
+      "当前选中的筛选标签和模式页签轻微呼吸；所有常驻动效只动 opacity / transform / 阴影，支持「减少动态效果」"
+    ]
+  },
   {
     "v": "6.0.14",
     "d": "2026-12-20",
@@ -34168,7 +34269,7 @@ window.TALK = {
       if (e.button && e.button !== 0) return;
       const target = e.target;
       const el = target && target.closest
-        ? target.closest("button, .chip, .area, .stat, .tool-btn, .tab")
+        ? target.closest("button, .chip, .area, .stat, .tool-btn, .tab, .row, .lib-row")
         : null;
       if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
       if (el.dataset && el.dataset.noRipple === "1") return;
