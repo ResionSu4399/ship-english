@@ -5746,6 +5746,28 @@ html[data-ui-area="ai"] .ai-page::before { animation: starDrift 18s ease-in-out 
   .card-wrap::after { transition: none !important; }
 }
 
+/* 6.0.17：题库目录按章 → 节分层 */
+.exam-dir { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; min-width: 0; }
+.exam-chapter-now {
+  display: flex; align-items: center; gap: 6px; min-height: 20px; padding: 0 3px;
+  color: var(--dim2); font-size: 11px; line-height: 1.3;
+}
+.exam-chapter-now > span {
+  flex: none; padding: 1px 5px; border: 1px solid rgba(var(--acc-rgb), .35); border-radius: 5px;
+  background: rgba(var(--acc-rgb), .09); color: var(--acc); font-size: 9px; font-weight: 700; letter-spacing: .08em;
+}
+.exam-chapter-now > b { min-width: 0; color: var(--txt); font-weight: 650; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exam-chapter-now > em { flex: none; margin-left: auto; font-style: normal; color: var(--dim2); font-size: 10px; }
+#examChapters { flex: 0 0 auto; gap: 8px; margin: 0; padding: 1px 0 2px; }
+#examChapters .chip {
+  flex: 0 0 auto; padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--glass-btn-line); background: var(--glass-btn);
+  color: var(--dim); font-size: 11.5px; line-height: 1.25; box-shadow: none;
+}
+#examChapters .chip.on { background: var(--acc-soft); border-color: rgba(var(--acc-rgb), .4); color: var(--acc); font-weight: 650; }
+#examChapters .chip .n { color: var(--dim2); }
+#examChapters .chip.on .n { color: var(--acc); }
+
   </style>
 </head>
 <body>
@@ -14417,10 +14439,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.16";         /* 外显版本 */
-  const APP_BUILD = "6.0.16";           /* 内部构建号 */
+  const APP_VERSION = "6.0.17";         /* 外显版本 */
+  const APP_BUILD = "6.0.17";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.17",
+    "d": "2026-12-20",
+    "brief": "题库目录改成“章 → 节”两级",
+    "add": [
+      "当前只有第一章时，节上面先显示「第一章 船舶主推进装置 · 3 节」",
+      "以后录入第二章、第三章，会自动出现章切换，下面只列当前章的节",
+      "原有每节的已答数、正确率和做题位置继续保留"
+    ]
+  },
   {
     "v": "6.0.16",
     "d": "2026-12-20",
@@ -24748,7 +24780,27 @@ window.TALK = {
     const list = examList();
     if (examIdx >= list.length) examIdx = Math.max(0, list.length - 1);
     if (examIdx < 0) examIdx = 0;
-    const chips = E.sections.map(function (s, i) {
+    /* 目录按「章 → 节」排：sections[].ch 是章，sections[].name 是节。
+       现在只录了第一章；以后加第二章、第三章时，章这一层会自动出现。 */
+    const chapterGroups = [];
+    E.sections.forEach(function (s, i) {
+      const name = String(s.ch || "未分章").trim() || "未分章";
+      let g = chapterGroups.filter(function (x) { return x.name === name; })[0];
+      if (!g) { g = { name: name, first: i, sections: [] }; chapterGroups.push(g); }
+      g.sections.push(i);
+    });
+    const currentChapter = String(sec.ch || "未分章").trim() || "未分章";
+    const currentGroup = chapterGroups.filter(function (g) { return g.name === currentChapter; })[0] || chapterGroups[0];
+    const chapterHtml = chapterGroups.length > 1
+      ? '<div class="chips exam-chapters" id="examChapters">' + chapterGroups.map(function (g) {
+          const total = g.sections.reduce(function (n, i) { return n + (examStats(E.sections[i].id).total || 0); }, 0);
+          return '<button class="chip' + (g.name === currentGroup.name ? " on" : "") + '" data-exchapter="' + g.first + '">'
+            + esc(g.name) + '<span class="n">' + total + " 题</span></button>";
+        }).join("") + "</div>"
+      : '<div class="exam-chapter-now"><span>章</span><b>' + esc(currentGroup.name) + "</b><em>"
+        + currentGroup.sections.length + " 节</em></div>";
+    const chips = currentGroup.sections.map(function (i) {
+      const s = E.sections[i];
       const k = examStats(s.id);
       const kRate = k.done ? Math.round((k.right / k.done) * 100) : 0;
       return '<button class="chip' + (i === examCh ? " on" : "") + '" data-exch="' + i + '">'
@@ -24757,6 +24809,8 @@ window.TALK = {
           ? "已答 " + k.done + "/" + k.total + " · 正确率 " + kRate + "%"
           : k.done + "/" + k.total) + "</span></button>";
     }).join("");
+    const dirHtml = '<div class="exam-dir">' + chapterHtml
+      + '<div class="chips" id="examChips">' + chips + "</div></div>";
     const body = list.length
       ? examItemHtml(sec, list[examIdx], examIdx, list.length)
       : '<div class="done-card"><div class="big">✅</div><h2>没有做错的题</h2>'
@@ -24768,7 +24822,7 @@ window.TALK = {
       + '<button class="mini' + (examOnlyWrong ? " primary" : "") + '" data-exmode="1" title="只走做错的题">只看错题</button>'
       + '<button class="mini" data-exreset="sec" title="清掉这一节答过的记录">重做本节</button>'
       + '<button class="mini" data-exfirst="1" title="回到这一节的第一题">⤒ 第 1 题</button></div>'
-      + '<div class="chips" id="examChips">' + chips + "</div>"
+      + dirHtml
       + '<div class="mt-list">' + body + "</div>"
       + examPagerHtml(list.length)
       + "</div>";
@@ -30716,9 +30770,9 @@ window.TALK = {
       examChoose(exOpt.dataset.exopt || "");
       return;
     }
-    const exCh = t.closest("[data-exch]");
+    const exCh = t.closest("[data-exch], [data-exchapter]");
     if (exCh) {
-      const to = Number(exCh.dataset.exch) || 0;
+      const to = Number(exCh.dataset.exch !== undefined ? exCh.dataset.exch : exCh.dataset.exchapter) || 0;
       if (to !== examCh) stopSaying();
       examCh = to;
       /* v3.5.0：切节回到这一节自己上次的位置，不再一律第 1 题 */
