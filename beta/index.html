@@ -2882,7 +2882,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
    手机上就是「状态栏下面一条空带」+「进度条下面一条空带」（用户截图问能不能用）。
    现在顶到安全区为止：手机上只留 2px，刘海 / 手势条靠 env(safe-area-inset-*) 自动补回来；
    标题和按钮行也收一档。省下的 20 来 px 全进卡片区。 */
-body { padding: calc(2px + var(--safe-top)) 10px calc(2px + var(--safe-bottom)); }
+body { padding: calc(2px + var(--safe-top)) calc(10px + var(--safe-right)) calc(2px + var(--safe-bottom)) calc(10px + var(--safe-left)); }
 .hd { padding: 0 2px; }
 .hd .brand h1 { font-size: 16px; line-height: 1.1; }
 .hd .icon-btn, .hd .mode-btn { height: 28px; }
@@ -5767,6 +5767,105 @@ html[data-ui-area="ai"] .ai-page::before { animation: starDrift 18s ease-in-out 
 #examChapters .chip.on { background: var(--acc-soft); border-color: rgba(var(--acc-rgb), .4); color: var(--acc); font-weight: 650; }
 #examChapters .chip .n { color: var(--dim2); }
 #examChapters .chip.on .n { color: var(--acc); }
+
+/* ══════════ 6.0.19：系统安全区 + 大圆角屏幕适配 ══════════
+   Android 的 rounded corner / 手势条不一定等价于 displayCutout，除系统 insets 外给底部
+   固定控件留一圈圆角净空；不是把整页样往上推，而是只给贴边内容和固定层做保护区。 */
+:root { --corner-safe: 0px; }
+@media (max-width: 720px), (max-height: 500px) { :root { --corner-safe: clamp(12px, 4.6vw, 24px); } }
+
+/* 原生 label 触发相册选择，避开 WebView 程序化 input.click() 被 ROM 吞掉 */
+.file-in {
+  position: fixed; left: -9999px; top: 0; width: 1px; height: 1px;
+  opacity: 0; overflow: hidden; pointer-events: none;
+}
+.file-pick { display: inline-flex; align-items: center; justify-content: center; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+/* 背词页底部：进度条 / 页脚单独进圆角安全区，中间的卡片区不动 */
+body:not(.wide) .app > .progress {
+  padding-left: calc(2px + var(--corner-safe));
+  padding-right: calc(2px + var(--corner-safe));
+  margin-bottom: max(0px, calc(var(--corner-safe) - var(--safe-bottom)));
+}
+body:not(.wide) .app > .foot {
+  padding-left: calc(6px + var(--corner-safe));
+  padding-right: calc(6px + var(--corner-safe));
+  margin-bottom: max(0px, calc(var(--corner-safe) - var(--safe-bottom)));
+}
+
+/* 拍照加词：顶部状态栏、底部圆角、左右刘海都留净空；关闭键给够点击面积 */
+.mask.add .add-sheet {
+  padding: calc(16px + var(--safe-top)) calc(14px + var(--safe-right)) calc(16px + max(var(--safe-bottom), var(--corner-safe))) calc(14px + var(--safe-left));
+}
+.mask.add .add-head .x {
+  flex: 0 0 auto; width: 40px; height: 40px; min-width: 40px; min-height: 40px;
+  padding: 0; display: grid; place-items: center; border-radius: 12px;
+}
+.mask.add .add-target-row,
+.mask.add .add-foot { padding-left: var(--corner-safe); padding-right: var(--corner-safe); }
+
+/* 跟读全屏面板同样处理 */
+.mask.add .read-sheet {
+  padding: calc(18px + var(--safe-top)) calc(18px + var(--safe-right)) calc(18px + max(var(--safe-bottom), var(--corner-safe))) calc(18px + var(--safe-left));
+}
+
+/* 底部弹层的底边统一避开圆角和系统手势条 */
+.sheet {
+  padding-left: calc(18px + var(--safe-left));
+  padding-right: calc(18px + var(--safe-right));
+  padding-bottom: calc(26px + max(var(--safe-bottom), var(--corner-safe)));
+}
+.start-chooser {
+  padding-left: calc(16px + var(--safe-left));
+  padding-right: calc(16px + var(--safe-right));
+  padding-bottom: calc(18px + max(var(--safe-bottom), var(--corner-safe)));
+}
+.start-chooser .sc-box {
+  max-height: calc(100dvh - 36px - var(--safe-top) - max(var(--safe-bottom), var(--corner-safe)));
+}
+body.wide .sheet {
+  padding: calc(13px + var(--safe-top)) calc(16px + var(--safe-right)) calc(14px + max(var(--safe-bottom), var(--corner-safe))) calc(16px + var(--safe-left));
+  max-height: calc(100dvh - var(--safe-top) - 6px);
+}
+.unit-sheet .us-panel {
+  padding-left: calc(16px + var(--safe-left));
+  padding-right: calc(16px + var(--safe-right));
+  padding-bottom: calc(14px + max(var(--safe-bottom), var(--corner-safe)));
+}
+.word-pop {
+  padding-left: calc(14px + var(--safe-left));
+  padding-right: calc(14px + var(--safe-right));
+  padding-bottom: calc(14px + max(var(--safe-bottom), var(--corner-safe)));
+}
+.asr-card {
+  padding-left: calc(12px + var(--safe-left));
+  padding-right: calc(12px + var(--safe-right));
+  padding-bottom: calc(9px + max(var(--safe-bottom), var(--corner-safe)));
+}
+
+/* 固定悬浮按钮：左右避开圆角，底边保留原来的系统安全区 */
+.mod-nav {
+  padding-left: calc(18px + max(var(--safe-left), var(--corner-safe)));
+  padding-right: calc(18px + max(var(--safe-right), var(--corner-safe)));
+}
+.back-card { right: calc(14px + max(var(--safe-right), var(--corner-safe))); }
+
+/* 看图 / 顶部提示 / 强制公告 */
+.viewer-scroll { padding-top: var(--safe-top); }
+.viewer-bar {
+  padding-left: calc(14px + var(--safe-left));
+  padding-right: calc(14px + var(--safe-right));
+  padding-bottom: calc(12px + max(var(--safe-bottom), var(--corner-safe)));
+}
+#updStrip { top: calc(8px + var(--safe-top)); }
+#critMask {
+  padding: calc(22px + var(--safe-top)) calc(22px + var(--safe-right)) calc(22px + var(--safe-bottom)) calc(22px + var(--safe-left));
+}
+body.wide .land-top {
+  top: var(--safe-top);
+  padding-left: calc(4px + var(--safe-left));
+  padding-right: calc(6px + var(--safe-right));
+}
 
   </style>
 </head>
@@ -14439,10 +14538,21 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.18";         /* 外显版本 */
-  const APP_BUILD = "6.0.18";           /* 内部构建号 */
+  const APP_VERSION = "6.0.19";         /* 外显版本 */
+  const APP_BUILD = "6.0.19";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.19",
+    "d": "2026-12-20",
+    "brief": "修复相册重选与全局面板安全区 / 圆角适配",
+    "fix": [
+      "相册改为原生 label 触发文件选择，选图前清空 input；导入失败后再次点「从相册选」仍能重新选图",
+      "拍照加词顶部避开状态栏，关闭键加大点击区；底部操作区避开手势条和大圆角",
+      "背词页进度条、页脚单独进入圆角安全区；设置类底部弹层、启动选择、悬浮返词按钮、看图条和提示条统一适配安全区",
+      "左右刘海 / 横屏侧边也按安全区收边，减少角落信息和按钮被裁切"
+    ]
+  },
   {
     "v": "6.0.18",
     "d": "2026-12-20",
@@ -33518,7 +33628,7 @@ window.TALK = {
       + '<button class="x" id="addClose">✕</button></div>'
       + '<div class="add-actions">'
       + '<button class="mini primary" id="pickCam">📷 拍一张</button>'
-      + '<button class="mini" id="pickGal">从相册选</button>'
+      + '<label class="mini file-pick" id="pickGal" for="pickGalIn">从相册选</label>'
       + '<button class="mini" id="addAiSee">✨ AI 识图</button>'
       /* 识别改成加完照片自动跑，界面上不再单放一个按钮（v2.40.1） */
       + '<button class="mini" id="ocrAll" hidden>识别印刷体</button>'
@@ -33553,7 +33663,7 @@ window.TALK = {
       + '<button class="mini primary" data-add="viewclose">看完了</button>'
       + "</div></div>"
       + '<input type="file" id="pickCamIn" accept="image/*" capture="environment" hidden>'
-      + '<input type="file" id="pickGalIn" accept="image/*" multiple hidden>';
+      + '<input type="file" id="pickGalIn" accept="image/*" multiple class="file-in">';
     document.body.appendChild(el);
 
     el.addEventListener("click", function (e) {
@@ -33620,7 +33730,6 @@ window.TALK = {
         if (i) i.click();
         return;
       }
-      if (t.closest("#pickGal")) { const i = document.getElementById("pickGalIn"); if (i) i.click(); return; }
       if (t.closest("#addAiSee")) { aiPhotoAll(); return; }
       if (t.closest("#ocrAll")) { ocrAll(); return; }
       if (t.closest("#addAiClean")) { aiAddCleanup(); return; }
@@ -33662,8 +33771,15 @@ window.TALK = {
 
     const camIn = el.querySelector("#pickCamIn");
     const galIn = el.querySelector("#pickGalIn");
-    if (camIn) camIn.addEventListener("change", function () { addFiles(camIn.files); camIn.value = ""; });
-    if (galIn) galIn.addEventListener("change", function () { addFiles(galIn.files); galIn.value = ""; });
+    /* 先把文件列表抄出来再清空 input：失败 / 取消 / 重选同一张都不会留残留值，
+       而且清空发生在异步读图之前，下一次点「从相册选」一定能重新触发选择。 */
+    function takePicked(inp) {
+      const picked = inp && inp.files ? Array.prototype.slice.call(inp.files) : [];
+      try { if (inp) inp.value = ""; } catch (e) { /* ignore */ }
+      if (picked.length) addFiles(picked);
+    }
+    if (camIn) camIn.addEventListener("change", function () { takePicked(camIn); });
+    if (galIn) galIn.addEventListener("change", function () { takePicked(galIn); });
     const tg = el.querySelector("#addTarget");
     if (tg) tg.addEventListener("change", function () { addTarget = tg.value; });
     bindCrop();
@@ -33673,6 +33789,8 @@ window.TALK = {
   function openAddPanel() {
     initAddPanel();
     const el = document.getElementById("addPanel");
+    const galIn = document.getElementById("pickGalIn");
+    if (galIn) { try { galIn.value = ""; } catch (e) { /* ignore */ } }
     if (el) el.classList.add("show");
     renderAdd();
   }
