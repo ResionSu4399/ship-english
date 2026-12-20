@@ -4623,8 +4623,8 @@ html[data-theme="light"] .rd-hear-page .ls-item.rd-hear-card {
   width: 38px; border-radius: 14px; border-color: var(--glass-btn-line);
   background: var(--glass-btn); color: var(--dim);
 }
-.rd-exam-page .ex-opt.right { border-color: rgba(var(--acc-rgb), .52); background: rgba(var(--acc-rgb), .12); }
-.rd-exam-page .ex-opt.right .ex-l { background: rgba(var(--acc-rgb), .22); color: var(--ok); }
+.rd-exam-page .ex-opt.right { border-color: rgba(56, 214, 127, .55); background: rgba(56, 214, 127, .12); }
+.rd-exam-page .ex-opt.right .ex-l { background: rgba(56, 214, 127, .22); color: var(--ok); }
 .rd-exam-page .ex-opt.wrong { border-color: rgba(199, 109, 104, .5); background: rgba(199, 109, 104, .12); }
 .rd-exam-page .ex-opt.wrong .ex-l { background: rgba(199, 109, 104, .2); color: var(--bad); }
 .rd-exam-page .ex-res { padding-top: 6px; margin-top: 2px; border-top: 1px solid var(--line2); }
@@ -5153,12 +5153,12 @@ html[data-ui-area="exam"] .rd-exam-page .ex-opt { border-radius: 9px; }
 html[data-ui-area="exam"] .rd-exam-page .ex-opt .ex-l {
   border-radius: 4px; border: 1px solid rgba(var(--acc-rgb), .42); background: transparent;
 }
-html[data-ui-area="exam"] .rd-exam-page .ex-opt.right .ex-l { background: rgba(var(--acc-rgb), .18); }
+html[data-ui-area="exam"] .rd-exam-page .ex-opt.right .ex-l { background: rgba(56, 214, 127, .18); }
 html[data-ui-area="exam"] .rd-exam-page .ex-opt.wrong .ex-l { border-color: rgba(199, 109, 104, .55); background: rgba(199, 109, 104, .12); }
 html[data-ui-area="exam"] .rd-exam-page .ex-say { border-radius: 9px; }
 
 /* ── 03 朗读：声纹航道 ─────────────────────────────────────── */
-html[data-ui-area="read"] .rd-read-page .mt-item {
+html[data-ui-area="talk"] .rd-read-page .mt-item {
   border-radius: 20px; overflow: hidden; padding-bottom: 24px;
   border-color: rgba(var(--acc-rgb), .26);
   background:
@@ -5166,21 +5166,21 @@ html[data-ui-area="read"] .rd-read-page .mt-item {
     linear-gradient(135deg, rgba(255, 255, 255, .15) 0%, rgba(255, 255, 255, .035) 30%, transparent 56%),
     linear-gradient(160deg, var(--card1), var(--card2));
 }
-html[data-ui-area="read"] .rd-read-page .mt-item::before {
+html[data-ui-area="talk"] .rd-read-page .mt-item::before {
   content: ""; position: absolute; left: 16px; right: 16px; bottom: 7px; height: 13px;
   z-index: 0; opacity: .42; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 22' preserveAspectRatio='none' fill='none' stroke='%236cc8d5' stroke-width='1.2'%3E%3Cpath d='M0 12c18-11 29 11 48 0s31 10 49 0 27 10 46 0 32 10 51 0 28 10 46 0 28 10 48 0 28 10 48 0 32 10 54 0'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 22' preserveAspectRatio='none' fill='none' stroke='%23c9806b' stroke-width='1.2'%3E%3Cpath d='M0 12c18-11 29 11 48 0s31 10 49 0 27 10 46 0 32 10 51 0 28 10 46 0 28 10 48 0 28 10 48 0 32 10 54 0'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
-html[data-ui-area="read"] .rd-read-page .mt-en.paired .rl {
+html[data-ui-area="talk"] .rd-read-page .mt-en.paired .rl {
   display: block; margin: 0 0 9px; padding: 9px 11px;
   border: 1px solid var(--glass-btn-line); border-radius: 12px; background: var(--glass-btn);
 }
-html[data-ui-area="read"] .rd-read-page .mt-en.paired .rl:last-child { margin-bottom: 0; }
-html[data-ui-area="read"] .rd-read-page .mt-en.paired .rl-zh {
+html[data-ui-area="talk"] .rd-read-page .mt-en.paired .rl:last-child { margin-bottom: 0; }
+html[data-ui-area="talk"] .rd-read-page .mt-en.paired .rl-zh {
   border-left-color: rgba(var(--acc-rgb), .44); margin-top: 4px;
 }
-html[data-ui-area="read"] .rd-read-page .mt-head [data-act="mt-read"],
-html[data-ui-area="read"] .rd-read-page .mt-head [data-act="mt-play"] {
+html[data-ui-area="talk"] .rd-read-page .mt-head [data-act="mt-read"],
+html[data-ui-area="talk"] .rd-read-page .mt-head [data-act="mt-play"] {
   color: var(--acc); border-color: var(--macc-line); background: var(--acc-soft);
   box-shadow: 0 0 0 4px rgba(var(--acc-rgb), .045);
 }
@@ -5586,6 +5586,7 @@ html[data-ui-area="audio"] .rd-hear-page .hear-tab { padding: 6px 6px; }
 html[data-ui-area="audio"] .rd-hear-page .hear-q-always { margin-top: 8px; padding-top: 8px; }
 html[data-ui-area="audio"] .rd-hear-page .hear-q-always .hear-q-head { margin-bottom: 5px; }
 html[data-ui-area="audio"] .rd-hear-page .hear-q-always .qa-in { min-height: 48px; }
+
 
   </style>
 </head>
@@ -14258,10 +14259,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.10";         /* 外显版本 */
-  const APP_BUILD = "6.0.10";           /* 内部构建号 */
+  const APP_VERSION = "6.0.11";         /* 外显版本 */
+  const APP_BUILD = "6.0.11";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.11",
+    "d": "2026-12-20",
+    "brief": "会话内视觉统一 · 朗读题归入 VHF 主题 · 对错色固定",
+    "add": [
+      "朗读题不再是独立青色页面：沿用会话的 VHF 珊瑚主题、会话页头和返回，顶部「会话」保持高亮",
+      "朗读题显示第几篇 / 共几篇，保留整段朗读、逐句跟读、学习记录、AI 复述和翻页，不新增每日目标",
+      "题库正确选项统一为绿色，错误统一为红色；模块主色只负责当前板块与选中态"
+    ]
+  },
   {
     "v": "6.0.10",
     "d": "2026-12-20",
@@ -22299,8 +22310,10 @@ window.TALK = {
   function renderAreas() {
     const el = document.getElementById("areas");
     if (!el) return;
+    /* 朗读题是「会话」里的子页：顶部高亮仍应落在会话上 */
+    const activeArea = area === "read" ? "talk" : area;
     const main = AREAS.map(function (a) {
-      return '<button class="area' + (area === a.id ? " on" : "") + '" data-area="' + a.id + '">'
+      return '<button class="area' + (activeArea === a.id ? " on" : "") + '" data-area="' + a.id + '">'
         + esc(a.label) + "</button>";
     }).join("");
     const inSoon = MORE_AREAS.some(function (a) { return a.id === area; });
@@ -22952,10 +22965,13 @@ window.TALK = {
       + (it.zh && !paired && zhOn ? '<div class="mt-zh">' + zhHtml(it.zh) + "</div>" : "")
       + "</div>";
     return '<div class="read-wrap rd-read-page">'
-      + '<div class="lib-intro">点单词看音标和中文，点句尾 🔊 念整句；一次一段，左右滑或点下面翻。</div>'
-      + '<div class="mod-bar"><button class="mini" data-act="open-log" data-mod="read">📋 学习记录</button>'
-      + '<button class="mini" data-act="ai-retell">AI 复述</button>'
-      + '<span class="hint">哪天念了哪几段、跟读几次</span></div>'
+      + '<div class="rd-modbar rd-talk-top">'
+      + '<button class="mini rd-crumb-back" data-act="mt-home">‹ 会话</button>'
+      + '<div class="rd-modico talk" aria-hidden="true">' + TALK_ICO.book + '</div>'
+      + '<div class="rd-modbar-txt"><b>朗读题</b><span>第 ' + (i + 1) + " / " + ch.items.length + ' 篇</span></div>'
+      + '<button class="mini rd-log-btn" data-act="open-log" data-mod="read">学习记录</button>'
+      + '<button class="mini rd-log-btn" data-act="ai-retell">AI 复述</button>'
+      + "</div>"
       + '<div class="chips" id="readChips">' + chips + "</div>"
       + '<div class="mt-list">' + item + "</div>"
       + pagerHtml("read", i, ch.items.length)
@@ -24220,6 +24236,15 @@ window.TALK = {
   }
 
   function handleReadAct(btn) {
+    if (btn.dataset.act === "mt-home") {
+      stopSaying();
+      area = "talk";
+      talkLanding = true;
+      render();
+      try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      buzz("tap");
+      return;
+    }
     const ch = readItem();
     if (!ch) return;
     const i = Number(btn.dataset.i);
@@ -29249,8 +29274,10 @@ window.TALK = {
 
   function render() {
     usageView(usageScreenKey());
-    try { document.documentElement.setAttribute("data-tint", area || "word"); } catch (e) { /* ignore */ }
-    try { document.documentElement.setAttribute("data-ui-area", area || "word"); } catch (e) { /* ignore */ }
+    /* 朗读题归在会话里，主题也沿用会话的 VHF 珊瑚色，不再单独变青色 */
+    const themeArea = area === "read" ? "talk" : (area || "word");
+    try { document.documentElement.setAttribute("data-tint", themeArea); } catch (e) { /* ignore */ }
+    try { document.documentElement.setAttribute("data-ui-area", themeArea); } catch (e) { /* ignore */ }
     /* v4.15.0：换模块 / 换模式 / 换层 / 换筛选 —— 横屏那个抽屉自己收。
        放在 render 里而不是点击那一处：点选、测试口子、别处的代码调用都能统一收掉。 */
     const sig = area + "|" + mode + "|" + scope + "|" + filter;
