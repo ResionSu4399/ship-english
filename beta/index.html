@@ -14439,10 +14439,19 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.17";         /* 外显版本 */
-  const APP_BUILD = "6.0.17";           /* 内部构建号 */
+  const APP_VERSION = "6.0.18";         /* 外显版本 */
+  const APP_BUILD = "6.0.18";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.18",
+    "d": "2026-12-20",
+    "brief": "修复手动朗读时切换朗读题仍自动播报",
+    "fix": [
+      "朗读题手动模式下，切换左右翻页 / 滑动切篇不再自动播放；只有切到「自动」或手动点播放才出声",
+      "自动 / 手动的提示文字改成「翻到新内容就念 / 点播放才念」，覆盖朗读、听力、题库等模块"
+    ]
+  },
   {
     "v": "6.0.17",
     "d": "2026-12-20",
@@ -19322,7 +19331,7 @@ window.TALK = {
       b.textContent = st.autoSpeak ? "自动" : "手动";
       b.classList.remove("pausing");
       b.classList.toggle("on", !!st.autoSpeak);
-      b.setAttribute("title", "朗读方式：" + (st.autoSpeak ? "自动（翻到新词就念）" : "手动（点单词才念）") + " —— 点一下换");
+      b.setAttribute("title", "朗读方式：" + (st.autoSpeak ? "自动（翻到新内容就念）" : "手动（点播放才念）") + " —— 点一下换");
     }
     /* v4.15.0：横屏那条控制带上有一颗一样的按钮，两边同一个状态 */
     const lb = document.getElementById("landSay");
@@ -19331,7 +19340,7 @@ window.TALK = {
       lb.classList.toggle("on", !!st.autoSpeak && !sayOn);
       lb.classList.toggle("pausing", !!sayOn);
       lb.setAttribute("title", sayOn ? "正在朗读 —— 点一下停"
-        : "朗读方式：" + (st.autoSpeak ? "自动（翻到新词就念）" : "手动（点单词才念）") + " —— 点一下换");
+        : "朗读方式：" + (st.autoSpeak ? "自动（翻到新内容就念）" : "手动（点播放才念）") + " —— 点一下换");
     }
   }
 
@@ -19406,7 +19415,7 @@ window.TALK = {
     save();
     updateSayBtn();
     buzz("tap");
-    toast(st.autoSpeak ? "朗读方式：自动（翻到新词就念）" : "朗读方式：手动（点单词才念）");
+    toast(st.autoSpeak ? "朗读方式：自动（翻到新内容就念）" : "朗读方式：手动（点播放才念）");
   }
 
   /* 自加的词没有预生成音轨 —— 先让壳拉一次在线音色（壳 2.14.0），不行再退系统 TTS */
@@ -23043,7 +23052,7 @@ window.TALK = {
     stopSaying();          // v3.2.0：翻条先把上一条在念的音掐掉
     render();
     buzz("tap");
-    if (mod === "read") { const it = ch.items[i]; if (it) sayReadPara(readCh, i, it.en, document.querySelector(".mt-en")); }
+    if (st.autoSpeak && mod === "read") { const it = ch.items[i]; if (it) sayReadPara(readCh, i, it.en, document.querySelector(".mt-en")); }
   }
   /* 底部导航（v2.13.0 起是浮在页面上的两个圆按钮 + 中间进度胶囊）
      v3.6.0：中间那胶囊现在能点 —— 弹出面板可以拖、可以跳，还能看这一章的成绩 */
@@ -31877,7 +31886,7 @@ window.TALK = {
       + '<input type="number" id="setGoalQa" min="1" max="999" step="1">'
       + '<button class="mini" id="goalQaPlus">＋</button></div></div>'
       + "</div></div>"
-      + '<div class="set-row"><div class="lab">朗读方式<small>自动＝翻到新词就念；手动＝只点单词（顶栏也能切）</small></div>'
+      + '<div class="set-row"><div class="lab">朗读方式<small>自动＝翻到新内容就念；手动＝点播放才念（顶栏也能切）</small></div>'
       + '<div class="seg" id="setSpeakMode"><button data-v="off">手动</button><button data-v="on">自动</button></div></div>'
       + '<div class="set-row"><div class="lab">发音速度<small id="rateVal">0.88×</small></div>'
       + '<input type="range" id="setRate" min="0.6" max="1.2" step="0.04"></div>'
