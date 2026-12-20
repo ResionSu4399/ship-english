@@ -6377,6 +6377,54 @@ html.liquid-preview[data-theme="light"] {
   --glass-btn-line: rgba(255, 255, 255, .48);
 }
 
+/* 6.0.29 预览版：底部翻页控件再透明一档；背词页「认识 / 不认识」下方不再出现深色渐变矩形 */
+html.liquid-preview {
+  --lg-base: rgba(18, 38, 48, .02);
+  --lg-rim: rgba(255, 255, 255, .24);
+  --lg-hi: rgba(255, 255, 255, .22);
+  --lg-tint: rgba(var(--acc-rgb), .04);
+}
+html.liquid-preview[data-theme="light"] {
+  --lg-base: rgba(255, 255, 255, .03);
+  --lg-rim: rgba(255, 255, 255, .34);
+  --lg-hi: rgba(255, 255, 255, .28);
+  --lg-tint: rgba(var(--acc-rgb), .03);
+}
+html.liquid-preview .mod-nav .nav-btn,
+html.liquid-preview .mod-nav .nav-n,
+html.liquid-preview body.wide .mod-nav .nav-btn,
+html.liquid-preview body.wide .mod-nav .nav-n,
+html.liquid-preview .rd-exam-page .nav-btn,
+html.liquid-preview .rd-exam-page .nav-n,
+html.liquid-preview .rd-read-page .nav-btn,
+html.liquid-preview .rd-read-page .nav-n,
+html.liquid-preview .rd-hear-page .nav-btn,
+html.liquid-preview .rd-hear-page .nav-n {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, .04) 0%, rgba(255, 255, 255, .01) 55%, rgba(var(--acc-rgb), .02) 100%),
+    var(--lg-base) !important;
+  border: 1px solid var(--lg-rim) !important;
+  box-shadow:
+    0 6px 18px -18px rgba(0, 0, 0, .26),
+    inset 0 1px 0 rgba(255, 255, 255, .20),
+    inset 0 -1px 0 rgba(255, 255, 255, .03) !important;
+  -webkit-backdrop-filter: blur(2px) saturate(1.08);
+  backdrop-filter: blur(2px) saturate(1.08);
+}
+html.liquid-preview .mod-nav .nav-btn::before,
+html.liquid-preview .mod-nav .nav-n::before,
+html.liquid-preview body.wide .mod-nav .nav-btn::before,
+html.liquid-preview body.wide .mod-nav .nav-n::before {
+  opacity: .08;
+}
+html.liquid-preview .mod-nav .nav-n::before,
+html.liquid-preview body.wide .mod-nav .nav-n::before {
+  opacity: .06;
+}
+html.liquid-preview .stage > .actions {
+  background: transparent !important;
+}
+
   </style>
 </head>
 <body>
@@ -15048,10 +15096,19 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.28";         /* 外显版本 */
-  const APP_BUILD = "6.0.28";           /* 内部构建号 */
+  const APP_VERSION = "6.0.29";         /* 外显版本 */
+  const APP_BUILD = "6.0.29";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.29",
+    "d": "2026-12-20",
+    "brief": "预览版底部翻页更透明，移除背词按钮深色遮挡",
+    "fix": [
+      "预览版底部翻页箭头和进度胶囊进一步降低底色和模糊，接近全透明",
+      "背词页「认识 / 不认识」按钮下方的深色渐变矩形在预览版中移除，按钮改由自身玻璃底保证可读性"
+    ]
+  },
   {
     "v": "6.0.28",
     "d": "2026-12-20",
