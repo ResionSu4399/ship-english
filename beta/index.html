@@ -6079,6 +6079,352 @@ html[data-theme="light"] .rd-hear-page .nav-n {
   min-height: max-content;
 }
 
+/* 6.0.25 预览版小范围试验：底部翻页箭头 + 进度胶囊的液态玻璃近似（仅预览通道开启） */
+html.liquid-preview {
+  --lg-base: rgba(18, 38, 48, .36);
+  --lg-rim: rgba(255, 255, 255, .42);
+  --lg-hi: rgba(255, 255, 255, .62);
+  --lg-tint: rgba(var(--acc-rgb), .22);
+}
+html.liquid-preview[data-theme="light"] {
+  --lg-base: rgba(255, 255, 255, .34);
+  --lg-rim: rgba(255, 255, 255, .72);
+  --lg-hi: rgba(255, 255, 255, .85);
+  --lg-tint: rgba(var(--acc-rgb), .14);
+}
+html.liquid-preview .mod-nav .nav-btn,
+html.liquid-preview .mod-nav .nav-n,
+html.liquid-preview body.wide .mod-nav .nav-btn,
+html.liquid-preview body.wide .mod-nav .nav-n,
+html.liquid-preview .rd-exam-page .nav-btn,
+html.liquid-preview .rd-exam-page .nav-n,
+html.liquid-preview .rd-read-page .nav-btn,
+html.liquid-preview .rd-read-page .nav-n,
+html.liquid-preview .rd-hear-page .nav-btn,
+html.liquid-preview .rd-hear-page .nav-n {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 18% 0%, var(--lg-hi) 0%, rgba(255, 255, 255, .18) 25%, transparent 52%),
+    radial-gradient(90% 75% at 82% 100%, var(--lg-tint), transparent 66%),
+    linear-gradient(150deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04) 50%, rgba(255, 255, 255, .02) 100%),
+    var(--lg-base) !important;
+  background-blend-mode: screen, soft-light, normal, normal;
+  border: 1px solid var(--lg-rim) !important;
+  box-shadow:
+    0 18px 34px -20px rgba(0, 0, 0, .55),
+    0 2px 8px rgba(0, 0, 0, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .76),
+    inset 0 -1px 0 rgba(255, 255, 255, .10),
+    inset 0 0 20px var(--lg-tint) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.55) brightness(1.05);
+  backdrop-filter: blur(18px) saturate(1.55) brightness(1.05);
+  transition: transform .12s cubic-bezier(.2, .8, .2, 1), filter .12s ease, box-shadow .12s ease;
+}
+html.liquid-preview .mod-nav .nav-btn::before,
+html.liquid-preview .mod-nav .nav-n::before,
+html.liquid-preview body.wide .mod-nav .nav-btn::before,
+html.liquid-preview body.wide .mod-nav .nav-n::before {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 4px;
+  height: 36%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .58), rgba(255, 255, 255, 0));
+  opacity: .55;
+  pointer-events: none;
+}
+html.liquid-preview .mod-nav .nav-n::before,
+html.liquid-preview body.wide .mod-nav .nav-n::before {
+  top: 3px;
+  height: 30%;
+  opacity: .32;
+}
+html.liquid-preview .mod-nav .nav-btn:hover:not(:disabled),
+html.liquid-preview .mod-nav .nav-n:hover,
+html.liquid-preview body.wide .mod-nav .nav-btn:hover:not(:disabled),
+html.liquid-preview body.wide .mod-nav .nav-n:hover {
+  filter: brightness(1.08) saturate(1.12);
+  border-color: rgba(255, 255, 255, .62) !important;
+}
+html.liquid-preview .mod-nav .nav-btn:active:not(:disabled),
+html.liquid-preview .mod-nav .nav-n:active,
+html.liquid-preview body.wide .mod-nav .nav-btn:active:not(:disabled),
+html.liquid-preview body.wide .mod-nav .nav-n:active {
+  transform: scale(.95);
+  filter: brightness(1.10) saturate(1.18);
+  box-shadow:
+    0 10px 22px -16px rgba(0, 0, 0, .50),
+    inset 0 1px 0 rgba(255, 255, 255, .85),
+    inset 0 0 24px var(--lg-tint) !important;
+}
+
+/* 6.0.25 预览版全局液态玻璃试验：统一把面板、卡片、按钮和浮层换成半透明玻璃。
+   只在 html.liquid-preview 下生效，正式版和测试版保持原样。 */
+html.liquid-preview {
+  --panel: rgba(25, 41, 53, .58);
+  --panel2: rgba(28, 45, 57, .46);
+  --line: rgba(255, 255, 255, .23);
+  --line2: rgba(255, 255, 255, .13);
+  --card1: rgba(39, 59, 70, .68);
+  --card2: rgba(26, 43, 55, .52);
+  --cardB1: rgba(38, 59, 70, .68);
+  --cardB2: rgba(25, 42, 54, .52);
+  --sheet-bg: rgba(21, 35, 46, .82);
+  --input-bg: rgba(25, 41, 53, .48);
+  --seg-bg: rgba(25, 41, 53, .42);
+  --tabon1: rgba(255, 255, 255, .18);
+  --tabon2: rgba(255, 255, 255, .08);
+  --stat2: rgba(26, 42, 53, .48);
+  --barbg: rgba(255, 255, 255, .20);
+  --toolbg: rgba(255, 255, 255, .10);
+  --idxbg: rgba(255, 255, 255, .12);
+  --upd1: rgba(26, 42, 53, .70);
+  --upd2: rgba(22, 36, 48, .55);
+  --switchbg: rgba(255, 255, 255, .16);
+  --glass-btn: rgba(255, 255, 255, .14);
+  --glass-btn-line: rgba(255, 255, 255, .34);
+}
+html.liquid-preview[data-theme="light"] {
+  --panel: rgba(255, 255, 255, .58);
+  --panel2: rgba(255, 255, 255, .40);
+  --line: rgba(255, 255, 255, .76);
+  --line2: rgba(255, 255, 255, .58);
+  --card1: rgba(255, 255, 255, .72);
+  --card2: rgba(255, 255, 255, .48);
+  --cardB1: rgba(255, 255, 255, .72);
+  --cardB2: rgba(255, 255, 255, .48);
+  --sheet-bg: rgba(255, 255, 255, .82);
+  --input-bg: rgba(255, 255, 255, .55);
+  --seg-bg: rgba(255, 255, 255, .46);
+  --tabon1: rgba(255, 255, 255, .86);
+  --tabon2: rgba(255, 255, 255, .54);
+  --stat2: rgba(255, 255, 255, .48);
+  --barbg: rgba(255, 255, 255, .70);
+  --toolbg: rgba(255, 255, 255, .45);
+  --idxbg: rgba(255, 255, 255, .55);
+  --upd1: rgba(255, 255, 255, .78);
+  --upd2: rgba(255, 255, 255, .52);
+  --switchbg: rgba(255, 255, 255, .62);
+  --glass-btn: rgba(255, 255, 255, .30);
+  --glass-btn-line: rgba(255, 255, 255, .72);
+}
+html.liquid-preview .icon-btn,
+html.liquid-preview .areas-main,
+html.liquid-preview .area-more,
+html.liquid-preview .mode-pop,
+html.liquid-preview .more-pop,
+html.liquid-preview .hd-menu,
+html.liquid-preview .face,
+html.liquid-preview .panel,
+html.liquid-preview .sheet,
+html.liquid-preview .word-pop,
+html.liquid-preview .stat,
+html.liquid-preview .chip,
+html.liquid-preview .tabs,
+html.liquid-preview .scopes button,
+html.liquid-preview .btn,
+html.liquid-preview .mini,
+html.liquid-preview .opt,
+html.liquid-preview .mt-item,
+html.liquid-preview .ls-item,
+html.liquid-preview .talk-item,
+html.liquid-preview .ex-item,
+html.liquid-preview .qa-in,
+html.liquid-preview .ai-compose,
+html.liquid-preview .ai-quick-act,
+html.liquid-preview .rd-ai-tool,
+html.liquid-preview .ai-word-ask,
+html.liquid-preview .rd-tool-mode {
+  -webkit-backdrop-filter: blur(16px) saturate(1.45);
+  backdrop-filter: blur(16px) saturate(1.45);
+}
+html.liquid-preview .panel,
+html.liquid-preview .face,
+html.liquid-preview .sheet,
+html.liquid-preview .word-pop,
+html.liquid-preview .areas-main,
+html.liquid-preview .mode-pop,
+html.liquid-preview .more-pop,
+html.liquid-preview .hd-menu,
+html.liquid-preview .mt-item,
+html.liquid-preview .ls-item,
+html.liquid-preview .talk-item,
+html.liquid-preview .ex-item,
+html.liquid-preview .ai-compose,
+html.liquid-preview .ai-quick-act,
+html.liquid-preview .rd-ai-tool,
+html.liquid-preview .ai-word-ask,
+html.liquid-preview .qa-in {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .48), 0 18px 40px -28px rgba(0, 0, 0, .52) !important;
+}
+html.liquid-preview[data-theme="light"] .face,
+html.liquid-preview[data-theme="light"] .panel,
+html.liquid-preview[data-theme="light"] .sheet,
+html.liquid-preview[data-theme="light"] .word-pop,
+html.liquid-preview[data-theme="light"] .areas-main,
+html.liquid-preview[data-theme="light"] .mode-pop,
+html.liquid-preview[data-theme="light"] .more-pop,
+html.liquid-preview[data-theme="light"] .hd-menu,
+html.liquid-preview[data-theme="light"] .mt-item,
+html.liquid-preview[data-theme="light"] .ls-item,
+html.liquid-preview[data-theme="light"] .talk-item,
+html.liquid-preview[data-theme="light"] .ex-item,
+html.liquid-preview[data-theme="light"] .ai-compose,
+html.liquid-preview[data-theme="light"] .ai-quick-act,
+html.liquid-preview[data-theme="light"] .rd-ai-tool,
+html.liquid-preview[data-theme="light"] .ai-word-ask,
+html.liquid-preview[data-theme="light"] .qa-in {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .92), 0 18px 40px -28px rgba(44, 65, 56, .28) !important;
+}
+
+/* 6.0.27 预览版：底部翻页箭头 / 进度胶囊再透明一档，接近全透明，避免遮住正文 */
+html.liquid-preview {
+  --lg-base: rgba(18, 38, 48, .10);
+  --lg-rim: rgba(255, 255, 255, .28);
+  --lg-hi: rgba(255, 255, 255, .28);
+  --lg-tint: rgba(var(--acc-rgb), .10);
+}
+html.liquid-preview[data-theme="light"] {
+  --lg-base: rgba(255, 255, 255, .08);
+  --lg-rim: rgba(255, 255, 255, .36);
+  --lg-hi: rgba(255, 255, 255, .36);
+  --lg-tint: rgba(var(--acc-rgb), .06);
+}
+html.liquid-preview .mod-nav .nav-btn,
+html.liquid-preview .mod-nav .nav-n,
+html.liquid-preview body.wide .mod-nav .nav-btn,
+html.liquid-preview body.wide .mod-nav .nav-n,
+html.liquid-preview .rd-exam-page .nav-btn,
+html.liquid-preview .rd-exam-page .nav-n,
+html.liquid-preview .rd-read-page .nav-btn,
+html.liquid-preview .rd-read-page .nav-n,
+html.liquid-preview .rd-hear-page .nav-btn,
+html.liquid-preview .rd-hear-page .nav-n {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .025) 55%, rgba(var(--acc-rgb), .04) 100%),
+    var(--lg-base) !important;
+  background-blend-mode: normal;
+  border: 1px solid var(--lg-rim) !important;
+  box-shadow:
+    0 10px 26px -20px rgba(0, 0, 0, .35),
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    inset 0 -1px 0 rgba(255, 255, 255, .05) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.22);
+  backdrop-filter: blur(8px) saturate(1.22);
+}
+html.liquid-preview .mod-nav .nav-btn::before,
+html.liquid-preview .mod-nav .nav-n::before,
+html.liquid-preview body.wide .mod-nav .nav-btn::before,
+html.liquid-preview body.wide .mod-nav .nav-n::before {
+  opacity: .18;
+}
+html.liquid-preview .mod-nav .nav-n::before,
+html.liquid-preview body.wide .mod-nav .nav-n::before {
+  opacity: .12;
+}
+
+/* 6.0.28 预览版：全局液态玻璃再透一档（面板 / 卡片 / 按钮统一接近全透明，弹层保留足够可读性） */
+html.liquid-preview {
+  --panel: rgba(18, 34, 46, .22);
+  --panel2: rgba(18, 34, 46, .15);
+  --line: rgba(255, 255, 255, .20);
+  --line2: rgba(255, 255, 255, .10);
+  --card1: rgba(30, 48, 60, .34);
+  --card2: rgba(18, 34, 46, .20);
+  --cardB1: rgba(30, 48, 60, .34);
+  --cardB2: rgba(18, 34, 46, .20);
+  --sheet-bg: rgba(18, 34, 46, .62);
+  --input-bg: rgba(18, 34, 46, .18);
+  --seg-bg: rgba(18, 34, 46, .14);
+  --tabon1: rgba(255, 255, 255, .12);
+  --tabon2: rgba(255, 255, 255, .04);
+  --stat2: rgba(18, 34, 46, .16);
+  --barbg: rgba(255, 255, 255, .16);
+  --toolbg: rgba(255, 255, 255, .06);
+  --idxbg: rgba(255, 255, 255, .08);
+  --upd1: rgba(18, 34, 46, .38);
+  --upd2: rgba(18, 34, 46, .22);
+  --switchbg: rgba(255, 255, 255, .12);
+  --glass-btn: rgba(255, 255, 255, .09);
+  --glass-btn-line: rgba(255, 255, 255, .26);
+}
+html.liquid-preview[data-theme="light"] {
+  --panel: rgba(255, 255, 255, .20);
+  --panel2: rgba(255, 255, 255, .12);
+  --line: rgba(255, 255, 255, .56);
+  --line2: rgba(255, 255, 255, .36);
+  --card1: rgba(255, 255, 255, .34);
+  --card2: rgba(255, 255, 255, .18);
+  --cardB1: rgba(255, 255, 255, .34);
+  --cardB2: rgba(255, 255, 255, .18);
+  --sheet-bg: rgba(255, 255, 255, .68);
+  --input-bg: rgba(255, 255, 255, .22);
+  --seg-bg: rgba(255, 255, 255, .18);
+  --tabon1: rgba(255, 255, 255, .52);
+  --tabon2: rgba(255, 255, 255, .28);
+  --stat2: rgba(255, 255, 255, .18);
+  --barbg: rgba(255, 255, 255, .56);
+  --toolbg: rgba(255, 255, 255, .24);
+  --idxbg: rgba(255, 255, 255, .30);
+  --upd1: rgba(255, 255, 255, .40);
+  --upd2: rgba(255, 255, 255, .24);
+  --switchbg: rgba(255, 255, 255, .42);
+  --glass-btn: rgba(255, 255, 255, .16);
+  --glass-btn-line: rgba(255, 255, 255, .48);
+}
+
+/* 6.0.29 预览版：底部翻页控件再透明一档；背词页「认识 / 不认识」下方不再出现深色渐变矩形 */
+html.liquid-preview {
+  --lg-base: rgba(18, 38, 48, .02);
+  --lg-rim: rgba(255, 255, 255, .24);
+  --lg-hi: rgba(255, 255, 255, .22);
+  --lg-tint: rgba(var(--acc-rgb), .04);
+}
+html.liquid-preview[data-theme="light"] {
+  --lg-base: rgba(255, 255, 255, .03);
+  --lg-rim: rgba(255, 255, 255, .34);
+  --lg-hi: rgba(255, 255, 255, .28);
+  --lg-tint: rgba(var(--acc-rgb), .03);
+}
+html.liquid-preview .mod-nav .nav-btn,
+html.liquid-preview .mod-nav .nav-n,
+html.liquid-preview body.wide .mod-nav .nav-btn,
+html.liquid-preview body.wide .mod-nav .nav-n,
+html.liquid-preview .rd-exam-page .nav-btn,
+html.liquid-preview .rd-exam-page .nav-n,
+html.liquid-preview .rd-read-page .nav-btn,
+html.liquid-preview .rd-read-page .nav-n,
+html.liquid-preview .rd-hear-page .nav-btn,
+html.liquid-preview .rd-hear-page .nav-n {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, .04) 0%, rgba(255, 255, 255, .01) 55%, rgba(var(--acc-rgb), .02) 100%),
+    var(--lg-base) !important;
+  border: 1px solid var(--lg-rim) !important;
+  box-shadow:
+    0 6px 18px -18px rgba(0, 0, 0, .26),
+    inset 0 1px 0 rgba(255, 255, 255, .20),
+    inset 0 -1px 0 rgba(255, 255, 255, .03) !important;
+  -webkit-backdrop-filter: blur(2px) saturate(1.08);
+  backdrop-filter: blur(2px) saturate(1.08);
+}
+html.liquid-preview .mod-nav .nav-btn::before,
+html.liquid-preview .mod-nav .nav-n::before,
+html.liquid-preview body.wide .mod-nav .nav-btn::before,
+html.liquid-preview body.wide .mod-nav .nav-n::before {
+  opacity: .08;
+}
+html.liquid-preview .mod-nav .nav-n::before,
+html.liquid-preview body.wide .mod-nav .nav-n::before {
+  opacity: .06;
+}
+html.liquid-preview .stage > .actions {
+  background: transparent !important;
+}
+
   </style>
 </head>
 <body>
@@ -14728,32 +15074,66 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  /* v5.5.0：更新日志恢复正常显示，全部版本都在软件里可见。 */
-  const LOG_HIDE_FROM = "";
-  const LOG_HIDE_TO = "";
-  function logHidden(v) {
-    if (!LOG_HIDE_FROM || !LOG_HIDE_TO) return false;
-    const a = String(v || "").split(".").map(function (x) { return parseInt(x, 10) || 0; });
-    const lo = LOG_HIDE_FROM.split(".").map(function (x) { return parseInt(x, 10) || 0; });
-    const hi = LOG_HIDE_TO.split(".").map(function (x) { return parseInt(x, 10) || 0; });
-    const cmp = function (p, q) {
-      for (let i = 0; i < 3; i++) {
-        const x = p[i] || 0, y = q[i] || 0;
-        if (x !== y) return x < y ? -1 : 1;
-      }
-      return 0;
-    };
-    return cmp(a, lo) >= 0 && cmp(a, hi) <= 0;
-  }
-  /* 软件里能看到的那些（数据还在 CHANGELOG 里，只是不拿出来渲染） */
+  /* 设置页只展示重大更新；完整逐版日志保留在 CHANGELOG，供后台「版本日志」查看。 */
+  const LOG_MAJOR = ["6.0.30", "6.0.26", "6.0.12", "6.0.05", "6.0.02", "5.6.35", "5.6.24", "5.6.15"];
   function shownLog() {
-    return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
+    return LOG_MAJOR.map(function (v) {
+      return CHANGELOG.filter(function (c) { return c.v === v; })[0];
+    }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.25";         /* 外显版本 */
-  const APP_BUILD = "6.0.25";           /* 内部构建号 */
+  const APP_VERSION = "6.0.30";         /* 外显版本 */
+  const APP_BUILD = "6.0.30";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.30",
+    "d": "2026-12-20",
+    "brief": "6.0 正式版：液态玻璃、AI 助教、学习看板全面上线",
+    "add": [
+      "正式版上线全局液态玻璃界面，导航、卡片、按钮和弹层统一为半透明玻璃效果",
+      "正式版随包发布新安装包，整合 6.0 以来的页面、内容和交互更新",
+      "整合 AI 助教、学习看板、每日目标、板块分类和拍照加词等 6.0 能力"
+    ],
+    "fix": [
+      "修复底部翻页控件遮挡正文、背词判定按钮下方出现深色矩形的问题",
+      "修复朗读长卡片无法滚动、历史更新日志过长的问题"
+    ]
+  },
+  {
+    "v": "6.0.29",
+    "d": "2026-12-20",
+    "brief": "预览版底部翻页更透明，移除背词按钮深色遮挡",
+    "fix": [
+      "预览版底部翻页箭头和进度胶囊进一步降低底色和模糊，接近全透明",
+      "背词页「认识 / 不认识」按钮下方的深色渐变矩形在预览版中移除，按钮改由自身玻璃底保证可读性"
+    ]
+  },
+  {
+    "v": "6.0.28",
+    "d": "2026-12-20",
+    "brief": "预览版全局液态玻璃更通透",
+    "fix": [
+      "预览版把面板、卡片、按钮和导航的底色透明度统一再降一档，接近底部翻页控件的通透感；弹层保留足够可读性"
+    ]
+  },
+  {
+    "v": "6.0.27",
+    "d": "2026-12-20",
+    "brief": "预览版底部翻页控件更通透",
+    "fix": [
+      "预览版底部翻页箭头和进度胶囊降低底色透明度，只保留模糊、细边和柔和高光，减少对正文的遮挡"
+    ]
+  },
+  {
+    "v": "6.0.26",
+    "d": "2026-12-20",
+    "brief": "预览版液态玻璃全局试装",
+    "fix": [
+      "预览版全局适配液态玻璃外观：顶部导航、卡片、问答/朗读/题库内容区、弹层、输入区和按钮统一使用半透明玻璃、模糊和高光",
+      "底部翻页箭头和进度胶囊保留液态玻璃样式；正式版和测试版不受影响"
+    ]
+  },
   {
     "v": "6.0.25",
     "d": "2026-12-20",
@@ -17783,6 +18163,8 @@ window.TALK = {
   const LJ_PRE = LJ_CH === "preview";
   const LJ_BETA = LJ_CH === "beta";
   const LJ_CH_NAME = LJ_PRE ? "预览版" : (LJ_BETA ? "测试版" : "");
+  /* 正式 / 测试 / 预览统一启用液态玻璃；测试版先验收，再决定正式发布。 */
+  try { document.documentElement.classList.add("liquid-preview"); } catch (e) { /* ignore */ }
   const LJ_CH_SHORT = LJ_PRE ? "预览" : (LJ_BETA ? "测试" : "");
   const KEY = LJ_BETA ? "ship-english-beta-v1" : "ship-english-v1";
   /* 在线更新：清单 / 页面 / 安装包固定先走国内 Gitee 直链，不再跟着更新清单的来源或实测速度挑。
@@ -22313,15 +22695,18 @@ window.TALK = {
      · 开屏页开着就先不弹（`maybeWhatsNew` 里看 `splashEl`），关掉开屏页后 closeSplash 那一头接上；
      · 点空白 / 右上 ✕ / 「知道了」/ 手机返回键，四种关法都行。 */
   const WHATS_NEW = {
-    v: "5.0.0",
-    title: "5.0 这次改了什么",
-    sub: "横屏、发音、背法、内容准确性 —— 学习进度一点没动",
+    v: "6.0.30",
+    title: "6.0 这次改了什么",
+    sub: "Full Ahead · 全新页面 · 液态玻璃 · AI 上线 —— 学习进度一点没动",
     items: [
-      { t: "横屏 · 沉浸模式正式上线", d: "横过来一屏只做一件事：一张卡、一道题、一段朗读。换模块 / 筛选点左上角「☰」叫出来。" },
-      { t: "英式 / 美式发音随便切", d: "设置 → 学习 → 发音口音。单词、朗读、听力、口述、问答、练习题整套音轨一起换。" },
-      { t: "正着背、反着背都行", d: "背单词「背法」那一行：「英 → 中」和「中 → 英」，点哪个是哪个。" },
-      { t: "译名和拼写大修", d: "846 个词按课本逐条核过，练习题里的错拼、错译一起改掉了。" },
-      { t: "缩写词重做", d: "SOLAS / MARPOL / SMS / ISM / MAN B&W 这些点开就有全称和正经解释，念也念得对（v/v 念 valve）。" }
+      { t: "软件名 · Full Ahead", d: "从「轮机背词」升级为 Full Ahead，换上新图标和品牌配色；原词库、学习记录和进度都保留。" },
+      { t: "全新页面", d: "开屏换成航海罗盘，主界面、题库目录和 AI 工作台重新排版；进入前先选入口，常用功能一屏可达。" },
+      { t: "优化交互", d: "朗读、听力、会话、题库支持左右滑切题；长卡片可滚动；底部翻页控件更轻；按钮加入按压反馈，顶部菜单上滑收起。" },
+      { t: "板块分类", d: "顶部固定为背单词、听力、会话、题库、AI；朗读题并入会话，对话入口先选口述 / 问答；题库改成章 → 节两级目录。" },
+      { t: "内容增删", d: "词库 846、练习题 583、朗读 59 段、听力 130 条、口述 89 条、问答 298 道；新增拍照加词、班级 / 好友榜、全局搜索；去掉自动环境音和 AI 复述入口。" },
+      { t: "UI 设计", d: "全站半透明液态玻璃、背景模糊和高光；浅色 / 深色双主题；六个板块各有主色和航海元素；整体动效更轻。" },
+      { t: "学习记录和目标", d: "学习看板、周报、错题曲线和每日目标；口述、问答的每日数量分开设置；进度自动留恢复副本，纠错反馈带页面位置。" },
+      { t: "AI 上线 · AI 助教全线服务", d: "AI 讲词、批改、模拟考官、自由对话、今日计划、学习周报、听力复盘、朗读点评、口试追问和拍照识图；AI 页可直接讲词、随机讲词、5 题闯关、改英文。" }
     ]
   };
 
