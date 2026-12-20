@@ -1,7 +1,18 @@
 {
   "v": 1,
-  "at": 1797769780031,
+  "at": 1797769994954,
   "list": [
+    {
+      "version": "6.0.29",
+      "channel": "preview",
+      "html": "versions/6.0.29/preview/index.html",
+      "apk": "versions/6.0.29/preview/lunji-words-preview.apk",
+      "apkVersion": "5.6.15",
+      "size": 2147536,
+      "built": "2026-12-20 12:33:14",
+      "note": "",
+      "at": 1797769994953
+    },
     {
       "version": "6.0.28",
       "channel": "preview",
