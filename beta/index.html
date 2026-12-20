@@ -14264,10 +14264,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.12";         /* 外显版本 */
-  const APP_BUILD = "6.0.12";           /* 内部构建号 */
+  const APP_VERSION = "6.0.13";         /* 外显版本 */
+  const APP_BUILD = "6.0.13";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.13",
+    "d": "2026-12-20",
+    "brief": "美式发音升级：Ava 女声 + Andrew 男声全量替换",
+    "add": [
+      "美式音轨整套换成更自然、清晰、接近评估录音的 Ava（女声）与 Andrew（男声），英式和其他口音不动",
+      "单词、朗读、听力、口述、问答、题库、开屏句和逐词时间戳全部重新生成",
+      "音轨换到新目录并启用了新的离线语音包，避免手机继续播放旧缓存"
+    ]
+  },
   {
     "v": "6.0.12",
     "d": "2026-12-20",
@@ -18185,7 +18195,7 @@ window.TALK = {
         if (!Array.isArray(arr) || !arr.length) return;
         audExtraWords = arr;
         if (audInvCache) {
-          audInvCache.w = audInvCache.w.concat(arr.map(function (sl) { return "w/" + sl + ".mp3"; }));
+          audInvCache.w = audInvCache.w.concat(arr.map(function (sl) { return usAudioDir("w") + "/" + sl + ".mp3"; }));
         }
       };
       x.onerror = function () {};
@@ -18232,7 +18242,7 @@ window.TALK = {
       c.items.forEach(function (it, ii) { if (it && it.q && /[A-Za-z]/.test(it.q)) g.q.push(auTalk("qa", ci, ii)); });
     });
     if (audExtraWords.length) {
-      g.w = g.w.concat(audExtraWords.map(function (sl) { return "w/" + sl + ".mp3"; }));
+      g.w = g.w.concat(audExtraWords.map(function (sl) { return usAudioDir("w") + "/" + sl + ".mp3"; }));
     }
     audInvCache = g;
     return g;
@@ -18398,7 +18408,7 @@ window.TALK = {
      而页面开始整包前正好会喊一声 stopPrefetch() —— 等于起跑就被叫停，17 MB 一个字节都下不完
      （用户看到的就是「w.zip 这个包没下成，跳过」）。`stopZip()` 是 2.17.0 才有的，
      拿它当版本探针：没有就退回一条条下（慢，但下得完）。 */
-  const ZIP_BASE = "https://github.com/ResionSu4399/ship-english/releases/download/audio-v3/";
+  const ZIP_BASE = "https://github.com/ResionSu4399/ship-english/releases/download/audio-v4/";
   function zipOk() {
     return !!(window.AndroidAudio
       && typeof window.AndroidAudio.fetchZip === "function"
@@ -18880,7 +18890,9 @@ window.TALK = {
   /* 音轨版本：**音轨内容一改就得把这个数 +1**（v2.19.0 把听力重拼成考试结构那次就是漏了这一步，
      结果手机上一直放的是缓存里的旧文件 —— 只念两句、没有提示音、也没念问题）。
      加在地址后面既能让壳里的缓存换一份，也能让 WebView 自己的 HTTP 缓存失效。 */
-  const AUDIO_VER = "3";
+  const AUDIO_VER = "4";      /* v6.0.13：美式整套换 Ava/Andrew，旧缓存不再命中 */
+  const US_AUDIO_SUFFIX = "-v2";
+  function usAudioDir(base) { return base + US_AUDIO_SUFFIX; }
   function auBase() { return assetBase() + "/audio/"; }
   /* 改过内容的音轨，文件名不动、地址后面的 v 换一个 —— 壳按 URL 缓存，换了才会重下这一条。
      **别为此升 AUDIO_VER**：那会把 5000 多条全判成过期，用户要重下 52 MB。
@@ -18922,7 +18934,7 @@ window.TALK = {
      5000 多条乘四档体积翻四倍，没那个必要。词不在多口音目录里就退回壳的 TTS，
      顺手把它的 locale 换成这一档（装没装那个语音包由壳自己回答）。 */
   const ACCENTS = [
-    { key: "us", name: "美式", dir: "w", lang: "en-US", tip: "标准美音" },
+    { key: "us", name: "美式", dir: "w-v2", lang: "en-US", tip: "标准美音" },
     { key: "uk", name: "英式", dir: "w-uk", lang: "en-GB", tip: "英国腔" }
   ];
   function accentInfo(k) {
@@ -18961,15 +18973,15 @@ window.TALK = {
   let accentPin = "";
   function auDir(base) {
     const k = accentPin || accentInfo(st.accent).key;
-    return k === "us" ? base : base + "-" + k;
+    return k === "us" ? usAudioDir(base) : base + "-" + k;
   }
-  /* r-uk/1-2.mp3 → r/1-2.mp3；本来就是美式就返回空 */
+  /* r-uk/1-2.mp3 → r-v2/1-2.mp3；本来就是美式就返回空 */
   function auFallbackFile(file) {
     const k = accentInfo(st.accent).key;
     if (k === "us" || !file) return "";
     const p = file.indexOf("-" + k + "/");
     if (p < 0) return "";
-    return file.slice(0, p) + "/" + file.slice(p + k.length + 2);
+    return usAudioDir(file.slice(0, p)) + "/" + file.slice(p + k.length + 2);
   }
   function auRead(c, i) { return auDir("r") + "/" + c + "-" + i + ".mp3"; }
   function auReadSent(c, i, j) { return auDir("r") + "/" + c + "-" + i + "-" + j + ".mp3"; }
@@ -20982,7 +20994,7 @@ window.TALK = {
 
   /* 开屏页那句话的音轨（v3.0.3）：`_t/gen-quotes.py` 用朗读那个嗓子（en-US-JennyNeural）提前合成，
      放在 publish/audio/z/<序号>.mp3，序号跟 QUOTES 一一对应（_t/quotes.txt 是同一份清单）。 */
-  function auQuote(i) { return "z/" + (Number(i) || 0) + ".mp3"; }
+  function auQuote(i) { return usAudioDir("z") + "/" + (Number(i) || 0) + ".mp3"; }
   function sayQuote(i) {
     const q = QUOTES[Number(i) || 0];
     if (!q) return;
