@@ -3,304 +3,260 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06201e">
-<meta name="description" content="Full Ahead（轮机英语）下载与介绍：轮机英语词库、583 道章节练习，支持背词卡片、朗读、听力、会话、口述、AI 助教与离线学习。提供正式版和预览版安卓安装包。">
-<meta name="keywords" content="Full Ahead,轮机英语,轮机英语背词,轮机英语听力,轮机英语口述,轮机英语题库,二三管轮,船员英语">
+<meta name="theme-color" content="#f4f1e7">
+<meta name="description" content="Full Ahead（轮机英语）下载与介绍：一套能装进口袋的轮机英语学习工具，背词、朗读、听力、会话、题库与 AI 助教。提供正式版和预览版安卓安装包。">
+<meta name="keywords" content="Full Ahead,轮机英语,轮机英语背词,轮机英语听力,轮机英语口语,轮机英语题库,二三管轮,船员英语">
 <link rel="canonical" href="https://ResionSu4399.github.io/ship-english/site/">
-<title>Full Ahead · 轮机英语 — 下载与介绍</title>
+<title>Full Ahead · 轮机英语</title>
 <link rel="icon" href="icon.png">
 <style>
   :root{
-    --bg:#041817;
-    --bg2:#062422;
-    --bg3:#082d2a;
-    --panel:rgba(12,46,41,.62);
-    --panel2:rgba(17,61,54,.5);
-    --line:rgba(166,236,216,.15);
-    --line2:rgba(166,236,216,.09);
-    --txt:#edf8f3;
-    --dim:#a4c1b8;
-    --dim2:#769a90;
-    --mint:#72e6cf;
-    --mint2:#2fbfa8;
-    --gold:#e8c486;
-    --gold2:#a97932;
-    --cream:#f7f0e3;
-    --ok:#73dfa7;
-    --warn:#f1bd79;
+    --paper:#f4f1e7;
+    --paper2:#ebe6d8;
+    --paper3:#e2dccb;
+    --ink:#102e2d;
+    --ink2:#2e4b49;
+    --muted:#637a75;
+    --faint:#8b9c97;
+    --sea:#0c5c53;
+    --sea2:#083e39;
+    --teal:#178d80;
+    --mint:#a7dfd2;
+    --gold:#b48a4b;
+    --gold2:#8a672f;
+    --line:rgba(16,46,45,.14);
+    --line2:rgba(16,46,45,.08);
+    --white:#fffdf7;
     --radius:22px;
-    --maxw:1140px;
+    --maxw:1160px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
     margin:0;
+    color:var(--ink);
     background:
-      radial-gradient(1100px 620px at 105% -10%,rgba(64,176,157,.16),transparent 62%),
-      radial-gradient(850px 500px at -10% 18%,rgba(35,104,123,.15),transparent 58%),
-      linear-gradient(180deg,#051b1a 0%,#041514 60%,#031210 100%);
-    color:var(--txt);
+      radial-gradient(950px 560px at 102% -6%,rgba(120,190,170,.22),transparent 62%),
+      radial-gradient(820px 520px at -8% 24%,rgba(187,202,171,.25),transparent 58%),
+      var(--paper);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    line-height:1.7;
+    line-height:1.75;
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
   }
   a{color:inherit}
   img{max-width:100%;height:auto;display:block}
-  button{font:inherit}
-  .wrap{width:min(var(--maxw),100% - 40px);margin:0 auto}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .wrap{width:min(var(--maxw),100% - 48px);margin:0 auto}
+  .serif{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif}
+  .kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--sea);font-weight:750;margin:0 0 14px}
+  .kicker.gold{color:var(--gold)}
+  h1,h2,h3{margin-top:0}
+  h2{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",serif;font-size:clamp(32px,4.8vw,54px);line-height:1.2;letter-spacing:-.6px;margin-bottom:18px;font-weight:700}
+  p{margin:0 0 14px}
 
-  /* 顶部导航 */
-  .nav{
-    position:sticky;top:0;z-index:50;
-    background:rgba(4,20,19,.78);
-    border-bottom:1px solid var(--line2);
-    backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);
-  }
-  .navin{display:flex;align-items:center;gap:26px;height:66px}
-  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:17px;letter-spacing:.2px}
-  .brand img{width:34px;height:34px;border-radius:11px;box-shadow:0 6px 18px rgba(45,187,165,.22)}
-  .nav nav{display:flex;gap:24px;margin-left:8px}
-  .nav nav a{text-decoration:none;color:var(--dim);font-size:13.5px;transition:color .15s}
-  .nav nav a:hover{color:var(--txt)}
-  .nav .top-dl{margin-left:auto}
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:7px;
-    min-height:42px;padding:10px 18px;border-radius:12px;
-    background:linear-gradient(135deg,#83edda,#35c4ae);
-    color:#06201b;font-weight:750;font-size:13.5px;
-    text-decoration:none;border:1px solid transparent;white-space:nowrap;
-    box-shadow:0 12px 26px -14px rgba(66,219,190,.9),inset 0 1px 0 rgba(255,255,255,.42);
-    transition:transform .15s,filter .15s,background .15s;
-  }
-  .btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
-  .btn.ghost{background:rgba(255,255,255,.035);color:var(--txt);border-color:var(--line);box-shadow:none;font-weight:650}
-  .btn.ghost:hover{border-color:rgba(114,230,207,.42);background:rgba(255,255,255,.065)}
-  .btn.gold{background:linear-gradient(135deg,#f0d08f,#e1a851);color:#2b1c08}
-  .btn.lg{min-height:50px;padding:13px 21px;font-size:15px;border-radius:14px}
-  .btn.sm{min-height:36px;padding:7px 13px;font-size:12.5px;border-radius:10px}
+  /* 顶部 */
+  .nav{position:sticky;top:0;z-index:40;background:rgba(244,241,231,.84);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line2)}
+  .navin{height:68px;display:flex;align-items:center;gap:30px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:800;font-size:17px;letter-spacing:.2px}
+  .brand img{width:36px;height:36px;border-radius:11px;box-shadow:0 6px 16px rgba(12,92,83,.18)}
+  .nav nav{display:flex;gap:25px;margin-left:8px}
+  .nav nav a{text-decoration:none;color:var(--ink2);font-size:13.5px;transition:color .15s}
+  .nav nav a:hover{color:var(--sea)}
+  .nav .btn{margin-left:auto}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:43px;padding:10px 19px;border-radius:999px;background:var(--sea);color:var(--white);font-weight:700;font-size:13.5px;text-decoration:none;border:1px solid var(--sea);white-space:nowrap;transition:transform .15s,background .15s,box-shadow .15s;box-shadow:0 10px 22px -14px rgba(12,92,83,.85)}
+  .btn:hover{background:var(--sea2);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink);box-shadow:none}
+  .btn.ghost:hover{background:var(--ink);color:var(--white)}
+  .btn.light{background:var(--white);color:var(--sea2);border-color:var(--white)}
+  .btn.light:hover{background:#fff;color:var(--sea2)}
+  .btn.outline-light{background:transparent;color:var(--white);border-color:rgba(255,255,255,.5)}
+  .btn.outline-light:hover{background:rgba(255,255,255,.12)}
+  .btn.sm{min-height:36px;padding:7px 14px;font-size:12px}
+  .btn.lg{min-height:50px;padding:13px 24px;font-size:14.5px}
 
-  /* Hero */
-  .hero{padding:70px 0 34px;position:relative}
-  .hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:46px;align-items:center}
-  .pill{
-    display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--mint);
-    border:1px solid rgba(114,230,207,.26);background:rgba(114,230,207,.07);
-    padding:6px 12px;border-radius:999px;letter-spacing:.2px;
-  }
-  .pill i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(114,230,207,.12)}
-  h1{font-size:clamp(36px,5vw,60px);line-height:1.12;letter-spacing:-1.5px;margin:18px 0 18px;font-weight:800}
-  h1 .accent{color:var(--mint)}
-  .lead{font-size:17px;color:#cbe2da;margin:0 0 10px;max-width:620px}
-  .sub{color:var(--dim);font-size:14px;margin:0;max-width:590px}
-  .cta{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 12px}
-  .meta{color:var(--dim2);font-size:12px;margin:0}
-  .meta b{color:var(--dim);font-weight:600}
+  /* 首屏 */
+  .hero{padding:76px 0 46px;position:relative}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(300px,.86fr);gap:56px;align-items:center}
+  .hero .eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--sea);font-size:12px;border-bottom:1px solid rgba(12,92,83,.35);padding-bottom:5px;margin-bottom:24px;letter-spacing:.4px}
+  .hero .eyebrow:before{content:"";width:22px;height:1px;background:var(--sea)}
+  h1{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",serif;font-size:clamp(44px,6.5vw,78px);line-height:1.12;letter-spacing:-1.8px;font-weight:700;margin-bottom:24px}
+  h1 em{font-style:normal;color:var(--sea)}
+  .hero-lead{font-size:17px;color:var(--ink2);max-width:520px;margin-bottom:28px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+  .hero-meta{font-size:12px;color:var(--muted);margin:0}
+  .hero-visual{position:relative;display:flex;justify-content:center;align-items:center;min-height:520px}
+  .rings{position:absolute;border-radius:50%;pointer-events:none;border:1px solid rgba(12,92,83,.14)}
+  .rings.r1{width:520px;height:520px}
+  .rings.r2{width:400px;height:400px;border-style:dashed;border-color:rgba(180,138,75,.25)}
+  .rings:before,.rings:after{content:"";position:absolute;background:rgba(12,92,83,.11)}
+  .rings:before{left:50%;top:-32px;bottom:-32px;width:1px}
+  .rings:after{top:50%;left:-32px;right:-32px;height:1px}
+  .phone{position:relative;z-index:2;width:min(310px,72vw);padding:9px;border-radius:42px;background:var(--ink);box-shadow:0 38px 80px -36px rgba(12,46,45,.7),0 0 0 1px rgba(12,46,45,.18);transform:rotate(2.2deg)}
+  .phone img{border-radius:33px;width:100%}
+  .preview-note{position:absolute;z-index:3;right:0;bottom:44px;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:11px;color:var(--ink2);box-shadow:0 12px 30px -20px rgba(12,46,45,.65);white-space:nowrap}
+  .preview-note b{color:var(--sea)}
+  .hero-caption{font-size:11px;color:var(--faint);text-align:center;margin-top:16px}
+  .hero-bottom{margin-top:42px;border-top:1px solid var(--line);padding-top:22px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;color:var(--muted);font-size:12.5px}
+  .hero-bottom b{color:var(--ink);font-weight:650}
+  .hero-bottom .sep{width:4px;height:4px;border-radius:50%;background:var(--gold);display:inline-block}
 
-  .hero-visual{position:relative;min-height:520px;display:flex;justify-content:center;align-items:center}
-  .compass{
-    position:absolute;border-radius:50%;pointer-events:none;
-    border:1px solid rgba(114,230,207,.13);
-  }
-  .compass.c1{width:540px;height:540px}
-  .compass.c2{width:400px;height:400px;border-style:dashed;border-color:rgba(232,196,134,.14)}
-  .compass:before,.compass:after{content:"";position:absolute;background:rgba(114,230,207,.08)}
-  .compass:before{left:50%;top:-30px;bottom:-30px;width:1px}
-  .compass:after{top:50%;left:-30px;right:-30px;height:1px}
-  .phone{
-    position:relative;z-index:2;width:min(320px,74vw);padding:10px;border-radius:40px;
-    background:linear-gradient(150deg,#1b4a43,#07201e 55%,#051715);
-    border:1px solid rgba(180,243,226,.22);
-    box-shadow:0 36px 80px -28px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.14);
-    transform:rotate(-2.5deg);
-  }
-  .phone img{border-radius:30px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.28)}
-  .float{
-    position:absolute;z-index:3;display:flex;align-items:center;gap:8px;
-    padding:9px 12px;border-radius:13px;background:rgba(6,29,27,.88);
-    border:1px solid rgba(166,236,216,.2);box-shadow:0 18px 34px -20px rgba(0,0,0,.9);
-    font-size:11.5px;color:var(--dim);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    white-space:nowrap;
-  }
-  .float b{color:var(--txt);font-size:13px;font-weight:750}
-  .float.f1{left:0;top:17%}
-  .float.f2{right:-6px;top:46%}
-  .float.f3{left:12%;bottom:8%}
-  .float .fd{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(114,230,207,.13)}
-  .float.f2 .fd{background:var(--gold);box-shadow:0 0 0 4px rgba(232,196,134,.12)}
+  /* 开篇文字 */
+  .intro{padding:84px 0 72px;border-top:1px solid var(--line);background:rgba(255,253,247,.42)}
+  .intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:70px;align-items:start}
+  .intro h2{max-width:560px}
+  .intro-copy{color:var(--ink2);font-size:15px;max-width:500px;padding-top:8px}
+  .intro-copy p:first-child{font-size:18px;color:var(--ink);line-height:1.75}
+  .pillars{margin-top:30px;display:grid;gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .pillar{display:grid;grid-template-columns:80px 1fr;gap:18px;padding:16px 0;background:rgba(255,253,247,.45);align-items:baseline}
+  .pillar .n{font-size:11px;color:var(--gold);letter-spacing:1.4px;font-weight:750}
+  .pillar b{display:block;font-size:15px;margin-bottom:2px}
+  .pillar span{color:var(--muted);font-size:13px}
+  .stamp{display:inline-flex;align-items:center;gap:10px;margin-top:26px;border:1px solid var(--line);border-radius:999px;padding:7px 13px;color:var(--muted);font-size:11.5px}
+  .stamp i{width:7px;height:7px;border-radius:50%;background:var(--gold)}
 
-  /* 数字条 */
-  .stats{padding:8px 0 52px}
-  .stats-in{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
-    background:var(--line2);border:1px solid var(--line);border-radius:20px;overflow:hidden;
-  }
-  .stat{background:rgba(8,34,31,.72);padding:18px 20px}
-  .stat b{display:block;font-size:27px;line-height:1.2;color:var(--mint);font-variant-numeric:tabular-nums}
-  .stat span{font-size:12px;color:var(--dim2)}
+  /* 功能章节 */
+  .features{padding:24px 0 60px}
+  .feature{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:70px;align-items:center;padding:58px 0;border-bottom:1px solid var(--line)}
+  .feature.reverse{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+  .feature.reverse .feature-copy{order:2}
+  .feature.reverse .feature-visual{order:1}
+  .feature-label{display:inline-flex;align-items:baseline;gap:11px;color:var(--gold);font-weight:750;font-size:12px;letter-spacing:.8px;margin-bottom:12px}
+  .feature-label i{font-style:normal;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0}
+  .feature h3{font-family:"Songti SC","Noto Serif SC","STSong",serif;font-size:clamp(26px,3.2vw,38px);line-height:1.28;font-weight:700;letter-spacing:-.2px;margin-bottom:14px}
+  .feature-copy p{color:var(--ink2);font-size:14.5px;max-width:470px}
+  .detail-list{list-style:none;padding:0;margin:21px 0 0;display:grid;gap:9px}
+  .detail-list li{color:var(--muted);font-size:13px;display:flex;gap:9px;align-items:flex-start}
+  .detail-list li:before{content:"·";color:var(--gold);font-weight:900}
+  .feature-visual{display:flex;justify-content:center}
+  .mini-phone{position:relative;width:min(245px,64vw);padding:8px;border-radius:34px;background:var(--ink);box-shadow:0 28px 54px -34px rgba(12,46,45,.75);}
+  .mini-phone img{border-radius:26px}
+  .feature:nth-child(2) .mini-phone{transform:rotate(-1.5deg)}
+  .feature:nth-child(3) .mini-phone{transform:rotate(1.4deg)}
+  .feature .caption{font-size:10.5px;color:var(--faint);text-align:center;margin-top:11px}
 
-  /* 通用区块 */
-  .block{padding:68px 0;position:relative}
-  .block.alt{background:rgba(5,25,23,.58);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
-  .sec-head{max-width:720px;margin-bottom:30px}
-  .kicker{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--mint);margin:0 0 6px;font-weight:700}
-  h2{font-size:clamp(27px,3.6vw,40px);line-height:1.22;letter-spacing:-.6px;margin:0 0 10px;font-weight:800}
-  .sec-head p{color:var(--dim);margin:0;font-size:14.5px}
-  .muted{color:var(--dim2)}
+  /* 6.0 预览卡 */
+  .preview-band{padding:0 0 76px}
+  .preview-card{position:relative;overflow:hidden;border-radius:28px;padding:44px;background:
+      radial-gradient(650px 320px at 92% 8%,rgba(167,223,210,.18),transparent 65%),
+      linear-gradient(140deg,#0c3f3a,#092c29 58%,#071f1e);color:var(--white);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:46px;align-items:center;box-shadow:0 34px 70px -40px rgba(7,31,30,.9)}
+  .preview-card:after{content:"";position:absolute;right:-110px;bottom:-150px;width:330px;height:330px;border-radius:50%;border:1px solid rgba(167,223,210,.18);box-shadow:0 0 0 38px rgba(167,223,210,.04),0 0 0 78px rgba(167,223,210,.03);pointer-events:none}
+  .preview-card .kicker{color:var(--mint);margin-bottom:12px}
+  .preview-card h3{font-family:"Songti SC","Noto Serif SC","STSong",serif;font-size:clamp(28px,3.4vw,42px);line-height:1.28;margin-bottom:14px;font-weight:700}
+  .preview-card p{color:rgba(237,248,243,.72);font-size:14px;max-width:470px;margin-bottom:0}
+  .preview-list{list-style:none;padding:0;margin:0;display:grid;gap:13px;position:relative;z-index:1}
+  .preview-list li{display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:baseline;padding-bottom:13px;border-bottom:1px solid rgba(237,248,243,.14);color:rgba(237,248,243,.7);font-size:13px}
+  .preview-list li:last-child{border-bottom:0;padding-bottom:0}
+  .preview-list b{color:var(--mint);font-size:12px;font-weight:650}
 
-  /* 下载卡 */
-  .down-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  .dl-card{
-    position:relative;overflow:hidden;padding:24px;border-radius:var(--radius);
-    background:linear-gradient(155deg,rgba(17,58,52,.78),rgba(6,27,25,.86));
-    border:1px solid var(--line);
-    box-shadow:0 26px 60px -34px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.07);
-    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  }
-  .dl-card:after{content:"";position:absolute;right:-80px;top:-80px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(114,230,207,.13),transparent 68%);pointer-events:none}
-  .dl-card.preview{border-color:rgba(232,196,134,.24);background:linear-gradient(155deg,rgba(60,50,29,.42),rgba(7,29,26,.88))}
-  .dl-card.preview:after{background:radial-gradient(circle,rgba(232,196,134,.14),transparent 68%)}
-  .dl-badge{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--mint);background:rgba(114,230,207,.1);border:1px solid rgba(114,230,207,.26)}
-  .dl-card.preview .dl-badge{color:var(--gold);background:rgba(232,196,134,.1);border-color:rgba(232,196,134,.28)}
-  .dl-card h3{font-size:22px;margin:14px 0 4px;letter-spacing:-.2px}
-  .dl-desc{color:var(--dim);font-size:13.5px;min-height:66px;margin:0 0 14px}
-  .dl-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
-  .dm{background:rgba(2,15,14,.38);border:1px solid var(--line2);border-radius:12px;padding:9px 11px}
-  .dm span{display:block;font-size:10.5px;color:var(--dim2)}
-  .dm b{display:block;font-size:14px;color:var(--txt);font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
-  .dl-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-  .dl-note{font-size:11.5px;color:var(--dim2);margin:0;line-height:1.6}
-  .dl-note a{color:var(--dim);text-decoration:underline;text-decoration-color:rgba(166,236,216,.24);text-underline-offset:3px}
-  .dl-note a:hover{color:var(--mint)}
-  .new-tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:999px;color:var(--gold);border:1px solid rgba(232,196,134,.28);background:rgba(232,196,134,.08);vertical-align:2px;margin-left:7px;font-weight:650}
+  /* 下载 */
+  .download{padding:76px 0 80px;background:linear-gradient(160deg,#0b5149,#083c37 56%,#062c29);color:var(--white);position:relative;overflow:hidden}
+  .download:before{content:"";position:absolute;left:40%;top:-200px;width:560px;height:560px;border-radius:50%;border:1px solid rgba(167,223,210,.12);box-shadow:0 0 0 55px rgba(167,223,210,.03),0 0 0 110px rgba(167,223,210,.02)}
+  .download .wrap{position:relative;z-index:1}
+  .download .kicker{color:var(--mint)}
+  .download h2{color:var(--white);max-width:650px}
+  .download .section-lead{color:rgba(237,248,243,.7);max-width:580px;font-size:14.5px;margin-bottom:32px}
+  .dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .dl{background:rgba(237,248,243,.065);border:1px solid rgba(237,248,243,.18);border-radius:22px;padding:26px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);position:relative}
+  .dl.preview{border-color:rgba(232,196,134,.32);background:rgba(91,69,33,.14)}
+  .dl .channel{display:inline-flex;align-items:center;gap:8px;font-size:11px;color:var(--mint);letter-spacing:.4px;margin-bottom:18px}
+  .dl.preview .channel{color:#edcf94}
+  .dl .channel:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .dl h3{font-family:"Songti SC","Noto Serif SC","STSong",serif;font-size:24px;font-weight:700;margin-bottom:6px;color:var(--white)}
+  .dl .desc{color:rgba(237,248,243,.66);font-size:13px;min-height:44px;margin-bottom:18px}
+  .dl .version-row{display:flex;flex-wrap:wrap;gap:8px 18px;padding:13px 0;border-top:1px solid rgba(237,248,243,.14);border-bottom:1px solid rgba(237,248,243,.14);font-size:11.5px;color:rgba(237,248,243,.55);margin-bottom:18px}
+  .dl .version-row b{color:rgba(237,248,243,.9);font-weight:650}
+  .dl-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:13px}
+  .dl-note{font-size:11px;color:rgba(237,248,243,.45);line-height:1.65;margin:0}
+  .dl-note a{color:rgba(237,248,243,.72);text-decoration:underline;text-underline-offset:3px}
+  .dl-note a:hover{color:var(--white)}
 
-  /* 功能 */
-  .feat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-  .feat{
-    padding:19px;border-radius:18px;background:rgba(10,38,34,.62);border:1px solid var(--line2);
-    transition:transform .18s,border-color .18s,background .18s;
-  }
-  .feat:hover{transform:translateY(-2px);border-color:rgba(114,230,207,.27);background:rgba(13,48,43,.72)}
-  .ico{
-    width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
-    background:rgba(114,230,207,.09);border:1px solid rgba(114,230,207,.18);color:var(--mint);
-    font-weight:800;font-size:13px;margin-bottom:12px;
-  }
-  .feat h3{font-size:15px;margin:0 0 5px;font-weight:750}
-  .feat p{margin:0;color:var(--dim);font-size:12.5px;line-height:1.65}
-  .feat.gold .ico{color:var(--gold);background:rgba(232,196,134,.09);border-color:rgba(232,196,134,.2)}
-
-  /* 截图 */
-  .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
-  .shot-card{text-align:center}
-  .shot-phone{
-    position:relative;padding:8px;border-radius:32px;background:linear-gradient(155deg,#1a443f,#071f1d);
-    border:1px solid rgba(166,236,216,.18);box-shadow:0 28px 56px -30px rgba(0,0,0,.9);
-    max-width:250px;margin:0 auto;
-  }
-  .shot-phone img{border-radius:25px}
-  .shot-cap{margin-top:14px}
-  .shot-cap b{display:block;font-size:14px;color:var(--txt)}
-  .shot-cap span{display:block;font-size:12px;color:var(--dim2);margin-top:2px}
-  .shot-note{text-align:center;color:var(--dim2);font-size:11.5px;margin:24px 0 0}
-
-  /* 内容介绍 */
-  .about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:32px;align-items:center}
-  .about-copy p{color:var(--dim);font-size:14px;margin:0 0 14px}
-  .ticks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
-  .ticks li{display:flex;gap:10px;align-items:flex-start;color:#cee5dc;font-size:13.5px}
-  .ticks li:before{content:"✓";flex:none;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(114,230,207,.1);color:var(--mint);font-size:11px;font-weight:800;border:1px solid rgba(114,230,207,.22);margin-top:2px}
-  .quote-card{
-    padding:26px;border-radius:22px;background:linear-gradient(150deg,rgba(22,70,62,.7),rgba(6,28,26,.85));
-    border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
-  }
-  .quote-card .big{font-size:22px;line-height:1.45;font-weight:750;letter-spacing:-.2px;color:var(--cream);margin:0 0 14px}
-  .quote-card .by{color:var(--dim2);font-size:12px}
-  .quote-card .bars{display:flex;align-items:flex-end;gap:4px;height:46px;margin-bottom:18px}
-  .quote-card .bars i{display:block;width:5px;border-radius:4px;background:linear-gradient(180deg,var(--mint),rgba(114,230,207,.18))}
-  .quote-card .bars i:nth-child(1){height:35%}.quote-card .bars i:nth-child(2){height:62%}.quote-card .bars i:nth-child(3){height:44%}.quote-card .bars i:nth-child(4){height:88%}.quote-card .bars i:nth-child(5){height:55%}.quote-card .bars i:nth-child(6){height:72%}.quote-card .bars i:nth-child(7){height:40%}.quote-card .bars i:nth-child(8){height:58%}.quote-card .bars i:nth-child(9){height:30%}
-
-  /* 安装步骤 */
-  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-  .step{padding:21px;border-radius:18px;background:rgba(10,38,34,.6);border:1px solid var(--line2)}
-  .step .no{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(114,230,207,.1);border:1px solid rgba(114,230,207,.2);color:var(--mint);font-weight:800;font-size:13px;margin-bottom:12px}
-  .step h3{font-size:15px;margin:0 0 5px}
-  .step p{margin:0;color:var(--dim);font-size:12.5px}
-  .notice{
-    margin-top:16px;padding:12px 14px;border-radius:13px;background:rgba(232,196,134,.065);
-    border:1px solid rgba(232,196,134,.18);color:var(--dim);font-size:12px;line-height:1.65;
-  }
-  .notice b{color:var(--gold);font-weight:700}
+  /* 安装 */
+  .install{padding:80px 0 70px}
+  .install-head{display:flex;justify-content:space-between;gap:30px;align-items:flex-end;margin-bottom:30px}
+  .install-head p{color:var(--muted);max-width:420px;margin:0 0 5px;font-size:14px}
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .step{padding:25px 24px 25px 0}
+  .step + .step{border-left:1px solid var(--line);padding-left:24px}
+  .step .no{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);font-size:11px;font-weight:750;margin-bottom:15px}
+  .step h3{font-family:"Songti SC","Noto Serif SC","STSong",serif;font-size:19px;margin-bottom:7px;font-weight:700}
+  .step p{color:var(--muted);font-size:12.5px;margin:0}
+  .install-note{margin-top:18px;color:var(--muted);font-size:11.5px;line-height:1.7}
 
   /* FAQ */
-  .faq{display:grid;gap:9px;max-width:820px}
-  details{background:rgba(10,38,34,.54);border:1px solid var(--line2);border-radius:14px;padding:0 16px}
-  summary{cursor:pointer;padding:15px 0;font-size:14px;font-weight:650;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+  .faq{padding:0 0 82px}
+  .faq-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:60px;align-items:start}
+  .faq h2{margin-bottom:8px}
+  .faq .faq-note{color:var(--muted);font-size:13px;max-width:260px}
+  .faq-list{border-top:1px solid var(--line)}
+  details{border-bottom:1px solid var(--line)}
+  summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:17px 0;font-size:14px;font-weight:650}
   summary::-webkit-details-marker{display:none}
-  summary:after{content:"+";color:var(--mint);font-size:19px;line-height:1;font-weight:400}
+  summary:after{content:"+";font-size:20px;font-weight:300;color:var(--sea);line-height:1}
   details[open] summary:after{content:"−"}
-  details p{margin:0 0 15px;color:var(--dim);font-size:13px;max-width:780px}
+  details p{color:var(--muted);font-size:13px;margin:0 0 17px;max-width:650px}
 
-  footer{border-top:1px solid var(--line2);padding:26px 0 36px;color:var(--dim2);font-size:12px}
-  .footer-in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
-  .footer-in .fb{display:flex;align-items:center;gap:8px;color:var(--dim)}
-  .footer-in .fb img{width:22px;height:22px;border-radius:7px}
-  .footer-in a{color:var(--dim);text-decoration:none}
-  .footer-in a:hover{color:var(--mint)}
+  footer{background:var(--ink);color:rgba(237,248,243,.62);padding:34px 0}
+  .footer-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px 30px;align-items:center;font-size:11.5px}
+  .footer-brand{display:flex;align-items:center;gap:9px;color:rgba(237,248,243,.82)}
+  .footer-brand img{width:24px;height:24px;border-radius:7px}
+  footer b{color:rgba(237,248,243,.84);font-weight:600}
+  footer a{color:rgba(237,248,243,.7);text-decoration:none}
+  footer a:hover{color:var(--white)}
 
-  /* 响应式 */
-  @media (max-width:930px){
-    .hero-grid{grid-template-columns:1fr;gap:28px}
-    .hero{padding-top:46px}
-    .hero-visual{min-height:560px}
-    .feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .about-grid{grid-template-columns:1fr}
+  @media (max-width:940px){
+    .hero-grid{grid-template-columns:1fr;gap:34px}
+    .hero{padding-top:52px}
+    .hero-visual{min-height:520px}
+    .intro-grid{grid-template-columns:1fr;gap:28px}
+    .feature,.feature.reverse{grid-template-columns:1fr;gap:32px;padding:44px 0}
+    .feature.reverse .feature-copy{order:1}
+    .feature.reverse .feature-visual{order:2}
+    .feature-copy p{max-width:600px}
+    .preview-card{grid-template-columns:1fr;gap:26px;padding:32px}
+    .faq-grid{grid-template-columns:1fr;gap:22px}
     .nav nav{display:none}
   }
   @media (max-width:680px){
-    .wrap{width:min(var(--maxw),100% - 28px)}
-    .navin{height:58px;gap:12px}
-    .brand{font-size:15.5px}
-    .brand img{width:30px;height:30px;border-radius:10px}
-    .nav .top-dl{font-size:12px;min-height:36px;padding:7px 12px}
-    .hero{padding-top:34px;padding-bottom:20px}
-    h1{font-size:37px}
-    .lead{font-size:15px}
-    .hero-visual{min-height:500px}
-    .compass.c1{width:400px;height:400px}
-    .compass.c2{width:300px;height:300px}
-    .phone{width:min(280px,72vw)}
-    .float{font-size:10.5px;padding:7px 10px}
-    .float b{font-size:12px}
-    .float.f1{left:-4px;top:14%}
-    .float.f2{right:-8px;top:48%}
-    .float.f3{left:8%;bottom:4%}
-    .stats{padding-bottom:34px}
-    .stats-in{grid-template-columns:repeat(2,1fr)}
-    .stat{padding:14px 15px}
-    .stat b{font-size:23px}
-    .block{padding:48px 0}
-    .down-grid{grid-template-columns:1fr}
-    .dl-card{padding:20px}
-    .dl-desc{min-height:0}
-    .shot-phone{max-width:190px}
-    .feat-grid{grid-template-columns:1fr}
+    .wrap{width:min(var(--maxw),100% - 30px)}
+    .navin{height:60px;gap:12px}
+    .brand{font-size:15px;gap:9px}
+    .brand img{width:31px;height:31px;border-radius:9px}
+    .nav .btn{min-height:36px;padding:7px 14px;font-size:12px}
+    .hero{padding-top:38px}
+    .hero .eyebrow{margin-bottom:18px;font-size:11px}
+    h1{font-size:43px;letter-spacing:-1.2px;margin-bottom:18px}
+    .hero-lead{font-size:15px;margin-bottom:22px}
+    .hero-actions .btn{flex:1 1 auto}
+    .hero-visual{min-height:460px}
+    .rings.r1{width:390px;height:390px}
+    .rings.r2{width:300px;height:300px}
+    .phone{width:min(272px,72vw)}
+    .preview-note{right:2px;bottom:28px;font-size:10px;padding:6px 10px}
+    .hero-bottom{gap:8px 14px;font-size:11px;margin-top:30px}
+    .intro{padding:58px 0 48px}
+    .intro-copy p:first-child{font-size:16px}
+    .pillar{grid-template-columns:66px 1fr;gap:10px}
+    .features{padding-top:8px}
+    .feature{padding:36px 0;gap:26px}
+    .feature h3{font-size:27px}
+    .mini-phone{width:min(210px,62vw)}
+    .preview-band{padding-bottom:56px}
+    .preview-card{padding:25px;border-radius:22px}
+    .preview-card h3{font-size:28px}
+    .preview-list li{grid-template-columns:64px 1fr;gap:10px}
+    .download{padding:54px 0 58px}
+    .dl-grid{grid-template-columns:1fr}
+    .dl{padding:21px}
+    .dl .desc{min-height:0}
+    .install{padding:54px 0 46px}
+    .install-head{display:block;margin-bottom:22px}
     .steps{grid-template-columns:1fr}
-    .cta .btn{flex:1 1 auto}
-    .quote-card{padding:21px}
-    .quote-card .big{font-size:19px}
+    .step{padding:19px 0}
+    .step + .step{border-left:0;border-top:1px solid var(--line);padding-left:0}
+    .faq{padding-bottom:54px}
+    footer{padding:27px 0}
   }
-  @media (max-width:400px){
-    .down-grid{gap:12px}
-    .dl-meta{grid-template-columns:1fr 1fr}
-    .float.f2{right:-14px}
-    .float.f1{left:-10px}
-  }
-  @media (prefers-reduced-motion:reduce){
-    html{scroll-behavior:auto}
-    *{transition:none!important;animation:none!important}
-  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 <script type="application/ld+json">
 {
@@ -310,7 +266,7 @@
   "alternateName":["轮机英语","Full Ahead 轮机英语"],
   "applicationCategory":"EducationalApplication",
   "operatingSystem":"Android 7.0+",
-  "description":"轮机英语二三管轮学习工具：轮机英语词库，卡片背词、朗读、听力、会话、口述、章节题库与 AI 助教，支持离线学习。",
+  "description":"轮机英语二三管轮学习工具：背词、朗读、听力、会话、口述、章节题库与 AI 助教，支持离线学习。",
   "offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},
   "downloadUrl":"https://ResionSu4399.github.io/ship-english/lunji-words.apk",
   "screenshot":[
@@ -326,266 +282,239 @@
 <header class="nav">
   <div class="wrap navin">
     <a class="brand" href="#top" aria-label="Full Ahead 首页">
-      <img src="icon.png" alt="Full Ahead 轮机英语图标" width="34" height="34">
+      <img src="icon.png" alt="Full Ahead 图标" width="36" height="36">
       <span>Full Ahead</span>
     </a>
     <nav aria-label="页面导航">
-      <a href="#download">下载</a>
+      <a href="#about">关于</a>
       <a href="#features">功能</a>
-      <a href="#screens">界面</a>
-      <a href="#about">介绍</a>
+      <a href="#download">下载</a>
       <a href="#install">安装</a>
       <a href="#faq">问答</a>
     </nav>
-    <a class="btn top-dl" href="#download">下载软件</a>
+    <a class="btn" href="#download">获取软件</a>
   </div>
 </header>
 
 <main>
   <section class="hero">
-    <div class="wrap hero-grid">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">轮机英语 · 二三管轮 · 随身学习工具</div>
+          <h1>把轮机英语，<br><em>装进每一次航行。</em></h1>
+          <p class="hero-lead">从单词卡片到听力、会话和章节题库，一套安静、能离线用的学习工具。每天打开，就有一件事可做。</p>
+          <div class="hero-actions">
+            <a class="btn lg" href="../lunji-words.apk" download>⬇ 下载正式版 v5.6.6</a>
+            <a class="btn lg ghost" href="../preview/lunji-words-preview.apk" download>下载预览版 v6.0.29</a>
+          </div>
+          <p class="hero-meta">安卓 7.0 及以上 · 免费 · 无需注册 · 离线可用</p>
+        </div>
+        <div class="hero-visual" aria-label="Full Ahead 背词界面">
+          <div class="rings r1"></div>
+          <div class="rings r2"></div>
+          <div class="phone">
+            <img src="shot-word.png" alt="Full Ahead 背词卡片界面：impeller 与音标、搭配" width="780" height="1688">
+          </div>
+          <div class="preview-note"><b>6.0</b> 预览版界面</div>
+        </div>
+      </div>
+      <div class="hero-bottom">
+        <span><b>卡片背词</b>，认识 / 不认识两键</span><span class="sep"></span>
+        <span><b>朗读 · 听力 · 会话</b>，原文中文随时看</span><span class="sep"></span>
+        <span><b>章节题库</b>，点选即判</span><span class="sep"></span>
+        <span><b>离线学习</b>，不用先连网</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="intro" id="about">
+    <div class="wrap intro-grid">
       <div>
-        <span class="pill"><i></i>轮机英语 · 二三管轮 · 离线可用</span>
-        <h1>把轮机英语，<br><span class="accent">装进每一次航行。</span></h1>
-        <p class="lead">轮机英语词库、583 道章节练习。背词、朗读、听力、会话、口述和 AI 助教，一套应用走到底。</p>
-        <p class="sub">为轮机英语二三管轮考试整理，教材词汇、片段听力和章节题库都在手机里。装上就能背，不用注册账号。</p>
-        <div class="cta">
-          <a class="btn lg" href="../lunji-words.apk" download>⬇ 下载正式版 v5.6.6</a>
-          <a class="btn lg ghost" href="../preview/lunji-words-preview.apk" download>预览版 v6.0.29</a>
-        </div>
-        <p class="meta">安卓 7.0 及以上 · 免费 · 无需注册 · 安装包约 1 MB</p>
+        <p class="kicker">Full Ahead · 轮机英语</p>
+        <h2>不是把资料塞进手机，<br>是让每天打开都有事可做。</h2>
+        <div class="stamp"><i></i>为二三管轮轮机英语整理 · 手机优先 · 持续更新</div>
       </div>
-      <div class="hero-visual" aria-label="Full Ahead 背词界面预览">
-        <div class="compass c1"></div>
-        <div class="compass c2"></div>
-        <div class="phone">
-          <img src="shot-word.png" alt="Full Ahead 背词卡片界面：单词 impeller、音标和搭配" width="780" height="1688">
+      <div class="intro-copy">
+        <p>轮机英语不是靠刷过一遍单词就能记住的。它需要反复听见、开口跟一遍、在题里认出来，再把错的地方留下来。</p>
+        <p>Full Ahead 把教材词、听力材料、会话、口述、问答和章节题库放进同一个应用。背过的词会回到复习，听过的句子能对照原文，做错的题有记录。</p>
+        <div class="pillars">
+          <div class="pillar"><span class="n">01 / WORDS</span><div><b>背词</b><span>音标、谐音、常见搭配和发音，卡片式记忆。</span></div></div>
+          <div class="pillar"><span class="n">02 / LISTEN</span><div><b>听说</b><span>朗读、听力、短对话、口述与问答，按轮机场景练。</span></div></div>
+          <div class="pillar"><span class="n">03 / CHECK</span><div><b>做题</b><span>按章节和节刷题，答错立即可见，英文可点查。</span></div></div>
         </div>
-        <div class="float f1"><span class="fd"></span><b>词库</b> 持续收录</div>
-        <div class="float f2"><span class="fd"></span><b>583</b> 道练习题</div>
-        <div class="float f3"><span class="fd"></span><b>AI 助教</b> · 6.0 预览</div>
       </div>
     </div>
   </section>
 
-  <section class="stats" aria-label="内容概览">
+  <section class="features" id="features">
     <div class="wrap">
-      <div class="stats-in">
-        <div class="stat"><b>词库</b><span>教材与拓展词条持续收录</span></div>
-        <div class="stat"><b>583</b><span>章节选择题</span></div>
-        <div class="stat"><b>5</b><span>主学习板块</span></div>
-        <div class="stat"><b>0</b><span>广告与内购</span></div>
+      <div class="feature">
+        <div class="feature-copy">
+          <div class="feature-label"><i>01</i> WORDS</div>
+          <h3>一个词，先听见，再记住。</h3>
+          <p>正面是单词，背面是音标、谐音、中文和常见搭配。看一眼发音，读一遍，再决定认识还是不认识。</p>
+          <ul class="detail-list">
+            <li>认识 / 不认识两键判定，不熟的词回到复习里</li>
+            <li>英中、中英两种背法，按教材或乱序都行</li>
+            <li>常用词、主题词和教材单元词，筛选着背</li>
+          </ul>
+        </div>
+        <div class="feature-visual">
+          <div class="mini-phone"><img src="shot-word.png" alt="背词界面" loading="lazy" width="780" height="1688"></div>
+        </div>
+      </div>
+
+      <div class="feature reverse">
+        <div class="feature-visual">
+          <div class="mini-phone"><img src="shot-audio.png" alt="听力界面" loading="lazy" width="780" height="1688"></div>
+        </div>
+        <div class="feature-copy">
+          <div class="feature-label"><i>02</i> LISTEN &amp; SPEAK</div>
+          <h3>听不懂的，拆成一句一句。</h3>
+          <p>整段音频先听，再展开原文和中文。没跟上的句子可以重听，也可以交给 AI 做精听复盘。</p>
+          <ul class="detail-list">
+            <li>整段 / 逐句播放，语速和重复次数自己定</li>
+            <li>原文、中文按需展开，不打断听力节奏</li>
+            <li>短对话、口述和问答，都能回到文本里核对</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-copy">
+          <div class="feature-label"><i>03</i> EXERCISE</div>
+          <h3>按章节做题，错的地方会留下。</h3>
+          <p>题库按教材章节和节分类；点选即判对错，做错的题能重做。题干和选项里的英文单词，也能直接点开查。</p>
+          <ul class="detail-list">
+            <li>章节进度、正确率和错题都能回看</li>
+            <li>只看错题或重做本节，复习不用从头再来</li>
+            <li>题目里的英文单词，点一下就能听发音、看中文</li>
+          </ul>
+        </div>
+        <div class="feature-visual">
+          <div class="mini-phone"><img src="shot-exam.png" alt="章节题库界面" loading="lazy" width="780" height="1688"></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="block alt" id="download">
+  <section class="preview-band">
     <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">Download</p>
-        <h2>选一个版本，马上开始</h2>
-        <p>两条通道都在持续更新：正式版以稳定为先，预览版更早看到 6.0 的新功能。两个安装包包名不同，可以同时装在手机上。</p>
-      </div>
-      <div class="down-grid">
-        <article class="dl-card stable">
-          <span class="dl-badge">● 正式版 · 稳定优先</span>
-          <h3>Full Ahead 正式版</h3>
-          <p class="dl-desc">适合日常背词和备考。卡片背词、朗读、听力、会话、口述和章节题库完整可用，版本稳定，优先修问题。</p>
-          <div class="dl-meta">
-            <div class="dm"><span>页面版本</span><b id="s-ver">v5.6.6</b></div>
-            <div class="dm"><span>安装包版本</span><b id="s-apk">5.6.6</b></div>
-            <div class="dm"><span>更新时间</span><b id="s-date">2026-12-17</b></div>
-            <div class="dm"><span>安装包大小</span><b id="s-size">约 1.1 MB</b></div>
-          </div>
-          <div class="dl-actions">
-            <a class="btn" href="../lunji-words.apk" download>⬇ 下载正式版 APK</a>
-            <a class="btn ghost" href="../index.html">浏览器打开</a>
-          </div>
-          <p class="dl-note">安卓手机直接安装 · 包名 com.lunji.words<br>下载不稳定时可以试 <a href="https://gitee.com/resionsu/ship-english/raw/master/lunji-words.apk" target="_blank" rel="noopener">Gitee 镜像</a>。</p>
-        </article>
-        <article class="dl-card preview">
-          <span class="dl-badge">✦ 预览版 · 抢先体验</span>
-          <h3>Full Ahead 预览版<span class="new-tag">6.0 新界面</span></h3>
-          <p class="dl-desc">提前装到 6.0 的液态玻璃界面：AI 助教、学习看板、板块重构和新交互都在这里。更新更快，也可能会遇到小问题。</p>
-          <div class="dl-meta">
-            <div class="dm"><span>页面版本</span><b id="p-ver">v6.0.29</b></div>
-            <div class="dm"><span>安装包版本</span><b id="p-apk">5.6.15</b></div>
-            <div class="dm"><span>更新时间</span><b id="p-date">2026-12-20</b></div>
-            <div class="dm"><span>安装包大小</span><b id="p-size">约 0.8 MB</b></div>
-          </div>
-          <div class="dl-actions">
-            <a class="btn gold" href="../preview/lunji-words-preview.apk" download>⬇ 下载预览版 APK</a>
-            <a class="btn ghost" href="../preview/index.html">浏览器打开预览</a>
-          </div>
-          <p class="dl-note">安卓手机直接安装 · 包名 com.lunji.preview，可与正式版共存<br>下载不稳定时可以试 <a href="https://gitee.com/resionsu/ship-english/raw/master/preview/lunji-words-preview.apk" target="_blank" rel="noopener">Gitee 镜像</a>。</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="features">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">Features</p>
-        <h2>从单词到会话，按考试真正要用的来</h2>
-        <p>不是把一堆资料堆在一起：背过的词会回到复习，听过的句子能对照原文，做错的题有记录。</p>
-      </div>
-      <div class="feat-grid">
-        <div class="feat">
-          <div class="ico">Aa</div>
-          <h3>卡片背词</h3>
-          <p>轮机英语词条，音标、谐音、搭配和发音。认识 / 不认识一键判定，熟悉度自动安排复习。</p>
+      <div class="preview-card">
+        <div>
+          <p class="kicker">6.0 Preview</p>
+          <h3>会讲、会批改，<br>也会陪你复盘。</h3>
+          <p>预览版把 AI 助教和学习看板放进应用里：讲一个词、批改一次作答、复盘一段没听懂的听力，不用来回切到别的软件。</p>
         </div>
-        <div class="feat">
-          <div class="ico">▶</div>
-          <h3>朗读与听力</h3>
-          <p>逐句朗读、整段音频和听力题；原文、中文可随时展开，语速自己调。</p>
-        </div>
-        <div class="feat">
-          <div class="ico">◉</div>
-          <h3>会话与口述</h3>
-          <p>短对话、口述题、问答题放在同一套会话练习里，轮机场景顺着练下去。</p>
-        </div>
-        <div class="feat">
-          <div class="ico">✓</div>
-          <h3>章节题库</h3>
-          <p>583 道教材选择题，按章节和节分类；点选即判对错，英文单词还能点开查。</p>
-        </div>
-        <div class="feat gold">
-          <div class="ico">AI</div>
-          <h3>AI 助教<span class="new-tag">6.0 预览</span></h3>
-          <p>讲单词、批改答案、精听复盘；不会的题直接问，不用另外开一个翻译软件。</p>
-        </div>
-        <div class="feat gold">
-          <div class="ico">↗</div>
-          <h3>学习看板<span class="new-tag">6.0 预览</span></h3>
-          <p>每日目标、学习记录、待复习和板块进度集中看，知道自己今天该先做什么。</p>
-        </div>
-        <div class="feat">
-          <div class="ico">⌁</div>
-          <h3>离线可用</h3>
-          <p>词库、核心内容和学习记录装在手机里；地铁里、船上、没信号的时候也能背。</p>
-        </div>
-        <div class="feat">
-          <div class="ico">◇</div>
-          <h3>数据在本机</h3>
-          <p>不用注册账号，不上传学习进度；安装包更新也尽量在 App 内完成。</p>
-        </div>
-        <div class="feat">
-          <div class="ico">☀</div>
-          <h3>液态玻璃界面<span class="new-tag">6.0 预览</span></h3>
-          <p>全局半透明玻璃、声纳声盘和更轻的导航；背词、听力、题库各有自己的主题色。</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="block alt" id="screens">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">Screens · v6.0.29</p>
-        <h2>打开就能背，不用先看懂它</h2>
-        <p>以下是当前预览版的真实界面：一屏一个词，一段会话能听能看，章节题库顺着做。</p>
-      </div>
-      <div class="shots">
-        <div class="shot-card">
-          <div class="shot-phone"><img src="shot-word.png" alt="背词界面" loading="lazy" width="780" height="1688"></div>
-          <div class="shot-cap"><b>卡片背词</b><span>单词、音标、搭配和发音，一屏看完</span></div>
-        </div>
-        <div class="shot-card">
-          <div class="shot-phone"><img src="shot-audio.png" alt="听力界面" loading="lazy" width="780" height="1688"></div>
-          <div class="shot-cap"><b>听力练习</b><span>整段音频、原文 / 中文、AI 精听复盘</span></div>
-        </div>
-        <div class="shot-card">
-          <div class="shot-phone"><img src="shot-exam.png" alt="题库界面" loading="lazy" width="780" height="1688"></div>
-          <div class="shot-cap"><b>章节题库</b><span>按章节刷题，答题即判，英文可点查</span></div>
-        </div>
-      </div>
-      <p class="shot-note">截图来自预览版 v6.0.29；正式版当前功能以安装包内版本为准。</p>
-    </div>
-  </section>
-
-  <section class="block" id="about">
-    <div class="wrap about-grid">
-      <div class="about-copy">
-        <p class="kicker">About Full Ahead</p>
-        <h2>不是词典，是一套每天能打开的学习工具</h2>
-        <p>Full Ahead 把轮机英语的教材词汇、听说材料和练习题放进同一个 App。打开先看今天要背的词，再听一段会话，最后用章节题检查自己；每次操作都会回到学习记录里。</p>
-        <p>内容按二三管轮轮机英语整理：教材与拓展词条持续收录，配合朗读、短对话、口述、问答与章节选择题。界面从 6.0 起统一为航海仪表与玻璃质感，功能保持直接，不把入口藏起来。</p>
-        <ul class="ticks">
-          <li>适合二三管轮备考、船员日常英语和碎片时间学习</li>
-          <li>手机优先；安卓安装包可离线使用，网页版也能先试</li>
-          <li>没有账号、没有广告，学习记录留在自己的手机里</li>
-          <li>词库和功能持续更新，正式版与预览版按各自节奏推进</li>
+        <ul class="preview-list">
+          <li><b>AI 助教</b><span>讲单词、批改答案、精听复盘；不会的题直接问。</span></li>
+          <li><b>学习看板</b><span>每日目标、学习记录、待复习集中在一处。</span></li>
+          <li><b>液态玻璃</b><span>6.0 新界面，导航、卡片和学习区统一成一套玻璃语言。</span></li>
         </ul>
       </div>
-      <aside class="quote-card" aria-label="产品理念">
-        <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <p class="big">“一屏一个词，一段会话，<br>一组题。每天都能用得上。”</p>
-        <p class="by">Full Ahead · 轮机英语 · 为考试，也为船上的每一天</p>
-      </aside>
     </div>
   </section>
 
-  <section class="block alt" id="install">
+  <section class="download" id="download">
     <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">Install</p>
-        <h2>三步装到手机上</h2>
-        <p>安卓手机直接装，不需要应用商店，也不用先注册。</p>
+      <p class="kicker">Download</p>
+      <h2>今天装好，今天就能开始。</h2>
+      <p class="section-lead">正式版以稳定为先；预览版更早看到 6.0 的 AI 助教、学习看板和新界面。两个安装包包名不同，可以同时装在一台手机上。</p>
+      <div class="dl-grid">
+        <article class="dl">
+          <div class="channel">正式版</div>
+          <h3>Full Ahead</h3>
+          <p class="desc">适合日常背词和备考，优先修问题。卡片背词、朗读、听力、会话、口述和章节题库完整可用。</p>
+          <div class="version-row">
+            <span>页面 <b id="s-ver">v5.6.6</b></span>
+            <span>壳 <b id="s-apk">5.6.6</b></span>
+            <span>更新 <b id="s-date">2026-12-17</b></span>
+            <span>约 <b>1.1 MB</b></span>
+          </div>
+          <div class="dl-actions">
+            <a class="btn light" href="../lunji-words.apk" download>下载正式版 APK</a>
+            <a class="btn outline-light" href="../index.html">浏览器打开</a>
+          </div>
+          <p class="dl-note">包名 com.lunji.words<br>下载不稳定可试 <a href="https://gitee.com/resionsu/ship-english/raw/master/lunji-words.apk" target="_blank" rel="noopener">Gitee 镜像</a>。</p>
+        </article>
+        <article class="dl preview">
+          <div class="channel">预览版 · 6.0 新界面</div>
+          <h3>Full Ahead Preview</h3>
+          <p class="desc">提前体验液态玻璃界面、AI 助教和学习看板。更新更快，也可能会遇到小问题。</p>
+          <div class="version-row">
+            <span>页面 <b id="p-ver">v6.0.29</b></span>
+            <span>壳 <b id="p-apk">5.6.15</b></span>
+            <span>更新 <b id="p-date">2026-12-20</b></span>
+            <span>约 <b>0.8 MB</b></span>
+          </div>
+          <div class="dl-actions">
+            <a class="btn light" href="../preview/lunji-words-preview.apk" download>下载预览版 APK</a>
+            <a class="btn outline-light" href="../preview/index.html">浏览器打开预览</a>
+          </div>
+          <p class="dl-note">包名 com.lunji.preview，可与正式版共存<br>下载不稳定可试 <a href="https://gitee.com/resionsu/ship-english/raw/master/preview/lunji-words-preview.apk" target="_blank" rel="noopener">Gitee 镜像</a>。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="install" id="install">
+    <div class="wrap">
+      <div class="install-head">
+        <div>
+          <p class="kicker gold">Install</p>
+          <h2>三步装到手机上</h2>
+        </div>
+        <p>安卓手机直接装，不需要应用商店，也不用先注册账号。</p>
       </div>
       <div class="steps">
         <div class="step">
           <div class="no">1</div>
           <h3>点下载</h3>
-          <p>用手机浏览器打开本页，选「下载正式版 APK」或「下载预览版 APK」，得到 <b>lunji-words.apk</b> 或 <b>lunji-words-preview.apk</b>。</p>
+          <p>用手机浏览器打开本页，选正式版或预览版 APK。下载完成后在通知栏点开安装包。</p>
         </div>
         <div class="step">
           <div class="no">2</div>
           <h3>允许安装</h3>
-          <p>浏览器提示文件可能有害时点「仍然下载」；打开安装包后，按系统提示允许「安装未知应用」。</p>
+          <p>按系统提示允许浏览器安装未知应用；如果文件被标记，选择「仍然下载 / 仍然安装」。</p>
         </div>
         <div class="step">
           <div class="no">3</div>
-          <h3>装好就用</h3>
-          <p>桌面出现「Full Ahead」或「Full Ahead 预览」图标，点开即可。正式版与预览版可同时安装。</p>
+          <h3>打开就能用</h3>
+          <p>桌面出现 Full Ahead 图标。词库和核心内容随应用提供，不联网也能开始。</p>
         </div>
       </div>
-      <div class="notice"><b>说明：</b>这是安卓安装包，适配安卓 7.0 及以上。iPhone 可以先点上面的「浏览器打开」或「浏览器打开预览」直接使用。正式版和预览版的数据互不覆盖，但建议在换版本前先在 App 内导出备份。</div>
+      <p class="install-note">正式版和预览版是不同包名，可以同时安装；本地学习记录各自保存。iPhone 可以先点上面的「浏览器打开」直接使用。</p>
     </div>
   </section>
 
-  <section class="block" id="faq">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">FAQ</p>
+  <section class="faq" id="faq">
+    <div class="wrap faq-grid">
+      <div>
+        <p class="kicker gold">Questions</p>
         <h2>常见问题</h2>
-        <p>关于版本、安装和数据的几句话。</p>
+        <p class="faq-note">关于版本、安装和数据的几句话。</p>
       </div>
-      <div class="faq">
+      <div class="faq-list">
         <details open>
           <summary>正式版和预览版怎么选？</summary>
-          <p>日常使用选正式版，稳定、优先修问题；想提前看 6.0 的液态玻璃、AI 助教和学习看板，可以装预览版。预览版更新更快，遇到问题时可以先换回正式版。</p>
+          <p>日常使用选正式版，版本更稳、优先修问题；想提前体验 6.0 的液态玻璃界面、AI 助教和学习看板，可以装预览版。预览版更新更快，遇到问题时换回正式版即可。</p>
         </details>
         <details>
-          <summary>两个版本能同时装吗？</summary>
-          <p>可以。正式版包名是 <b>com.lunji.words</b>，预览版包名是 <b>com.lunji.preview</b>，图标不同，可以同时安装；两个版本的本地记录各自保存。</p>
+          <summary>两个版本可以同时装吗？</summary>
+          <p>可以。正式版包名是 <b>com.lunji.words</b>，预览版包名是 <b>com.lunji.preview</b>，图标不同，能同时安装，本地记录各自保存。</p>
         </details>
         <details>
           <summary>收费吗？有广告吗？</summary>
-          <p>免费，没有内购和广告。</p>
+          <p>免费，没有内购和广告。应用内学习进度不需要账号，也不上传到服务器。</p>
         </details>
         <details>
-          <summary>需要联网吗？</summary>
-          <p>装好之后不联网也能背词、做题和看原文内容；在线语音、AI 助教和检查更新时需要网络。</p>
+          <summary>不联网能用吗？</summary>
+          <p>可以。背词、做题和看原文等核心内容随应用提供；在线语音、AI 助教和检查更新时需要网络。</p>
         </details>
         <details>
-          <summary>学习进度存在哪？</summary>
-          <p>进度保存在手机本地，不需要账号，也不会上传到服务器。卸载 App 会连同本地进度一起清掉；重要进度请在 App 的设置里导出备份。</p>
-        </details>
-        <details>
-          <summary>安装包怎么更新？</summary>
-          <p>版本号变化时会在 App 内提示更新；只有安装包壳发生变化、需要新系统能力时，才需要回到本页重新下载 APK。</p>
+          <summary>后面怎么更新？</summary>
+          <p>版本变化时会在应用内提示更新，大多数内容更新不需要重新装 APK；涉及安装包壳的变化时，再回到本页下载安装包。</p>
         </details>
       </div>
     </div>
@@ -594,7 +523,7 @@
 
 <footer>
   <div class="wrap footer-in">
-    <div class="fb"><img src="icon.png" alt="" width="22" height="22"><span>Full Ahead · 轮机英语</span></div>
+    <div class="footer-brand"><img src="icon.png" alt="" width="24" height="24"><span>Full Ahead · 轮机英语</span></div>
     <div>正式版 <b id="f-stable">v5.6.6</b> · 预览版 <b id="f-preview">v6.0.29</b></div>
     <div><a href="#top">回到顶部 ↑</a></div>
   </div>
@@ -605,10 +534,6 @@
   function $(id) { return document.getElementById(id); }
   function set(id, v) { var e = $(id); if (e && v) e.textContent = v; }
   function dateOf(s) { return String(s || "").slice(0, 10); }
-  function sizeOf(bytes) {
-    if (!bytes) return "";
-    return "约 " + (bytes / 1048576).toFixed(1) + " MB";
-  }
   function load(url, cb) {
     try {
       fetch(url + "?t=" + Date.now(), { cache: "no-store" })
