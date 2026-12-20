@@ -5971,6 +5971,10 @@ html[data-theme="light"] .rd-hear-page .nav-n {
   background: linear-gradient(160deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.08) 58%, rgba(255,255,255,.03) 100%), rgba(255, 255, 255, .30) !important;
 }
 
+/* 6.0.22：听力页底部还有「学习记录 / 中文 / AI 复述 / AI 小结」工具条，不能和玻璃翻页行叠在一起 */
+.read-wrap.rd-hear-page { padding-bottom: 92px; }
+.read-wrap.rd-hear-page > .mt-list { padding-bottom: 0; }
+
   </style>
 </head>
 <body>
@@ -14642,10 +14646,19 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.21";         /* 外显版本 */
-  const APP_BUILD = "6.0.21";           /* 内部构建号 */
+  const APP_VERSION = "6.0.22";         /* 外显版本 */
+  const APP_BUILD = "6.0.22";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.22",
+    "d": "2026-12-20",
+    "brief": "修复听力页底部工具条与玻璃翻页行重叠",
+    "fix": [
+      "听力页底部工具条（学习记录 / 中文 / AI 复述 / AI 小结）和提示文案上移到玻璃翻页行上方，不再被按钮和进度胶囊盖住",
+      "听力的列表底部留白恢复为独立空间，避免工具条错位；其他页面的透明底栏效果保持不变"
+    ]
+  },
   {
     "v": "6.0.21",
     "d": "2026-12-20",
