@@ -15074,32 +15074,32 @@ window.TALK = {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
-  /* v5.5.0：更新日志恢复正常显示，全部版本都在软件里可见。 */
-  const LOG_HIDE_FROM = "";
-  const LOG_HIDE_TO = "";
-  function logHidden(v) {
-    if (!LOG_HIDE_FROM || !LOG_HIDE_TO) return false;
-    const a = String(v || "").split(".").map(function (x) { return parseInt(x, 10) || 0; });
-    const lo = LOG_HIDE_FROM.split(".").map(function (x) { return parseInt(x, 10) || 0; });
-    const hi = LOG_HIDE_TO.split(".").map(function (x) { return parseInt(x, 10) || 0; });
-    const cmp = function (p, q) {
-      for (let i = 0; i < 3; i++) {
-        const x = p[i] || 0, y = q[i] || 0;
-        if (x !== y) return x < y ? -1 : 1;
-      }
-      return 0;
-    };
-    return cmp(a, lo) >= 0 && cmp(a, hi) <= 0;
-  }
-  /* 软件里能看到的那些（数据还在 CHANGELOG 里，只是不拿出来渲染） */
+  /* 设置页只展示重大更新；完整逐版日志保留在 CHANGELOG，供后台「版本日志」查看。 */
+  const LOG_MAJOR = ["6.0.30", "6.0.26", "6.0.12", "6.0.05", "6.0.02", "5.6.35", "5.6.24", "5.6.15"];
   function shownLog() {
-    return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
+    return LOG_MAJOR.map(function (v) {
+      return CHANGELOG.filter(function (c) { return c.v === v; })[0];
+    }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.29";         /* 外显版本 */
-  const APP_BUILD = "6.0.29";           /* 内部构建号 */
+  const APP_VERSION = "6.0.30";         /* 外显版本 */
+  const APP_BUILD = "6.0.30";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.30",
+    "d": "2026-12-20",
+    "brief": "6.0 正式版：液态玻璃、AI 助教、学习看板全面上线",
+    "add": [
+      "正式版上线全局液态玻璃界面，导航、卡片、按钮和弹层统一为半透明玻璃效果",
+      "正式版随包发布新安装包，整合 6.0 以来的页面、内容和交互更新",
+      "整合 AI 助教、学习看板、每日目标、板块分类和拍照加词等 6.0 能力"
+    ],
+    "fix": [
+      "修复底部翻页控件遮挡正文、背词判定按钮下方出现深色矩形的问题",
+      "修复朗读长卡片无法滚动、历史更新日志过长的问题"
+    ]
+  },
   {
     "v": "6.0.29",
     "d": "2026-12-20",
@@ -18163,7 +18163,8 @@ window.TALK = {
   const LJ_PRE = LJ_CH === "preview";
   const LJ_BETA = LJ_CH === "beta";
   const LJ_CH_NAME = LJ_PRE ? "预览版" : (LJ_BETA ? "测试版" : "");
-  try { if (LJ_PRE) document.documentElement.classList.add("liquid-preview"); } catch (e) { /* ignore */ }
+  /* 正式 / 测试 / 预览统一启用液态玻璃；测试版先验收，再决定正式发布。 */
+  try { document.documentElement.classList.add("liquid-preview"); } catch (e) { /* ignore */ }
   const LJ_CH_SHORT = LJ_PRE ? "预览" : (LJ_BETA ? "测试" : "");
   const KEY = LJ_BETA ? "ship-english-beta-v1" : "ship-english-v1";
   /* 在线更新：清单 / 页面 / 安装包固定先走国内 Gitee 直链，不再跟着更新清单的来源或实测速度挑。
@@ -22694,15 +22695,18 @@ window.TALK = {
      · 开屏页开着就先不弹（`maybeWhatsNew` 里看 `splashEl`），关掉开屏页后 closeSplash 那一头接上；
      · 点空白 / 右上 ✕ / 「知道了」/ 手机返回键，四种关法都行。 */
   const WHATS_NEW = {
-    v: "5.0.0",
-    title: "5.0 这次改了什么",
-    sub: "横屏、发音、背法、内容准确性 —— 学习进度一点没动",
+    v: "6.0.30",
+    title: "6.0 这次改了什么",
+    sub: "Full Ahead · 全新页面 · 液态玻璃 · AI 上线 —— 学习进度一点没动",
     items: [
-      { t: "横屏 · 沉浸模式正式上线", d: "横过来一屏只做一件事：一张卡、一道题、一段朗读。换模块 / 筛选点左上角「☰」叫出来。" },
-      { t: "英式 / 美式发音随便切", d: "设置 → 学习 → 发音口音。单词、朗读、听力、口述、问答、练习题整套音轨一起换。" },
-      { t: "正着背、反着背都行", d: "背单词「背法」那一行：「英 → 中」和「中 → 英」，点哪个是哪个。" },
-      { t: "译名和拼写大修", d: "846 个词按课本逐条核过，练习题里的错拼、错译一起改掉了。" },
-      { t: "缩写词重做", d: "SOLAS / MARPOL / SMS / ISM / MAN B&W 这些点开就有全称和正经解释，念也念得对（v/v 念 valve）。" }
+      { t: "软件名 · Full Ahead", d: "从「轮机背词」升级为 Full Ahead，换上新图标和品牌配色；原词库、学习记录和进度都保留。" },
+      { t: "全新页面", d: "开屏换成航海罗盘，主界面、题库目录和 AI 工作台重新排版；进入前先选入口，常用功能一屏可达。" },
+      { t: "优化交互", d: "朗读、听力、会话、题库支持左右滑切题；长卡片可滚动；底部翻页控件更轻；按钮加入按压反馈，顶部菜单上滑收起。" },
+      { t: "板块分类", d: "顶部固定为背单词、听力、会话、题库、AI；朗读题并入会话，对话入口先选口述 / 问答；题库改成章 → 节两级目录。" },
+      { t: "内容增删", d: "词库 846、练习题 583、朗读 59 段、听力 130 条、口述 89 条、问答 298 道；新增拍照加词、班级 / 好友榜、全局搜索；去掉自动环境音和 AI 复述入口。" },
+      { t: "UI 设计", d: "全站半透明液态玻璃、背景模糊和高光；浅色 / 深色双主题；六个板块各有主色和航海元素；整体动效更轻。" },
+      { t: "学习记录和目标", d: "学习看板、周报、错题曲线和每日目标；口述、问答的每日数量分开设置；进度自动留恢复副本，纠错反馈带页面位置。" },
+      { t: "AI 上线 · AI 助教全线服务", d: "AI 讲词、批改、模拟考官、自由对话、今日计划、学习周报、听力复盘、朗读点评、口试追问和拍照识图；AI 页可直接讲词、随机讲词、5 题闯关、改英文。" }
     ]
   };
 
@@ -32117,11 +32121,13 @@ window.TALK = {
       if (os) os.click();
       setTimeout(function () {
         try {
+          /* 反馈区在「更多设置」里面，父级不展开的话子级展开也看不到。 */
+          const more = document.getElementById("foldMore"); if (more) more.open = true;
           const det = document.getElementById("foldFeedback"); if (det) det.open = true;
           const ta = document.getElementById("fbText");
           if (ta && !String(ta.value || "").trim()) ta.value = "这里有问题：";
           const kb = document.querySelector('#fbKinds [data-fb="问题"]'); if (kb) kb.click();
-          const fb = document.getElementById("fb"); if (fb) fb.scrollIntoView({ block: "center" });
+          if (det) det.scrollIntoView({ block: "center" });
           if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
         } catch (e) { /* ignore */ }
       }, 100);
