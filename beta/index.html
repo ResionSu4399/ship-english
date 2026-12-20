@@ -5588,6 +5588,11 @@ html[data-ui-area="audio"] .rd-hear-page .hear-q-always .hear-q-head { margin-bo
 html[data-ui-area="audio"] .rd-hear-page .hear-q-always .qa-in { min-height: 48px; }
 
 
+/* 6.0.12：新增 AI 按钮的间距/换行 */
+html[data-ui-area="audio"] .rd-hear-page .hear-q-head { gap: 6px; }
+html[data-ui-area="talk"] .rd-read-page .mt-head { flex-wrap: wrap; }
+html[data-ui-area="talk"] .rd-talk-view .talk-tools { flex-wrap: wrap; }
+
   </style>
 </head>
 <body>
@@ -14259,10 +14264,22 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.11";         /* 外显版本 */
-  const APP_BUILD = "6.0.11";           /* 内部构建号 */
+  const APP_VERSION = "6.0.12";         /* 外显版本 */
+  const APP_BUILD = "6.0.12";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.12",
+    "d": "2026-12-20",
+    "brief": "AI 深入各板块：今日计划 · 精听复盘 · 朗读点评 · 口试追问 · 整组记忆",
+    "add": [
+      "学习看板新增「AI 今日计划」：按最近 7 天记录给出今天 10–20 分钟能做完的 3 步计划；原有 AI 周报保留，开头先给三句话总结",
+      "短对话理解题目旁新增「AI 精听复盘」：讲听力线索、关键句、误听点，再追问一题",
+      "朗读题新增「AI 朗读点评」：划意群停顿、挑重点词、给节奏建议，并参考本地跟读分数（只表示节奏/音量）",
+      "口述题新增「AI 口试追问」，题库原有「AI 讲讲」补上错因诊断，原有「AI 变式」保留",
+      "背单词一轮结束页新增「AI 整组复盘」：对比易混词、编场景小故事、出两道自测题"
+    ]
+  },
   {
     "v": "6.0.11",
     "d": "2026-12-20",
@@ -22960,7 +22977,8 @@ window.TALK = {
       + '<button class="mini" data-act="mt-play" data-i="' + i + '">🔊 整段</button>'
       + '<button class="mini" data-act="mt-read" data-i="' + i + '">🎤 跟读</button>'
       + '<button class="mini' + (zhOn ? " primary" : "") + '" data-act="read-zh" title="中文句句对照，看不惯就关掉">'
-      + "中文 " + (zhOn ? "开" : "关") + "</button></div>"
+      + "中文 " + (zhOn ? "开" : "关") + "</button>"
+      + '<button class="mini" data-act="mt-ai" title="让 AI 讲这篇的意群、重音和停顿">AI 点评</button></div>'
       + '<div class="mt-en' + (paired ? " paired" : "") + '">' + sents + "</div>"
       + (it.zh && !paired && zhOn ? '<div class="mt-zh">' + zhHtml(it.zh) + "</div>" : "")
       + "</div>";
@@ -24236,6 +24254,7 @@ window.TALK = {
   }
 
   function handleReadAct(btn) {
+    if (btn.dataset.act === "mt-ai") { aiReadCoach(); buzz("tap"); return; }
     if (btn.dataset.act === "mt-home") {
       stopSaying();
       area = "talk";
@@ -24725,7 +24744,8 @@ window.TALK = {
       });
 
     const qPane = it.q
-      ? '<div class="hear-q-head"><button class="mini" data-act="ls-toggle" data-i="' + i + '">'
+      ? '<div class="hear-q-head"><button class="mini" data-act="ls-ai-review" data-i="' + i + '" title="让 AI 复盘这题的听力线索和误听点">AI 精听复盘</button>'
+        + '<button class="mini" data-act="ls-toggle" data-i="' + i + '">'
         + (open ? "收起答案" : "参考答案") + "</button></div>"
         + '<div class="ls-q"><span class="q-tag">Q</span><span class="q-say">' + wordsHtml(it.q)
         + '<button class="sent-play" data-act="ls-qsay" data-i="' + i + '" title="只念这道题（Question …）">🔊</button></span></div>'
@@ -25521,7 +25541,8 @@ window.TALK = {
         + '<button class="mini" data-act="talk-play" data-i="' + i + '">🔊 听这一段</button>'
         + '<button class="mini" data-act="talk-read" data-i="' + i + '">🎤 跟读</button>'
         + '<button class="mini' + (zhOn ? " primary" : "") + '" data-act="talk-zh" title="一句英文下面跟这句中文，看不惯就关掉">'
-        + "中文 " + (zhOn ? "开" : "关") + "</button></div>"
+        + "中文 " + (zhOn ? "开" : "关") + "</button>"
+        + '<button class="mini" data-act="talk-ai" title="让 AI 就这段口述内容继续追问">AI 口试</button></div>'
         + '<div class="talk-en paired">' + speechBodyHtml(it, i) + "</div>"
         + "</div>";
     }
@@ -25720,6 +25741,8 @@ window.TALK = {
     const a = btn.dataset.act;
     const key = ch.name + "#" + (it.n || (i + 1));
 
+    if (a === "ls-ai-review") { aiHearReview(); buzz("tap"); return; }
+
     /* 参考答案出声（v4.10.1）：答案只有字的时候没处听，点单词也只念一个词 */
     if (a === "ls-ansay") {
       const t = String(it.a || "").trim();
@@ -25834,6 +25857,7 @@ window.TALK = {
 
   function handleTalkAct(btn) {
     const a = btn.dataset.act;
+    if (a === "talk-ai") { aiOralExaminer(); buzz("tap"); return; }
     if (a === "talk-enter") {
       if (btn.dataset.tab === "read") {
         stopSaying();
@@ -26317,6 +26341,7 @@ window.TALK = {
       + report + "</section>"
       + '<div class="sp-btns"><button class="mini" data-fb="league">班级榜</button>'
       + '<button class="mini" data-fb="aiweek">AI 周报</button>'
+      + '<button class="mini" data-fb="aiplan">AI 今日计划</button>'
       + '<button class="mini" data-fb="log">学习记录 →</button>'
       + '<button class="mini primary" data-fb="refresh">刷新</button></div>';
   }
@@ -26353,6 +26378,7 @@ window.TALK = {
         if (a === "modgoal") { openDailyGoalPanel(b.dataset.kind || "audio"); return; }
         if (a === "league") { closeFeedback(); openLeague(); return; }
         if (a === "aiweek") { aiWeeklyReport(); return; }
+        if (a === "aiplan") { aiDailyPlan(); return; }
         if (a === "log") { closeFeedback(); openLog("word"); return; }
         if (a === "refresh") { renderFeedback(); buzz("tap"); return; }
       });
@@ -27429,9 +27455,11 @@ window.TALK = {
     return '<div class="done-card"><div class="big">' + (empty ? "🫗" : "✅") + "</div>"
       + "<h2>" + (empty ? "这一层里没词" : "这一轮走完了") + "</h2>"
       + "<p>" + tip + "</p>"
-      + '<div style="display:flex;gap:10px;max-width:320px;width:100%">'
+      + '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:320px;width:100%">'
       + '<button class="btn primary" data-act="restart">' + (filter === "@rand" ? "再抽一组" : "再来一轮") + "</button>"
-      + '<button class="btn" data-act="openlist">看看列表</button></div></div>';
+      + '<button class="btn" data-act="openlist">看看列表</button>'
+      + (empty ? "" : '<button class="btn" data-act="ai-word-group" style="flex:1 1 100%">✨ AI 整组复盘</button>')
+      + '</div></div>';
   }
 
   /* 「再来一轮」：以前只是 buildQueue() 重排一次，排出来还是空的话，按了就跟没按一样（v2.46.0 用户反馈）。
@@ -28102,13 +28130,14 @@ window.TALK = {
     if (ozh) lines.push("选项中文：\n" + ozh);
     lines.push("正确答案：" + it.a + (right ? ". " + right : ""));
     lines.push("用户选了：" + picked + (picked === it.a ? "（答对了）" : "（答错了）"));
-    lines.push("按三点回答，总字数不超过 260 字：");
-    lines.push("1. 这道题考什么，翻出题干里的关键词");
-    lines.push("2. 正确答案为什么对；如果答错了，说明他选的为什么不对");
-    lines.push("3. 一句能记住的要点或易混点");
+    lines.push("按四点回答，总字数不超过 300 字：");
+    lines.push("1. 如果选错了，先判断主要错因：词汇不认识 / 概念不清 / 题干理解 / 粗心；答对了就写「本题无错因」");
+    lines.push("2. 这道题考什么，翻出题干里的关键词");
+    lines.push("3. 正确答案为什么对；如果答错了，说明他选的为什么不对");
+    lines.push("4. 一句能记住的要点或易混点");
     lines.push("直接讲，不要客套。");
     aiBeginTask({
-      head: "AI 讲解", word: "第 " + it.n + " 题",
+      head: picked === it.a ? "AI 讲解" : "AI 错题复盘", word: "第 " + it.n + " 题",
       meta: (examSection(examCh) || {}).name || "",
       system: "你是一位耐心的轮机英语老师，讲题准确、简洁。",
       prompt: lines.join("\n"), maxTokens: 800
@@ -28220,13 +28249,31 @@ window.TALK = {
       meta: "只根据下面的真实记录总结",
       system: "你是轮机英语学习教练，只看数据说话，不编造没有记录的成绩。",
       prompt: "下面是我最近 7 天的轮机英语学习记录：\n\n" + data + "\n\n"
-        + "请用简体中文写一份不超过 320 字的周报：\n"
+        + "请用简体中文写一份不超过 360 字的周报：\n"
+        + "先用三句话分别总结：这周最大进步、最该补的薄弱点、下周最重要的动作；\n"
+        + "然后展开：\n"
         + "1. 这周的实际完成情况（照数据说）；\n"
         + "2. 最值得先补的两点（结合错词、到期复习、练习题）；\n"
         + "3. 下周 3 个具体、能执行的小任务；\n"
         + "4. 今天先做什么。\n"
         + "如果数据不足就直说，不要编。不要客套。",
-      maxTokens: 700, again: "重新生成"
+      maxTokens: 760, again: "重新生成"
+    }, false);
+  }
+
+  function aiDailyPlan() {
+    const data = aiWeekData();
+    aiBeginTask({
+      head: "AI 今日计划", word: "今天先学什么",
+      meta: "根据最近 7 天记录",
+      system: "你是轮机英语学习教练，只根据真实记录安排今天，不编造成绩。",
+      prompt: "下面是我最近 7 天的轮机英语学习记录：\n\n" + data + "\n\n"
+        + "请用简体中文给我今天一份 10–20 分钟能做完的计划，不超过 240 字：\n"
+        + "1. 先用一句话指出今天最该补的点；\n"
+        + "2. 按顺序列 3 个小任务，写清模块、数量、完成标准；\n"
+        + "3. 如果某个模块没有记录，不要编成绩，只安排入门量。\n"
+        + "不要客套。",
+      maxTokens: 620, again: "重新排一下"
     }, false);
   }
 
@@ -28306,6 +28353,108 @@ window.TALK = {
         + "请用简体中文给出：\n1. 3 个关键词及中文；\n2. 2 道理解题（先题目，再给答案）；\n3. 不超过 80 字的中文小结。\n"
         + "材料里没有的内容不要补。",
       maxTokens: 550, again: "换一组问题"
+    }, false);
+  }
+
+  /* ══════════ 6.0.12：AI 融入各板块 ══════════ */
+  function aiHearReview() {
+    const ch = hearItem();
+    const it = ch && ch.items ? ch.items[hearIdx] : null;
+    if (!it) { toast("还没有听力材料"); return; }
+    const key = "hear#" + ch.name + "#" + hearIdx;
+    const el = document.querySelector('[data-qakey="' + key + '"] .qa-in');
+    const user = (el ? el.value : (qaDraft[key] || "")).trim();
+    const lines = [];
+    lines.push("下面是一段轮机英语短对话理解材料，请复盘，不要编造材料里没有的信息。");
+    lines.push("S1：" + (it.s1 || ""));
+    if (it.s2) lines.push("S2：" + (it.s2 || ""));
+    if (it.s1b) lines.push("S1：" + (it.s1b || ""));
+    lines.push("问题：" + (it.q || ""));
+    lines.push("参考答案：" + (it.a || ""));
+    if (user) lines.push("学生这次答的是：" + user);
+    else lines.push("学生还没作答。");
+    lines.push("请用简体中文按四点复盘，不超过 280 字：");
+    lines.push("1. 一句话点出这题该抓的听力线索（关键词或同义替换）；");
+    lines.push("2. 解释关键句，并指出容易误听的地方；");
+    lines.push("3. 如果学生作答了，按参考答案点评；没作答就不要打分，只给听法提示；");
+    lines.push("4. 用英文再追问 1 个相关问题，先不要给答案。");
+    aiBeginTask({
+      head: "AI 精听复盘", word: "短对话理解",
+      meta: (ch.name || "") + " 第 " + (it.n || hearIdx + 1) + " 段",
+      system: "你是轮机英语听力老师，只根据给定对话和问题复盘，讲得准、讲得短。",
+      prompt: lines.join("\n"), maxTokens: 760, again: "换一种复盘",
+      placeholder: "接着问，比如：为什么不是另一个答案？"
+    }, false);
+  }
+
+  function aiReadCoach() {
+    const ch = readItem();
+    const it = ch && ch.items ? ch.items[readIdx] : null;
+    if (!it) { toast("还没有朗读材料"); return; }
+    const lines = [];
+    lines.push("下面是一篇轮机英语朗读题材料。请按文本给朗读指导，不要声称听到了学生的录音。");
+    lines.push("材料：" + (it.en || ""));
+    if (it.zh) lines.push("中文参考：" + it.zh);
+    let local = "";
+    try {
+      if (rd && rd.lastKey === it.en && typeof rd.lastScore === "number") local = rd.lastScore + "/100（只测节奏和音量，不是发音分）";
+    } catch (e) { local = ""; }
+    lines.push("本地跟读记录：" + (local || "还没做本地跟读"));
+    lines.push("请用简体中文按四点回答，不超过 280 字：");
+    lines.push("1. 把这段按意群划成 3-5 组，用「/」标出建议停顿；");
+    lines.push("2. 挑 4 个最值得注意的词，说明重音、连读或易读错的音节；");
+    lines.push("3. 给一句节奏和语调建议；");
+    lines.push("4. 先用英文问学生「哪一句最卡」，等学生回复后再针对那一句点评，不要提前展开。");
+    aiBeginTask({
+      head: "AI 朗读点评", word: "朗读题",
+      meta: (ch.name || "") + " 第 " + (readIdx + 1) + " 篇",
+      system: "你是轮机英语朗读教练，按意群、重音、连读和节奏给建议，不编造学生没做过的发音问题。",
+      prompt: lines.join("\n"), maxTokens: 760, again: "换一种指导",
+      placeholder: "告诉 AI 哪一句最卡，或输入你想问的…"
+    }, false);
+  }
+
+  function aiOralExaminer() {
+    if (area !== "talk" || talkTab !== "speech") return;
+    const ch = talkItem();
+    const it = ch && ch.items ? ch.items[talkIdx] : null;
+    if (!it) { toast("当前没有口述题"); return; }
+    const lines = [];
+    lines.push("下面是一道轮机英语口述题，请当考官，用英文提出 1 个有针对性的追问。");
+    lines.push("题目：" + (it.title || "口述题"));
+    if (it.en) lines.push("口述材料：" + it.en);
+    if (it.zh) lines.push("中文参考：" + it.zh);
+    lines.push("先不要给答案，也不要提前评分；等学生在下一条回复里用英文回答后，再按内容完整性、专业术语、语法和流利度点评，并给一版更自然的表达。");
+    aiBeginTask({
+      head: "AI 口试追问", word: "口述题口试",
+      meta: "先追问，作答后再点评",
+      system: "你是轮机英语口试考官，追问具体、专业，按口试标准点评。",
+      prompt: lines.join("\n"), maxTokens: 460, again: "换一个问题",
+      placeholder: "用英文回答刚才的追问…"
+    }, false);
+  }
+
+  function aiWordGroup() {
+    const list = (queue || []).slice(0, 45);
+    if (!list.length) { toast("这一组没有可复盘的词"); return; }
+    const lines = [];
+    list.forEach(function (w) {
+      let s = "- " + (w.en || "");
+      if (w.zh) s += "：" + w.zh;
+      if (w.phrase) s += "（搭配：" + w.phrase + "）";
+      lines.push(s);
+    });
+    aiBeginTask({
+      head: "AI 整组记忆", word: "这一轮的词",
+      meta: "共 " + list.length + " 个 · 用故事和对比串起来",
+      system: "你是轮机英语词汇教练，只根据给定词表编故事和对比，不编造词义。",
+      prompt: "下面是我刚背完的一组词：\n\n" + lines.join("\n") + "\n\n"
+        + "请用简体中文输出，总字数不超过 360 字：\n"
+        + "1. 挑出最容易混的 3 对词，做简短对比；\n"
+        + "2. 写一段 120–180 字的轮机场景小故事，尽量用上其中 8–12 个英文词（英文词保留原形）；\n"
+        + "3. 出 2 道快速自测题，先题目后答案。\n"
+        + "不要编造词义，不要客套。",
+      maxTokens: 860, again: "换一版记忆"
     }, false);
   }
 
@@ -30908,6 +31057,7 @@ window.TALK = {
         grade(false); render(); sayWord(w.en); return;
       }
       if (a === "restart") { restartRound(); return; }
+      if (a === "ai-word-group") { aiWordGroup(); return; }
       if (a === "openlist") { mode = "list"; render(); return; }
       if (a === "area-word") { area = "word"; render(); return; }
     }
@@ -33702,6 +33852,9 @@ window.TALK = {
     const r = readScoreCalc(dur, avg, peak, readWord ? readWord.en : "");
     const score = r.score;
     const tips = r.tips;
+    rd.lastScore = score;
+    rd.lastKey = readWord ? readWord.en : "";
+    rd.lastDur = dur;
 
     if (rd.inline) {
       const box = document.getElementById("cardRecScore");
