@@ -5539,6 +5539,43 @@ html[data-ui-area="word"] body:not(.wide) .stage > .card-acts .act-btn + .act-bt
   top: 50%; height: 14px;
 }
 
+/* 6.0.09：声纳圆盘里的柱状图，播放时逐条起伏 */
+@keyframes hearBarPulse {
+  0%, 100% { transform: scaleY(.45); opacity: .72; }
+  45% { transform: scaleY(1); opacity: 1; }
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-big-wave i {
+  transform-origin: center bottom;
+  animation: hearBarPulse .95s ease-in-out infinite;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-big-wave i:nth-child(1) { animation-delay: -.10s; animation-duration: .85s; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-big-wave i:nth-child(2) { animation-delay: -.48s; animation-duration: 1.05s; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-big-wave i:nth-child(3) { animation-delay: -.22s; animation-duration: .90s; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-big-wave i:nth-child(4) { animation-delay: -.62s; animation-duration: 1.00s; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-big-wave i:nth-child(5) { animation-delay: -.36s; animation-duration: .88s; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-big-wave i:nth-child(6) { animation-delay: -.05s; animation-duration: 1.08s; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-big-wave i:nth-child(7) { animation-delay: -.46s; animation-duration: .94s; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-big-wave i:nth-child(8) { animation-delay: -.28s; animation-duration: 1.02s; }
+html[data-ui-area="audio"] .rd-hear-page .hear-stage.playing .hear-big-wave i:nth-child(9) { animation-delay: -.70s; animation-duration: .86s; }
+
+/* 6.0.09：听力题目常驻，不再藏在「题目」页签里 */
+html[data-ui-area="audio"] .rd-hear-page .hear-q-always {
+  display: block;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-q-always .ls-q {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+html[data-ui-area="audio"] .rd-hear-page .hear-q-always .hear-q-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 9px;
+}
+
   </style>
 </head>
 <body>
@@ -14210,10 +14247,21 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.08";         /* 外显版本 */
-  const APP_BUILD = "6.0.08";           /* 内部构建号 */
+  const APP_VERSION = "6.0.09";         /* 外显版本 */
+  const APP_BUILD = "6.0.09";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.09",
+    "d": "2026-12-20",
+    "brief": "背词双模式独立 · 听力题目常驻 · 声纳柱状图动效 · 高亮恢复",
+    "add": [
+      "乱序背 / 按教材背各自保存筛选、层、当前词和位置，来回切换互不覆盖",
+      "短对话理解的题目和作答区常驻在原文 / 中文下面，不再需要点「题目」页签",
+      "声纳圆盘里的柱状图在播放时逐条错峰起伏，暂停后静止",
+      "播放整段时原文逐词高亮恢复；时间戳没下到时按节奏兜底，不让高亮消失"
+    ]
+  },
   {
     "v": "6.0.08",
     "d": "2026-12-20",
@@ -17124,6 +17172,7 @@ window.TALK = {
     dir: "en2zh",            // v4.10.6：背单词的正面 = 英文（默认）/ 中文（反向：看中文想英文）
     wordOrder: "random",     // v5.6.52：背单词母选项 random 乱序 / unit 按教材背
     unitShuffle: false,      // v6.0.07：按教材背时，本节顺序 / 本节内乱序
+    modeUi: { random: { filter: "all", scope: "new", en: "" }, unit: { filter: "@book", en: "" } }, // v6.0.09：两种背词模式各记各的
     accent: "us",            // v4.12.0：发音口音 —— us 美式 / uk 英式 / in 印度 / jp 日式
     randSize: 0,             // 「随机 N」抽多少个（0 = 跟每日目标走）
     rand: null,              // 当前这一批随机词（v2.16.0）：{ size, list:[en…] }，学完一个少一个，不会被点一下打散
@@ -17198,6 +17247,9 @@ window.TALK = {
   if (["us", "uk"].indexOf(st.accent) < 0) st.accent = "us";
   if (st.wordOrder !== "unit") st.wordOrder = "random";
   if (typeof st.unitShuffle !== "boolean") st.unitShuffle = false;
+  if (!st.modeUi || typeof st.modeUi !== "object" || Array.isArray(st.modeUi)) st.modeUi = {};
+  if (!st.modeUi.random || typeof st.modeUi.random !== "object") st.modeUi.random = { filter: "all", scope: "new", en: "" };
+  if (!st.modeUi.unit || typeof st.modeUi.unit !== "object") st.modeUi.unit = { filter: "@book", en: "" };
   if (["none", "first", "length"].indexOf(st.spellHint) < 0) st.spellHint = "first";
   if (["auto", "sun", "light", "dark"].indexOf(st.theme) < 0) st.theme = "auto";
   st.fsGlobal = (typeof st.fsGlobal === "number" && st.fsGlobal > 0) ? Math.max(0.8, Math.min(1.4, st.fsGlobal)) : 1;
@@ -18405,7 +18457,27 @@ window.TALK = {
   /* 每个「层 + 筛选」各自记「背到哪个词」：错词里背到 corrosion，切到收藏是收藏自己那个词，
      切回错词还是 corrosion；新词 / 复习 两层也各记各的。 */
   const posByFilter = {};
-  function posKey() { return scope + "|" + filter; }
+  function modeKey() { return st.wordOrder === "unit" ? "unit" : "random"; }
+  function ensureModeUi() {
+    if (!st.modeUi || typeof st.modeUi !== "object" || Array.isArray(st.modeUi)) st.modeUi = {};
+    if (!st.modeUi.random || typeof st.modeUi.random !== "object") st.modeUi.random = { filter: "all", scope: "new", en: "" };
+    if (!st.modeUi.unit || typeof st.modeUi.unit !== "object") st.modeUi.unit = { filter: "@book", en: "" };
+    return st.modeUi;
+  }
+  function saveCurrentModeUi() {
+    const ui = ensureModeUi();
+    const key = modeKey();
+    const w = (typeof cur === "function") ? cur() : null;
+    if (key === "unit") {
+      ui.unit = { filter: (filter === "@book" || isLessonFilter(filter)) ? filter : "@book", en: w ? w.en : "" };
+    } else {
+      ui.random = { filter: filter || "all", scope: scope || "new", en: w ? w.en : "" };
+    }
+  }
+  /* 两种背词模式的筛选、层和当前词各记一套：乱序背随手切到教材背，再切回来不会丢。 */
+  function posKey() {
+    return (st.wordOrder === "unit" ? "unit" : "random") + "|" + (st.wordOrder === "unit" ? "" : scope + "|") + filter;
+  }
   function rememberPos() {
     if (!filter) return;
     if (!queue.length) { posByFilter[posKey()] = ""; return; }
@@ -19142,7 +19214,28 @@ window.TALK = {
      放音的时候按位置二分查当前词，给对应的 .wd 挂 .wd-on；
      词数对不上（标点/数字切法不同）就按比例折算，宁可差一个也不会整段不亮。 */
   const hlCache = {};
-  let hl = { file: "", words: [], times: null, timer: 0, at: -1 };
+  let hl = { file: "", words: [], times: null, timer: 0, at: -1, started: 0 };
+
+  /* 时间戳没下到（或旧壳取不到播放位置）时，按字数估一份逐词节奏，保证原文仍能跟着亮。 */
+  function fallbackTiming(words) {
+    const n = Math.max(1, words.length);
+    let total = 0;
+    try {
+      if (auEl && isFinite(auEl.duration) && auEl.duration > 0) total = auEl.duration * 1000;
+    } catch (e) { /* ignore */ }
+    if (!total) total = Math.max(4200, n * 420);
+    total = Math.max(1800, Math.min(60000, total));
+    const ws = words.map(function (w) { return Math.max(1, String(w.textContent || "").trim().length); });
+    const sum = ws.reduce(function (a, b) { return a + b; }, 0) || 1;
+    const out = [];
+    let acc = 0;
+    ws.forEach(function (w) {
+      const a = Math.round(total * acc / sum);
+      acc += w;
+      out.push([a, Math.round(total * acc / sum)]);
+    });
+    return out;
+  }
 
   function timingUrl(file) { return auUrl(file).replace(/\.mp3(\?|$)/, ".json$1"); }
 
@@ -19182,12 +19275,13 @@ window.TALK = {
   function stopHighlight() {
     if (hl.timer) { clearInterval(hl.timer); hl.timer = 0; }
     hl.words.forEach(function (w) { w.classList.remove("wd-on"); });
-    hl = { file: "", words: [], times: null, timer: 0, at: -1 };
+    hl = { file: "", words: [], times: null, timer: 0, at: -1, started: 0 };
   }
 
   function highlightTick() {
     if (!hl.times) return;
-    const pos = audioPosMs();
+    let pos = audioPosMs();
+    if (pos < 0 && hl.started) pos = Date.now() - hl.started;
     if (pos < 0) return;
     const t = hl.times;
     let i = 0;
@@ -19208,12 +19302,19 @@ window.TALK = {
   function startHighlight(file, anchor) {
     stopHighlight();
     if (!file || !anchor) return;
-    const words = Array.prototype.slice.call(anchor.querySelectorAll(".wd"));
+    /* 听整段时只高亮原文里的词；题干和答案里的词不跟着亮。 */
+    const textPane = anchor.querySelector ? anchor.querySelector(".hear-pane-text") : null;
+    const wordHost = textPane || anchor;
+    const words = Array.prototype.slice.call(wordHost.querySelectorAll(".wd"));
     if (!words.length) return;
     hl.file = file;
     hl.words = words;
+    hl.started = Date.now();
     loadTiming(file, function (times) {
-      if (!times || hl.file !== file || hl.words !== words) return;
+      if (hl.file !== file || hl.words !== words) return;
+      if (!times) times = fallbackTiming(words);
+      /* 整段音轨的时间戳是「对话 + 题干」；原文只取前面对话的词。 */
+      if (textPane && times.length > words.length) times = times.slice(0, words.length);
       hl.times = times;
       hl.timer = setInterval(highlightTick, 90);
     });
@@ -19846,6 +19947,7 @@ window.TALK = {
      beforeRelaunch 里顺手记一个 afterUpdate 标记：重开后静默接着背，不弹开屏页。 */
   function snapshotStudy() {
     try {
+      try { saveCurrentModeUi(); } catch (e0) { /* ignore */ }
       const w = (typeof cur === "function") ? cur() : null;
       st.resume = {
         area: area, mode: mode, scope: scope, filter: filter,
@@ -24618,13 +24720,12 @@ window.TALK = {
       + '<div class="hear-tabs" role="tablist" aria-label="听力内容">'
       + '<button class="hear-tab' + (hearPane === "text" ? " on" : "") + '" data-act="ls-view" data-view="text" aria-pressed="' + (hearPane === "text") + '">原文</button>'
       + '<button class="hear-tab' + (hearPane === "zh" ? " on" : "") + '" data-act="ls-view" data-view="zh" aria-pressed="' + (hearPane === "zh") + '">中文</button>'
-      + '<button class="hear-tab' + (hearPane === "q" ? " on" : "") + '" data-act="ls-view" data-view="q" aria-pressed="' + (hearPane === "q") + '">题目</button>'
       + "</div>"
       + '<div class="hear-panes">'
       + '<div class="' + pane("text") + '">' + enLines + "</div>"
       + '<div class="' + pane("zh") + '">' + (zhLines || '<div class="hear-empty">中文已关掉，点上方「中文 开」再显示。</div>') + "</div>"
-      + '<div class="' + pane("q") + '">' + qPane + "</div>"
       + "</div>"
+      + '<div class="hear-q-always">' + qPane + "</div>"
       + "</div>";
   }
 
@@ -25561,7 +25662,7 @@ window.TALK = {
 
   function handleHearAct(btn) {
     if (btn.dataset.act === "ls-view") {
-      const v = btn.dataset.view || "text";
+      const v = btn.dataset.view === "zh" ? "zh" : "text";
       hearPane = hearPane === v ? "none" : v;
       render();
       buzz("tap");
@@ -26829,16 +26930,25 @@ window.TALK = {
   function setWordOrder(next) {
     const want = next === "unit" ? "unit" : "random";
     if ((st.wordOrder === "unit") === (want === "unit")) { render(); return; }
-    const keepEn = cur() ? cur().en : "";
+    saveCurrentModeUi();
     rememberPos();
     st.wordOrder = want;
+    const ui = ensureModeUi()[want] || {};
+    if (want === "unit") {
+      /* 第一次进教材模式才默认落到全部教材词；以后回到它上次选的那一节 */
+      filter = (ui.filter === "@book" || isLessonFilter(ui.filter)) ? ui.filter : "@book";
+    } else {
+      /* 乱序背恢复自己上次的层和筛选，不继承教材课的 filter */
+      filter = ui.filter || "all";
+      if (filter === "@rand" && !randPick) filter = "all";
+      scope = (ui.scope === "new" || ui.scope === "old" || ui.scope === "mne") ? ui.scope : "new";
+    }
     save();
-    /* 母选项优先：切到按单元顺序时，池子自动落到教材单词（或当前已选课次）；
-       之后用户再点别的筛选，顺序模式仍保留，按单元优先排教材词。 */
-    if (want === "unit" && filter !== "@book" && !isLessonFilter(filter)) filter = "@book";
     buildQueue();
-    const i = keepEn ? queue.findIndex(function (w) { return w.en === keepEn; }) : -1;
+    const keep = ui.en || posByFilter[posKey()] || "";
+    const i = keep ? queue.findIndex(function (w) { return w.en === keep; }) : -1;
     qpos = i >= 0 ? i : 0;
+    finished = queue.length === 0;
     catOpen = false; filterOpen = false; closeUnitSheet();
     render();
     if (mode === "card") autoSpeakCurrent();
