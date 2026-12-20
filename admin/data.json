@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T06:57:26.181Z",
+  "updated": "2026-12-20T13:51:07.729Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "at": 1797261510613,
@@ -90,6 +90,12 @@
       "name": "OnePlus 15",
       "tag": "",
       "note": ""
+    },
+    "ac70a58caa1a": {
+      "name": "Xiaomi 15 标准版",
+      "tag": "",
+      "note": "",
+      "at": 1797774666931
     }
   },
   "notice": {
@@ -104,6 +110,12 @@
     "pin": "h3:b9e217b32ff6c4a9:a"
   },
   "oplog": [
+    {
+      "id": "mxvwmawotbkk9",
+      "at": 1797774666937,
+      "action": "改设备",
+      "detail": "Xiaomi 15 标准版"
+    },
     {
       "id": "mxr7ip5auwca9",
       "at": 1797490643662,
