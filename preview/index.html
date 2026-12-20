@@ -6327,6 +6327,56 @@ html.liquid-preview body.wide .mod-nav .nav-n::before {
   opacity: .12;
 }
 
+/* 6.0.28 预览版：全局液态玻璃再透一档（面板 / 卡片 / 按钮统一接近全透明，弹层保留足够可读性） */
+html.liquid-preview {
+  --panel: rgba(18, 34, 46, .22);
+  --panel2: rgba(18, 34, 46, .15);
+  --line: rgba(255, 255, 255, .20);
+  --line2: rgba(255, 255, 255, .10);
+  --card1: rgba(30, 48, 60, .34);
+  --card2: rgba(18, 34, 46, .20);
+  --cardB1: rgba(30, 48, 60, .34);
+  --cardB2: rgba(18, 34, 46, .20);
+  --sheet-bg: rgba(18, 34, 46, .62);
+  --input-bg: rgba(18, 34, 46, .18);
+  --seg-bg: rgba(18, 34, 46, .14);
+  --tabon1: rgba(255, 255, 255, .12);
+  --tabon2: rgba(255, 255, 255, .04);
+  --stat2: rgba(18, 34, 46, .16);
+  --barbg: rgba(255, 255, 255, .16);
+  --toolbg: rgba(255, 255, 255, .06);
+  --idxbg: rgba(255, 255, 255, .08);
+  --upd1: rgba(18, 34, 46, .38);
+  --upd2: rgba(18, 34, 46, .22);
+  --switchbg: rgba(255, 255, 255, .12);
+  --glass-btn: rgba(255, 255, 255, .09);
+  --glass-btn-line: rgba(255, 255, 255, .26);
+}
+html.liquid-preview[data-theme="light"] {
+  --panel: rgba(255, 255, 255, .20);
+  --panel2: rgba(255, 255, 255, .12);
+  --line: rgba(255, 255, 255, .56);
+  --line2: rgba(255, 255, 255, .36);
+  --card1: rgba(255, 255, 255, .34);
+  --card2: rgba(255, 255, 255, .18);
+  --cardB1: rgba(255, 255, 255, .34);
+  --cardB2: rgba(255, 255, 255, .18);
+  --sheet-bg: rgba(255, 255, 255, .68);
+  --input-bg: rgba(255, 255, 255, .22);
+  --seg-bg: rgba(255, 255, 255, .18);
+  --tabon1: rgba(255, 255, 255, .52);
+  --tabon2: rgba(255, 255, 255, .28);
+  --stat2: rgba(255, 255, 255, .18);
+  --barbg: rgba(255, 255, 255, .56);
+  --toolbg: rgba(255, 255, 255, .24);
+  --idxbg: rgba(255, 255, 255, .30);
+  --upd1: rgba(255, 255, 255, .40);
+  --upd2: rgba(255, 255, 255, .24);
+  --switchbg: rgba(255, 255, 255, .42);
+  --glass-btn: rgba(255, 255, 255, .16);
+  --glass-btn-line: rgba(255, 255, 255, .48);
+}
+
   </style>
 </head>
 <body>
@@ -14998,10 +15048,18 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.27";         /* 外显版本 */
-  const APP_BUILD = "6.0.27";           /* 内部构建号 */
+  const APP_VERSION = "6.0.28";         /* 外显版本 */
+  const APP_BUILD = "6.0.28";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.28",
+    "d": "2026-12-20",
+    "brief": "预览版全局液态玻璃更通透",
+    "fix": [
+      "预览版把面板、卡片、按钮和导航的底色透明度统一再降一档，接近底部翻页控件的通透感；弹层保留足够可读性"
+    ]
+  },
   {
     "v": "6.0.27",
     "d": "2026-12-20",
