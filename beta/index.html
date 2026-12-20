@@ -5370,6 +5370,51 @@ html[data-ui-area="audio"] .rd-hear-page .hear-empty {
 html[data-ui-area="audio"] .rd-hear-page .hear-chips { margin-top: 0; }
 html[data-ui-area="audio"] .rd-hear-page .hear-tools { margin-top: 2px; }
 
+/* ══════════════════════════════════════════════════════════════
+   6.0.05 · 学习看板（本机学习反馈）
+   ══════════════════════════════════════════════════════════════ */
+.fb-mask { align-items: flex-end; padding: 12px 0 0; }
+.fb-sheet { max-height: 92vh; overflow-y: auto; padding: 15px 14px 18px; }
+.fb-head { display: flex; align-items: center; gap: 8px; margin: 0 2px 12px; }
+.fb-title { font-size: 18px; font-weight: 800; color: var(--txt); letter-spacing: .02em; }
+.fb-sub { flex: 1; min-width: 0; font-size: 10px; color: var(--dim2); }
+.fb-head .x { flex: 0 0 auto; }
+.fb-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fb-summary > div {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 11px 6px;
+  border: 1px solid var(--line2); border-radius: 14px; background: var(--glass-btn);
+}
+.fb-summary b { font-size: 21px; line-height: 1.05; color: var(--acc); font-weight: 800; font-variant-numeric: tabular-nums; }
+.fb-summary b small { margin-left: 2px; font-size: 10px; font-weight: 600; color: var(--dim2); }
+.fb-summary span { font-size: 10.5px; color: var(--dim2); }
+.fb-section { margin-top: 11px; padding: 11px 12px; border: 1px solid var(--line2); border-radius: 14px; background: var(--glass-btn); }
+.fb-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+.fb-sec-head b { font-size: 12.5px; color: var(--txt); }
+.fb-sec-head span { font-size: 10px; color: var(--dim2); text-align: right; }
+.fb-bars { display: flex; align-items: stretch; gap: 7px; height: 108px; padding-top: 2px; }
+.fb-bar-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.fb-bar-n { flex: 0 0 auto; min-height: 12px; font-size: 9px; color: var(--dim2); font-variant-numeric: tabular-nums; }
+.fb-bar-track { flex: 1 1 auto; display: flex; align-items: flex-end; justify-content: center; width: 100%; min-height: 4px; }
+.fb-bar-track i { display: block; width: 70%; max-width: 24px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, var(--acc), rgba(var(--acc-rgb), .22)); box-shadow: 0 0 18px -8px var(--acc); }
+.fb-bar-col em { flex: 0 0 auto; margin-top: 6px; font-style: normal; font-size: 10px; color: var(--dim2); }
+.fb-bar-col em.on { color: var(--acc); font-weight: 700; }
+.fb-wrong svg { display: block; width: 100%; height: auto; color: var(--acc); overflow: visible; }
+.fb-wrong-labels { position: relative; height: 15px; margin-top: 1px; }
+.fb-wrong-labels span { position: absolute; top: 0; transform: translateX(-50%); font-size: 9px; line-height: 1; color: var(--dim2); }
+.fb-goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.fb-goal-row { min-width: 0; padding: 9px 10px; border: 1px solid var(--line2); border-radius: 12px; background: var(--panel); }
+.fb-goal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.fb-goal-top b { font-size: 11.5px; color: var(--txt); }
+.fb-goal-top span { font-size: 10px; color: var(--dim2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fb-goal-bar { height: 5px; margin-top: 7px; border-radius: 99px; background: var(--barbg); overflow: hidden; }
+.fb-goal-bar i { display: block; height: 100%; border-radius: 99px; background: var(--acc); }
+.fb-goal-ops { display: flex; justify-content: flex-end; gap: 5px; margin-top: 6px; }
+.fb-goal-ops .mini { padding: 3px 8px; min-height: 0; border-radius: 99px; font-size: 10px; line-height: 1.3; }
+.fb-report p { margin: 0 0 7px; font-size: 11.5px; line-height: 1.7; color: var(--dim); }
+.fb-report p:last-child { margin-bottom: 0; }
+.fb-report b { color: var(--txt); }
+.fb-sheet .sp-btns { margin-top: 12px; }
+
   </style>
 </head>
 <body>
@@ -5524,6 +5569,7 @@ html[data-ui-area="audio"] .rd-hear-page .hear-tools { margin-top: 2px; }
       <button class="hd-item" id="foldTopBtn"><span class="hi">⌃</span><b>收起 / 展开顶部</b><small>统计 · 筛选 · 模式条</small></button>
       <button class="hd-item" id="examJump"><span class="hi">📝</span><b>练习题</b><small>接着上次那题</small></button>
       <button class="hd-item" id="logTop"><span class="hi">📋</span><b>学习记录</b><small>每天背了哪些</small></button>
+      <button class="hd-item" id="weekTop"><span class="hi">📊</span><b>学习看板</b><small>周报 · 连续 · 错题曲线</small></button>
       <button class="hd-item" id="fbQuick"><span class="hi">✎</span><b>纠错 / 反馈</b><small>带上当前页面和条目</small></button>
       <button class="hd-item" id="addTop"><span class="hi">📷</span><b>拍照加词</b><small>拍书页自动认</small></button>
       <button class="hd-item" id="themeBtn"><span class="hi" id="themeIco">☾</span><b>白天 / 夜间</b><small>跟着系统或手动</small></button>
@@ -14045,10 +14091,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.04";         /* 外显版本 */
-  const APP_BUILD = "6.0.04";           /* 内部构建号 */
-  const APP_DATE = "2026-12-19";
+  const APP_VERSION = "6.0.05";         /* 外显版本 */
+  const APP_BUILD = "6.0.05";           /* 内部构建号 */
+  const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.05",
+    "d": "2026-12-20",
+    "brief": "学习看板 · 周报 · 错题曲线 · 每日目标",
+    "add": [
+      "顶栏「⋯」新增「学习看板」：最近 7 天学习量柱状图、错题曲线、本周小结，全部按本机真实记录生成",
+      "看板显示跨模块连续学习天数、背词正确率、每日目标进度，背词目标可直接 ±5；听力 / 口述 / 问答目标可点「改目标」",
+      "学习记录页顶上也加了「本周看板」入口，原 AI 周报保留"
+    ]
+  },
   {
     "v": "6.0.04",
     "d": "2026-12-19",
@@ -24738,6 +24794,7 @@ window.TALK = {
         updateRdDaily();
         if (document.getElementById("qaLights")) updateQaLights();
       }
+      if (document.getElementById("feedbackPanel") && document.getElementById("feedbackPanel").classList.contains("show")) renderFeedback();
       toast(name + "每日数量：每天 " + v + " " + unit);
       buzz("tap");
     });
@@ -25677,6 +25734,219 @@ window.TALK = {
       + '<button class="mini primary" data-sp="close">关掉</button></div>';
   }
 
+  /* ══════════ 6.0.05：学习看板（本周学习反馈，全部用本机记录） ══════════ */
+  const FB_DAYS = 7;
+  let fbPanelEl = null;
+
+  function fbDay(offset) { return todayStr(now() - offset * DAY); }
+
+  function fbExamWrong(day) {
+    const rec = st.mod && st.mod.exam && st.mod.exam[day];
+    if (!rec || !Array.isArray(rec.v) || !rec.v.length) return 0;
+    let E = null;
+    try { E = examData(); } catch (e) { E = null; }
+    if (!E) return 0;
+    const byName = {};
+    (E.sections || []).forEach(function (s) { byName[String(s.name)] = s; });
+    let wrong = 0;
+    rec.v.forEach(function (raw) {
+      const p = modKeyParts(raw);
+      const sec = byName[p.name];
+      if (!sec) return;
+      const list = examAllOf(sec.id);
+      const it = list.filter(function (x) { return Number(x.n) === Number(p.n); })[0];
+      if (!it) return;
+      const picked = examPicked(it);
+      if (picked && picked !== it.a) wrong++;
+    });
+    return wrong;
+  }
+
+  function fbWeekData() {
+    const days = [];
+    let weekItems = 0, weekWord = 0, weekOk = 0, weekWrong = 0, weekExam = 0;
+    let weekExamWrong = 0, weekDays = 0, prevItems = 0;
+    for (let i = FB_DAYS - 1; i >= 0; i--) {
+      const day = fbDay(i);
+      const h = (st.hist && st.hist[day]) || {};
+      const n = histN(day), ok = Number(h.ok) || 0, no = Number(h.no) || 0;
+      const m = {};
+      ["read", "audio", "talk", "exam"].forEach(function (k) {
+        const v = (st.mod && st.mod[k] && st.mod[k][day]) || {};
+        m[k] = { items: Array.isArray(v.v) ? v.v.length : 0, play: Number(v.play) || 0, act: Number(v.act) || 0 };
+      });
+      const examWrong = fbExamWrong(day);
+      const items = n + m.read.items + m.audio.items + m.talk.items + m.exam.items;
+      const active = items > 0 || ["read", "audio", "talk", "exam"].some(function (k) {
+        return m[k].play > 0 || m[k].act > 0;
+      });
+      if (active) weekDays++;
+      days.push({ day: day, n: n, ok: ok, no: no, items: items, examWrong: examWrong, wrong: no + examWrong, active: active, m: m });
+      weekItems += items; weekWord += n; weekOk += ok; weekWrong += no;
+      weekExam += m.exam.items; weekExamWrong += examWrong;
+    }
+    for (let i = 13; i >= 7; i--) {
+      const day = fbDay(i), n = histN(day);
+      let items = n;
+      ["read", "audio", "talk", "exam"].forEach(function (k) {
+        const v = (st.mod && st.mod[k] && st.mod[k][day]) || {};
+        items += Array.isArray(v.v) ? v.v.length : 0;
+      });
+      prevItems += items;
+    }
+    const wordDen = weekOk + weekWrong;
+    return {
+      days: days, weekItems: weekItems, weekWord: weekWord, weekOk: weekOk, weekWrong: weekWrong,
+      weekExam: weekExam, weekExamWrong: weekExamWrong, weekDays: weekDays, prevItems: prevItems,
+      accuracy: wordDen ? Math.round((weekOk / wordDen) * 100) : null
+    };
+  }
+
+  function fbStreak() {
+    const has = {};
+    Object.keys(st.hist || {}).forEach(function (d) { if (histN(d) > 0) has[d] = 1; });
+    ["read", "audio", "talk", "exam"].forEach(function (k) {
+      Object.keys((st.mod && st.mod[k]) || {}).forEach(function (d) {
+        const v = st.mod[k][d] || {};
+        if ((Array.isArray(v.v) && v.v.length) || v.play || v.act) has[d] = 1;
+      });
+    });
+    let streak = 0, ts = now();
+    if (!has[todayStr(ts)]) ts -= DAY;
+    while (has[todayStr(ts)]) { streak++; ts -= DAY; }
+    return streak;
+  }
+
+  function fbDayLabel(day) {
+    try {
+      const d = new Date(day + "T12:00:00");
+      return ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
+    } catch (e) { return ""; }
+  }
+
+  function fbGoalRow(label, raw, goal, kind, unit) {
+    const g = Math.max(1, Number(goal) || 1);
+    const pct = Math.max(0, Math.min(100, Math.round((raw / g) * 100)));
+    return '<div class="fb-goal-row"><div class="fb-goal-top"><b>' + esc(label) + '</b>'
+      + '<span>' + raw + ' / ' + g + ' ' + esc(unit) + '</span></div>'
+      + '<div class="fb-goal-bar"><i style="width:' + pct + '%"></i></div>'
+      + (kind === "word"
+        ? '<div class="fb-goal-ops"><button class="mini" data-fb="goal" data-d="-5">−5</button>'
+          + '<button class="mini" data-fb="goal" data-d="5">+5</button></div>'
+        : '<div class="fb-goal-ops"><button class="mini" data-fb="modgoal" data-kind="' + esc(kind) + '">改目标</button></div>')
+      + "</div>";
+  }
+
+  function feedbackHtml() {
+    const d = fbWeekData();
+    const totalMax = Math.max(1, d.days.reduce(function (a, x) { return Math.max(a, x.items); }, 0));
+    const wrongMax = Math.max(1, d.days.reduce(function (a, x) { return Math.max(a, x.wrong); }, 0));
+    const bars = d.days.map(function (x) {
+      const h = x.items ? Math.max(8, Math.round((x.items / totalMax) * 100)) : 3;
+      return '<div class="fb-bar-col" title="' + esc(dayText(x.day)) + ' · ' + x.items + ' 项">'
+        + '<span class="fb-bar-n">' + (x.items ? x.items : "") + "</span>"
+        + '<span class="fb-bar-track"><i style="height:' + h + '%"></i></span>'
+        + '<em class="' + (x.active ? "on" : "") + '">' + esc(fbDayLabel(x.day)) + "</em></div>";
+    }).join("");
+    const padX = 10, top = 12, base = 76;
+    const pts = d.days.map(function (x, i) {
+      const px = padX + i * (274 / (FB_DAYS - 1));
+      const py = base - (x.wrong / wrongMax) * (base - top);
+      return [px, py];
+    });
+    const poly = pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+    const dots = pts.map(function (p) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.6"/>'; }).join("");
+    const wrongLabels = d.days.map(function (x, i) {
+      return '<span style="left:' + (padX + i * (274 / (FB_DAYS - 1))) + 'px">' + (x.wrong ? x.wrong : "") + "</span>";
+    }).join("");
+    const today = fbDay(0);
+    const wordN = st.today.d === today ? st.today.n : 0;
+    const goals = fbGoalRow("背单词", wordN, st.perDay || 20, "word", "个")
+      + fbGoalRow("听力", rdDailyRaw("audio"), rdDailyGoal("audio"), "audio", "段")
+      + fbGoalRow("口述", rdDailyRaw("speech"), rdDailyGoal("speech"), "speech", "条")
+      + fbGoalRow("问答", rdDailyRaw("qa"), rdDailyGoal("qa"), "qa", "题");
+    const best = d.days.filter(function (x) { return x.active; }).sort(function (a, b) { return b.items - a.items; })[0];
+    let weak = "";
+    try {
+      const list = WORDS.map(function (w) { const c = card(w.en); return { en: w.en, wrong: c.wrong || 0 }; })
+        .filter(function (x) { return x.wrong > 0; }).sort(function (a, b) { return b.wrong - a.wrong; });
+      if (list.length) weak = list.slice(0, 3).map(function (x) { return x.en + "（错 " + x.wrong + " 次）"; }).join("、");
+    } catch (e) { weak = ""; }
+    const comp = d.prevItems
+      ? (d.weekItems >= d.prevItems ? "比上周多 " + (d.weekItems - d.prevItems) + " 项" : "比上周少 " + (d.prevItems - d.weekItems) + " 项")
+      : "上周没有记录";
+    const report = '<div class="fb-report">'
+      + '<p>最近 7 天学习 <b>' + d.weekDays + "</b> 天，累计 <b>" + d.weekItems + "</b> 项（" + comp + "）。</p>"
+      + '<p>背词 ' + d.weekWord + " 次" + (d.accuracy === null ? "" : "，正确率 " + d.accuracy + "%")
+      + "；练习题 " + d.weekExam + " 题；当前连续学习 <b>" + fbStreak() + "</b> 天。</p>"
+      + '<p>错题曲线本周共 ' + (d.weekWrong + d.weekExamWrong) + " 道（单词错 " + d.weekWrong + "，练习错 " + d.weekExamWrong + "）。"
+      + (best ? "学习最多的是 " + dayText(best.day) + "（" + best.items + " 项）。" : "") + "</p>"
+      + (weak ? '<p>错得最多的词：' + esc(weak) + "。下周先盯这几个。</p>" : "")
+      + "</div>";
+    return '<div class="fb-head"><span class="fb-title">学习看板</span>'
+      + '<span class="fb-sub">最近 7 天 · 本机记录</span><button class="x" data-fb="close" title="关掉">✕</button></div>'
+      + '<div class="fb-summary">'
+      + '<div><b>' + fbStreak() + '<small>天</small></b><span>连续学习</span></div>'
+      + '<div><b>' + d.weekItems + '<small>项</small></b><span>本周学习</span></div>'
+      + '<div><b>' + (d.accuracy === null ? "—" : d.accuracy + '<small>%</small>') + '</b><span>背词正确率</span></div>'
+      + "</div>"
+      + '<section class="fb-section"><div class="fb-sec-head"><b>本周学习量</b><span>判定 / 朗读 / 听力 / 对话 / 练习</span></div>'
+      + '<div class="fb-bars">' + bars + "</div></section>"
+      + '<section class="fb-section"><div class="fb-sec-head"><b>错题曲线</b><span>本周共 ' + (d.weekWrong + d.weekExamWrong) + " 道</span></div>"
+      + '<div class="fb-wrong"><svg viewBox="0 0 294 88" role="img" aria-label="最近 7 天错题曲线">'
+      + '<path d="M10 76H284M10 54H284M10 32H284" stroke="currentColor" stroke-opacity=".12" fill="none"/>'
+      + '<polyline points="' + poly + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
+      + '<g fill="currentColor">' + dots + "</g></svg>"
+      + '<div class="fb-wrong-labels">' + wrongLabels + "</div></div></section>"
+      + '<section class="fb-section"><div class="fb-sec-head"><b>每日目标</b><span>今天</span></div>'
+      + '<div class="fb-goals">' + goals + "</div></section>"
+      + '<section class="fb-section"><div class="fb-sec-head"><b>本周小结</b><span>本地生成</span></div>'
+      + report + "</section>"
+      + '<div class="sp-btns"><button class="mini" data-fb="aiweek">AI 周报</button>'
+      + '<button class="mini" data-fb="log">学习记录 →</button>'
+      + '<button class="mini primary" data-fb="refresh">刷新</button></div>';
+  }
+
+  function renderFeedback() {
+    const body = document.getElementById("fbBody");
+    if (body) body.innerHTML = feedbackHtml();
+  }
+
+  function closeFeedback() {
+    if (fbPanelEl) fbPanelEl.classList.remove("show");
+  }
+
+  function openFeedback() {
+    if (!fbPanelEl || !document.body.contains(fbPanelEl)) {
+      fbPanelEl = document.createElement("div");
+      fbPanelEl.className = "mask fb-mask";
+      fbPanelEl.id = "feedbackPanel";
+      fbPanelEl.innerHTML = '<div class="sheet sp-sheet fb-sheet" id="fbBody" role="dialog" aria-modal="true"></div>';
+      document.body.appendChild(fbPanelEl);
+      fbPanelEl.addEventListener("click", function (e) {
+        if (e.target === fbPanelEl) { closeFeedback(); return; }
+        e.stopPropagation();
+        const t = e.target;
+        const b = t.closest ? t.closest("[data-fb]") : null;
+        if (!b) return;
+        const a = b.dataset.fb;
+        if (a === "close") { closeFeedback(); return; }
+        if (a === "goal") {
+          st.perDay = Math.max(1, Math.min(100, (st.perDay || 20) + Number(b.dataset.d || 0)));
+          save(); render(); renderFeedback();
+          return;
+        }
+        if (a === "modgoal") { openDailyGoalPanel(b.dataset.kind || "audio"); return; }
+        if (a === "aiweek") { aiWeeklyReport(); return; }
+        if (a === "log") { closeFeedback(); openLog("word"); return; }
+        if (a === "refresh") { renderFeedback(); buzz("tap"); return; }
+      });
+    }
+    fbPanelEl.classList.add("show");
+    renderFeedback();
+    buzz("tap");
+  }
+
   /* ══════════ 记录（四个模块各自的子页） ══════════
      area = "log"，顶上一排 tab：背单词 / 朗读 / 听力 / 对话。
      背单词那页按天列「判定 / 翻到过哪些词」，另外三个按天列「看过哪几段、播了几次、动手几次」。
@@ -25867,6 +26137,7 @@ window.TALK = {
     return '<div class="learn-wrap">'
       + '<div class="learn-head">'
       + '<div class="learn-big">' + s.total + '<span>次 · 背了 ' + s.days + " 天</span></div>"
+      + '<button class="mini" data-learn="week">本周看板</button>'
       + '<button class="mini" data-learn="aiweek">AI 周报</button>'
       + (keys.length ? '<button class="mini" data-learn="csv">导出 CSV</button>' : "")
       + "</div>"
@@ -25961,6 +26232,7 @@ window.TALK = {
     }
     if (a === "all") { learnAll = !learnAll; render(); return; }
     if (a === "repeat") { openStat("repeat"); return; }
+    if (a === "week") { openFeedback(); return; }
     if (a === "review") { startReviewAll(); return; }
     if (a === "day") { startReviewDay(btn.dataset.day); return; }
     if (a === "aiweek") { aiWeeklyReport(); return; }
@@ -29382,6 +29654,7 @@ window.TALK = {
     if (lj) { logJump(lj.dataset.logjump || ""); return; }
 
     if (t.closest("#logTop")) { openLog("word"); return; }
+    if (t.closest("#weekTop")) { openFeedback(); return; }
     if (t.closest("#examJump")) { jumpToExam(); return; }   // v3.5.0：接着上次那题
     const oplog = t.closest("[data-act='open-log']");
     if (oplog) { openLog(oplog.dataset.mod || "word"); return; }
@@ -32713,6 +32986,7 @@ window.TALK = {
       return !!(el && el.classList.contains("show"));
     };
     if (shown("wnMask")) { closeWhatsNew(); return 1; }
+    if (shown("feedbackPanel")) { closeFeedback(); return 1; }
     if (shown("statPanel")) { closeStat(); return 1; }
     if (wordPopEl && wordPopEl.classList.contains("show")) { closeWordPop(); return 1; }
     const pop = document.getElementById("morePop");
