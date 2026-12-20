@@ -14417,10 +14417,19 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.15";         /* 外显版本 */
-  const APP_BUILD = "6.0.15";           /* 内部构建号 */
+  const APP_VERSION = "6.0.16";         /* 外显版本 */
+  const APP_BUILD = "6.0.16";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.16",
+    "d": "2026-12-20",
+    "brief": "“短对话理解”改名为“听力”",
+    "add": [
+      "主模块、启动选择、设置里的每日目标、学习看板、AI 复盘和全局搜索统一改叫「听力」",
+      "为后续加入单句听力和短文听力留出统一入口；内部数据与进度保持不变"
+    ]
+  },
   {
     "v": "6.0.15",
     "d": "2026-12-20",
@@ -17488,7 +17497,7 @@ window.TALK = {
   const HIST_W_MAX = 400;      // 一天最多记 400 个词（再多也没人翻）
   const HIST_W_DAYS = 120;     // 词表只留最近 120 天，更早的只留个数
   const MOD_KEYS = ["read", "audio", "talk", "exam"];                  // 朗读 / 听力 / 对话 / 练习题
-  const MOD_LABEL = { word: "背单词", read: "朗读题", audio: "短对话", talk: "会话", exam: "题库" };
+  const MOD_LABEL = { word: "背单词", read: "朗读题", audio: "听力", talk: "会话", exam: "题库" };
   const MOD_V_MAX = 200;       // 一天最多记 200 段
   if (!st.hist || typeof st.hist !== "object" || Array.isArray(st.hist)) st.hist = {};
   normalizeHist();
@@ -18349,7 +18358,7 @@ window.TALK = {
      音轨不进安装包：哪一条放过就下哪一条。这一组给「整批下载」——
      按模块挑（单词 / 听力 / 口述 / 问答 / 朗读），壳 2.6.0 起能回报进度、能停。
      清单是页面照文件名规则自己算的，不用额外维护 manifest（改了规则两边一起改）。 */
-  const AUD_LABEL = { w: "单词", r: "朗读题", l: "短对话", t: "口述题", q: "问答题" };
+  const AUD_LABEL = { w: "单词", r: "朗读题", l: "听力", t: "口述题", q: "问答题" };
   const AUD_APPROX = { w: 3.0, r: 15.7, l: 6.5, t: 6.6, q: 3.1 };
   let audInvCache = null;
   let audExtraWords = [];      // 词库外那批词的 slug（publish/audio/w-extra.json）
@@ -21528,7 +21537,7 @@ window.TALK = {
       + '<div class="sp-sub" id="spSub">' + esc(bits.join(" · ")) + "</div>"
       + '<div class="sp-grid">'
       + '<button class="sp-cell" data-spmod="read"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.read + "<small>段</small></b><span>朗读题</span></button>"
-      + '<button class="sp-cell" data-spmod="audio"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.audio + "<small>段</small></b><span>短对话</span></button>"
+      + '<button class="sp-cell" data-spmod="audio"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.audio + "<small>段</small></b><span>听力</span></button>"
       + '<button class="sp-cell" data-spmod="talk"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.talk + "<small>段</small></b><span>会话</span></button>"
       + '<button class="sp-cell" data-spmod="exam"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.exam + "<small>题</small></b><span>题库</span></button>"
       + "</div>"
@@ -21872,7 +21881,7 @@ window.TALK = {
     if (startChooserEl || splashEl) return;
     const items = [
       ["word", "📖", "背单词", "继续上次的词"],
-      ["audio", "🎧", "短对话理解", "听两人对话，回答理解题"],
+      ["audio", "🎧", "听力", "听材料，回答理解题"],
       ["talk", "💬", "会话", "朗读题 / 口述题 / 问答题"],
       ["exam", "📝", "题库", "教材选择题"],
       ["ai", "✨", "AI 助教", "讲讲 · 翻译 · 批改"]
@@ -22449,13 +22458,13 @@ window.TALK = {
 
   /* ══════════ 渲染 ══════════ */
   /* ══════════ 内容分区 ══════════
-     主版块按评估顺序：背单词 / 短对话理解 / 会话 / 题库 / AI。
+     主版块按评估顺序：背单词 / 听力 / 会话 / 题库 / AI。
      朗读题收进「会话」入口；口述题、问答题也在会话里。
      「记录」不跟它们并列，是每个模块自己的子页（area = "log"，顶上是模块 tab）：
-     背单词的记录入口在顶栏 🕘，短对话 / 朗读 / 口述 / 问答题 在各自页面顶上的「📋 学习记录」。 */
+     背单词的记录入口在顶栏 🕘，听力 / 朗读 / 口述 / 问答题 在各自页面顶上的「📋 学习记录」。 */
   const AREAS = [
     { id: "word", label: "背单词" },
-    { id: "audio", label: "短对话理解" },
+    { id: "audio", label: "听力" },
     { id: "talk", label: "会话" },
     { id: "exam", label: "题库" },
     { id: "ai", label: "AI" }
@@ -22490,8 +22499,8 @@ window.TALK = {
       ]
     },
     audio: {
-      ico: "🎧", title: "短对话理解", tag: "还没上线",
-      lead: "轮机场景的短材料，精听和泛听分开：先听明白，再动手听写。",
+      ico: "🎧", title: "听力", tag: "还没上线",
+      lead: "轮机英语听力材料：先听明白，再回答理解题。",
       bullet: [
         "0.8× / 1.0× 变速，一句一句反复放",
         "听写挖空，听错的词自动回到背词队列",
@@ -23698,7 +23707,7 @@ window.TALK = {
         const idx = modIdx(area);
         const it = ch && ch.items ? ch.items[idx] : null;
         if (ch && it) {
-          const nm = area === "read" ? "朗读题" : area === "audio" ? "短对话" : (talkTab === "qa" ? "问答题" : "口述题");
+          const nm = area === "read" ? "朗读题" : area === "audio" ? "听力" : (talkTab === "qa" ? "问答题" : "口述题");
           const s = it.en || it.s1 || it.q || "";
           return nm + " " + (ch.name || "") + " #" + (it.n || idx + 1)
             + (s ? " " + fbOneLine(s).slice(0, 48) : "");
@@ -24891,7 +24900,7 @@ window.TALK = {
     }
   }
 
-  /* ══════════ 听力（短对话理解） ══════════
+  /* ══════════ 听力 ══════════
      数据 window.LISTENING：每段 S1/S2 两句 + 一道理解题，中英各一份。
      点某一句念那一句，「播对话」两句连着念，答案默认藏着。 */
   let hearCh = 0;
@@ -25274,7 +25283,7 @@ window.TALK = {
     } catch (e) { return 0; }
   }
   function rdDailyName(kind) {
-    return kind === "speech" ? "口述题" : kind === "qa" ? "问答题" : "短对话";
+    return kind === "speech" ? "口述题" : kind === "qa" ? "问答题" : "听力";
   }
   function rdDailyUnit(kind) {
     return kind === "audio" ? "段" : kind === "qa" ? "题" : "条";
@@ -26484,7 +26493,7 @@ window.TALK = {
     const today = fbDay(0);
     const wordN = st.today.d === today ? st.today.n : 0;
     const goals = fbGoalRow("背单词", wordN, st.perDay || 20, "word", "个")
-      + fbGoalRow("短对话", rdDailyRaw("audio"), rdDailyGoal("audio"), "audio", "段")
+      + fbGoalRow("听力", rdDailyRaw("audio"), rdDailyGoal("audio"), "audio", "段")
       + fbGoalRow("口述题", rdDailyRaw("speech"), rdDailyGoal("speech"), "speech", "条")
       + fbGoalRow("问答题", rdDailyRaw("qa"), rdDailyGoal("qa"), "qa", "题");
     const best = d.days.filter(function (x) { return x.active; }).sort(function (a, b) { return b.items - a.items; })[0];
@@ -28495,7 +28504,7 @@ window.TALK = {
       const ch = hearItem();
       const it = ch && ch.items ? ch.items[hearIdx] : null;
       if (!it) return null;
-      return { label: "短对话理解", title: (ch.name || "") + " 第 " + (it.n || hearIdx + 1) + " 段",
+      return { label: "听力", title: (ch.name || "") + " 第 " + (it.n || hearIdx + 1) + " 段",
         text: [it.s1, it.s2, it.s1b, it.q, it.a].filter(Boolean).join("\n") };
     }
     if (area === "talk") {
@@ -28550,7 +28559,7 @@ window.TALK = {
     const el = document.querySelector('[data-qakey="' + key + '"] .qa-in');
     const user = (el ? el.value : (qaDraft[key] || "")).trim();
     const lines = [];
-    lines.push("下面是一段轮机英语短对话理解材料，请复盘，不要编造材料里没有的信息。");
+    lines.push("下面是一段轮机英语听力材料，请复盘，不要编造材料里没有的信息。");
     lines.push("S1：" + (it.s1 || ""));
     if (it.s2) lines.push("S2：" + (it.s2 || ""));
     if (it.s1b) lines.push("S1：" + (it.s1b || ""));
@@ -28564,7 +28573,7 @@ window.TALK = {
     lines.push("3. 如果学生作答了，按参考答案点评；没作答就不要打分，只给听法提示；");
     lines.push("4. 用英文再追问 1 个相关问题，先不要给答案。");
     aiBeginTask({
-      head: "AI 精听复盘", word: "短对话理解",
+      head: "AI 精听复盘", word: "听力",
       meta: (ch.name || "") + " 第 " + (it.n || hearIdx + 1) + " 段",
       system: "你是轮机英语听力老师，只根据给定对话和问题复盘，讲得准、讲得短。",
       prompt: lines.join("\n"), maxTokens: 760, again: "换一种复盘",
@@ -28755,7 +28764,7 @@ window.TALK = {
       hearBooks().forEach(function (ch, ci) {
         (ch.items || []).forEach(function (it, ii) {
           if (!hit(it.s1, it.s2, it.s1b, it.q, it.a, ch.name)) return;
-          add("audio", "短对话理解", short([it.s1, it.s2].filter(Boolean).join(" "), 100), (ch.name || "") + " · 第 " + (it.n || ii + 1) + " 段", { type: "audio", ci: ci, ii: ii });
+          add("audio", "听力", short([it.s1, it.s2].filter(Boolean).join(" "), 100), (ch.name || "") + " · 第 " + (it.n || ii + 1) + " 段", { type: "audio", ci: ci, ii: ii });
         });
       });
     } catch (e) { /* ignore */ }
@@ -31801,7 +31810,7 @@ window.TALK = {
       + '<button class="mini" id="perMinus">−</button>'
       + '<input type="number" id="setPerDay" min="1" max="100" step="1">'
       + '<button class="mini" id="perPlus">＋</button></div></div>'
-      + '<div class="set-goal"><span>短对话</span><div class="step-ctl">'
+      + '<div class="set-goal"><span>听力</span><div class="step-ctl">'
       + '<button class="mini" id="goalAudioMinus">−</button>'
       + '<input type="number" id="setGoalAudio" min="1" max="999" step="1">'
       + '<button class="mini" id="goalAudioPlus">＋</button></div></div>'
