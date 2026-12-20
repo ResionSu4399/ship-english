@@ -5867,6 +5867,43 @@ body.wide .land-top {
   padding-right: calc(6px + var(--safe-right));
 }
 
+/* 6.0.20：朗读 / 听力 / 会话 / 题库底部翻页与进度行改透明，只留箭头、文字和细进度线 */
+.mod-nav { background: transparent !important; }
+.mod-nav .nav-btn,
+body.wide .mod-nav .nav-btn,
+.rd-exam-page .nav-btn,
+.rd-read-page .nav-btn,
+.rd-hear-page .nav-btn {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--acc) !important;
+}
+.mod-nav .nav-btn:hover:not(:disabled),
+body.wide .mod-nav .nav-btn:hover:not(:disabled) {
+  background: rgba(var(--acc-rgb), .08) !important;
+  border-color: rgba(var(--acc-rgb), .30) !important;
+}
+.mod-nav .nav-btn:disabled,
+body.wide .mod-nav .nav-btn[disabled] { opacity: .28; }
+.mod-nav .nav-n,
+body.wide .mod-nav .nav-n,
+.rd-exam-page .nav-n,
+.rd-read-page .nav-n,
+.rd-hear-page .nav-n {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--txt);
+}
+.mod-nav .nav-bar {
+  background: rgba(var(--acc-rgb), .16);
+}
+
+.mod-nav { z-index: 45; }
+.nav-btn { touch-action: manipulation; position: relative; z-index: 1; }
+.nav-n { touch-action: manipulation; position: relative; z-index: 1; }
+
   </style>
 </head>
 <body>
@@ -14538,10 +14575,20 @@ window.TALK = {
     return CHANGELOG.filter(function (c) { return !logHidden(c.v); });
   }
 
-  const APP_VERSION = "6.0.19";         /* 外显版本 */
-  const APP_BUILD = "6.0.19";           /* 内部构建号 */
+  const APP_VERSION = "6.0.20";         /* 外显版本 */
+  const APP_BUILD = "6.0.20";           /* 内部构建号 */
   const APP_DATE = "2026-12-20";
   const CHANGELOG = [
+  {
+    "v": "6.0.20",
+    "d": "2026-12-20",
+    "brief": "底部翻页行改透明 · 去掉听力页今日任务行",
+    "fix": [
+      "朗读 / 听力 / 会话 / 题库底部的左右翻页按钮和中间进度胶囊改为透明底，只保留箭头、页码和进度线",
+      "删掉听力页的「今日任务 · 听力 x / y 段」整行；设置里的听力每日目标仍保留",
+      "提升底部翻页层的点击优先级，避免被页面内容遮挡"
+    ]
+  },
   {
     "v": "6.0.19",
     "d": "2026-12-20",
@@ -25189,7 +25236,6 @@ window.TALK = {
       + '<div class="lib-intro"><span class="hear-ch">◉ CH ' + hearNo + '</span>听整段 = 对话 + Question；每句前有提示音</div>'
       + '<div class="chips hear-chips" id="hearChips">' + chips + "</div>"
       + '<div class="mt-list">' + item + "</div>"
-      + rdDailyHtml("audio")
       + '<div class="mod-bar hear-tools"><button class="mini" data-act="open-log" data-mod="audio">📋 学习记录</button>'
       + '<button class="mini' + (st.hearZh !== false ? " primary" : "") + '" data-act="hear-zh" title="中文可以整条关掉，练纯听">'
       + "中文 " + (st.hearZh !== false ? "开" : "关") + "</button>"
