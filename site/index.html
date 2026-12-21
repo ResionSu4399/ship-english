@@ -67,6 +67,8 @@
   .btn:hover{background:var(--sea2);transform:translateY(-1px)}
   .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink);box-shadow:none}
   .btn.ghost:hover{background:var(--ink);color:var(--white)}
+  .btn.web{background:var(--mint);color:var(--sea2);border-color:var(--mint);box-shadow:0 10px 24px -14px rgba(23,141,128,.65)}
+  .btn.web:hover{background:#c2f0e5;color:var(--sea2);border-color:#c2f0e5}
   .btn.light{background:var(--white);color:var(--sea2);border-color:var(--white)}
   .btn.light:hover{background:#fff;color:var(--sea2)}
   .btn.outline-light{background:transparent;color:var(--white);border-color:rgba(255,255,255,.5)}
@@ -83,6 +85,7 @@
   h1 em{font-style:normal;color:var(--sea)}
   .hero-lead{font-size:17px;color:var(--ink2);max-width:520px;margin-bottom:28px}
   .hero-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+  .hero-actions .btn.web{font-weight:750}
   .hero-meta{font-size:12px;color:var(--muted);margin:0}
   .hero-meta a{color:var(--sea);text-decoration:underline;text-underline-offset:3px}
   .hero-visual{position:relative;display:flex;justify-content:center;align-items:center;min-height:520px}
@@ -348,9 +351,10 @@
           <p class="hero-lead">从单词卡片到听力、会话和章节题库，还能拍照识图、语音作答和分享给好友——一套安静、能离线用的学习工具。</p>
           <div class="hero-actions">
             <a class="btn lg" href="../lunji-words.apk" download>⬇ 下载正式版 <span id="heroStableVer">v6.0.31</span></a>
+            <a class="btn lg web" href="../index.html">🌐 网页版 · iPhone / Windows</a>
             <a class="btn lg ghost" href="../preview/lunji-words-preview.apk" download>下载预览版 <span id="heroPreviewVer">v6.0.36</span></a>
           </div>
-          <p class="hero-meta">安卓 7.0 及以上 · 免费 · 无需注册 · 离线可用 · <a href="../index.html">iPhone / Windows 网页版</a></p>
+          <p class="hero-meta">安卓 7.0 及以上 · 免费 · 无需注册 · 离线可用</p>
         </div>
         <div class="hero-visual" aria-label="Full Ahead 背词界面">
           <div class="rings r1"></div>
