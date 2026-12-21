@@ -15093,10 +15093,31 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.31";         /* 外显版本 */
-  const APP_BUILD = "6.0.31";           /* 内部构建号 */
-  const APP_DATE = "2026-12-20";
+  const APP_VERSION = "6.0.33";         /* 外显版本 */
+  const APP_BUILD = "6.0.33";           /* 内部构建号 */
+  const APP_DATE = "2026-12-21";
   const CHANGELOG = [
+  {
+    "v": "6.0.33",
+    "d": "2026-12-21",
+    "brief": "拍照识图升级 GLM-4.6V，多模型自动回退",
+    "fix": [
+      "拍照加词的 AI 识图主模型从 glm-4v-flash 升级到 GLM-4.6V，识别词表和笔记更准",
+      "GLM-4.6V 不可用或限流时，自动按 glm-4.6v-flashx → glm-4.6v-flash → glm-4v-flash 回退，不再直接掉到本地 OCR",
+      "识图图片长边提高到 1600、JPEG 质量提高到 0.82，词条小字更清楚",
+      "GLM-4.6V 识图关闭思考模式，避免 JSON 被思考内容挤掉"
+    ]
+  },
+  {
+    "v": "6.0.32",
+    "d": "2026-12-20",
+    "brief": "测试版图标改版：珊瑚红底栏标「测试」",
+    "fix": [
+      "测试版 App 图标跟进新版 Full Ahead 车钟书页图，去掉右上角小圆角标",
+      "测试版图标改成整条珊瑚红底栏 + 大字「测试」+ 彩色描边，小尺寸也能和正式版、预览版、后台区分",
+      "正式版和预览版页面内容不变"
+    ]
+  },
   {
     "v": "6.0.31",
     "d": "2026-12-20",
@@ -33942,7 +33963,7 @@ window.TALK = {
         img.onload = function () {
           try {
             const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-            const k = Math.min(1, 1280 / Math.max(w, h));
+            const k = Math.min(1, 1600 / Math.max(w, h));
             const cv = document.createElement("canvas");
             cv.width = Math.max(1, Math.round(w * k));
             cv.height = Math.max(1, Math.round(h * k));
@@ -33950,7 +33971,7 @@ window.TALK = {
             cx.fillStyle = "#fff";
             cx.fillRect(0, 0, cv.width, cv.height);
             cx.drawImage(img, 0, 0, cv.width, cv.height);
-            const out = cv.toDataURL("image/jpeg", 0.74);
+            const out = cv.toDataURL("image/jpeg", 0.82);
             clearTimeout(timer);
             finish(out || url);
           } catch (e) {
@@ -34005,13 +34026,16 @@ window.TALK = {
     return rows;
   }
 
-  function aiVisionAsk(dataUrl) {
+  /* 视觉模型优先级：先上有推理能力的 GLM-4.6V，限流 / 没权限 / 空了再往下换；
+     最后的 glm-4v-flash 是原来的免费兜底，保证不会因为新模型不可用就整条链断掉。 */
+  const AI_VISION_MODELS = ["glm-4.6v", "glm-4.6v-flashx", "glm-4.6v-flash", "glm-4v-flash"];
+  function aiVisionAskModel(dataUrl, model) {
     return new Promise(function (resolve, reject) {
       if (!aiBridgeReady()) { reject(new Error("AI 要先装带 AI 的安装包")); return; }
       if (!dataUrl) { reject(new Error("图片是空的")); return; }
       const id = "vi" + (++aiNum);
-      const body = JSON.stringify({
-        model: "glm-4v-flash",
+      const req = {
+        model: model,
         messages: [
           {
             role: "system",
@@ -34029,29 +34053,34 @@ window.TALK = {
           }
         ],
         temperature: 0.1,
-        max_tokens: 1600,
+        max_tokens: 2000,
         stream: false
-      });
+      };
+      /* 4.6V 默认带思考；识图要稳定 JSON，关闭思考，避免 content 被 thinking 挤掉。 */
+      if (/^glm-(4\.6v|5)/.test(model)) req.thinking = { type: "disabled" };
+      const body = JSON.stringify(req);
       const timer = setTimeout(function () {
         if (!aiPending[id]) return;
         delete aiPending[id];
         reject(new Error("等太久了，没回话"));
-      }, 95000);
+      }, 80000);
       aiPending[id] = {
         timer: timer,
         done: function (code, text) {
+          clearTimeout(timer);
+          delete aiPending[id];
           let j = null;
           try { j = JSON.parse(text); } catch (e) { j = null; }
           if (code >= 200 && code < 300) {
             const msg = j && j.choices && j.choices[0] && j.choices[0].message;
             const out = msg && (msg.content || msg.reasoning_content);
             if (out && String(out).trim()) { resolve(String(out).trim()); return; }
-            reject(new Error("AI 没认出内容"));
+            reject(new Error(model + " 没认出内容"));
             return;
           }
           let err = "";
           if (code === 401 || code === 403) err = "AI 接口钥匙不对";
-          else if (code === 429) err = "问得太快了，等一会儿再试";
+          else if (code === 429) err = "模型忙或额度不够";
           else if (j && j.error && j.error.message) err = j.error.message;
           else if (code <= 0) err = text || "网络不通";
           else err = (text || "").slice(0, 120) || ("AI 接口报错 " + code);
@@ -34061,6 +34090,19 @@ window.TALK = {
       try { window.AndroidAI.chat(id, body); }
       catch (e) { clearTimeout(timer); delete aiPending[id]; reject(e); }
     });
+  }
+  function aiVisionAsk(dataUrl) {
+    let lastErr = null;
+    function next(i) {
+      if (i >= AI_VISION_MODELS.length) {
+        return Promise.reject(lastErr || new Error("AI 没认出内容"));
+      }
+      return aiVisionAskModel(dataUrl, AI_VISION_MODELS[i]).catch(function (e) {
+        lastErr = e;
+        return next(i + 1);
+      });
+    }
+    return next(0);
   }
 
   function aiPhotoAll() {
