@@ -53,7 +53,7 @@
   .kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--sea);font-weight:750;margin:0 0 14px}
   .kicker.gold{color:var(--gold)}
   h1,h2,h3{margin-top:0}
-  h2{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",serif;font-size:clamp(32px,4.8vw,54px);line-height:1.2;letter-spacing:-.6px;margin-bottom:18px;font-weight:700}
+  h2{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:clamp(32px,4.8vw,54px);line-height:1.2;letter-spacing:-.6px;margin-bottom:18px;font-weight:700}
   p{margin:0 0 14px}
 
   /* 顶部 */
@@ -85,13 +85,24 @@
   .hero-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(300px,.86fr);gap:56px;align-items:center}
   .hero .eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--sea);font-size:12px;border-bottom:1px solid rgba(12,92,83,.35);padding-bottom:5px;margin-bottom:24px;letter-spacing:.4px}
   .hero .eyebrow:before{content:"";width:22px;height:1px;background:var(--sea)}
-  h1{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",serif;font-size:clamp(44px,5.5vw,62px);line-height:1.12;letter-spacing:-1.5px;font-weight:700;margin-bottom:24px}
+  h1{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:clamp(44px,5.5vw,62px);line-height:1.12;letter-spacing:-1.5px;font-weight:700;margin-bottom:24px}
   h1 em{font-style:normal;color:var(--sea)}
   .hero-lead{font-size:17px;color:var(--ink2);max-width:520px;margin-bottom:28px}
   .hero-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
-  .btn.win{background:var(--gold);color:var(--sea2);border-color:var(--gold)}
-  .btn.win:hover{background:#f0d7a0;border-color:#f0d7a0;color:var(--sea2)}
+  .btn.android{background:var(--white);color:var(--sea2);border-color:var(--white)}
+  .btn.android:hover{background:#fff;color:var(--sea2)}
+  .btn.windows{background:var(--gold);color:var(--sea2);border-color:var(--gold)}
+  .btn.windows:hover{background:#f0d7a0;border-color:#f0d7a0;color:var(--sea2)}
+  .btn.preview{background:transparent;color:rgba(255,255,255,.88);border-color:rgba(255,255,255,.42)}
+  .btn.preview:hover{background:rgba(255,255,255,.12);color:var(--white)}
+  .btn .ico{width:19px;height:19px;display:inline-block;flex:none;vertical-align:middle}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .hero-actions .btn.web{font-weight:750}
+  .nav-share{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .nav-share .ico{width:16px;height:16px}
+  .hero-cue span .ico,.story-hint span .ico{width:13px;height:13px}
+  .modal-x .ico{width:14px;height:14px}
+  .footer-links a .ico{width:13px;height:13px;margin-left:3px;vertical-align:-2px}
   .hero-meta{font-size:12px;color:var(--muted);margin:0}
   .hero-meta a{color:var(--sea);text-decoration:underline;text-underline-offset:3px}
   .hero-visual{position:relative;display:flex;justify-content:center;align-items:center;min-height:520px}
@@ -146,7 +157,7 @@
   .poster-top span:last-child{color:var(--gold)}
   .poster-card{position:relative;z-index:1;margin-top:38px;padding:21px 15px 18px;text-align:center;background:rgba(255,255,255,.56);border:1px solid rgba(12,92,83,.14);border-radius:21px;box-shadow:0 14px 30px -22px rgba(7,31,30,.5)}
   .poster-label{display:block;color:var(--gold);font-size:9px;letter-spacing:1.4px;font-weight:750}
-  .poster-card strong{display:block;margin-top:12px;font-family:"Songti SC","Noto Serif SC",serif;font-size:37px;line-height:1;color:var(--ink);letter-spacing:-1px}
+  .poster-card strong{display:block;margin-top:12px;font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:37px;line-height:1;color:var(--ink);letter-spacing:-1px}
   .poster-card small{display:block;margin-top:8px;color:var(--muted);font-size:11px}
   .poster-card b{display:block;margin-top:20px;color:var(--sea);font-size:17px}
   .poster-bar{height:3px;border-radius:99px;background:rgba(12,92,83,.12);margin-top:24px;overflow:hidden}
@@ -176,7 +187,7 @@
   .feature.reverse .feature-visual{order:1}
   .feature-label{display:inline-flex;align-items:baseline;gap:11px;color:var(--gold);font-weight:750;font-size:12px;letter-spacing:.8px;margin-bottom:12px}
   .feature-label i{font-style:normal;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0}
-  .feature h3{font-family:"Songti SC","Noto Serif SC","STSong",serif;font-size:clamp(26px,3.2vw,38px);line-height:1.28;font-weight:700;letter-spacing:-.2px;margin-bottom:14px}
+  .feature h3{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:clamp(26px,3.2vw,38px);line-height:1.28;font-weight:700;letter-spacing:-.2px;margin-bottom:14px}
   .feature-copy p{color:var(--ink2);font-size:14.5px;max-width:470px}
   .detail-list{list-style:none;padding:0;margin:21px 0 0;display:grid;gap:9px}
   .detail-list li{color:var(--muted);font-size:13px;display:flex;gap:9px;align-items:flex-start}
@@ -195,7 +206,7 @@
       linear-gradient(140deg,#0c3f3a,#092c29 58%,#071f1e);color:var(--white);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:46px;align-items:center;box-shadow:0 34px 70px -40px rgba(7,31,30,.9)}
   .preview-card:after{content:"";position:absolute;right:-110px;bottom:-150px;width:330px;height:330px;border-radius:50%;border:1px solid rgba(167,223,210,.18);box-shadow:0 0 0 38px rgba(167,223,210,.04),0 0 0 78px rgba(167,223,210,.03);pointer-events:none}
   .preview-card .kicker{color:var(--mint);margin-bottom:12px}
-  .preview-card h3{font-family:"Songti SC","Noto Serif SC","STSong",serif;font-size:clamp(28px,3.4vw,42px);line-height:1.28;margin-bottom:14px;font-weight:700}
+  .preview-card h3{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:clamp(28px,3.4vw,42px);line-height:1.28;margin-bottom:14px;font-weight:700}
   .preview-card p{color:rgba(237,248,243,.72);font-size:14px;max-width:470px;margin-bottom:0}
   .preview-list{list-style:none;padding:0;margin:0;display:grid;gap:13px;position:relative;z-index:1}
   .preview-list li{display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:baseline;padding-bottom:13px;border-bottom:1px solid rgba(237,248,243,.14);color:rgba(237,248,243,.7);font-size:13px}
@@ -219,7 +230,7 @@
   .ss-top span:last-child{color:var(--gold);font-weight:650;letter-spacing:.2px}
   .ss-card{background:rgba(255,255,255,.7);border:1px solid rgba(12,92,83,.15);border-radius:20px;padding:20px 16px 18px;box-shadow:0 12px 25px -22px rgba(12,46,45,.6)}
   .ss-label{display:block;color:var(--gold);font-size:9px;letter-spacing:1.2px;font-weight:750;margin-bottom:10px}
-  .ss-card strong{display:block;font-family:"Songti SC","Noto Serif SC",serif;font-size:33px;line-height:1.1;color:var(--ink);letter-spacing:-.8px}
+  .ss-card strong{display:block;font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:33px;line-height:1.1;color:var(--ink);letter-spacing:-.8px}
   .ss-phonetic{display:block;color:var(--muted);font-size:11px;margin-top:6px}
   .ss-zh{display:block;color:var(--sea);font-size:15px;font-weight:700;margin-top:14px}
   .ss-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
@@ -232,7 +243,7 @@
   .ss-wave{display:flex;align-items:center;gap:4px;height:32px;flex:1}
   .ss-wave i{display:block;width:3px;border-radius:999px;background:var(--teal);height:30%}
   .ss-wave i:nth-child(2n){height:70%}.ss-wave i:nth-child(3n){height:95%}.ss-wave i:nth-child(5n){height:45%}.ss-wave i:nth-child(7n){height:80%}
-  .ss-quote{font-family:"Songti SC","Noto Serif SC",serif;font-size:17px;line-height:1.55;color:var(--ink);margin:22px 0 10px}
+  .ss-quote{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:17px;line-height:1.55;color:var(--ink);margin:22px 0 10px}
   .ss-sub{color:var(--muted);font-size:11px;line-height:1.65}
   .ss-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
   .ss-chips span{font-size:9.5px;color:var(--sea);background:rgba(12,92,83,.08);border-radius:999px;padding:6px 9px}
@@ -247,7 +258,8 @@
   .ss-rows div{display:flex;justify-content:space-between;gap:12px;padding:11px 13px;border-bottom:1px solid rgba(12,92,83,.1);font-size:11px}
   .ss-rows div:last-child{border-bottom:0}.ss-rows b{color:var(--ink)}.ss-rows span{color:var(--muted)}
   .ss-mic{width:92px;height:92px;border-radius:50%;margin:26px auto 24px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,rgba(23,141,128,.2));border:1px solid rgba(12,92,83,.2);box-shadow:0 0 0 12px rgba(12,92,83,.05),0 0 0 24px rgba(12,92,83,.03);animation:micPulse 2s ease-in-out infinite}
-  .ss-mic-icon{font-size:30px;line-height:1}
+  .ss-mic-icon{width:38px;height:38px;display:grid;place-items:center;color:var(--sea)}
+  .ss-mic-icon .ico{width:34px;height:34px}
   @keyframes micPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
   .ss-raw,.ss-fix{border-radius:13px;padding:11px 12px;font-size:11px;line-height:1.6;margin-bottom:9px}
   .ss-raw{background:rgba(255,255,255,.55);color:var(--muted)}
@@ -255,11 +267,11 @@
   .ss-raw span,.ss-fix span{display:block;font-size:9px;font-weight:750;letter-spacing:.7px;color:var(--sea);margin-bottom:3px}
   .ss-share-card{background:rgba(255,255,255,.7);border:1px solid rgba(12,92,83,.15);border-radius:20px;padding:18px;text-align:center}
   .ss-share-brand{display:flex;align-items:center;justify-content:center;gap:8px}
-  .ss-share-brand span{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--gold);font-family:"Songti SC",serif;font-weight:700}
+  .ss-share-brand span{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--gold);font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-weight:700}
   .ss-share-brand b{font-size:15px;color:var(--ink)}
   .ss-share-card p{font-size:10px;color:var(--muted);margin:7px 0 14px}
   .ss-link{font-size:10px;color:var(--sea);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 8px}
-  .ss-share-qr{font-size:58px;line-height:1;color:var(--ink);margin-top:12px}
+  .ss-share-qr{display:block;width:96px;height:96px;margin:12px auto 0;border-radius:10px;background:#fff;padding:4px;object-fit:contain}
   .story-dots{display:flex;gap:7px;margin-top:20px}
   .story-dots button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(237,248,243,.24);background:transparent;color:rgba(237,248,243,.6);font:inherit;font-size:10px;cursor:pointer;transition:background .2s,color .2s,transform .2s}
   .story-dots button.on{background:var(--mint);border-color:var(--mint);color:var(--sea2);transform:translateY(-2px)}
@@ -267,7 +279,7 @@
   .story-step{min-height:58vh;display:flex;flex-direction:column;justify-content:center;padding:26px 0;opacity:.34;transform:translateY(14px);transition:opacity .35s ease,transform .35s ease}
   .story-step.active{opacity:1;transform:none}
   .step-no{color:var(--gold);font-size:11px;font-weight:750;letter-spacing:1.6px;margin-bottom:12px}
-  .story-step h3{font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(26px,3.2vw,38px);line-height:1.28;letter-spacing:-.3px;margin-bottom:13px;color:var(--white)}
+  .story-step h3{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:clamp(26px,3.2vw,38px);line-height:1.28;letter-spacing:-.3px;margin-bottom:13px;color:var(--white)}
   .story-step p{color:rgba(237,248,243,.66);font-size:14px;line-height:1.8;max-width:460px;margin-bottom:16px}
   .step-tag{display:inline-flex;align-self:flex-start;color:var(--mint);border:1px solid rgba(167,223,210,.28);border-radius:999px;padding:5px 11px;font-size:11px}
 
@@ -317,7 +329,7 @@
   .quick-phone{width:230px;padding:8px;border-radius:36px;background:var(--ink);box-shadow:0 30px 58px -34px rgba(12,46,45,.75);transform:rotate(-2deg)}
   .quick-phone img{display:block;width:100%;border-radius:28px}
   .quick-gold{display:block;color:var(--gold);font-size:11px;font-weight:750;letter-spacing:1.5px;margin-bottom:12px}
-  .quick-copy h3{font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(27px,3.2vw,40px);line-height:1.25;letter-spacing:-.4px;margin-bottom:12px}
+  .quick-copy h3{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:clamp(27px,3.2vw,40px);line-height:1.25;letter-spacing:-.4px;margin-bottom:12px}
   .quick-copy p{color:var(--muted);font-size:14px;line-height:1.8;max-width:520px;margin-bottom:17px}
   .quick-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
   .quick-list li{display:flex;gap:9px;align-items:flex-start;color:var(--ink2);font-size:13px}
@@ -345,7 +357,7 @@
   .get-pane{display:none;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px;align-items:center}
   .get-pane.active{display:grid}
   .get-label{color:var(--mint);font-size:11px;font-weight:750;letter-spacing:1px;margin-bottom:8px}
-  .get-main h3{font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(24px,2.8vw,36px);line-height:1.25;margin-bottom:10px;color:var(--white)}
+  .get-main h3{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:clamp(24px,2.8vw,36px);line-height:1.25;margin-bottom:10px;color:var(--white)}
   .get-main p{color:rgba(237,248,243,.64);font-size:13.5px;line-height:1.8;max-width:520px;margin-bottom:18px}
   .get-actions{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}
   .get .btn.ghost{background:rgba(237,248,243,.06);color:var(--white);border-color:rgba(237,248,243,.36)}
@@ -371,9 +383,9 @@
   .modal-mask{position:fixed;inset:0;z-index:200;background:rgba(6,31,32,.72);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:20px}
   .modal-mask.show{display:flex}
   .modal-card{position:relative;width:min(420px,100%);max-height:88vh;overflow:auto;border-radius:22px;padding:28px;background:var(--white);color:var(--ink);box-shadow:0 30px 70px -30px rgba(0,0,0,.7);text-align:center}
-  .modal-x{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+  .modal-x{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
   .modal-card .kicker{margin-bottom:8px;text-align:left}
-  .modal-card h3{font-family:"Songti SC","Noto Serif SC",serif;font-size:30px;margin-bottom:8px;text-align:left}
+  .modal-card h3{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:30px;margin-bottom:8px;text-align:left}
   .modal-lead{color:var(--muted);font-size:12.5px;line-height:1.7;text-align:left;margin-bottom:16px}
   .share-qr{width:190px;height:190px;margin:0 auto 12px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:6px}
   .share-url{font-size:11px;color:var(--sea);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:14px;word-break:break-all}
@@ -403,7 +415,7 @@
   .dl .channel{display:inline-flex;align-items:center;gap:8px;font-size:11px;color:var(--mint);letter-spacing:.4px;margin-bottom:18px}
   .dl.preview .channel{color:#edcf94}
   .dl .channel:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-  .dl h3{font-family:"Songti SC","Noto Serif SC","STSong",serif;font-size:24px;font-weight:700;margin-bottom:6px;color:var(--white)}
+  .dl h3{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:24px;font-weight:700;margin-bottom:6px;color:var(--white)}
   .dl .desc{color:rgba(237,248,243,.66);font-size:13px;min-height:44px;margin-bottom:18px}
   .dl .version-row{display:flex;flex-wrap:wrap;gap:8px 18px;padding:13px 0;border-top:1px solid rgba(237,248,243,.14);border-bottom:1px solid rgba(237,248,243,.14);font-size:11.5px;color:rgba(237,248,243,.55);margin-bottom:18px}
   .dl .version-row b{color:rgba(237,248,243,.9);font-weight:650}
@@ -420,7 +432,7 @@
   .step{padding:25px 24px 25px 0}
   .step + .step{border-left:1px solid var(--line);padding-left:24px}
   .step .no{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);font-size:11px;font-weight:750;margin-bottom:15px}
-  .step h3{font-family:"Songti SC","Noto Serif SC","STSong",serif;font-size:19px;margin-bottom:7px;font-weight:700}
+  .step h3{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:19px;margin-bottom:7px;font-weight:700}
   .step p{color:var(--muted);font-size:12.5px;margin:0}
   .install-note{margin-top:18px;color:var(--muted);font-size:11.5px;line-height:1.7}
 
@@ -558,8 +570,9 @@
     .ss-scan{height:165px}
     .ss-scan-frame{width:115px;height:75px;font-size:8px}
     .ss-mic{width:70px;height:70px;margin:14px auto 16px}
-    .ss-mic-icon{font-size:24px}
-    .ss-share-qr{font-size:40px;margin-top:6px}
+    .ss-mic-icon{width:32px;height:32px}
+  .ss-mic-icon .ico{width:28px;height:28px}
+    .ss-share-qr{width:72px;height:72px;margin-top:8px}
     .story-dots{margin-top:10px}
     .story-dots button{width:26px;height:26px;font-size:9px}
     .story-steps{padding-top:0}
@@ -642,7 +655,7 @@
       <a href="#download">下载</a>
       <a href="#faq">问答</a>
     </nav>
-    <button type="button" class="nav-share" id="shareTopBtn" aria-label="分享网站">分享</button>
+    <button type="button" class="nav-share" id="shareTopBtn" aria-label="分享网站"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="18" cy="5" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="m8 11 8-5M8 13l8 5"/></svg><span class="sr-only">分享</span></button>
     <a class="btn" href="#download">获取软件</a>
   </div>
 </header>
@@ -679,12 +692,12 @@
         </div>
         <div class="hero-cta">
           <div class="hero-actions">
-            <a class="btn lg light" href="lunji-words.apk" download>⬇ 下载安卓正式版 <span id="heroStableVer">v6.0.31</span></a>
-            <a class="btn lg win" href="FullAhead-6.0.31-Windows.exe" download>🪟 下载 Windows 桌面版 <span>v6.0.31</span></a>
-            <a class="btn lg web" href="/app/">🌐 网页版 · iPhone / iPad / Windows（免安装）</a>
-            <a class="btn lg outline-light" href="preview/lunji-words-preview.apk" download>下载安卓预览版 <span id="heroPreviewVer">v6.0.36</span></a>
+            <a class="btn lg android" href="lunji-words.apk" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 10.2a5.8 5.8 0 0 1 11.6 0v8.6h-2.2v2.2h-2.2v-2.2h-2.8v2.2H8.4v-2.2H6.2v-8.6Z" fill="currentColor"/><path d="M8.4 4.8 7.1 3M15.6 4.8 16.9 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.1" cy="10.8" r=".9" fill="currentColor"/><circle cx="14.9" cy="10.8" r=".9" fill="currentColor"/></svg>下载安卓正式版 APK <span id="heroStableVer">v6.0.31</span></a>
+            <a class="btn lg windows" href="FullAhead-6.0.31-Windows.exe" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 11 4.5v6.8H4V5.5Zm8.4-1.1L20 3.2v8.1h-7.6V4.4ZM4 12.7h7v6.8l-7-1v-5.8Zm8.4 0H20v8.1l-7.6-1.1v-7Z" fill="currentColor"/></svg>下载 Windows 桌面版 <span id="heroWinVer">v6.0.31</span></a>
+            <a class="btn lg web" href="/app/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>网页版 · iPhone / iPad / Windows（免安装）</a>
+            <a class="btn lg preview" href="preview/lunji-words-preview.apk" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 10.2a5.8 5.8 0 0 1 11.6 0v8.6h-2.2v2.2h-2.2v-2.2h-2.8v2.2H8.4v-2.2H6.2v-8.6Z" fill="currentColor"/><path d="M8.4 4.8 7.1 3M15.6 4.8 16.9 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.1" cy="10.8" r=".9" fill="currentColor"/><circle cx="14.9" cy="10.8" r=".9" fill="currentColor"/></svg>下载安卓预览版 <span id="heroPreviewVer">v6.0.36</span></a>
           </div>
-          <p class="hero-meta">Android 7.0+ · Windows 10/11 桌面版 / 网页版 · iPhone / iPad 网页版 · 免费</p>
+          <p class="hero-meta">Android 7.0+ · Windows 10/11 · iPhone / iPad 网页版 · 免费</p>
         </div>
       </div>
       <div class="hero-bottom">
@@ -696,14 +709,14 @@
         <span><b>分享给好友</b>，链接 / 二维码</span><span class="sep"></span>
         <span><b>离线学习</b>，不用先连网</span>
       </div>
-      <div class="hero-cue"><a href="#story">向下滚动，看五个学习动作 <span>↓</span></a></div>
+      <div class="hero-cue"><a href="#story">向下滚动，看五个学习动作 <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 4v15M6.5 13.5 12 19l5.5-5.5"/></svg></span></a></div>
     </div>
   </section>
 
   <section class="story" id="story">
     <div class="wrap">
       <div class="story-head">
-        <p class="kicker">Full Ahead · 滚动体验</p>
+        <p class="kicker">EXPERIENCE · 滚动体验</p>
         <h2>一屏一人，<br>把学习动作连起来。</h2>
         <p>继续往下滑，手机里的界面会跟着你走：背词、听、拍、说、分享。</p>
       </div>
@@ -747,7 +760,7 @@
               </div>
               <div class="story-scene story-scene-3" data-scene="3">
                 <div class="ss-top"><span>语音作答</span><span>专业词校正</span></div>
-                <div class="ss-mic"><div class="ss-mic-icon">🎤</div></div>
+                <div class="ss-mic"><div class="ss-mic-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg></div></div>
                 <div class="ss-raw"><span>识别</span> check the impeller clearness</div>
                 <div class="ss-fix"><span>已校正</span> check the impeller clearance</div>
                 <div class="ss-sub">只修明显听错的词，不替你重写答案。</div>
@@ -758,7 +771,7 @@
                   <div class="ss-share-brand"><span>F</span><b>Full Ahead</b></div>
                   <p>轮机英语 · 随身学习工具</p>
                   <div class="ss-link">fullahead.asia/</div>
-                  <div class="ss-share-qr">▦</div>
+                  <img class="ss-share-qr" src="qr-site.png" alt="Full Ahead 官网二维码" width="96" height="96" loading="lazy" decoding="async">
                 </div>
                 <div class="ss-chips"><span>系统分享</span><span>复制链接</span><span>二维码</span></div>
               </div>
@@ -771,7 +784,7 @@
             <button type="button" data-go="3">04</button>
             <button type="button" data-go="4">05</button>
           </div>
-          <div class="story-hint">上下滑动切换功能介绍 <span>↕</span></div>
+          <div class="story-hint">上下滑动切换功能介绍 <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></span></div>
         </div>
         <div class="story-steps">
           <article class="story-step active" data-scene="0">
@@ -812,7 +825,7 @@
   <section class="quick" id="features">
     <div class="wrap">
       <div class="quick-head">
-        <p class="kicker">更多细节 · 点一下试试</p>
+        <p class="kicker">DETAILS · 更多细节</p>
         <h2>点一下，看看它怎么工作。</h2>
         <p>三个核心场景，直接点标签切换；不是自动播放，也不是只能看。</p>
       </div>
@@ -841,7 +854,7 @@
   <section class="get" id="download">
     <div class="wrap">
       <div class="get-head">
-        <p class="kicker">Download · 选你的设备</p>
+        <p class="kicker">DOWNLOAD · 选你的设备</p>
         <h2>今天装好，今天就能开始。</h2>
         <p>Android、iPhone、Windows 都能用。点一下切换设备说明和安装教程。</p>
       </div>
@@ -859,9 +872,9 @@
             <p>网页版也能用，但安卓安装包能调用更多原生能力：振动反馈、系统通知、语音和拍照等。覆盖安装不会清除学习进度。</p>
             <div class="get-why"><b>为什么要装 APK？</b> 如果只是临时用，点右下「网页版」也能学；想长期用、需要完整交互和离线体验，建议安装正式版。</div>
             <div class="get-actions">
-              <a class="btn" href="lunji-words.apk" download>下载安卓正式版 APK</a>
-              <a class="btn ghost" href="preview/lunji-words-preview.apk" download>下载安卓预览版 <span id="getPreviewVer">v6.0.36</span></a>
-              <a class="btn web" href="/app/">直接打开网页版</a>
+              <a class="btn android" href="lunji-words.apk" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 10.2a5.8 5.8 0 0 1 11.6 0v8.6h-2.2v2.2h-2.2v-2.2h-2.8v2.2H8.4v-2.2H6.2v-8.6Z" fill="currentColor"/><path d="M8.4 4.8 7.1 3M15.6 4.8 16.9 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.1" cy="10.8" r=".9" fill="currentColor"/><circle cx="14.9" cy="10.8" r=".9" fill="currentColor"/></svg>下载安卓正式版 APK</a>
+              <a class="btn preview" href="preview/lunji-words-preview.apk" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 10.2a5.8 5.8 0 0 1 11.6 0v8.6h-2.2v2.2h-2.2v-2.2h-2.8v2.2H8.4v-2.2H6.2v-8.6Z" fill="currentColor"/><path d="M8.4 4.8 7.1 3M15.6 4.8 16.9 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.1" cy="10.8" r=".9" fill="currentColor"/><circle cx="14.9" cy="10.8" r=".9" fill="currentColor"/></svg>下载安卓预览版 <span id="getPreviewVer">v6.0.36</span></a>
+              <a class="btn web" href="/app/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>直接打开网页版</a>
             </div>
             <div class="get-meta">页面 <b id="s-ver">v6.0.31</b> · 安装包 <b id="s-apk">6.0.31</b> · 更新 <b id="s-date">2026-12-21</b></div>
           </div>
@@ -881,7 +894,7 @@
             <h3>没有安装包，用 Safari 加到主屏幕。</h3>
             <p>Full Ahead 目前没有上架 App Store，iPhone / iPad 使用网页版。添加到主屏幕后会像 App 一样打开，进度保存在本机浏览器里。</p>
             <div class="get-why"><b>为什么没有 iPhone 安装包？</b> 网页版可以直接运行，不必经过 App Store；添加到主屏幕后，图标、独立窗口和离线页面都能用。</div>
-            <div class="get-actions"><a class="btn web" href="/app/">打开网页版</a></div>
+            <div class="get-actions"><a class="btn web" href="/app/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg> viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>打开网页版</a></div>
             <div class="get-meta">Safari · 添加到主屏幕 · 无需安装包</div>
           </div>
           <div class="get-side">
@@ -901,8 +914,8 @@
             <p>不习惯下载安装包，直接点「网页版」就能用；想长期固定在桌面，下载 Windows 桌面版 exe。桌面版基于 Tauri，安装包小，使用 WebView2 运行。</p>
             <div class="get-why"><b>两种方式怎么选？</b> 只想马上用：网页版；想固定在开始菜单/桌面、像本地软件一样打开：下载桌面版 exe。两者学习进度都保存在本机，可在设置里导出备份。</div>
             <div class="get-actions">
-              <a class="btn light" href="FullAhead-6.0.31-Windows.exe" download>下载 Windows 桌面版 <span id="winVersion">v6.0.31</span></a>
-              <a class="btn web" href="/app/">直接打开网页版</a>
+              <a class="btn windows" href="FullAhead-6.0.31-Windows.exe" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 11 4.5v6.8H4V5.5Zm8.4-1.1L20 3.2v8.1h-7.6V4.4ZM4 12.7h7v6.8l-7-1v-5.8Zm8.4 0H20v8.1l-7.6-1.1v-7Z" fill="currentColor"/></svg>下载 Windows 桌面版 <span id="winVersion">v6.0.31</span></a>
+              <a class="btn web" href="/app/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg> viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>直接打开网页版</a>
             </div>
             <div class="get-meta">Windows 10 / 11 · 桌面版 exe · 网页版免安装</div>
           </div>
@@ -926,7 +939,7 @@
 
   <section class="faq" id="faq">
     <div class="wrap faq-grid">
-      <div><p class="kicker">FAQ</p><h2>常见问题</h2></div>
+      <div><p class="kicker">FAQ · 常见问题</p><h2>常见问题</h2></div>
       <div>
         <details open><summary>安卓正式版和预览版怎么选？</summary><p>日常使用选 <span id="faqStableVer">6.0.31</span> 安卓正式版；想提前试新功能选安卓预览版。两者包名不同，可以同时安装。</p></details>
         <details><summary>iPhone 和 Windows 能用吗？</summary><p>可以。iPhone / iPad 用 Safari 打开网页版，再添加到主屏幕；Windows 可以下载桌面版 exe，也可以直接用网页版或安装成浏览器应用。核心学习与离线页面可用，AI 能力受浏览器支持情况影响。</p></details>
@@ -944,7 +957,7 @@
     <div class="footer-in">
       <div class="footer-brand"><img src="icon.png" alt="" width="24" height="24"><span>Full Ahead · 轮机英语</span></div>
       <div>正式版 <b id="f-stable">v6.0.31</b> · 预览版 <b id="f-preview">v6.0.36</b></div>
-      <div class="footer-links"><button type="button" class="footer-btn" id="shareFooterBtn">分享给好友</button><button type="button" class="footer-btn" id="logFooterBtn">更新记录</button><a href="#top">回到顶部 ↑</a></div>
+      <div class="footer-links"><button type="button" class="footer-btn" id="shareFooterBtn">分享给好友</button><button type="button" class="footer-btn" id="logFooterBtn">更新记录</button><a href="#top">回到顶部 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5"/></svg></a></div>
     </div>
     <div class="footer-legal">
       <p>© 2026 Full Ahead · 轮机英语 保留所有权利。</p>
@@ -955,8 +968,8 @@
 
 <div class="modal-mask" id="shareMask" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
   <div class="modal-card">
-    <button type="button" class="modal-x" data-close-modal aria-label="关闭">✕</button>
-    <p class="kicker">Share · Full Ahead</p>
+    <button type="button" class="modal-x" data-close-modal aria-label="关闭"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <p class="kicker">SHARE · 分享</p>
     <h3 id="shareTitle">分享给好友</h3>
     <p class="modal-lead">把官网发给同学、朋友，打开就是最新正式版和网页版入口。</p>
     <img class="share-qr" src="qr-site.png" alt="Full Ahead 官网二维码" width="220" height="220">
@@ -971,8 +984,8 @@
 
 <div class="modal-mask" id="logMask" role="dialog" aria-modal="true" aria-labelledby="logTitle">
   <div class="modal-card">
-    <button type="button" class="modal-x" data-close-modal aria-label="关闭">✕</button>
-    <p class="kicker">Changelog · Full Ahead</p>
+    <button type="button" class="modal-x" data-close-modal aria-label="关闭"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <p class="kicker">CHANGELOG · 更新记录</p>
     <h3 id="logTitle">更新记录</h3>
     <p class="modal-lead">当前正式版 <b id="logStableVer">v6.0.31</b> · 预览版 <b id="logPreviewVer">v6.0.36</b></p>
     <div class="log-list">
@@ -1010,6 +1023,8 @@
     if (j.built) set("s-date", dateOf(j.built));
     set("f-stable", "v" + v);
     set("heroStableVer", "v" + v);
+    set("heroWinVer", "v" + v);
+    set("winVersion", "v" + v);
     set("leadStableVer", v);
     set("stableChannel", v);
     set("faqStableVer", v);
