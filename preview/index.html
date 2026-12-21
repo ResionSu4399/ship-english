@@ -15093,10 +15093,21 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.34";         /* 外显版本 */
-  const APP_BUILD = "6.0.34";           /* 内部构建号 */
+  const APP_VERSION = "6.0.35";         /* 外显版本 */
+  const APP_BUILD = "6.0.35";           /* 内部构建号 */
   const APP_DATE = "2026-12-21";
   const CHANGELOG = [
+  {
+    "v": "6.0.35",
+    "d": "2026-12-21",
+    "brief": "新增分享软件给好友",
+    "fix": [
+      "设置 → 更多设置 → 加词与分享里新增「分享软件给好友」",
+      "系统分享直接拉起安卓分享面板，可以发微信、QQ、短信等；分享的是官网链接，版本号自动更新",
+      "面板里同时支持复制链接和面对面二维码；没有原生分享桥时自动退回浏览器分享或复制链接",
+      "和「共享词包」分开：这次分享整款软件，共享词包仍然只搬自加词条"
+    ]
+  },
   {
     "v": "6.0.34",
     "d": "2026-12-21",
@@ -30890,6 +30901,61 @@ window.TALK = {
     if (!box || !box.value) { toast("先点「生成词包」"); return; }
     copyValue(box.value, okMsg);
   }
+  /* ══════════ 分享整款软件（6.0.35） ══════════
+     和「共享词包」分开：这次分享的是软件本身，落地页会自动显示最新版本号。 */
+  const APP_SHARE_URL = "https://ResionSu4399.github.io/ship-english/site/";
+  const APP_SHARE_TITLE = "Full Ahead 轮机英语";
+  const APP_SHARE_TEXT = "我在用 Full Ahead 轮机英语背词，单词、听力、会话和题库都能离线用，不用注册，安卓直接装：\n" + APP_SHARE_URL;
+  let appShareEl = null;
+  function closeAppSharePanel() {
+    if (appShareEl && appShareEl.parentNode) appShareEl.parentNode.removeChild(appShareEl);
+    appShareEl = null;
+  }
+  function shareAppNow() {
+    try {
+      if (window.AndroidShareApp && typeof window.AndroidShareApp.share === "function") {
+        if (window.AndroidShareApp.share(APP_SHARE_TITLE, APP_SHARE_TEXT)) return;
+      }
+    } catch (e) { /* 原生桥不可用时走下面的兜底 */ }
+    if (navigator.share) {
+      try {
+        navigator.share({ title: APP_SHARE_TITLE, text: "我在用 Full Ahead 轮机英语背词，单词、听力、会话和题库都能离线用，不用注册。", url: APP_SHARE_URL }).catch(function () {});
+        return;
+      } catch (e) { /* 不支持就复制链接 */ }
+    }
+    copyValue(APP_SHARE_URL, "链接复制好了 · 发微信 / QQ 给对方");
+  }
+  function openAppSharePanel() {
+    closeAppSharePanel();
+    closeSharePanel();
+    const el = document.createElement("div");
+    el.className = "mask";
+    el.id = "appShareMask";
+    el.innerHTML = '<div class="sheet wm-sheet">'
+      + '<h3>分享给好友 <button class="x" id="appShareClose">✕</button></h3>'
+      + '<div class="hint" style="margin:0 0 8px">把 Full Ahead 推荐给同学、朋友。分享的是官网链接，版本号会自动更新；对方可以自己选正式版或预览版。</div>'
+      + '<div class="sh-sec">① 直接分享</div>'
+      + '<div class="mini-btns">'
+      + '<button class="mini primary" id="appShareSend">分享给好友</button>'
+      + '<button class="mini" id="appShareCopy">复制链接</button>'
+      + "</div>"
+      + '<div class="sh-info" style="word-break:break-all">' + esc(APP_SHARE_URL) + "</div>"
+      + '<div class="sh-sec">② 面对面扫码</div>'
+      + '<div class="sh-qr" id="shareQr"></div>'
+      + '<div class="sh-info">让对方用相机或微信扫这个码，打开后就能下载。</div>'
+      + "</div>";
+    document.body.appendChild(el);
+    window.setTimeout(function () { el.classList.add("show"); }, 10);
+    appShareEl = el;
+    el.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (e.target === el || (e.target.closest && e.target.closest("#appShareClose"))) closeAppSharePanel();
+    });
+    el.querySelector("#appShareSend").addEventListener("click", function () { shareAppNow(); });
+    el.querySelector("#appShareCopy").addEventListener("click", function () { copyValue(APP_SHARE_URL, "链接复制好了 · 发微信 / QQ 给对方"); });
+    window.setTimeout(function () { drawShareQr(el, APP_SHARE_URL); }, 30);
+  }
+
   function openSharePanel() {
     closeSharePanel();
     const ownN = (st.custom || []).filter(function (w) { return w && w.en; }).length;
@@ -32904,6 +32970,8 @@ window.TALK = {
       + '<div class="mini-btns"><button class="mini" id="doImport">导入上面的字</button></div></div>'
       + '<div class="set-row" style="display:block"><div class="lab">共享词包<small>把「自加」里的词生成一段码，发到另一台设备粘进去就并过来</small></div>'
       + '<div class="mini-btns"><button class="mini primary" id="shareBtn">生成 / 导入词包</button></div></div>'
+      + '<div class="set-row" style="display:block"><div class="lab">分享软件给好友<small>把 Full Ahead 推荐给同学、朋友；系统分享、复制链接或面对面扫码</small></div>'
+      + '<div class="mini-btns"><button class="mini primary" id="appShareBtn">分享给好友</button></div></div>'
       + "</div>"
 
       + '<div class="set-sec set-sec-mini">离线语音</div>'
@@ -33536,6 +33604,8 @@ window.TALK = {
     /* 共享词包（v2.37.0）：自加的词压成一段码，跨设备搬 */
     const shareBtn = mask.querySelector("#shareBtn");
     if (shareBtn) shareBtn.addEventListener("click", function () { openSharePanel(); buzz("tap"); });
+    const appShareBtn = mask.querySelector("#appShareBtn");
+    if (appShareBtn) appShareBtn.addEventListener("click", function () { openAppSharePanel(); buzz("tap"); });
 
     mask.querySelector("#exportProg").addEventListener("click", () => {
       const bk = mask.querySelector("#backupText");
