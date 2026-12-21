@@ -300,6 +300,48 @@
   .platform-steps b{display:block;color:var(--sea);font-size:13px;margin-bottom:3px}
   .platform-steps span{color:var(--muted);font-size:12.5px;line-height:1.65;display:block}
 
+  /* 速览：可点击切换的三个场景 */
+  .quick{padding:78px 0 86px;border-top:1px solid var(--line);background:rgba(255,253,247,.35)}
+  .quick-head{max-width:660px;margin-bottom:24px}
+  .quick-head h2{font-size:clamp(32px,4.3vw,50px);line-height:1.18;margin-bottom:12px}
+  .quick-head > p:last-child{color:var(--muted);font-size:14px;margin-bottom:0}
+  .quick-tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,253,247,.75);margin-bottom:24px}
+  .quick-tab,.get-tab{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;padding:9px 18px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s,transform .25s}
+  .quick-tab.on{background:var(--sea);color:var(--white)}
+  .quick-panel{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:56px;align-items:center;padding:30px 34px;border:1px solid var(--line);border-radius:26px;background:rgba(255,253,247,.68);box-shadow:0 24px 55px -48px rgba(12,46,45,.55)}
+  .quick-visual{display:flex;justify-content:center}
+  .quick-phone{width:230px;padding:8px;border-radius:36px;background:var(--ink);box-shadow:0 30px 58px -34px rgba(12,46,45,.75);transform:rotate(-2deg)}
+  .quick-phone img{display:block;width:100%;border-radius:28px}
+  .quick-gold{display:block;color:var(--gold);font-size:11px;font-weight:750;letter-spacing:1.5px;margin-bottom:12px}
+  .quick-copy h3{font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(27px,3.2vw,40px);line-height:1.25;letter-spacing:-.4px;margin-bottom:12px}
+  .quick-copy p{color:var(--muted);font-size:14px;line-height:1.8;max-width:520px;margin-bottom:17px}
+  .quick-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  .quick-list li{display:flex;gap:9px;align-items:flex-start;color:var(--ink2);font-size:13px}
+  .quick-list li:before{content:"·";color:var(--gold);font-weight:900}
+
+  /* 下载：平台切换 */
+  .get{padding:78px 0 84px;background:radial-gradient(760px 420px at 80% 0,rgba(45,160,145,.2),transparent 65%),linear-gradient(145deg,#061f20,#082d2b 62%,#061f20);color:var(--white);position:relative;overflow:hidden}
+  .get .wrap{position:relative;z-index:1}
+  .get-head{max-width:680px;margin-bottom:24px}
+  .get-head .kicker{color:var(--mint)}
+  .get-head h2{color:var(--white);font-size:clamp(32px,4.3vw,50px);line-height:1.18;margin-bottom:12px}
+  .get-head > p:last-child{color:rgba(237,248,243,.62);font-size:14px;margin-bottom:0}
+  .get-tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid rgba(167,223,210,.22);border-radius:999px;background:rgba(237,248,243,.06);margin-bottom:20px}
+  .get-tab{color:rgba(237,248,243,.64);padding:9px 18px}
+  .get-tab.on{background:var(--mint);color:var(--sea2)}
+  .get-panel{border:1px solid rgba(167,223,210,.2);border-radius:24px;background:rgba(237,248,243,.055);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:32px;min-height:250px}
+  .get-pane{display:none;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px;align-items:center}
+  .get-pane.active{display:grid}
+  .get-label{color:var(--mint);font-size:11px;font-weight:750;letter-spacing:1px;margin-bottom:8px}
+  .get-main h3{font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(24px,2.8vw,36px);line-height:1.25;margin-bottom:10px;color:var(--white)}
+  .get-main p{color:rgba(237,248,243,.64);font-size:13.5px;line-height:1.8;max-width:520px;margin-bottom:18px}
+  .get-actions{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}
+  .get-meta{color:rgba(237,248,243,.42);font-size:11px;letter-spacing:.2px}
+  .get-meta b{color:rgba(237,248,243,.7);font-weight:600}
+  .get-side{display:grid;gap:8px;padding-left:24px;border-left:1px solid rgba(167,223,210,.18)}
+  .get-side b{color:var(--mint);font-size:11px;letter-spacing:1px}
+  .get-side span{color:rgba(237,248,243,.58);font-size:12.5px;line-height:1.85}
+
   /* 下载 */
   .download{padding:76px 0 80px;background:linear-gradient(160deg,#0b5149,#083c37 56%,#062c29);color:var(--white);position:relative;overflow:hidden}
   .download:before{content:"";position:absolute;left:40%;top:-200px;width:560px;height:560px;border-radius:50%;border:1px solid rgba(167,223,210,.12);box-shadow:0 0 0 55px rgba(167,223,210,.03),0 0 0 110px rgba(167,223,210,.02)}
@@ -405,6 +447,13 @@
     .feature-copy p{max-width:600px}
     .preview-card{grid-template-columns:1fr;gap:26px;padding:32px}
     .platform-card{grid-template-columns:1fr;gap:28px;padding:30px}
+    .quick{padding:58px 0 62px}
+    .quick-panel{grid-template-columns:1fr;gap:24px;padding:24px}
+    .quick-phone{width:200px}
+    .get{padding:58px 0 62px}
+    .get-pane.active{grid-template-columns:1fr;gap:22px}
+    .get-panel{padding:24px}
+    .get-side{padding-left:0;border-left:0;border-top:1px solid rgba(167,223,210,.18);padding-top:16px}
     .highlights-head{display:block}
     .highlights-head > p{max-width:600px;margin-top:12px}
     .highlight-grid{grid-template-columns:1fr}
@@ -478,6 +527,17 @@
     .highlights{padding-top:18px}
     .highlights-head{margin-bottom:18px}
     .highlight-card{padding:20px;border-radius:19px}
+    .quick{padding:42px 0 44px}
+    .quick-head h2{font-size:30px}
+    .quick-tabs,.get-tabs{max-width:100%;overflow-x:auto}
+    .quick-panel{padding:18px;border-radius:20px}
+    .quick-phone{width:175px}
+    .quick-copy h3{font-size:25px}
+    .get{padding:44px 0}
+    .get-head h2{font-size:30px}
+    .get-panel{padding:18px;border-radius:20px}
+    .get-main h3{font-size:25px}
+    .get-actions .btn{flex:1 1 auto;justify-content:center}
     .platforms{padding-bottom:52px}
     .platform-card{padding:22px;border-radius:22px}
     .platform-copy h2{font-size:28px}
@@ -524,13 +584,9 @@
       <span>Full Ahead</span>
     </a>
     <nav aria-label="页面导航">
-      <a href="#about">关于</a>
       <a href="#story">体验</a>
-      <a href="#new">新功能</a>
-      <a href="#features">功能</a>
-      <a href="#pwa">网页版</a>
+      <a href="#features">速览</a>
       <a href="#download">下载</a>
-      <a href="#install">安装</a>
       <a href="#faq">问答</a>
     </nav>
     <a class="btn" href="#download">获取软件</a>
@@ -698,248 +754,92 @@
     </div>
   </section>
 
-  <section class="intro" id="about">
-    <div class="wrap intro-grid">
-      <div>
-        <p class="kicker">Full Ahead · 轮机英语</p>
-        <h2>不是把资料塞进手机，<br>是让每天打开都有事可做。</h2>
-        <div class="stamp"><i></i>为二三管轮轮机英语整理 · 手机优先 · 持续更新</div>
-      </div>
-      <div class="intro-copy">
-        <p>轮机英语不是靠刷过一遍单词就能记住的。它需要反复听见、开口跟一遍、在题里认出来，再把错的地方留下来。</p>
-        <p>Full Ahead 把教材词、听力材料、会话、口述、问答和章节题库放进同一个应用。背过的词会回到复习，听过的句子能对照原文，做错的题有记录。</p>
-        <div class="pillars">
-          <div class="pillar"><span class="n">01 / WORDS</span><div><b>背词</b><span>音标、谐音、常见搭配和发音，卡片式记忆。</span></div></div>
-          <div class="pillar"><span class="n">02 / LISTEN</span><div><b>听说</b><span>朗读、听力、短对话、口述与问答，按轮机场景练。</span></div></div>
-          <div class="pillar"><span class="n">03 / CHECK</span><div><b>做题</b><span>按章节和节刷题，答错立即可见，英文可点查。</span></div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="highlights" id="new">
+  <section class="quick" id="features">
     <div class="wrap">
-      <div class="highlights-head">
-        <div>
-          <p class="kicker">新功能 · Full Ahead</p>
-          <h2>更聪明的输入，<br>更顺手的分享。</h2>
-        </div>
-        <p>最新版本把 AI 识图、轮机英语专业词语音校正和分享给好友放进了应用里，学习、作答、推荐给同学都更省事。</p>
+      <div class="quick-head">
+        <p class="kicker">更多细节 · 点一下试试</p>
+        <h2>点一下，看看它怎么工作。</h2>
+        <p>三个核心场景，直接点标签切换；不是自动播放，也不是只能看。</p>
       </div>
-      <div class="highlight-grid">
-        <article class="highlight-card">
-          <div class="highlight-ico">📷</div>
-          <span class="highlight-tag">AI 识图 · 拍照加词</span>
-          <h3>拍下书页，直接变成词条</h3>
-          <p>教材词表、笔记和投影都能拍。更强的视觉模型直接读成「英文 | 中文」行，小字更清楚；模型忙时自动换一个，最后还有本地 OCR 兜底。</p>
-        </article>
-        <article class="highlight-card">
-          <div class="highlight-ico">🎤</div>
-          <span class="highlight-tag">语音识别 · 专业词校正</span>
-          <h3>说完再校正，不怕生僻专业词</h3>
-          <p>系统或讯飞先把声音转成文字，再按轮机 / 航海术语修正常见听错的拼写、缩写和形近词。结果先填进作答框，确认后再提交。</p>
-        </article>
-        <article class="highlight-card">
-          <div class="highlight-ico">📤</div>
-          <span class="highlight-tag">分享给好友</span>
-          <h3>一键推荐给同学、朋友</h3>
-          <p>顶部「更多 ▾」菜单或设置里都能打开分享：系统分享面板、复制链接、面对面二维码都行。朋友打开就是最新下载页，不用再发安装包。</p>
-        </article>
+      <div class="quick-tabs" role="tablist" aria-label="功能演示">
+        <button type="button" class="quick-tab on" data-quick="0" role="tab" aria-selected="true">背词</button>
+        <button type="button" class="quick-tab" data-quick="1" role="tab" aria-selected="false">听力</button>
+        <button type="button" class="quick-tab" data-quick="2" role="tab" aria-selected="false">题库</button>
       </div>
-    </div>
-  </section>
-
-  <section class="features" id="features">
-    <div class="wrap">
-      <div class="feature">
-        <div class="feature-copy">
-          <div class="feature-label"><i>01</i> WORDS</div>
-          <h3>一个词，先听见，再记住。</h3>
-          <p>正面是单词，背面是音标、谐音、中文和常见搭配。看一眼发音，读一遍，再决定认识还是不认识。</p>
-          <ul class="detail-list">
-            <li>认识 / 不认识两键判定，不熟的词回到复习里</li>
+      <div class="quick-panel">
+        <div class="quick-visual"><div class="quick-phone"><img id="quickImg" src="shot-word.png" alt="Full Ahead 背词界面" width="780" height="1688"></div></div>
+        <div class="quick-copy">
+          <span class="quick-gold" id="quickKicker">01 / WORDS</span>
+          <h3 id="quickTitle">一个词，先听见，再记住。</h3>
+          <p id="quickDesc">正面是单词，背面是音标、谐音、中文和常见搭配。看一眼发音，读一遍，再决定认识还是不认识。</p>
+          <ul class="quick-list" id="quickList">
+            <li>认识 / 不认识两键判定，不熟的词回到复习</li>
             <li>英中、中英两种背法，按教材或乱序都行</li>
             <li>常用词、主题词和教材单元词，筛选着背</li>
           </ul>
         </div>
-        <div class="feature-visual">
-          <div class="mini-phone"><img src="shot-word.png" alt="背词界面" loading="lazy" width="780" height="1688"></div>
-        </div>
-      </div>
-
-      <div class="feature reverse">
-        <div class="feature-visual">
-          <div class="mini-phone"><img src="shot-audio.png" alt="听力界面" loading="lazy" width="780" height="1688"></div>
-        </div>
-        <div class="feature-copy">
-          <div class="feature-label"><i>02</i> LISTEN &amp; SPEAK</div>
-          <h3>听不懂的，拆成一句一句。</h3>
-          <p>整段音频先听，再展开原文和中文。没跟上的句子可以重听，也可以交给 AI 做精听复盘。</p>
-          <ul class="detail-list">
-            <li>整段 / 逐句播放，语速和重复次数自己定</li>
-            <li>原文、中文按需展开，不打断听力节奏</li>
-            <li>短对话、口述和问答，都能回到文本里核对</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="feature">
-        <div class="feature-copy">
-          <div class="feature-label"><i>03</i> EXERCISE</div>
-          <h3>按章节做题，错的地方会留下。</h3>
-          <p>题库按教材章节和节分类；点选即判对错，做错的题能重做。题干和选项里的英文单词，也能直接点开查。</p>
-          <ul class="detail-list">
-            <li>章节进度、正确率和错题都能回看</li>
-            <li>只看错题或重做本节，复习不用从头再来</li>
-            <li>题目里的英文单词，点一下就能听发音、看中文</li>
-          </ul>
-        </div>
-        <div class="feature-visual">
-          <div class="mini-phone"><img src="shot-exam.png" alt="章节题库界面" loading="lazy" width="780" height="1688"></div>
-        </div>
       </div>
     </div>
   </section>
 
-  <section class="preview-band">
+  <section class="get" id="download">
     <div class="wrap">
-      <div class="preview-card">
-        <div>
-          <p class="kicker">6.0 · Full Ahead</p>
-          <h3>会讲、会批改，<br>也会陪你复盘。</h3>
-          <p>6.0 正式版把 AI 助教和学习看板放进应用里：讲一个词、批改一次作答、复盘一段没听懂的听力，不用来回切到别的软件。</p>
-        </div>
-        <ul class="preview-list">
-          <li><b>AI 助教</b><span>讲单词、批改答案、精听复盘；不会的题直接问。</span></li>
-          <li><b>学习看板</b><span>每日目标、学习记录、待复习集中在一处。</span></li>
-          <li><b>液态玻璃</b><span>6.0 新界面，导航、卡片和学习区统一成一套玻璃语言。</span></li>
-        </ul>
+      <div class="get-head">
+        <p class="kicker">Download · 选你的设备</p>
+        <h2>今天装好，今天就能开始。</h2>
+        <p>Android 用 APK，iPhone / Windows 用网页版；点一下切换安装方式。</p>
       </div>
-    </div>
-  </section>
-
-  <section class="platforms" id="pwa">
-    <div class="wrap">
-      <div class="platform-card">
-        <div class="platform-copy">
-          <p class="kicker">iPhone · iPad · Windows · PWA</p>
-          <h2>没有安卓安装包，<br>也能用。</h2>
-          <p>用 Safari、Edge 或 Chrome 打开网页版，添加到主屏幕或安装应用，就能像 App 一样打开。背词、听力、会话、题库和离线页面都能用；网页版 AI 能力受浏览器限制，后续再补。</p>
-          <div class="platform-actions">
-            <a class="btn" href="../index.html">打开网页版</a>
-            <a class="btn ghost" href="#install">看安装步骤</a>
-          </div>
-        </div>
-        <div class="platform-steps">
-          <div><b>iPhone / iPad</b><span>Safari 打开应用页 → 点分享 → 添加到主屏幕</span></div>
-          <div><b>Windows</b><span>Edge / Chrome 打开应用页 → 地址栏或菜单选择「安装应用」</span></div>
-          <div><b>Android</b><span>下载安卓安装包，触感反馈、系统通知和原生 AI 能力最完整</span></div>
-        </div>
+      <div class="get-tabs" role="tablist" aria-label="选择设备">
+        <button type="button" class="get-tab on" data-get="android" role="tab" aria-selected="true">Android</button>
+        <button type="button" class="get-tab" data-get="iphone" role="tab" aria-selected="false">iPhone / iPad</button>
+        <button type="button" class="get-tab" data-get="windows" role="tab" aria-selected="false">Windows</button>
       </div>
-    </div>
-  </section>
-
-  <section class="download" id="download">
-    <div class="wrap">
-      <p class="kicker">Download</p>
-      <h2>今天装好，今天就能开始。</h2>
-      <p class="section-lead">安卓正式版现在是 <span id="leadStableVer">6.0.31</span>：液态玻璃界面、AI 助教、学习看板和重构后的板块一起上线。安卓预览版是试装通道，会更早拿到下一批改动。两个安卓安装包包名不同，可以同时装在一台安卓手机上；iPhone 和 Windows 请用网页版。</p>
-      <p class="pwa-tip"><b>iPhone / Windows 试用：</b>用浏览器打开 <a href="../index.html">应用页</a>。iPhone 用 Safari 点「分享 → 添加到主屏幕」，Windows 用 Edge / Chrome 选择「安装应用」，就能像桌面 App 一样打开。</p>
-      <div class="dl-grid">
-        <article class="dl">
-          <div class="channel">安卓正式版 · <span id="stableChannel">6.0.31</span></div>
-          <h3>Full Ahead</h3>
-          <p class="desc">安卓 6.0 正式版：液态玻璃界面、AI 助教、学习看板和重构后的学习板块；背词、听说、会话和题库完整可用。</p>
-          <div class="version-row">
-            <span>页面 <b id="s-ver">v6.0.31</b></span>
-            <span>壳 <b id="s-apk">6.0.31</b></span>
-            <span>更新 <b id="s-date">2026-12-21</b></span>
-            <span>约 <b>1.3 MB</b></span>
+      <div class="get-panel">
+        <div class="get-pane active" data-pane="android">
+          <div class="get-main">
+            <div class="get-label">安卓正式版 · <span id="leadStableVer">6.0.31</span></div>
+            <h3>下载 APK，功能最完整。</h3>
+            <p>支持触感反馈、系统通知和原生 AI 能力。覆盖安装不会动学习进度。</p>
+            <div class="get-actions">
+              <a class="btn" href="../lunji-words.apk" download>下载安卓正式版 APK</a>
+              <a class="btn ghost" href="../preview/lunji-words-preview.apk" download>下载安卓预览版 <span id="getPreviewVer">v6.0.36</span></a>
+            </div>
+            <div class="get-meta">页面 <b id="s-ver">v6.0.31</b> · 安装包 <b id="s-apk">6.0.31</b> · 更新 <b id="s-date">2026-12-21</b></div>
           </div>
-          <div class="dl-actions">
-            <a class="btn light" href="../lunji-words.apk" download>下载安卓正式版 APK</a>
-            <a class="btn outline-light" href="../index.html">浏览器打开</a>
-          </div>
-          <p class="dl-note">包名 com.lunji.words<br>下载不稳定可试 <a href="https://gitee.com/resionsu/ship-english/raw/master/lunji-words.apk" target="_blank" rel="noopener">Gitee 镜像</a>。</p>
-        </article>
-        <article class="dl preview">
-          <div class="channel">安卓预览版 · 抢先体验</div>
-          <h3>Full Ahead Preview</h3>
-          <p class="desc">安卓预览版：试装下一批改动，更新更快，也可能会遇到小问题；适合想先看新功能的安卓用户。</p>
-          <div class="version-row">
-            <span>页面 <b id="p-ver">v6.0.36</b></span>
-            <span>壳 <b id="p-apk">6.0.35</b></span>
-            <span>更新 <b id="p-date">2026-12-21</b></span>
-            <span>约 <b>0.8 MB</b></span>
-          </div>
-          <div class="dl-actions">
-            <a class="btn light" href="../preview/lunji-words-preview.apk" download>下载安卓预览版 APK</a>
-            <a class="btn outline-light" href="../preview/index.html">浏览器打开预览</a>
-          </div>
-          <p class="dl-note">包名 com.lunji.preview，可与正式版共存<br>下载不稳定可试 <a href="https://gitee.com/resionsu/ship-english/raw/master/preview/lunji-words-preview.apk" target="_blank" rel="noopener">Gitee 镜像</a>。</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="install" id="install">
-    <div class="wrap">
-      <div class="install-head">
-        <div>
-          <p class="kicker gold">Install</p>
-          <h2>三步装到手机上</h2>
+          <div class="get-side"><b>三个版本</b><span>安卓正式版稳定优先；预览版提前试新功能；网页版给 iPhone / Windows。</span></div>
         </div>
-        <p>安卓手机直接装，不需要应用商店，也不用先注册账号。</p>
-      </div>
-      <div class="steps">
-        <div class="step">
-          <div class="no">1</div>
-          <h3>点下载</h3>
-          <p>用安卓手机浏览器打开本页，选安卓正式版或安卓预览版 APK。下载完成后在通知栏点开安装包；iPhone 和 Windows 请使用上面的网页版入口。</p>
+        <div class="get-pane" data-pane="iphone">
+          <div class="get-main">
+            <div class="get-label">iPhone / iPad · PWA 网页版</div>
+            <h3>用 Safari，把它装到主屏幕。</h3>
+            <p>打开网页版 → 点分享 → 添加到主屏幕。核心背词、听力、题库和离线页面可用，AI 能力受浏览器限制。</p>
+            <div class="get-actions"><a class="btn web" href="../index.html">打开网页版</a></div>
+            <div class="get-meta">Safari · 添加到主屏幕 · 无需安装包</div>
+          </div>
+          <div class="get-side"><b>使用步骤</b><span>1. Safari 打开应用页<br>2. 点分享 → 添加到主屏幕<br>3. 从桌面像 App 一样打开</span></div>
         </div>
-        <div class="step">
-          <div class="no">2</div>
-          <h3>允许安装</h3>
-          <p>按系统提示允许浏览器安装未知应用；如果文件被标记，选择「仍然下载 / 仍然安装」。</p>
-        </div>
-        <div class="step">
-          <div class="no">3</div>
-          <h3>打开就能用</h3>
-          <p>桌面出现 Full Ahead 图标。词库和核心内容随应用提供，不联网也能开始。</p>
+        <div class="get-pane" data-pane="windows">
+          <div class="get-main">
+            <div class="get-label">Windows · PWA 网页版</div>
+            <h3>用 Edge / Chrome，安装成桌面应用。</h3>
+            <p>打开网页版后，在地址栏或菜单里选择「安装应用」，会出现在开始菜单和桌面。</p>
+            <div class="get-actions"><a class="btn web" href="../index.html">打开网页版</a></div>
+            <div class="get-meta">Edge / Chrome · 安装应用 · 自动跟随网页更新</div>
+          </div>
+          <div class="get-side"><b>使用步骤</b><span>1. Edge / Chrome 打开应用页<br>2. 地址栏右侧点安装<br>3. 从开始菜单打开</span></div>
         </div>
       </div>
-      <p class="install-note">安卓正式版和安卓预览版是不同包名，可以同时安装；本地学习记录各自保存。iPhone 和 Windows 用户请用网页版入口。</p>
     </div>
   </section>
 
   <section class="faq" id="faq">
     <div class="wrap faq-grid">
+      <div><p class="kicker">FAQ</p><h2>常见问题</h2></div>
       <div>
-        <p class="kicker gold">Questions</p>
-        <h2>常见问题</h2>
-        <p class="faq-note">关于版本、安装和数据的几句话。</p>
-      </div>
-      <div class="faq-list">
-        <details open>
-          <summary>正式版和预览版怎么选？</summary>
-          <p>安卓手机日常使用选 <span id="faqStableVer">6.0.31</span> 安卓正式版：液态玻璃界面、AI 助教和学习看板都在里面，版本更稳、优先修问题。安卓预览版是试装通道，会更早拿到下一批改动；iPhone 和 Windows 用网页版。</p>
-        </details>
-        <details>
-          <summary>两个版本可以同时装吗？</summary>
-          <p>可以。正式版包名是 <b>com.lunji.words</b>，预览版包名是 <b>com.lunji.preview</b>，图标不同，能同时安装，本地记录各自保存。</p>
-        </details>
-        <details>
-          <summary>收费吗？有广告吗？</summary>
-          <p>免费，没有内购和广告。应用内学习进度不需要账号，也不上传到服务器。</p>
-        </details>
-        <details>
-          <summary>不联网能用吗？</summary>
-          <p>可以。背词、做题和看原文等核心内容随应用提供；在线语音、AI 助教和检查更新时需要网络。</p>
-        </details>
-        <details>
-          <summary>后面怎么更新？</summary>
-          <p>版本变化时会在应用内提示更新，大多数内容更新不需要重新装 APK；涉及安装包壳的变化时，再回到本页下载安装包。</p>
-        </details>
+        <details open><summary>安卓正式版和预览版怎么选？</summary><p>日常使用选 <span id="faqStableVer">6.0.31</span> 安卓正式版；想提前试新功能选安卓预览版。两者包名不同，可以同时安装。</p></details>
+        <details><summary>iPhone 和 Windows 能用吗？</summary><p>可以。用 Safari / Edge / Chrome 打开网页版，添加到主屏幕或安装应用。核心学习与离线页面可用，AI 能力受浏览器限制。</p></details>
+        <details><summary>需要注册账号吗？</summary><p>不需要。学习记录保存在本机；可以在设置里导出、恢复进度。</p></details>
+        <details><summary>更新会丢学习进度吗？</summary><p>同包名覆盖安装不会清除本机进度；网页版更新页面也不会清空本地记录。</p></details>
       </div>
     </div>
   </section>
@@ -991,6 +891,7 @@
     if (j.built) set("p-date", dateOf(j.built));
     set("f-preview", "v" + v);
     set("heroPreviewVer", "v" + v);
+    set("getPreviewVer", "v" + v);
   }
   function refresh() {
     loadOne([
@@ -1056,7 +957,7 @@
   function syncStoryMode() {
     if (isMobile()) story.style.setProperty("--story-anchor", Math.round(visual.offsetHeight + 80) + "px");
     var r = story.getBoundingClientRect();
-    var inView = r.top < window.innerHeight && r.bottom > 0;
+    var inView = r.top < window.innerHeight * .65 && r.bottom > window.innerHeight * .35;
     document.documentElement.classList.toggle("story-snap", isMobile() && inView);
   }
   dots.forEach(function (dot) {
@@ -1088,7 +989,7 @@
 (function () {
   if (!("IntersectionObserver" in window)) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var els = document.querySelectorAll(".intro-grid, .highlights-head, .highlight-card, .feature, .preview-card, .platform-card, .dl-grid, .install-head, .steps, .faq-grid");
+  var els = document.querySelectorAll(".quick-head, .quick-panel, .get-head, .get-panel, .faq-grid");
   if (!els.length) return;
   els.forEach(function (el) { el.classList.add("reveal"); });
   var io = new IntersectionObserver(function (entries) {
@@ -1202,6 +1103,42 @@
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update, { passive: true });
   update();
+})();
+</script>
+<script>
+(function () {
+  var data = [
+    { img: "shot-word.png", alt: "Full Ahead 背词界面", kicker: "01 / WORDS", title: "一个词，先听见，再记住。", desc: "正面是单词，背面是音标、谐音、中文和常见搭配。看一眼发音，读一遍，再决定认识还是不认识。", list: ["认识 / 不认识两键判定，不熟的词回到复习", "英中、中英两种背法，按教材或乱序都行", "常用词、主题词和教材单元词，筛选着背"] },
+    { img: "shot-audio.png", alt: "Full Ahead 听力界面", kicker: "02 / LISTEN", title: "听不懂的，拆成一句一句。", desc: "整段音频先听，再展开原文和中文。没跟上的句子可以重听，也可以交给 AI 做精听复盘。", list: ["整段 / 逐句播放，语速和重复次数自己定", "原文、中文按需展开，不打断听力节奏", "短对话、口述和问答，都能回到文本里核对"] },
+    { img: "shot-exam.png", alt: "Full Ahead 章节题库界面", kicker: "03 / EXERCISE", title: "按章节做题，错的地方会留下。", desc: "题库按教材章节和节分类；点选即判对错，做错的题能重做。题干和选项里的英文单词，也能直接点开查。", list: ["章节进度、正确率和错题都能回看", "只看错题或重做本节，复习不用从头再来", "题目里的英文单词，点一下就能听发音、看中文"] }
+  ];
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".quick-tab"));
+  var img = document.getElementById("quickImg");
+  if (!tabs.length || !img) return;
+  function show(i) {
+    var d = data[i] || data[0];
+    tabs.forEach(function (b, n) { b.classList.toggle("on", n === i); b.setAttribute("aria-selected", n === i ? "true" : "false"); });
+    img.src = d.img;
+    img.alt = d.alt;
+    document.getElementById("quickKicker").textContent = d.kicker;
+    document.getElementById("quickTitle").textContent = d.title;
+    document.getElementById("quickDesc").textContent = d.desc;
+    var ul = document.getElementById("quickList");
+    ul.innerHTML = "";
+    d.list.forEach(function (x) { var li = document.createElement("li"); li.textContent = x; ul.appendChild(li); });
+  }
+  tabs.forEach(function (b) { b.addEventListener("click", function () { show(Number(b.dataset.quick) || 0); }); });
+  show(0);
+
+  var getTabs = Array.prototype.slice.call(document.querySelectorAll(".get-tab"));
+  var panes = Array.prototype.slice.call(document.querySelectorAll(".get-pane"));
+  getTabs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var key = b.dataset.get;
+      getTabs.forEach(function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on ? "true" : "false"); });
+      panes.forEach(function (p) { p.classList.toggle("active", p.dataset.pane === key); });
+    });
+  });
 })();
 </script>
 </body>
