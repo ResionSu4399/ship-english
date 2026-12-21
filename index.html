@@ -3126,6 +3126,11 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
   background: #fff; border-radius: 10px; padding: 7px; }
 .sh-qr-tip { text-align: center; font-size: 11.5px; color: var(--dim2); margin-top: 6px; }
 
+/* 顶部「更多」：从三个小点改成带文字的按钮，小屏也看得出能点 */
+.hd #hdMore.hd-more-btn { width: auto; min-width: 50px; height: 32px; padding: 0 9px; font-size: 13px; font-weight: 600;
+  letter-spacing: .2px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; }
+.hd #hdMore.hd-more-btn .car { font-size: 9px; font-style: normal; opacity: .75; line-height: 1; }
+
 
 /* ══════════ v2.40.0 翻面 / 跟读搬到拇指区 ══════════
    以前这两个挤在卡片右上角：一个 40px 太小，一个单手够不到。
@@ -6581,7 +6586,7 @@ html.liquid-preview .stage > .actions {
     <button class="icon-btn rate-btn" id="rateBtn" title="语速（点一下调，快放不变调）">0.88×</button>
     <!-- v2.44.0：朗读方式一键切（自动 / 手动）；正在出声时它变成「⏸ 暂停」 -->
     <button class="icon-btn say-btn" id="sayBtn" title="朗读方式：点一下切 自动 / 手动">手动</button>
-    <button class="icon-btn" id="hdMore" title="更多">⋯</button>
+    <button class="icon-btn hd-more-btn" id="hdMore" title="更多菜单" aria-label="更多菜单">更多<span class="car" aria-hidden="true">▾</span></button>
     <!-- v3.0.0：四个入口从四个小图标改成带字的列表（图标 30px 太小，点不准也认不出） -->
     <div class="hd-menu" id="hdMenu">
       <button class="hd-item" id="searchTop"><span class="hi">⌕</span><b>全局搜索</b><small>单词 · 题 · 朗读 · 听力 · 对话</small></button>
@@ -6590,6 +6595,7 @@ html.liquid-preview .stage > .actions {
       <button class="hd-item" id="logTop"><span class="hi">📋</span><b>学习记录</b><small>每天背了哪些</small></button>
       <button class="hd-item" id="weekTop"><span class="hi">📊</span><b>学习看板</b><small>周报 · 连续 · 错题曲线</small></button>
       <button class="hd-item" id="leagueTop"><span class="hi">🏆</span><b>班级 / 好友榜</b><small>邀请码 · 无需登录</small></button>
+      <button class="hd-item" id="shareTop"><span class="hi">📤</span><b>分享给好友</b><small>把 Full Ahead 发给朋友</small></button>
       <button class="hd-item" id="fbQuick"><span class="hi">✎</span><b>纠错 / 反馈</b><small>带上当前页面和条目</small></button>
       <button class="hd-item" id="addTop"><span class="hi">📷</span><b>拍照加词</b><small>拍书页自动认</small></button>
       <button class="hd-item" id="themeBtn"><span class="hi" id="themeIco">☾</span><b>白天 / 夜间</b><small>跟着系统或手动</small></button>
@@ -15084,17 +15090,33 @@ window.TALK = {
 
   /* ══════════ 版本与更新日志 ══════════ */
   /* 设置页只展示重大更新；完整逐版日志保留在 CHANGELOG，供后台「版本日志」查看。 */
-  const LOG_MAJOR = ["6.0.30", "6.0.26", "6.0.12", "6.0.05", "6.0.02", "5.6.35", "5.6.24", "5.6.15"];
+  const LOG_MAJOR = ["6.0.31", "6.0.30", "6.0.26", "6.0.12", "6.0.05", "6.0.02", "5.6.35", "5.6.24", "5.6.15"];
   function shownLog() {
     return LOG_MAJOR.map(function (v) {
       return CHANGELOG.filter(function (c) { return c.v === v; })[0];
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.30";         /* 外显版本 */
-  const APP_BUILD = "6.0.30";           /* 内部构建号 */
-  const APP_DATE = "2026-12-20";
+  const APP_VERSION = "6.0.31";         /* 外显版本 */
+  const APP_BUILD = "6.0.31";           /* 内部构建号 */
+  const APP_DATE = "2026-12-21";
   const CHANGELOG = [
+  {
+    "v": "6.0.31",
+    "d": "2026-12-21",
+    "brief": "AI 识图升级 · 语音专业词校正 · 分享给好友",
+    "add": [
+      "拍照加词的 AI 识图升级 GLM-4.6V，支持自动切换备用模型，失败仍回退本地 OCR",
+      "语音输入增加轮机 / 航海专业词 AI 校正，识别后先校正再填入作答框",
+      "顶部「更多 ▾」菜单和设置里新增分享给好友，支持系统分享、复制链接和二维码",
+      "右上角三个点改成「更多 ▾」文字按钮，分享入口更明显"
+    ],
+    "fix": [
+      "识图图片长边提高到 1600 并提高 JPEG 质量，词表小字更清楚",
+      "AI 模型忙或限流时自动切换备用模型；语音校正失败保留原始识别结果",
+      "分享链接打开就是官网，版本号自动更新；分享软件和共享词包分开"
+    ]
+  },
   {
     "v": "6.0.30",
     "d": "2026-12-20",
@@ -15106,11 +15128,7 @@ window.TALK = {
     ],
     "fix": [
       "修复底部翻页控件遮挡正文、背词判定按钮下方出现深色矩形的问题",
-      "修复朗读长卡片无法滚动、历史更新日志过长的问题",
-      "建议 / 问题 / 报错三个按钮选中后改为实心高亮、勾选标记、投影和轻微弹跳，并加明显触觉反馈",
-      "不再自动填入「这里有问题：」；切换类型时清掉旧的默认句，输入框提示词按建议 / 问题 / 报错分别显示",
-      "「没有攒着的」改为「重试未发送」按钮，没有待补发反馈时自动置灰；失败提示写清会存本机并自动重试",
-      "反馈区标签「发给他」改为「直达后台」，避免指向不明"
+      "修复朗读长卡片无法滚动、历史更新日志过长的问题"
     ]
   },
   {
@@ -22708,18 +22726,14 @@ window.TALK = {
      · 开屏页开着就先不弹（`maybeWhatsNew` 里看 `splashEl`），关掉开屏页后 closeSplash 那一头接上；
      · 点空白 / 右上 ✕ / 「知道了」/ 手机返回键，四种关法都行。 */
   const WHATS_NEW = {
-    v: "6.0.30",
-    title: "6.0 这次改了什么",
-    sub: "Full Ahead · 全新页面 · 液态玻璃 · AI 上线 —— 学习进度一点没动",
+    v: "6.0.31",
+    title: "6.0.31 这次改了什么",
+    sub: "Full Ahead · 拍得更准 · 听得更懂 · 分享更方便 —— 学习进度一点没动",
     items: [
-      { t: "软件名 · Full Ahead", d: "从「轮机背词」升级为 Full Ahead，换上新图标和品牌配色；原词库、学习记录和进度都保留。" },
-      { t: "全新页面", d: "开屏换成航海罗盘，主界面、题库目录和 AI 工作台重新排版；进入前先选入口，常用功能一屏可达。" },
-      { t: "优化交互", d: "朗读、听力、会话、题库支持左右滑切题；长卡片可滚动；底部翻页控件更轻；按钮加入按压反馈，顶部菜单上滑收起。" },
-      { t: "板块分类", d: "顶部固定为背单词、听力、会话、题库、AI；朗读题并入会话，对话入口先选口述 / 问答；题库改成章 → 节两级目录。" },
-      { t: "内容增删", d: "词库 846、练习题 583、朗读 59 段、听力 130 条、口述 89 条、问答 298 道；新增拍照加词、班级 / 好友榜、全局搜索；去掉自动环境音和 AI 复述入口。" },
-      { t: "UI 设计", d: "全站半透明液态玻璃、背景模糊和高光；浅色 / 深色双主题；六个板块各有主色和航海元素；整体动效更轻。" },
-      { t: "学习记录和目标", d: "学习看板、周报、错题曲线和每日目标；口述、问答的每日数量分开设置；进度自动留恢复副本，纠错反馈带页面位置。" },
-      { t: "AI 上线 · AI 助教全线服务", d: "AI 讲词、批改、模拟考官、自由对话、今日计划、学习周报、听力复盘、朗读点评、口试追问和拍照识图；AI 页可直接讲词、随机讲词、5 题闯关、改英文。" }
+      { t: "拍照加词更准", d: "AI 识图升级为更强的视觉模型，教材词表、笔记和投影里的小字更容易认对；模型忙时会自动切换，实在不行仍由本地 OCR 兜底。" },
+      { t: "语音输入更懂专业词", d: "说完先按轮机英语 / 航海英语术语校正，再填进作答框；常见专业词、缩写和形近词不容易听错。AI 不可用时直接保留原始识别结果，不会卡住作答。" },
+      { t: "分享给好友更方便", d: "顶部「更多 ▾」菜单或设置里都能打开分享；支持系统分享面板、复制链接和面对面二维码，朋友打开就是最新版本下载页。" },
+      { t: "顶部菜单更好找", d: "右上角原来的三个点改成「更多 ▾」文字按钮；菜单里新增「分享给好友」，不用再层层进设置找。" }
     ]
   };
 
@@ -26076,6 +26090,74 @@ window.TALK = {
     else if (state === "dialog") closeAsrPanel();   // 壳 2.18.2：这台机器只有系统那个识别框，让位给它
   };
 
+  /* ══════════ 语音识别后的专业词校正（6.0.34） ══════════
+     系统 / 讯飞先把声音转成文字；轮机英语里大量专业词、缩写和形近词光是声学模型很难稳定，
+     再用文本模型按航海 / 轮机术语把明显识别错的词修回来。拿不到校正结果就原样填入，不阻塞作答。 */
+  const ASR_CORRECT_HINTS = "常见术语参考：main engine, auxiliary engine, boiler, turbocharger, scavenge air, propeller, crankshaft, piston, cylinder, fuel oil, lubricating oil, cooling water, sea water, fresh water, generator, pump, valve, compressor, condenser, evaporator, steering gear, rudder, anchor, windlass, deck, bridge, engine room, watchkeeping, bilge, ballast, cargo, tanker, bulk carrier, container ship, navigation, radar, compass, gyrocompass, echo sounder, VHF, GMDSS, safety, emergency, fire, lifeboat, life jacket, mooring, berthing, unberthing, draft, displacement, stability, trim, load line, man overboard, collision, grounding, pollution, MARPOL, SOLAS, STCW。";
+  const ASR_CORRECT_SYS = "你是轮机英语 / 航海英语的英文语音转写校对器。只修正语音识别造成的明显拼写、空格、大小写和专业术语错误；保留原意和原句结构，不改写、不扩写、不翻译、不解释。不要添加用户没说的内容。没有明显错误就原样返回。只输出修正后的文本，不要加引号或说明。" + ASR_CORRECT_HINTS;
+  function aiAsrCorrectModel(raw, model) {
+    return new Promise(function (resolve, reject) {
+      if (!aiBridgeReady()) { reject(new Error("没有 AI 桥")); return; }
+      const id = "asr" + (++aiNum);
+      const req = {
+        model: model,
+        messages: [
+          { role: "system", content: ASR_CORRECT_SYS },
+          { role: "user", content: raw }
+        ],
+        temperature: 0,
+        max_tokens: 500,
+        stream: false
+      };
+      if (/^glm-(4\.6|5)/.test(model)) req.thinking = { type: "disabled" };
+      const timer = setTimeout(function () {
+        if (!aiPending[id]) return;
+        delete aiPending[id];
+        reject(new Error("校正超时"));
+      }, 8500);
+      aiPending[id] = {
+        timer: timer,
+        done: function (code, text) {
+          let j = null;
+          try { j = JSON.parse(text); } catch (e) { j = null; }
+          if (code >= 200 && code < 300) {
+            const msg = j && j.choices && j.choices[0] && j.choices[0].message;
+            let out = msg && (msg.content || msg.reasoning_content);
+            out = String(out || "").trim().replace(/^["'“”]+|["'“”]+$/g, "").trim();
+            if (out) { resolve(out); return; }
+            reject(new Error("校正没返回内容"));
+            return;
+          }
+          reject(new Error("校正接口报错 " + code));
+        }
+      };
+      try { window.AndroidAI.chat(id, JSON.stringify(req)); }
+      catch (e) { clearTimeout(timer); delete aiPending[id]; reject(e); }
+    });
+  }
+  function asrCorrectText(raw) {
+    if (!aiBridgeReady() || !raw) return Promise.resolve(raw);
+    const models = ["glm-4.6", "glm-4-flash"];
+    return new Promise(function (resolve) {
+      let done = false;
+      const finish = function (txt) {
+        if (done) return;
+        done = true;
+        resolve(txt || raw);
+      };
+      const guard = setTimeout(function () { finish(raw); }, 12000);
+      function next(i) {
+        if (done) return;
+        if (i >= models.length) { finish(raw); return; }
+        aiAsrCorrectModel(raw, models[i]).then(function (txt) {
+          clearTimeout(guard);
+          finish(txt);
+        }).catch(function () { next(i + 1); });
+      }
+      next(0);
+    });
+  }
+
   function askSpeech(cb) {
     if (!(window.AndroidAsr && typeof window.AndroidAsr.listen === "function")) {
       toast("这个壳没有语音输入，直接打字答吧");
@@ -26136,15 +26218,42 @@ window.TALK = {
   };
 
   window.__asrResult = function (text) {
-    closeAsrPanel();
-    const c = asrCb; asrCb = null;
+    const c = asrCb;
     if (!c) return;
     let s = String(text || "").trim();
     // 系统识别常常整句全大写（小米的就这样），先转成正常大小写，看着不刺眼
     if (s && s === s.toUpperCase()) {
       s = s.toLowerCase().replace(/(^|[.!?]\s+)([a-z])/g, function (m, p1, p2) { return p1 + p2.toUpperCase(); });
     }
-    c(s);
+    if (!s) {
+      asrCb = null;
+      closeAsrPanel();
+      c("");
+      return;
+    }
+    if (!aiBridgeReady()) {
+      asrCb = null;
+      closeAsrPanel();
+      c(s);
+      return;
+    }
+    if (asrPanelEl) {
+      asrSet("#asrTitle", "正在校正专业词…");
+      asrSet("#asrLive", s);
+      const b = asrPanelEl.querySelector("#asrStop");
+      if (b) { b.disabled = true; b.textContent = "正在校正…"; }
+    }
+    asrCorrectText(s).then(function (fixed) {
+      if (asrCb !== c) return;
+      asrCb = null;
+      closeAsrPanel();
+      c(fixed || s);
+    }).catch(function () {
+      if (asrCb !== c) return;
+      asrCb = null;
+      closeAsrPanel();
+      c(s);
+    });
   };
   window.__asrFail = function (msg) {
     closeAsrPanel();
@@ -30755,6 +30864,61 @@ window.TALK = {
     if (!box || !box.value) { toast("先点「生成词包」"); return; }
     copyValue(box.value, okMsg);
   }
+  /* ══════════ 分享整款软件（6.0.35） ══════════
+     和「共享词包」分开：这次分享的是软件本身，落地页会自动显示最新版本号。 */
+  const APP_SHARE_URL = "https://ResionSu4399.github.io/ship-english/site/";
+  const APP_SHARE_TITLE = "Full Ahead 轮机英语";
+  const APP_SHARE_TEXT = "我在用 Full Ahead 轮机英语背词，单词、听力、会话和题库都能离线用，不用注册，安卓直接装：\n" + APP_SHARE_URL;
+  let appShareEl = null;
+  function closeAppSharePanel() {
+    if (appShareEl && appShareEl.parentNode) appShareEl.parentNode.removeChild(appShareEl);
+    appShareEl = null;
+  }
+  function shareAppNow() {
+    try {
+      if (window.AndroidShareApp && typeof window.AndroidShareApp.share === "function") {
+        if (window.AndroidShareApp.share(APP_SHARE_TITLE, APP_SHARE_TEXT)) return;
+      }
+    } catch (e) { /* 原生桥不可用时走下面的兜底 */ }
+    if (navigator.share) {
+      try {
+        navigator.share({ title: APP_SHARE_TITLE, text: "我在用 Full Ahead 轮机英语背词，单词、听力、会话和题库都能离线用，不用注册。", url: APP_SHARE_URL }).catch(function () {});
+        return;
+      } catch (e) { /* 不支持就复制链接 */ }
+    }
+    copyValue(APP_SHARE_URL, "链接复制好了 · 发微信 / QQ 给对方");
+  }
+  function openAppSharePanel() {
+    closeAppSharePanel();
+    closeSharePanel();
+    const el = document.createElement("div");
+    el.className = "mask";
+    el.id = "appShareMask";
+    el.innerHTML = '<div class="sheet wm-sheet">'
+      + '<h3>分享给好友 <button class="x" id="appShareClose">✕</button></h3>'
+      + '<div class="hint" style="margin:0 0 8px">把 Full Ahead 推荐给同学、朋友。分享的是官网链接，版本号会自动更新；对方可以自己选正式版或预览版。</div>'
+      + '<div class="sh-sec">① 直接分享</div>'
+      + '<div class="mini-btns">'
+      + '<button class="mini primary" id="appShareSend">分享给好友</button>'
+      + '<button class="mini" id="appShareCopy">复制链接</button>'
+      + "</div>"
+      + '<div class="sh-info" style="word-break:break-all">' + esc(APP_SHARE_URL) + "</div>"
+      + '<div class="sh-sec">② 面对面扫码</div>'
+      + '<div class="sh-qr" id="shareQr"></div>'
+      + '<div class="sh-info">让对方用相机或微信扫这个码，打开后就能下载。</div>'
+      + "</div>";
+    document.body.appendChild(el);
+    window.setTimeout(function () { el.classList.add("show"); }, 10);
+    appShareEl = el;
+    el.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (e.target === el || (e.target.closest && e.target.closest("#appShareClose"))) closeAppSharePanel();
+    });
+    el.querySelector("#appShareSend").addEventListener("click", function () { shareAppNow(); });
+    el.querySelector("#appShareCopy").addEventListener("click", function () { copyValue(APP_SHARE_URL, "链接复制好了 · 发微信 / QQ 给对方"); });
+    window.setTimeout(function () { drawShareQr(el, APP_SHARE_URL); }, 30);
+  }
+
   function openSharePanel() {
     closeSharePanel();
     const ownN = (st.custom || []).filter(function (w) { return w && w.en; }).length;
@@ -31549,6 +31713,7 @@ window.TALK = {
     if (t.closest("#logTop")) { openLog("word"); return; }
     if (t.closest("#weekTop")) { openFeedback(); return; }
     if (t.closest("#leagueTop")) { openLeague(); return; }
+    if (t.closest("#shareTop")) { openAppSharePanel(); buzz("tap"); return; }
     if (t.closest("#examJump")) { jumpToExam(); return; }   // v3.5.0：接着上次那题
     const oplog = t.closest("[data-act='open-log']");
     if (oplog) { openLog(oplog.dataset.mod || "word"); return; }
@@ -32769,6 +32934,8 @@ window.TALK = {
       + '<div class="mini-btns"><button class="mini" id="doImport">导入上面的字</button></div></div>'
       + '<div class="set-row" style="display:block"><div class="lab">共享词包<small>把「自加」里的词生成一段码，发到另一台设备粘进去就并过来</small></div>'
       + '<div class="mini-btns"><button class="mini primary" id="shareBtn">生成 / 导入词包</button></div></div>'
+      + '<div class="set-row" style="display:block"><div class="lab">分享软件给好友<small>把 Full Ahead 推荐给同学、朋友；系统分享、复制链接或面对面扫码</small></div>'
+      + '<div class="mini-btns"><button class="mini primary" id="appShareBtn">分享给好友</button></div></div>'
       + "</div>"
 
       + '<div class="set-sec set-sec-mini">离线语音</div>'
@@ -32810,7 +32977,7 @@ window.TALK = {
 
       + '<details class="set-fold set-fold-sub" id="foldAdv"><summary><b>高级与诊断</b><span class="set-fold-note">语音识别 · 关于本机</span></summary>'
       + '<div class="set-card">'
-      + '<div class="set-row" style="display:block"><div class="lab">语音识别 <span class="hint tag">自动</span>'
+      + '<div class="set-row" style="display:block"><div class="lab">语音识别 <span class="hint tag">自动 + AI 校正</span>'
       + '<small>点 🎤 连不上的话，壳会自己在后台把「默认 / 每个识别服务 / 系统识别框」挨个试一遍，能用的那个记住，下次直接用。不用你操作；这颗按钮只是「想再测一次」</small></div>'
       + '<div class="mini-btns"><button class="mini" id="asrDiag">重新检测</button>'
       + '<button class="mini" id="asrDiagCopy" style="display:none">复制</button></div>'
@@ -33401,6 +33568,8 @@ window.TALK = {
     /* 共享词包（v2.37.0）：自加的词压成一段码，跨设备搬 */
     const shareBtn = mask.querySelector("#shareBtn");
     if (shareBtn) shareBtn.addEventListener("click", function () { openSharePanel(); buzz("tap"); });
+    const appShareBtn = mask.querySelector("#appShareBtn");
+    if (appShareBtn) appShareBtn.addEventListener("click", function () { openAppSharePanel(); buzz("tap"); });
 
     mask.querySelector("#exportProg").addEventListener("click", () => {
       const bk = mask.querySelector("#backupText");
@@ -33933,7 +34102,7 @@ window.TALK = {
         img.onload = function () {
           try {
             const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-            const k = Math.min(1, 1280 / Math.max(w, h));
+            const k = Math.min(1, 1600 / Math.max(w, h));
             const cv = document.createElement("canvas");
             cv.width = Math.max(1, Math.round(w * k));
             cv.height = Math.max(1, Math.round(h * k));
@@ -33941,7 +34110,7 @@ window.TALK = {
             cx.fillStyle = "#fff";
             cx.fillRect(0, 0, cv.width, cv.height);
             cx.drawImage(img, 0, 0, cv.width, cv.height);
-            const out = cv.toDataURL("image/jpeg", 0.74);
+            const out = cv.toDataURL("image/jpeg", 0.82);
             clearTimeout(timer);
             finish(out || url);
           } catch (e) {
@@ -33996,13 +34165,16 @@ window.TALK = {
     return rows;
   }
 
-  function aiVisionAsk(dataUrl) {
+  /* 视觉模型优先级：先上有推理能力的 GLM-4.6V，限流 / 没权限 / 空了再往下换；
+     最后的 glm-4v-flash 是原来的免费兜底，保证不会因为新模型不可用就整条链断掉。 */
+  const AI_VISION_MODELS = ["glm-4.6v", "glm-4.6v-flashx", "glm-4.6v-flash", "glm-4v-flash"];
+  function aiVisionAskModel(dataUrl, model) {
     return new Promise(function (resolve, reject) {
       if (!aiBridgeReady()) { reject(new Error("AI 要先装带 AI 的安装包")); return; }
       if (!dataUrl) { reject(new Error("图片是空的")); return; }
       const id = "vi" + (++aiNum);
-      const body = JSON.stringify({
-        model: "glm-4v-flash",
+      const req = {
+        model: model,
         messages: [
           {
             role: "system",
@@ -34020,29 +34192,34 @@ window.TALK = {
           }
         ],
         temperature: 0.1,
-        max_tokens: 1600,
+        max_tokens: 2000,
         stream: false
-      });
+      };
+      /* 4.6V 默认带思考；识图要稳定 JSON，关闭思考，避免 content 被 thinking 挤掉。 */
+      if (/^glm-(4\.6v|5)/.test(model)) req.thinking = { type: "disabled" };
+      const body = JSON.stringify(req);
       const timer = setTimeout(function () {
         if (!aiPending[id]) return;
         delete aiPending[id];
         reject(new Error("等太久了，没回话"));
-      }, 95000);
+      }, 80000);
       aiPending[id] = {
         timer: timer,
         done: function (code, text) {
+          clearTimeout(timer);
+          delete aiPending[id];
           let j = null;
           try { j = JSON.parse(text); } catch (e) { j = null; }
           if (code >= 200 && code < 300) {
             const msg = j && j.choices && j.choices[0] && j.choices[0].message;
             const out = msg && (msg.content || msg.reasoning_content);
             if (out && String(out).trim()) { resolve(String(out).trim()); return; }
-            reject(new Error("AI 没认出内容"));
+            reject(new Error(model + " 没认出内容"));
             return;
           }
           let err = "";
           if (code === 401 || code === 403) err = "AI 接口钥匙不对";
-          else if (code === 429) err = "问得太快了，等一会儿再试";
+          else if (code === 429) err = "模型忙或额度不够";
           else if (j && j.error && j.error.message) err = j.error.message;
           else if (code <= 0) err = text || "网络不通";
           else err = (text || "").slice(0, 120) || ("AI 接口报错 " + code);
@@ -34052,6 +34229,19 @@ window.TALK = {
       try { window.AndroidAI.chat(id, body); }
       catch (e) { clearTimeout(timer); delete aiPending[id]; reject(e); }
     });
+  }
+  function aiVisionAsk(dataUrl) {
+    let lastErr = null;
+    function next(i) {
+      if (i >= AI_VISION_MODELS.length) {
+        return Promise.reject(lastErr || new Error("AI 没认出内容"));
+      }
+      return aiVisionAskModel(dataUrl, AI_VISION_MODELS[i]).catch(function (e) {
+        lastErr = e;
+        return next(i + 1);
+      });
+    }
+    return next(0);
   }
 
   function aiPhotoAll() {
