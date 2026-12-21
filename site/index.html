@@ -439,8 +439,8 @@
     .story-scene{padding:31px 15px 16px}
     .ss-card strong{font-size:29px}
     .story-steps{display:block;padding:0;margin:0;overflow:visible}
-    .story-step{min-height:380px;padding:22px 0 30px;opacity:.28;transform:translateY(14px);scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:var(--story-anchor,480px)}
-    .story-hint{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;color:rgba(237,248,243,.5);font-size:10px;letter-spacing:.4px}
+    .story-step{min-height:340px;justify-content:flex-start;padding:8px 0 26px;opacity:.28;transform:translateY(14px);scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:var(--story-anchor,480px)}
+    .story-hint{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;color:rgba(237,248,243,.5);font-size:10px;letter-spacing:.4px}
     .story-hint span{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid rgba(167,223,210,.3);border-radius:50%;color:var(--mint);font-size:11px;animation:cueDown 1.8s ease-in-out infinite}
     html.story-snap{scroll-snap-type:y proximity}
     .feature,.feature.reverse{grid-template-columns:1fr;gap:32px;padding:44px 0}
@@ -514,7 +514,7 @@
     .story-dots{margin-top:10px}
     .story-dots button{width:26px;height:26px;font-size:9px}
     .story-steps{padding-top:0}
-    .story-step{min-height:350px;padding:16px 0 24px}
+    .story-step{min-height:320px;justify-content:flex-start;padding:8px 0 22px}
     .story-step h3{font-size:25px}
     .story-step p{font-size:13px}
     .intro{padding:58px 0 48px}
@@ -934,7 +934,7 @@
   }
   function anchorY() {
     var r = visual.getBoundingClientRect();
-    return r.bottom + 18;
+    return r.bottom + 4;
   }
   function activeFromScroll() {
     if (!isMobile()) return;
@@ -959,7 +959,7 @@
     setScene(n);
   }
   function syncStoryMode() {
-    if (isMobile()) story.style.setProperty("--story-anchor", Math.round(visual.offsetHeight + 80) + "px");
+    if (isMobile()) story.style.setProperty("--story-anchor", Math.round(visual.offsetHeight + 66) + "px");
     var r = story.getBoundingClientRect();
     var inView = r.top < window.innerHeight * .65 && r.bottom > window.innerHeight * .35;
     document.documentElement.classList.toggle("story-snap", isMobile() && inView);
