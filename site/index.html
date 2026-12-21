@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -618,9 +618,9 @@
   "offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},
   "downloadUrl":"https://fullahead.asia/lunji-words.apk",
   "screenshot":[
-    "https://fullahead.asia/site/shot-word.png",
-    "https://fullahead.asia/site/shot-audio.png",
-    "https://fullahead.asia/site/shot-exam.png"
+    "https://fullahead.asia/site/shot-word.webp",
+    "https://fullahead.asia/site/shot-audio.webp",
+    "https://fullahead.asia/site/shot-exam.webp"
   ]
 }
 </script>
@@ -819,7 +819,7 @@
         <button type="button" class="quick-tab" data-quick="2" role="tab" aria-selected="false">题库</button>
       </div>
       <div class="quick-panel">
-        <div class="quick-visual"><div class="quick-phone"><img id="quickImg" src="shot-word.png" alt="Full Ahead 背词界面" width="780" height="1688" loading="lazy" decoding="async"></div></div>
+        <div class="quick-visual"><div class="quick-phone"><img id="quickImg" src="shot-word.webp" alt="Full Ahead 背词界面" width="780" height="1688" loading="lazy" decoding="async"></div></div>
         <div class="quick-copy">
           <span class="quick-gold" id="quickKicker">01 / WORDS</span>
           <h3 id="quickTitle">一个词，先听见，再记住。</h3>
@@ -1238,9 +1238,9 @@
 <script>
 (function () {
   var data = [
-    { img: "shot-word.png", alt: "Full Ahead 背词界面", kicker: "01 / WORDS", title: "一个词，先听见，再记住。", desc: "正面是单词，背面是音标、谐音、中文和常见搭配。看一眼发音，读一遍，再决定认识还是不认识。", list: ["认识 / 不认识两键判定，不熟的词回到复习", "英中、中英两种背法，按教材或乱序都行", "常用词、主题词和教材单元词，筛选着背"] },
-    { img: "shot-audio.png", alt: "Full Ahead 听力界面", kicker: "02 / LISTEN", title: "听不懂的，拆成一句一句。", desc: "整段音频先听，再展开原文和中文。没跟上的句子可以重听，也可以交给 AI 做精听复盘。", list: ["整段 / 逐句播放，语速和重复次数自己定", "原文、中文按需展开，不打断听力节奏", "短对话、口述和问答，都能回到文本里核对"] },
-    { img: "shot-exam.png", alt: "Full Ahead 章节题库界面", kicker: "03 / EXERCISE", title: "按章节做题，错的地方会留下。", desc: "题库按教材章节和节分类；点选即判对错，做错的题能重做。题干和选项里的英文单词，也能直接点开查。", list: ["章节进度、正确率和错题都能回看", "只看错题或重做本节，复习不用从头再来", "题目里的英文单词，点一下就能听发音、看中文"] }
+    { img: "shot-word.webp", alt: "Full Ahead 背词界面", kicker: "01 / WORDS", title: "一个词，先听见，再记住。", desc: "正面是单词，背面是音标、谐音、中文和常见搭配。看一眼发音，读一遍，再决定认识还是不认识。", list: ["认识 / 不认识两键判定，不熟的词回到复习", "英中、中英两种背法，按教材或乱序都行", "常用词、主题词和教材单元词，筛选着背"] },
+    { img: "shot-audio.webp", alt: "Full Ahead 听力界面", kicker: "02 / LISTEN", title: "听不懂的，拆成一句一句。", desc: "整段音频先听，再展开原文和中文。没跟上的句子可以重听，也可以交给 AI 做精听复盘。", list: ["整段 / 逐句播放，语速和重复次数自己定", "原文、中文按需展开，不打断听力节奏", "短对话、口述和问答，都能回到文本里核对"] },
+    { img: "shot-exam.webp", alt: "Full Ahead 章节题库界面", kicker: "03 / EXERCISE", title: "按章节做题，错的地方会留下。", desc: "题库按教材章节和节分类；点选即判对错，做错的题能重做。题干和选项里的英文单词，也能直接点开查。", list: ["章节进度、正确率和错题都能回看", "只看错题或重做本节，复习不用从头再来", "题目里的英文单词，点一下就能听发音、看中文"] }
   ];
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".quick-tab"));
   var img = document.getElementById("quickImg");
@@ -1358,4 +1358,5 @@
 </script>
 </body>
 </html>
+
 

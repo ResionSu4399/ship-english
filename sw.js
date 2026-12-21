@@ -1,17 +1,17 @@
-/* Full Ahead PWA：缓存应用外壳，网络优先拿最新页面；更新清单不缓存。 */
-const CACHE = "full-ahead-pwa-v1";
+/* Full Ahead PWA：首屏资源缓存优先，后台更新；更新清单不缓存。 */
+const CACHE = "full-ahead-pwa-v2";
+const SHELL_URL = new URL("./index.html", self.registration.scope).href;
 const SHELL = [
-  "./index.html",
-  "./manifest.webmanifest",
-  "./icons/icon-180.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./index.html", "./style.css", "./app.js", "./words.js", "./mne.js",
+  "./qr.js", "./exam.js", "./materials.js", "./listening.js", "./talk.js",
+  "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png"
 ];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.open(CACHE).then(function (cache) { return cache.addAll(SHELL); })
-      .then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (cache) {
+      return Promise.all(SHELL.map(function (u) { return cache.add(u).catch(function () {}); }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -30,33 +30,39 @@ self.addEventListener("fetch", function (event) {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (/\/update\.json$/i.test(url.pathname) || /\/notice\.json$/i.test(url.pathname)
-      || /\/version\.json$/i.test(url.pathname)) return;
+      || /\/version\.json$/i.test(url.pathname) || /\/versions\.json$/i.test(url.pathname)) return;
+  if (url.pathname.indexOf("/site/") === 0 || url.pathname.indexOf("/admin") === 0) return;
 
   if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req).then(function (res) {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then(function (cache) { cache.put("./index.html", copy); });
-        }
+    event.respondWith((async function () {
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(SHELL_URL);
+      const net = fetch(req).then(function (res) {
+        if (res && res.ok) cache.put(SHELL_URL, res.clone());
         return res;
-      }).catch(function () { return caches.match("./index.html"); })
-    );
+      }).catch(function () { return null; });
+      if (cached) {
+        event.waitUntil(net);
+        return cached;
+      }
+      const fresh = await net;
+      return fresh || Response.error();
+    })());
     return;
   }
 
-  if (url.pathname.indexOf("/icons/") >= 0 || /\/manifest\.webmanifest$/i.test(url.pathname)) {
-    event.respondWith(
-      caches.match(req).then(function (hit) {
-        if (hit) return hit;
-        return fetch(req).then(function (res) {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
-          }
-          return res;
-        });
-      })
-    );
-  }
+  event.respondWith((async function () {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(req);
+    const net = fetch(req).then(function (res) {
+      if (res && res.ok) cache.put(req, res.clone());
+      return res;
+    }).catch(function () { return null; });
+    if (cached) {
+      event.waitUntil(net);
+      return cached;
+    }
+    const fresh = await net;
+    return fresh || Response.error();
+  })());
 });
