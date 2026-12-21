@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T13:51:07.729Z",
+  "updated": "2026-12-21T02:13:19.003Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "at": 1797261510613,
@@ -92,10 +92,16 @@
       "note": ""
     },
     "ac70a58caa1a": {
+      "at": 1797774666931,
       "name": "Xiaomi 15 标准版",
       "tag": "",
+      "note": ""
+    },
+    "e663dae5e8b1085c": {
+      "name": "HUAWEI Pura 90 Pro Max",
+      "tag": "",
       "note": "",
-      "at": 1797774666931
+      "at": 1797819196463
     }
   },
   "notice": {
@@ -110,6 +116,12 @@
     "pin": "h3:b9e217b32ff6c4a9:a"
   },
   "oplog": [
+    {
+      "id": "mxwn4q42r62mj",
+      "at": 1797819196466,
+      "action": "改设备",
+      "detail": "HUAWEI Pura 90 Pro Max"
+    },
     {
       "id": "mxvwmawotbkk9",
       "at": 1797774666937,
