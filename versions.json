@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "at": 1797834682855,
+  "at": 1797842804819,
   "list": [
     {
       "version": "6.0.36",
@@ -74,10 +74,10 @@
       "html": "versions/6.0.31/stable/index.html",
       "apk": "versions/6.0.31/stable/lunji-words.apk",
       "apkVersion": "6.0.31",
-      "size": 2141628,
-      "built": "2026-12-21 06:29:41",
+      "size": 2141607,
+      "built": "2026-12-21 08:46:44",
       "note": "",
-      "at": 1797834682855
+      "at": 1797842804819
     },
     {
       "version": "6.0.30",
