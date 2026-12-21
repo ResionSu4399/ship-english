@@ -103,6 +103,10 @@
   .hero-bottom{margin-top:42px;border-top:1px solid var(--line);padding-top:22px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;color:var(--muted);font-size:12.5px}
   .hero-bottom b{color:var(--ink);font-weight:650}
   .hero-bottom .sep{width:4px;height:4px;border-radius:50%;background:var(--gold);display:inline-block}
+  .hero-cue{padding:24px 0 4px;text-align:center}
+  .hero-cue a{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;text-decoration:none;letter-spacing:.2px}
+  .hero-cue span{display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;color:var(--sea);animation:cueDown 1.8s ease-in-out infinite}
+  @keyframes cueDown{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 
   /* 开篇文字 */
   .intro{padding:84px 0 72px;border-top:1px solid var(--line);background:rgba(255,253,247,.42)}
@@ -151,6 +155,74 @@
   .preview-list li{display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:baseline;padding-bottom:13px;border-bottom:1px solid rgba(237,248,243,.14);color:rgba(237,248,243,.7);font-size:13px}
   .preview-list li:last-child{border-bottom:0;padding-bottom:0}
   .preview-list b{color:var(--mint);font-size:12px;font-weight:650}
+
+  /* 滚动体验区 */
+  .story{padding:78px 0 88px;border-top:1px solid var(--line);background:rgba(255,253,247,.3)}
+  .story-head{max-width:650px;margin-bottom:30px}
+  .story-head h2{font-size:clamp(32px,4.6vw,54px);line-height:1.16;margin-bottom:14px}
+  .story-head > p:last-child{color:var(--muted);font-size:14.5px;max-width:540px;margin-bottom:0}
+  .story-grid{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);gap:64px;align-items:start}
+  .story-visual{position:sticky;top:92px;display:flex;flex-direction:column;align-items:center;padding-top:14px}
+  .story-phone{position:relative;width:min(290px,72vw);padding:9px;border-radius:44px;background:var(--ink);box-shadow:0 34px 70px -36px rgba(12,46,45,.7),0 0 0 1px rgba(12,46,45,.2)}
+  .story-notch{position:absolute;z-index:3;left:50%;top:19px;width:76px;height:18px;border-radius:999px;background:#0c2524;transform:translateX(-50%)}
+  .story-screen{position:relative;height:560px;border-radius:35px;overflow:hidden;background:linear-gradient(160deg,#f6fbf7,#dfeee6)}
+  .story-scene{position:absolute;inset:0;padding:34px 18px 20px;opacity:0;transform:translateY(16px) scale(.985);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+  .story-scene.active{opacity:1;transform:none;pointer-events:auto}
+  .ss-top{display:flex;justify-content:space-between;align-items:center;color:var(--sea);font-size:10px;font-weight:700;letter-spacing:.6px;margin-bottom:18px}
+  .ss-top span:last-child{color:var(--gold);font-weight:650;letter-spacing:.2px}
+  .ss-card{background:rgba(255,255,255,.7);border:1px solid rgba(12,92,83,.15);border-radius:20px;padding:20px 16px 18px;box-shadow:0 12px 25px -22px rgba(12,46,45,.6)}
+  .ss-label{display:block;color:var(--gold);font-size:9px;letter-spacing:1.2px;font-weight:750;margin-bottom:10px}
+  .ss-card strong{display:block;font-family:"Songti SC","Noto Serif SC",serif;font-size:33px;line-height:1.1;color:var(--ink);letter-spacing:-.8px}
+  .ss-phonetic{display:block;color:var(--muted);font-size:11px;margin-top:6px}
+  .ss-zh{display:block;color:var(--sea);font-size:15px;font-weight:700;margin-top:14px}
+  .ss-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+  .ss-tags span{font-size:9px;color:var(--muted);background:rgba(12,92,83,.07);border-radius:999px;padding:4px 8px}
+  .ss-actions{display:flex;gap:8px;margin-top:16px}
+  .ss-actions span{flex:1;text-align:center;border:1px solid rgba(12,92,83,.15);border-radius:999px;padding:9px 6px;color:var(--ink2);font-size:11px;background:rgba(255,255,255,.45)}
+  .ss-actions .primary{background:var(--sea);color:var(--white);border-color:var(--sea)}
+  .ss-audio{display:flex;align-items:center;gap:12px;padding:16px 14px;background:rgba(255,255,255,.62);border:1px solid rgba(12,92,83,.14);border-radius:18px}
+  .ss-play{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:50%;background:var(--sea);color:var(--white);font-size:13px}
+  .ss-wave{display:flex;align-items:center;gap:4px;height:32px;flex:1}
+  .ss-wave i{display:block;width:3px;border-radius:999px;background:var(--teal);height:30%}
+  .ss-wave i:nth-child(2n){height:70%}.ss-wave i:nth-child(3n){height:95%}.ss-wave i:nth-child(5n){height:45%}.ss-wave i:nth-child(7n){height:80%}
+  .ss-quote{font-family:"Songti SC","Noto Serif SC",serif;font-size:17px;line-height:1.55;color:var(--ink);margin:22px 0 10px}
+  .ss-sub{color:var(--muted);font-size:11px;line-height:1.65}
+  .ss-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+  .ss-chips span{font-size:9.5px;color:var(--sea);background:rgba(12,92,83,.08);border-radius:999px;padding:6px 9px}
+  .ss-scan{position:relative;height:230px;border-radius:20px;background:linear-gradient(160deg,#d7ece2,#b9dccf);overflow:hidden;border:1px solid rgba(12,92,83,.15);display:grid;place-items:center}
+  .ss-scan-frame{position:relative;width:150px;height:100px;border:1px solid rgba(12,92,83,.55);border-radius:8px;display:grid;place-items:center;color:var(--sea);font-size:10px;letter-spacing:.5px}
+  .ss-scan-frame:before,.ss-scan-frame:after{content:"";position:absolute;width:16px;height:16px;border-color:var(--sea);border-style:solid}
+  .ss-scan-frame:before{left:-1px;top:-1px;border-width:2px 0 0 2px;border-radius:5px 0 0 0}
+  .ss-scan-frame:after{right:-1px;bottom:-1px;border-width:0 2px 2px 0;border-radius:0 0 5px 0}
+  .ss-scan-line{position:absolute;left:10%;right:10%;height:1px;background:var(--sea);box-shadow:0 0 12px 2px rgba(23,141,128,.5);animation:scanLine 2.8s ease-in-out infinite}
+  @keyframes scanLine{0%,100%{top:24%}50%{top:74%}}
+  .ss-rows{margin-top:16px;background:rgba(255,255,255,.65);border:1px solid rgba(12,92,83,.14);border-radius:16px;overflow:hidden}
+  .ss-rows div{display:flex;justify-content:space-between;gap:12px;padding:11px 13px;border-bottom:1px solid rgba(12,92,83,.1);font-size:11px}
+  .ss-rows div:last-child{border-bottom:0}.ss-rows b{color:var(--ink)}.ss-rows span{color:var(--muted)}
+  .ss-mic{width:92px;height:92px;border-radius:50%;margin:26px auto 24px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,rgba(23,141,128,.2));border:1px solid rgba(12,92,83,.2);box-shadow:0 0 0 12px rgba(12,92,83,.05),0 0 0 24px rgba(12,92,83,.03);animation:micPulse 2s ease-in-out infinite}
+  .ss-mic-icon{font-size:30px;line-height:1}
+  @keyframes micPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  .ss-raw,.ss-fix{border-radius:13px;padding:11px 12px;font-size:11px;line-height:1.6;margin-bottom:9px}
+  .ss-raw{background:rgba(255,255,255,.55);color:var(--muted)}
+  .ss-fix{background:rgba(167,223,210,.45);color:var(--ink);border:1px solid rgba(12,92,83,.14)}
+  .ss-raw span,.ss-fix span{display:block;font-size:9px;font-weight:750;letter-spacing:.7px;color:var(--sea);margin-bottom:3px}
+  .ss-share-card{background:rgba(255,255,255,.7);border:1px solid rgba(12,92,83,.15);border-radius:20px;padding:18px;text-align:center}
+  .ss-share-brand{display:flex;align-items:center;justify-content:center;gap:8px}
+  .ss-share-brand span{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--gold);font-family:"Songti SC",serif;font-weight:700}
+  .ss-share-brand b{font-size:15px;color:var(--ink)}
+  .ss-share-card p{font-size:10px;color:var(--muted);margin:7px 0 14px}
+  .ss-link{font-size:10px;color:var(--sea);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 8px}
+  .ss-share-qr{font-size:58px;line-height:1;color:var(--ink);margin-top:12px}
+  .story-dots{display:flex;gap:7px;margin-top:20px}
+  .story-dots button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:10px;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+  .story-dots button.on{background:var(--sea);border-color:var(--sea);color:var(--white);transform:translateY(-2px)}
+  .story-steps{display:flex;flex-direction:column}
+  .story-step{min-height:58vh;display:flex;flex-direction:column;justify-content:center;padding:26px 0;opacity:.34;transform:translateY(14px);transition:opacity .35s ease,transform .35s ease}
+  .story-step.active{opacity:1;transform:none}
+  .step-no{color:var(--gold);font-size:11px;font-weight:750;letter-spacing:1.6px;margin-bottom:12px}
+  .story-step h3{font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(26px,3.2vw,38px);line-height:1.28;letter-spacing:-.3px;margin-bottom:13px}
+  .story-step p{color:var(--muted);font-size:14px;line-height:1.8;max-width:460px;margin-bottom:16px}
+  .step-tag{display:inline-flex;align-self:flex-start;color:var(--sea);border:1px solid rgba(12,92,83,.22);border-radius:999px;padding:5px 11px;font-size:11px}
 
   /* 新功能强调区 */
   .highlights{padding:24px 0 34px}
@@ -241,6 +313,15 @@
     .hero{padding-top:52px}
     .hero-visual{min-height:520px}
     .intro-grid{grid-template-columns:1fr;gap:28px}
+    .story{padding:58px 0 62px}
+    .story-grid{grid-template-columns:1fr;gap:16px}
+    .story-visual{top:72px;z-index:5;padding:8px 0 14px;background:var(--paper)}
+    .story-phone{width:min(238px,64vw)}
+    .story-screen{height:426px}
+    .story-scene{padding:31px 15px 16px}
+    .ss-card strong{font-size:29px}
+    .story-steps{margin-top:0}
+    .story-step{min-height:54vh;padding:22px 0}
     .feature,.feature.reverse{grid-template-columns:1fr;gap:32px;padding:44px 0}
     .feature.reverse .feature-copy{order:1}
     .feature.reverse .feature-visual{order:2}
@@ -270,6 +351,25 @@
     .phone{width:min(272px,72vw)}
     .preview-note{right:2px;bottom:28px;font-size:10px;padding:6px 10px}
     .hero-bottom{gap:8px 14px;font-size:11px;margin-top:30px}
+    .hero-cue{padding-top:18px}
+    .story{padding:42px 0 50px}
+    .story-head{margin-bottom:18px}
+    .story-head h2{font-size:30px}
+    .story-visual{top:62px}
+    .story-phone{width:min(210px,58vw);padding:7px;border-radius:34px}
+    .story-screen{height:366px;border-radius:27px}
+    .story-scene{padding:29px 13px 13px}
+    .ss-card strong{font-size:26px}
+    .ss-scan{height:165px}
+    .ss-scan-frame{width:115px;height:75px;font-size:8px}
+    .ss-mic{width:70px;height:70px;margin:14px auto 16px}
+    .ss-mic-icon{font-size:24px}
+    .ss-share-qr{font-size:40px;margin-top:6px}
+    .story-dots{margin-top:10px}
+    .story-dots button{width:26px;height:26px;font-size:9px}
+    .story-step{min-height:48vh;padding:18px 0}
+    .story-step h3{font-size:25px}
+    .story-step p{font-size:13px}
     .intro{padding:58px 0 48px}
     .intro-copy p:first-child{font-size:16px}
     .pillar{grid-template-columns:66px 1fr;gap:10px}
@@ -330,6 +430,7 @@
     </a>
     <nav aria-label="页面导航">
       <a href="#about">关于</a>
+      <a href="#story">体验</a>
       <a href="#new">新功能</a>
       <a href="#features">功能</a>
       <a href="#pwa">网页版</a>
@@ -373,6 +474,115 @@
         <span><b>专业词语音识别</b>，说完可校正</span><span class="sep"></span>
         <span><b>分享给好友</b>，链接 / 二维码</span><span class="sep"></span>
         <span><b>离线学习</b>，不用先连网</span>
+      </div>
+      <div class="hero-cue"><a href="#story">向下滚动，看五个学习动作 <span>↓</span></a></div>
+    </div>
+  </section>
+
+  <section class="story" id="story">
+    <div class="wrap">
+      <div class="story-head">
+        <p class="kicker">Full Ahead · 滚动体验</p>
+        <h2>一屏一人，<br>把学习动作连起来。</h2>
+        <p>继续往下滑，手机里的界面会跟着你走：背词、听、拍、说、分享。</p>
+      </div>
+      <div class="story-grid">
+        <div class="story-visual">
+          <div class="story-phone">
+            <div class="story-notch"></div>
+            <div class="story-screen">
+              <div class="story-scene story-scene-0 active" data-scene="0">
+                <div class="ss-top"><span>背单词</span><span>6.0</span></div>
+                <div class="ss-card">
+                  <span class="ss-label">WORD CARD</span>
+                  <strong>impeller</strong>
+                  <span class="ss-phonetic">/ɪmˈpelər/ · n.</span>
+                  <span class="ss-zh">叶轮</span>
+                  <div class="ss-tags"><span>propeller shaft</span><span>pump impeller</span></div>
+                </div>
+                <div class="ss-actions"><span>不认识</span><span class="primary">认识</span></div>
+              </div>
+              <div class="story-scene story-scene-1" data-scene="1">
+                <div class="ss-top"><span>听力</span><span>02 / 08</span></div>
+                <div class="ss-audio">
+                  <span class="ss-play">▶</span>
+                  <div class="ss-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+                <p class="ss-quote">“Check the impeller clearance before starting the pump.”</p>
+                <div class="ss-sub">启动泵前，先检查叶轮间隙。</div>
+                <div class="ss-chips"><span>整段播放</span><span>逐句播放</span></div>
+              </div>
+              <div class="story-scene story-scene-2" data-scene="2">
+                <div class="ss-top"><span>拍照加词</span><span>AI 识图</span></div>
+                <div class="ss-scan">
+                  <div class="ss-scan-line"></div>
+                  <div class="ss-scan-frame"><span>对准词表或笔记</span></div>
+                </div>
+                <div class="ss-rows">
+                  <div><b>impeller</b><span>叶轮</span></div>
+                  <div><b>clearance</b><span>间隙</span></div>
+                  <div><b>bearing</b><span>轴承</span></div>
+                </div>
+              </div>
+              <div class="story-scene story-scene-3" data-scene="3">
+                <div class="ss-top"><span>语音作答</span><span>专业词校正</span></div>
+                <div class="ss-mic"><div class="ss-mic-icon">🎤</div></div>
+                <div class="ss-raw"><span>识别</span> check the impeller clearness</div>
+                <div class="ss-fix"><span>已校正</span> check the impeller clearance</div>
+                <div class="ss-sub">只修明显听错的词，不替你重写答案。</div>
+              </div>
+              <div class="story-scene story-scene-4" data-scene="4">
+                <div class="ss-top"><span>分享给好友</span><span>更多 ▾</span></div>
+                <div class="ss-share-card">
+                  <div class="ss-share-brand"><span>F</span><b>Full Ahead</b></div>
+                  <p>轮机英语 · 随身学习工具</p>
+                  <div class="ss-link">fullahead.asia/site/</div>
+                  <div class="ss-share-qr">▦</div>
+                </div>
+                <div class="ss-chips"><span>系统分享</span><span>复制链接</span><span>二维码</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="story-dots" aria-label="功能区切换">
+            <button type="button" class="on" data-go="0">01</button>
+            <button type="button" data-go="1">02</button>
+            <button type="button" data-go="2">03</button>
+            <button type="button" data-go="3">04</button>
+            <button type="button" data-go="4">05</button>
+          </div>
+        </div>
+        <div class="story-steps">
+          <article class="story-step active" data-scene="0">
+            <span class="step-no">01 / WORDS</span>
+            <h3>看见一个词，先听见它。</h3>
+            <p>正面是单词，背面是音标、中文和常见搭配。认识 / 不认识两键判定，不熟的词回到复习里。</p>
+            <span class="step-tag">卡片背词</span>
+          </article>
+          <article class="story-step" data-scene="1">
+            <span class="step-no">02 / LISTEN</span>
+            <h3>听不懂的，拆成一句一句。</h3>
+            <p>整段音频先听，再展开原文和中文。没跟上的句子可以重听，也可以交给 AI 做精听复盘。</p>
+            <span class="step-tag">听力 · 会话</span>
+          </article>
+          <article class="story-step" data-scene="2">
+            <span class="step-no">03 / SCAN</span>
+            <h3>拍下书页，直接变成词条。</h3>
+            <p>教材词表、笔记和投影都能拍。AI 读成「英文 | 中文」行，小字更清楚；模型忙时自动换，最后还有本地 OCR 兜底。</p>
+            <span class="step-tag">拍照加词</span>
+          </article>
+          <article class="story-step" data-scene="3">
+            <span class="step-no">04 / SPEAK</span>
+            <h3>说完再校正，不怕生僻专业词。</h3>
+            <p>语音识别先把声音转成文字，再按轮机 / 航海术语修正明显听错的拼写、缩写和形近词。结果先填进作答框，确认后再提交。</p>
+            <span class="step-tag">语音输入 · 专业词校正</span>
+          </article>
+          <article class="story-step" data-scene="4">
+            <span class="step-no">05 / SHARE</span>
+            <h3>一键推荐给同学、朋友。</h3>
+            <p>顶部「更多 ▾」菜单或设置里都能打开分享：系统分享面板、复制链接、面对面二维码都行。朋友打开就是最新下载页。</p>
+            <span class="step-tag">分享给好友</span>
+          </article>
+        </div>
       </div>
     </div>
   </section>
@@ -686,6 +896,40 @@
   refresh();
   setInterval(refresh, 60000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+})();
+</script>
+<script>
+(function () {
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".story-step"));
+  var scenes = Array.prototype.slice.call(document.querySelectorAll(".story-scene"));
+  var dots = Array.prototype.slice.call(document.querySelectorAll(".story-dots [data-go]"));
+  if (!steps.length || !scenes.length) return;
+  var current = -1;
+  function setScene(n) {
+    n = Math.max(0, Math.min(scenes.length - 1, Number(n) || 0));
+    if (n === current) return;
+    current = n;
+    scenes.forEach(function (el, i) { el.classList.toggle("active", i === n); });
+    steps.forEach(function (el, i) { el.classList.toggle("active", i === n); });
+    dots.forEach(function (el, i) { el.classList.toggle("on", i === n); });
+  }
+  function stepFor(el) { return Number(el && el.dataset ? el.dataset.scene : 0); }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setScene(stepFor(entry.target));
+      });
+    }, { rootMargin: "-42% 0px -42% 0px", threshold: 0 });
+    steps.forEach(function (el) { io.observe(el); });
+  }
+  dots.forEach(function (dot) {
+    dot.addEventListener("click", function () {
+      var n = Number(dot.dataset.go) || 0;
+      if (steps[n]) steps[n].scrollIntoView({ behavior: "smooth", block: "center" });
+      else setScene(n);
+    });
+  });
+  setScene(0);
 })();
 </script>
 </body>
