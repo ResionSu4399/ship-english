@@ -15093,10 +15093,20 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.33";         /* 外显版本 */
-  const APP_BUILD = "6.0.33";           /* 内部构建号 */
+  const APP_VERSION = "6.0.34";         /* 外显版本 */
+  const APP_BUILD = "6.0.34";           /* 内部构建号 */
   const APP_DATE = "2026-12-21";
   const CHANGELOG = [
+  {
+    "v": "6.0.34",
+    "d": "2026-12-21",
+    "brief": "语音输入加专业词 AI 校正",
+    "fix": [
+      "语音识别出文字后再过一遍 GLM-4.6：按轮机英语 / 航海英语术语修正明显听错的拼写、空格和专业词，GLM-4.6 失败自动换 glm-4-flash",
+      "校正只修明显识别错误，不改写、不扩写、不翻译；没有明显错误就原样填入，AI 不可用时直接填入原始识别结果",
+      "语音面板在收尾后显示「正在校正专业词…」，等校正完成再填进作答框，仍然可以自己改字或取消"
+    ]
+  },
   {
     "v": "6.0.33",
     "d": "2026-12-21",
@@ -26106,6 +26116,74 @@ window.TALK = {
     else if (state === "dialog") closeAsrPanel();   // 壳 2.18.2：这台机器只有系统那个识别框，让位给它
   };
 
+  /* ══════════ 语音识别后的专业词校正（6.0.34） ══════════
+     系统 / 讯飞先把声音转成文字；轮机英语里大量专业词、缩写和形近词光是声学模型很难稳定，
+     再用文本模型按航海 / 轮机术语把明显识别错的词修回来。拿不到校正结果就原样填入，不阻塞作答。 */
+  const ASR_CORRECT_HINTS = "常见术语参考：main engine, auxiliary engine, boiler, turbocharger, scavenge air, propeller, crankshaft, piston, cylinder, fuel oil, lubricating oil, cooling water, sea water, fresh water, generator, pump, valve, compressor, condenser, evaporator, steering gear, rudder, anchor, windlass, deck, bridge, engine room, watchkeeping, bilge, ballast, cargo, tanker, bulk carrier, container ship, navigation, radar, compass, gyrocompass, echo sounder, VHF, GMDSS, safety, emergency, fire, lifeboat, life jacket, mooring, berthing, unberthing, draft, displacement, stability, trim, load line, man overboard, collision, grounding, pollution, MARPOL, SOLAS, STCW。";
+  const ASR_CORRECT_SYS = "你是轮机英语 / 航海英语的英文语音转写校对器。只修正语音识别造成的明显拼写、空格、大小写和专业术语错误；保留原意和原句结构，不改写、不扩写、不翻译、不解释。不要添加用户没说的内容。没有明显错误就原样返回。只输出修正后的文本，不要加引号或说明。" + ASR_CORRECT_HINTS;
+  function aiAsrCorrectModel(raw, model) {
+    return new Promise(function (resolve, reject) {
+      if (!aiBridgeReady()) { reject(new Error("没有 AI 桥")); return; }
+      const id = "asr" + (++aiNum);
+      const req = {
+        model: model,
+        messages: [
+          { role: "system", content: ASR_CORRECT_SYS },
+          { role: "user", content: raw }
+        ],
+        temperature: 0,
+        max_tokens: 500,
+        stream: false
+      };
+      if (/^glm-(4\.6|5)/.test(model)) req.thinking = { type: "disabled" };
+      const timer = setTimeout(function () {
+        if (!aiPending[id]) return;
+        delete aiPending[id];
+        reject(new Error("校正超时"));
+      }, 8500);
+      aiPending[id] = {
+        timer: timer,
+        done: function (code, text) {
+          let j = null;
+          try { j = JSON.parse(text); } catch (e) { j = null; }
+          if (code >= 200 && code < 300) {
+            const msg = j && j.choices && j.choices[0] && j.choices[0].message;
+            let out = msg && (msg.content || msg.reasoning_content);
+            out = String(out || "").trim().replace(/^["'“”]+|["'“”]+$/g, "").trim();
+            if (out) { resolve(out); return; }
+            reject(new Error("校正没返回内容"));
+            return;
+          }
+          reject(new Error("校正接口报错 " + code));
+        }
+      };
+      try { window.AndroidAI.chat(id, JSON.stringify(req)); }
+      catch (e) { clearTimeout(timer); delete aiPending[id]; reject(e); }
+    });
+  }
+  function asrCorrectText(raw) {
+    if (!aiBridgeReady() || !raw) return Promise.resolve(raw);
+    const models = ["glm-4.6", "glm-4-flash"];
+    return new Promise(function (resolve) {
+      let done = false;
+      const finish = function (txt) {
+        if (done) return;
+        done = true;
+        resolve(txt || raw);
+      };
+      const guard = setTimeout(function () { finish(raw); }, 12000);
+      function next(i) {
+        if (done) return;
+        if (i >= models.length) { finish(raw); return; }
+        aiAsrCorrectModel(raw, models[i]).then(function (txt) {
+          clearTimeout(guard);
+          finish(txt);
+        }).catch(function () { next(i + 1); });
+      }
+      next(0);
+    });
+  }
+
   function askSpeech(cb) {
     if (!(window.AndroidAsr && typeof window.AndroidAsr.listen === "function")) {
       toast("这个壳没有语音输入，直接打字答吧");
@@ -26166,15 +26244,42 @@ window.TALK = {
   };
 
   window.__asrResult = function (text) {
-    closeAsrPanel();
-    const c = asrCb; asrCb = null;
+    const c = asrCb;
     if (!c) return;
     let s = String(text || "").trim();
     // 系统识别常常整句全大写（小米的就这样），先转成正常大小写，看着不刺眼
     if (s && s === s.toUpperCase()) {
       s = s.toLowerCase().replace(/(^|[.!?]\s+)([a-z])/g, function (m, p1, p2) { return p1 + p2.toUpperCase(); });
     }
-    c(s);
+    if (!s) {
+      asrCb = null;
+      closeAsrPanel();
+      c("");
+      return;
+    }
+    if (!aiBridgeReady()) {
+      asrCb = null;
+      closeAsrPanel();
+      c(s);
+      return;
+    }
+    if (asrPanelEl) {
+      asrSet("#asrTitle", "正在校正专业词…");
+      asrSet("#asrLive", s);
+      const b = asrPanelEl.querySelector("#asrStop");
+      if (b) { b.disabled = true; b.textContent = "正在校正…"; }
+    }
+    asrCorrectText(s).then(function (fixed) {
+      if (asrCb !== c) return;
+      asrCb = null;
+      closeAsrPanel();
+      c(fixed || s);
+    }).catch(function () {
+      if (asrCb !== c) return;
+      asrCb = null;
+      closeAsrPanel();
+      c(s);
+    });
   };
   window.__asrFail = function (msg) {
     closeAsrPanel();
@@ -32840,7 +32945,7 @@ window.TALK = {
 
       + '<details class="set-fold set-fold-sub" id="foldAdv"><summary><b>高级与诊断</b><span class="set-fold-note">语音识别 · 关于本机</span></summary>'
       + '<div class="set-card">'
-      + '<div class="set-row" style="display:block"><div class="lab">语音识别 <span class="hint tag">自动</span>'
+      + '<div class="set-row" style="display:block"><div class="lab">语音识别 <span class="hint tag">自动 + AI 校正</span>'
       + '<small>点 🎤 连不上的话，壳会自己在后台把「默认 / 每个识别服务 / 系统识别框」挨个试一遍，能用的那个记住，下次直接用。不用你操作；这颗按钮只是「想再测一次」</small></div>'
       + '<div class="mini-btns"><button class="mini" id="asrDiag">重新检测</button>'
       + '<button class="mini" id="asrDiagCopy" style="display:none">复制</button></div>'
