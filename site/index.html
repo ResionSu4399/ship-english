@@ -348,6 +348,14 @@
   .get-actions{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}
   .get .btn.ghost{background:rgba(237,248,243,.06);color:var(--white);border-color:rgba(237,248,243,.36)}
   .get .btn.ghost:hover{background:rgba(237,248,243,.15);color:var(--white)}
+  .get .btn.light{background:var(--mint);color:var(--sea2);border-color:var(--mint)}
+  .get .btn.light:hover{background:var(--white);color:var(--sea2)}
+  .get-why{margin:12px 0 14px;padding:11px 13px;border:1px solid rgba(167,223,210,.2);border-radius:12px;background:rgba(237,248,243,.045);color:rgba(237,248,243,.64);font-size:11.5px;line-height:1.75}
+  .get-why b{color:var(--mint);font-weight:650}
+  .get-steps{margin:4px 0 0;padding-left:18px;color:rgba(237,248,243,.62);font-size:11.5px;line-height:1.8}
+  .get-steps li{margin-bottom:4px;padding-left:2px}
+  .get-steps li::marker{color:var(--mint);font-weight:700}
+  .get-steps b{color:rgba(237,248,243,.88)}
   .get-meta{color:rgba(237,248,243,.42);font-size:11px;letter-spacing:.2px}
   .get-meta b{color:rgba(237,248,243,.7);font-weight:600}
   .get-side{display:grid;gap:8px;padding-left:24px;border-left:1px solid rgba(167,223,210,.18)}
@@ -832,7 +840,7 @@
       <div class="get-head">
         <p class="kicker">Download · 选你的设备</p>
         <h2>今天装好，今天就能开始。</h2>
-        <p>Android 用 APK，iPhone / Windows 用网页版；点一下切换安装方式。</p>
+        <p>Android、iPhone、Windows 都能用。点一下切换设备说明和安装教程。</p>
       </div>
       <div class="get-tabs" role="tablist" aria-label="选择设备">
         <button type="button" class="get-tab on" data-get="android" role="tab" aria-selected="true">Android</button>
@@ -843,36 +851,67 @@
       <div class="get-panel">
         <div class="get-pane active" data-pane="android">
           <div class="get-main">
-            <div class="get-label">安卓正式版 · <span id="leadStableVer">6.0.31</span></div>
+            <div class="get-label">Android · 安装包</div>
             <h3>下载 APK，功能最完整。</h3>
-            <p>支持触感反馈、系统通知和原生 AI 能力。覆盖安装不会动学习进度。</p>
+            <p>网页版也能用，但安卓安装包能调用更多原生能力：振动反馈、系统通知、语音和拍照等。覆盖安装不会清除学习进度。</p>
+            <div class="get-why"><b>为什么要装 APK？</b> 如果只是临时用，点右下「网页版」也能学；想长期用、需要完整交互和离线体验，建议安装正式版。</div>
             <div class="get-actions">
               <a class="btn" href="../lunji-words.apk" download>下载安卓正式版 APK</a>
               <a class="btn ghost" href="../preview/lunji-words-preview.apk" download>下载安卓预览版 <span id="getPreviewVer">v6.0.36</span></a>
+              <a class="btn web" href="../index.html">直接打开网页版</a>
             </div>
             <div class="get-meta">页面 <b id="s-ver">v6.0.31</b> · 安装包 <b id="s-apk">6.0.31</b> · 更新 <b id="s-date">2026-12-21</b></div>
           </div>
-          <div class="get-side"><b>三个版本</b><span>安卓正式版稳定优先；预览版提前试新功能；网页版给 iPhone / Windows。</span></div>
+          <div class="get-side">
+            <b>Android 安装教程</b>
+            <ol class="get-steps">
+              <li>点「下载安卓正式版 APK」。</li>
+              <li>浏览器提示「未知来源」时，允许本次安装。</li>
+              <li>下载完成后打开安装包，按提示安装。</li>
+              <li>只网页使用：点「直接打开网页版」，无需安装。</li>
+            </ol>
+          </div>
         </div>
         <div class="get-pane" data-pane="iphone">
           <div class="get-main">
-            <div class="get-label">iPhone / iPad · PWA 网页版</div>
-            <h3>用 Safari，把它装到主屏幕。</h3>
-            <p>打开网页版 → 点分享 → 添加到主屏幕。核心背词、听力、题库和离线页面可用，AI 能力受浏览器限制。</p>
+            <div class="get-label">iPhone / iPad · 网页版（PWA）</div>
+            <h3>没有安装包，用 Safari 加到主屏幕。</h3>
+            <p>Full Ahead 目前没有上架 App Store，iPhone / iPad 使用网页版。添加到主屏幕后会像 App 一样打开，进度保存在本机浏览器里。</p>
+            <div class="get-why"><b>为什么没有 iPhone 安装包？</b> 网页版可以直接运行，不必经过 App Store；添加到主屏幕后，图标、独立窗口和离线页面都能用。</div>
             <div class="get-actions"><a class="btn web" href="../index.html">打开网页版</a></div>
             <div class="get-meta">Safari · 添加到主屏幕 · 无需安装包</div>
           </div>
-          <div class="get-side"><b>使用步骤</b><span>1. Safari 打开应用页<br>2. 点分享 → 添加到主屏幕<br>3. 从桌面像 App 一样打开</span></div>
+          <div class="get-side">
+            <b>iPhone 安装教程</b>
+            <ol class="get-steps">
+              <li>用 <b>Safari</b> 打开网页版（微信内置浏览器不行）。</li>
+              <li>点分享图标，向上滑找到「添加到主屏幕」。</li>
+              <li>点「添加」确认，桌面出现 Full Ahead 图标。</li>
+              <li>以后从桌面图标打开；不要清除 Safari 网站数据，否则本机进度会丢。</li>
+            </ol>
+          </div>
         </div>
         <div class="get-pane" data-pane="windows">
           <div class="get-main">
-            <div class="get-label">Windows · PWA 网页版</div>
-            <h3>用 Edge / Chrome，安装成桌面应用。</h3>
-            <p>打开网页版后，在地址栏或菜单里选择「安装应用」，会出现在开始菜单和桌面。</p>
-            <div class="get-actions"><a class="btn web" href="../index.html">打开网页版</a></div>
-            <div class="get-meta">Edge / Chrome · 安装应用 · 自动跟随网页更新</div>
+            <div class="get-label">Windows · 桌面软件 / 网页版</div>
+            <h3>可以下载桌面软件，也可以直接用网页版。</h3>
+            <p>不习惯下载安装包，直接点「网页版」就能用；想长期固定在桌面，下载 Windows 桌面版 exe。桌面版基于 Tauri，安装包小，使用 WebView2 运行。</p>
+            <div class="get-why"><b>两种方式怎么选？</b> 只想马上用：网页版；想固定在开始菜单/桌面、像本地软件一样打开：下载桌面版 exe。两者学习进度都保存在本机，可在设置里导出备份。</div>
+            <div class="get-actions">
+              <a class="btn light" href="../FullAhead-6.0.31-Windows.exe" download>下载 Windows 桌面版 <span id="winVersion">v6.0.31</span></a>
+              <a class="btn web" href="../index.html">直接打开网页版</a>
+            </div>
+            <div class="get-meta">Windows 10 / 11 · 桌面版 exe · 网页版免安装</div>
           </div>
-          <div class="get-side"><b>使用步骤</b><span>1. Edge / Chrome 打开应用页<br>2. 地址栏右侧点安装<br>3. 从开始菜单打开</span></div>
+          <div class="get-side">
+            <b>Windows 安装教程</b>
+            <ol class="get-steps">
+              <li><b>桌面版：</b>下载 exe → 双击打开。</li>
+              <li>如出现 SmartScreen 提示，点「更多信息 → 仍要运行」。</li>
+              <li><b>网页版：</b>点「直接打开网页版」→ 在 Edge / Chrome 地址栏右侧点「安装应用」。</li>
+              <li>两种方式任选；推荐把常用入口固定到任务栏或桌面。</li>
+            </ol>
+          </div>
         </div>
       </div>
       <div class="get-scan">
@@ -887,7 +926,8 @@
       <div><p class="kicker">FAQ</p><h2>常见问题</h2></div>
       <div>
         <details open><summary>安卓正式版和预览版怎么选？</summary><p>日常使用选 <span id="faqStableVer">6.0.31</span> 安卓正式版；想提前试新功能选安卓预览版。两者包名不同，可以同时安装。</p></details>
-        <details><summary>iPhone 和 Windows 能用吗？</summary><p>可以。用 Safari / Edge / Chrome 打开网页版，添加到主屏幕或安装应用。核心学习与离线页面可用，AI 能力受浏览器限制。</p></details>
+        <details><summary>iPhone 和 Windows 能用吗？</summary><p>可以。iPhone / iPad 用 Safari 打开网页版，再添加到主屏幕；Windows 可以下载桌面版 exe，也可以直接用网页版或安装成浏览器应用。核心学习与离线页面可用，AI 能力受浏览器支持情况影响。</p></details>
+        <details><summary>Windows 桌面版提示不安全怎么办？</summary><p>桌面版目前没有代码签名证书，Windows SmartScreen 可能提示“已保护你的电脑”。点「更多信息 → 仍要运行」即可；如果不想下载，直接用网页版也能学习。</p></details>
         <details><summary>需要注册账号吗？</summary><p>不需要。学习记录保存在本机；可以在设置里导出、恢复进度。</p></details>
         <details><summary>更新会丢学习进度吗？</summary><p>同包名覆盖安装不会清除本机进度；网页版更新页面也不会清空本地记录。</p></details>
         <details><summary>旧版本的更新通知怎么处理？</summary><p>旧版本会在设置里提示检查更新；安装同包名的新版即可继续保留本机学习记录。</p></details>
