@@ -1,32 +1,32 @@
 ﻿{
-  "generated": "2026-12-21",
-  "stable": {
-    "version": "6.0.31",
-    "date": "2026-12-21",
-    "android": {
-      "url": "lunji-words.apk",
-      "size": 1308307,
-      "sha256": "4608cc1a68c50d0313d3fc45e95e4876f28ef93a903ecab0350f14c550bfe59b"
-    },
-    "windows": {
-      "version": "6.0.31",
-      "url": "FullAhead-6.0.31-Windows.exe",
-      "size": 9986048,
-      "sha256": "20f5ded736e0fb6dbd26593113f23acbfac58a5491369556b75cf2462c6e6c2d",
-      "date": "2026-12-21"
-    }
-  },
-  "preview": {
-    "version": "6.0.36",
-    "date": "2026-12-21",
-    "android": {
-      "url": "preview/lunji-words-preview.apk",
-      "size": 1283731,
-      "sha256": "f30aa5ac8855f48f5c6adc848b915fe3bdb3af240790188571924c14a682c7be"
-    }
-  },
-  "web": {
-    "version": "6.0.31",
-    "url": "/app/"
-  }
+    "generated":  "2026-12-21",
+    "stable":  {
+                   "version":  "6.0.31",
+                   "date":  "2026-12-21",
+                   "android":  {
+                                   "url":  "lunji-words.apk",
+                                   "size":  1308307,
+                                   "sha256":  "4608cc1a68c50d0313d3fc45e95e4876f28ef93a903ecab0350f14c550bfe59b"
+                               },
+                   "windows":  {
+                                   "version":  "6.0.31",
+                                   "url":  "FullAhead-6.0.31-Windows.exe",
+                                   "size":  9986048,
+                                   "sha256":  "8571f481c61ce7f3f3d80a73c201ad43e4b9701262be25203eb8611f0723b2a8",
+                                   "date":  "2026-12-21"
+                               }
+               },
+    "preview":  {
+                    "version":  "6.0.36",
+                    "date":  "2026-12-21",
+                    "android":  {
+                                    "url":  "preview/lunji-words-preview.apk",
+                                    "size":  1283731,
+                                    "sha256":  "f30aa5ac8855f48f5c6adc848b915fe3bdb3af240790188571924c14a682c7be"
+                                }
+                },
+    "web":  {
+                "version":  "6.0.31",
+                "url":  "/app/"
+            }
 }
