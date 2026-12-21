@@ -307,11 +307,35 @@
 })();
 </script>
 <script>
-if ("serviceWorker" in navigator && !window.LJ_CHANNEL) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js").catch(function () { /* PWA 离线外壳注册失败不影响页面 */ });
+(function () {
+  if (!("serviceWorker" in navigator) || window.LJ_CHANNEL) return;
+  var hadController = !!navigator.serviceWorker.controller;
+  function showUpdate() {
+    if (document.getElementById("pwa-update")) return;
+    var box = document.createElement("div");
+    box.id = "pwa-update";
+    box.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border:1px solid rgba(167,223,210,.28);border-radius:999px;background:#0d3a36;color:#edf8f3;font:13px/1.4 system-ui,'Microsoft YaHei',sans-serif;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);max-width:calc(100vw - 24px)";
+    box.innerHTML = '<span>发现新版本</span>';
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = "点击刷新";
+    btn.style.cssText = "border:0;border-radius:999px;padding:6px 12px;background:#a7dfd2;color:#0b3b37;font:inherit;font-weight:700;cursor:pointer";
+    btn.onclick = function () { location.reload(); };
+    var close = document.createElement("button");
+    close.type = "button"; close.textContent = "×"; close.setAttribute("aria-label", "关闭更新提示");
+    close.style.cssText = "border:0;background:transparent;color:rgba(237,248,243,.7);font:18px/1 system-ui;cursor:pointer;padding:0 2px";
+    close.onclick = function () { box.remove(); };
+    box.appendChild(btn); box.appendChild(close); document.body.appendChild(box);
+  }
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hadController) { hadController = true; return; }
+    showUpdate();
   });
-}
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+      setTimeout(function () { reg.update().catch(function () {}); }, 4000);
+    }).catch(function () {});
+  });
+})();
 </script>
 </body>
 </html>

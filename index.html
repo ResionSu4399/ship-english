@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -7,6 +7,16 @@
 <meta name="description" content="Full Ahead（轮机英语）下载与介绍：背词、朗读、听力、会话、题库与 AI 助教，支持 AI 识图加词、专业词语音识别和分享给好友。提供安卓 APK、Windows 桌面版 exe，以及 iPhone / Windows 可用的网页版。">
 <meta name="keywords" content="Full Ahead,轮机英语,轮机英语背词,轮机英语听力,轮机英语口语,轮机英语题库,二三管轮,船员英语,AI识图,语音识别,拍照加词,iPhone,PWA,Windows">
 <link rel="canonical" href="https://fullahead.asia/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Full Ahead">
+<meta property="og:title" content="Full Ahead · 轮机英语">
+<meta property="og:description" content="轮机英语背词、听力、会话、题库与 AI 助教。支持安卓 APK、Windows 桌面版和网页版，免费、无需注册。">
+<meta property="og:url" content="https://fullahead.asia/">
+<meta property="og:image" content="https://fullahead.asia/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Full Ahead · 轮机英语">
+<meta name="twitter:description" content="轮机英语背词、听力、会话、题库与 AI 助教。支持安卓、Windows 和网页版。">
+<meta name="twitter:image" content="https://fullahead.asia/og-cover.png">
 <title>Full Ahead · 轮机英语</title>
 <link rel="icon" href="icon.png">
 <style>:root{
@@ -453,6 +463,14 @@ footer{padding:27px 0}}
   .preview-list b{color:var(--ink);font-weight:650}
   .preview-modal .modal-actions{margin-bottom:12px}
   .preview-stable{display:inline-block;color:var(--sea);font-size:11.5px;text-decoration:underline;text-underline-offset:3px}
+  .get-note{margin:12px 0 0;color:rgba(237,248,243,.62);font-size:12px;line-height:1.7;max-width:760px}
+  .win-file{margin:10px 0 0;padding:10px 12px;border:1px solid rgba(167,223,210,.16);border-radius:10px;color:rgba(237,248,243,.52);font-size:10.5px;line-height:1.7}
+  .win-file b{color:rgba(237,248,243,.82);font-weight:600}
+  .win-file span{color:rgba(167,223,210,.72)}
+  .win-file code{display:inline-block;max-width:100%;word-break:break-all;font-size:10px;color:rgba(237,248,243,.62);background:rgba(0,0,0,.16);border-radius:6px;padding:2px 6px;margin-top:3px}
+  .hero-resume{margin:10px 0 0;font-size:12px}
+  .hero-resume a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+  .hero-resume[hidden]{display:none}
 </style>
 <script type="application/ld+json">
 {
@@ -463,6 +481,7 @@ footer{padding:27px 0}}
   "applicationCategory":"EducationalApplication",
   "operatingSystem":"Android 7.0+, Windows 10/11, iOS",
   "description":"轮机英语二三管轮学习工具：背词、朗读、听力、会话、口述、章节题库与 AI 助教，支持离线学习。",
+  "softwareVersion":"6.0.31",
   "offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},
   "downloadUrl":"https://fullahead.asia/lunji-words.apk",
   "screenshot":[
@@ -526,12 +545,13 @@ footer{padding:27px 0}}
         <div class="hero-cta">
           <div class="hero-actions">
             <a class="btn lg android" href="lunji-words.apk" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 10.2a5.8 5.8 0 0 1 11.6 0v8.6h-2.2v2.2h-2.2v-2.2h-2.8v2.2H8.4v-2.2H6.2v-8.6Z" fill="currentColor"/><path d="M8.4 4.8 7.1 3M15.6 4.8 16.9 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.1" cy="10.8" r=".9" fill="currentColor"/><circle cx="14.9" cy="10.8" r=".9" fill="currentColor"/></svg>下载安卓正式版 APK <span id="heroStableVer">v6.0.31</span></a>
-            <a class="btn lg windows" href="FullAhead-6.0.31-Windows.exe" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 11 4.5v6.8H4V5.5Zm8.4-1.1L20 3.2v8.1h-7.6V4.4ZM4 12.7h7v6.8l-7-1v-5.8Zm8.4 0H20v8.1l-7.6-1.1v-7Z" fill="currentColor"/></svg>下载 Windows 桌面版 <span id="heroWinVer">v6.0.31</span></a>
-            <a class="btn lg web" href="/app/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>网页版 · iPhone / iPad / Windows（免安装）</a>
+            <a class="btn lg windows" data-win-download href="FullAhead-6.0.31-Windows.exe" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 11 4.5v6.8H4V5.5Zm8.4-1.1L20 3.2v8.1h-7.6V4.4ZM4 12.7h7v6.8l-7-1v-5.8Zm8.4 0H20v8.1l-7.6-1.1v-7Z" fill="currentColor"/></svg>下载 Windows 桌面版 <span id="heroWinVer">v6.0.31</span></a>
+            <a class="btn lg web" href="/app/?from=site"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>网页版 · iPhone / iPad / Windows（免安装）</a>
             <a class="btn lg preview" href="preview/lunji-words-preview.apk" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 10.2a5.8 5.8 0 0 1 11.6 0v8.6h-2.2v2.2h-2.2v-2.2h-2.8v2.2H8.4v-2.2H6.2v-8.6Z" fill="currentColor"/><path d="M8.4 4.8 7.1 3M15.6 4.8 16.9 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.1" cy="10.8" r=".9" fill="currentColor"/><circle cx="14.9" cy="10.8" r=".9" fill="currentColor"/></svg>下载安卓预览版 <span id="heroPreviewVer">v6.0.36</span></a>
           </div>
           <p class="hero-preview-note">预览版仅用于尝鲜和开发者预览，不建议作为主力使用</p>
           <p class="hero-meta">Android 7.0+ · Windows 10/11 · iPhone / iPad 网页版 · 免费</p>
+          <p class="hero-resume" id="heroResume" hidden><a href="/app/?from=return">继续上次学习 <span aria-hidden="true">→</span></a></p>
         </div>
       </div>
       <div class="hero-bottom">
@@ -691,6 +711,7 @@ footer{padding:27px 0}}
         <p class="kicker">DOWNLOAD · 选你的设备</p>
         <h2>今天装好，今天就能开始。</h2>
         <p>Android、iPhone、Windows 都能用。点一下切换设备说明和安装教程。</p>
+        <p class="get-note">网页版、安卓 APK、Windows 桌面版的学习记录各自保存在本机，不会自动同步；换设备或换版本前，请先在软件内「设置 → 数据与备份」导出备份。</p>
       </div>
       <div class="get-tabs" role="tablist" aria-label="选择设备">
         <button type="button" class="get-tab on" data-get="android" role="tab" aria-selected="true">Android</button>
@@ -708,7 +729,7 @@ footer{padding:27px 0}}
             <div class="get-actions">
               <a class="btn android" href="lunji-words.apk" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 10.2a5.8 5.8 0 0 1 11.6 0v8.6h-2.2v2.2h-2.2v-2.2h-2.8v2.2H8.4v-2.2H6.2v-8.6Z" fill="currentColor"/><path d="M8.4 4.8 7.1 3M15.6 4.8 16.9 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.1" cy="10.8" r=".9" fill="currentColor"/><circle cx="14.9" cy="10.8" r=".9" fill="currentColor"/></svg>下载安卓正式版 APK</a>
               <a class="btn preview" href="preview/lunji-words-preview.apk" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 10.2a5.8 5.8 0 0 1 11.6 0v8.6h-2.2v2.2h-2.2v-2.2h-2.8v2.2H8.4v-2.2H6.2v-8.6Z" fill="currentColor"/><path d="M8.4 4.8 7.1 3M15.6 4.8 16.9 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.1" cy="10.8" r=".9" fill="currentColor"/><circle cx="14.9" cy="10.8" r=".9" fill="currentColor"/></svg>下载安卓预览版 <span id="getPreviewVer">v6.0.36</span></a>
-              <a class="btn web" href="/app/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>直接打开网页版</a>
+              <a class="btn web" href="/app/?from=site"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>直接打开网页版</a>
             </div>
             <p class="get-preview-note">预览版仅用于尝鲜和开发者预览，不建议作为主力使用</p>
             <div class="get-meta">页面 <b id="s-ver">v6.0.31</b> · 安装包 <b id="s-apk">6.0.31</b> · 更新 <b id="s-date">2026-12-21</b></div>
@@ -729,7 +750,7 @@ footer{padding:27px 0}}
             <h3>没有安装包，用 Safari 加到主屏幕。</h3>
             <p>Full Ahead 目前没有上架 App Store，iPhone / iPad 使用网页版。添加到主屏幕后会像 App 一样打开，进度保存在本机浏览器里。</p>
             <div class="get-why"><b>为什么没有 iPhone 安装包？</b> 网页版可以直接运行，不必经过 App Store；添加到主屏幕后，图标、独立窗口和离线页面都能用。</div>
-            <div class="get-actions"><a class="btn web" href="/app/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>打开网页版</a></div>
+            <div class="get-actions"><a class="btn web" href="/app/?from=site"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>打开网页版</a></div>
             <div class="get-meta">Safari · 添加到主屏幕 · 无需安装包</div>
           </div>
           <div class="get-side">
@@ -749,10 +770,11 @@ footer{padding:27px 0}}
             <p>不习惯下载安装包，直接点「网页版」就能用；想长期固定在桌面，下载 Windows 桌面版 exe。桌面版基于 Tauri，安装包小，使用 WebView2 运行。</p>
             <div class="get-why"><b>两种方式怎么选？</b> 只想马上用：网页版；想固定在开始菜单/桌面、像本地软件一样打开：下载桌面版 exe。两者学习进度都保存在本机，可在设置里导出备份。</div>
             <div class="get-actions">
-              <a class="btn windows" href="FullAhead-6.0.31-Windows.exe" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 11 4.5v6.8H4V5.5Zm8.4-1.1L20 3.2v8.1h-7.6V4.4ZM4 12.7h7v6.8l-7-1v-5.8Zm8.4 0H20v8.1l-7.6-1.1v-7Z" fill="currentColor"/></svg>下载 Windows 桌面版 <span id="winVersion">v6.0.31</span></a>
-              <a class="btn web" href="/app/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>直接打开网页版</a>
+              <a class="btn windows" data-win-download href="FullAhead-6.0.31-Windows.exe" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5 11 4.5v6.8H4V5.5Zm8.4-1.1L20 3.2v8.1h-7.6V4.4ZM4 12.7h7v6.8l-7-1v-5.8Zm8.4 0H20v8.1l-7.6-1.1v-7Z" fill="currentColor"/></svg>下载 Windows 桌面版 <span id="winVersion">v6.0.31</span></a>
+              <a class="btn web" href="/app/?from=site"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>直接打开网页版</a>
             </div>
             <div class="get-meta">Windows 10 / 11 · 桌面版 exe · 网页版免安装</div>
+            <div class="win-file">文件大小 <b id="winSize">9.46 MB</b> · 发布日期 <b id="winDate">2026-12-21</b><br><span>SHA-256</span> <code id="winSha">—</code></div>
           </div>
           <div class="get-side">
             <b>Windows 安装教程</b>
@@ -779,6 +801,7 @@ footer{padding:27px 0}}
         <details open><summary>安卓正式版和预览版怎么选？</summary><p>日常使用选 <span id="faqStableVer">6.0.31</span> 安卓正式版；想提前试新功能选安卓预览版。两者包名不同，可以同时安装。</p></details>
         <details><summary>iPhone 和 Windows 能用吗？</summary><p>可以。iPhone / iPad 用 Safari 打开网页版，再添加到主屏幕；Windows 可以下载桌面版 exe，也可以直接用网页版或安装成浏览器应用。核心学习与离线页面可用，AI 能力受浏览器支持情况影响。</p></details>
         <details><summary>Windows 桌面版提示不安全怎么办？</summary><p>桌面版目前没有代码签名证书，Windows SmartScreen 可能提示“已保护你的电脑”。点「更多信息 → 仍要运行」即可；如果不想下载，直接用网页版也能学习。</p></details>
+        <details><summary>网页版、安卓版、Windows 版进度互通吗？</summary><p>不互通。网页版、安卓 APK、Windows 桌面版各自保存在本机，不会自动同步；换设备或换版本前，请在软件内「设置 → 数据与备份」导出，再在新设备里恢复。</p></details>
         <details><summary>需要注册账号吗？</summary><p>不需要。学习记录保存在本机；可以在设置里导出、恢复进度。</p></details>
         <details><summary>更新会丢学习进度吗？</summary><p>同包名覆盖安装不会清除本机进度；网页版更新页面也不会清空本地记录。</p></details>
         <details><summary>旧版本的更新通知怎么处理？</summary><p>旧版本会在设置里提示检查更新；安装同包名的新版即可继续保留本机学习记录。</p></details>
@@ -792,7 +815,7 @@ footer{padding:27px 0}}
     <div class="footer-in">
       <div class="footer-brand"><img src="icon.png" alt="" width="24" height="24"><span>Full Ahead · 轮机英语</span></div>
       <div>正式版 <b id="f-stable">v6.0.31</b> · 预览版 <b id="f-preview">v6.0.36</b></div>
-      <div class="footer-links"><button type="button" class="footer-btn" id="shareFooterBtn">分享给好友</button><button type="button" class="footer-btn" id="logFooterBtn">更新记录</button><a href="#top">回到顶部 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5"/></svg></a></div>
+      <div class="footer-links"><button type="button" class="footer-btn" id="shareFooterBtn">分享给好友</button><button type="button" class="footer-btn" id="logFooterBtn">更新记录</button><a href="privacy.html">隐私说明</a><a href="https://github.com/ResionSu4399/ship-english/issues" target="_blank" rel="noopener">问题反馈</a><a href="#top">回到顶部 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5"/></svg></a></div>
     </div>
     <div class="footer-legal">
       <p>© 2026 Full Ahead · 轮机英语 保留所有权利。</p>
@@ -886,6 +909,33 @@ footer{padding:27px 0}}
     set("faqStableVer", v);
     set("logStableVer", "v" + v);
   }
+  function fmtSize(n) {
+    n = Number(n || 0);
+    if (!n) return "";
+    return (n / 1048576).toFixed(2) + " MB";
+  }
+  function applyRelease(j) {
+    if (!j) return;
+    var st = j.stable || {};
+    var win = st.windows || (j.windows || {});
+    if (win.url) {
+      Array.prototype.forEach.call(document.querySelectorAll("a[data-win-download]"), function (a) { a.href = win.url; });
+    }
+    if (win.version) {
+      set("heroWinVer", "v" + win.version);
+      set("winVersion", "v" + win.version);
+    }
+    if (win.size) set("winSize", fmtSize(win.size));
+    if (win.date) set("winDate", dateOf(win.date));
+    if (win.sha256) set("winSha", win.sha256);
+    if (j.web && j.web.version) { /* 页面版本由正式版清单维护 */ }
+  }
+  function loadRelease() {
+    fetch("/release.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j) applyRelease(j); })
+      .catch(function () {});
+  }
   function applyPreview(j) {
     var v = String(j.version || "");
     if (!v) return;
@@ -910,7 +960,9 @@ footer{padding:27px 0}}
     ], applyPreview);
   }
   refresh();
-  setInterval(refresh, 60000);
+  loadRelease();
+  setInterval(function () { refresh(); loadRelease(); }, 60000);
+  try { if (localStorage.getItem("ship-english-v1")) { var hr = document.getElementById("heroResume"); if (hr) hr.hidden = false; } } catch (e) {}
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
 })();
 </script>
@@ -1260,5 +1312,6 @@ footer{padding:27px 0}}
 </script>
 </body>
 </html>
+
 
 

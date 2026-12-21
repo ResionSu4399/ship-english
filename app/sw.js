@@ -1,5 +1,5 @@
 ﻿/* Full Ahead PWA：首屏资源缓存优先，后台更新；更新清单不缓存。 */
-const CACHE = "full-ahead-app-v1";
+const CACHE = "full-ahead-app-v2";
 const SHELL_URL = new URL("./index.html", self.registration.scope).href;
 const SHELL = [
   "./index.html", "./style.css", "./app.js", "./words.js", "./mne.js",
@@ -66,4 +66,5 @@ self.addEventListener("fetch", function (event) {
     return fresh || Response.error();
   })());
 });
+
 

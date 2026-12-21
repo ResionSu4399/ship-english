@@ -15780,7 +15780,7 @@
   }
   /* ══════════ 分享整款软件（6.0.35） ══════════
      和「共享词包」分开：这次分享的是软件本身，落地页会自动显示最新版本号。 */
-  const APP_SHARE_URL = "https://fullahead.asia/";
+  const APP_SHARE_URL = "https://fullahead.asia/?from=web";
   const APP_SHARE_TITLE = "Full Ahead 轮机英语";
   const APP_SHARE_TEXT = "我在用 Full Ahead 轮机英语背词，单词、听力、会话和题库都能离线用，不用注册，安卓直接装：\n" + APP_SHARE_URL;
   let appShareEl = null;
@@ -17821,7 +17821,7 @@
       // ── 数据与备份：低频，收起来
       + '<details class="set-fold" id="foldData"><summary><b>数据与备份</b><span class="set-fold-note">换手机迁移 · 今日清零</span></summary>'
       + '<div class="set-card">'
-      + '<div class="set-row" style="display:block"><div class="lab">备份<small>换手机：点导出 → 复制 → 到新设备点恢复</small></div>'
+      + '<div class="set-row" style="display:block"><div class="lab">备份<small>换手机：点导出 → 复制 → 到新设备点恢复（网页版 / 安卓 / Windows 各存各的，不自动同步）</small></div>'
       + '<textarea class="imp" id="backupText" placeholder="点「导出」会在这里生成一段文字，复制走；恢复时粘贴回来再点「恢复」"></textarea>'
       + '<div class="mini-btns">'
       + '<button class="mini" id="exportProg">导出</button>'
