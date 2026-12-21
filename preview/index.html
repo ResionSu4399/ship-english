@@ -3128,6 +3128,11 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
   background: #fff; border-radius: 10px; padding: 7px; }
 .sh-qr-tip { text-align: center; font-size: 11.5px; color: var(--dim2); margin-top: 6px; }
 
+/* 顶部「更多」：从三个小点改成带文字的按钮，小屏也看得出能点 */
+.hd #hdMore.hd-more-btn { width: auto; min-width: 50px; height: 32px; padding: 0 9px; font-size: 13px; font-weight: 600;
+  letter-spacing: .2px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; }
+.hd #hdMore.hd-more-btn .car { font-size: 9px; font-style: normal; opacity: .75; line-height: 1; }
+
 
 /* ══════════ v2.40.0 翻面 / 跟读搬到拇指区 ══════════
    以前这两个挤在卡片右上角：一个 40px 太小，一个单手够不到。
@@ -6583,7 +6588,7 @@ html.liquid-preview .stage > .actions {
     <button class="icon-btn rate-btn" id="rateBtn" title="语速（点一下调，快放不变调）">0.88×</button>
     <!-- v2.44.0：朗读方式一键切（自动 / 手动）；正在出声时它变成「⏸ 暂停」 -->
     <button class="icon-btn say-btn" id="sayBtn" title="朗读方式：点一下切 自动 / 手动">手动</button>
-    <button class="icon-btn" id="hdMore" title="更多">⋯</button>
+    <button class="icon-btn hd-more-btn" id="hdMore" title="更多菜单" aria-label="更多菜单">更多<span class="car" aria-hidden="true">▾</span></button>
     <!-- v3.0.0：四个入口从四个小图标改成带字的列表（图标 30px 太小，点不准也认不出） -->
     <div class="hd-menu" id="hdMenu">
       <button class="hd-item" id="searchTop"><span class="hi">⌕</span><b>全局搜索</b><small>单词 · 题 · 朗读 · 听力 · 对话</small></button>
@@ -6592,6 +6597,7 @@ html.liquid-preview .stage > .actions {
       <button class="hd-item" id="logTop"><span class="hi">📋</span><b>学习记录</b><small>每天背了哪些</small></button>
       <button class="hd-item" id="weekTop"><span class="hi">📊</span><b>学习看板</b><small>周报 · 连续 · 错题曲线</small></button>
       <button class="hd-item" id="leagueTop"><span class="hi">🏆</span><b>班级 / 好友榜</b><small>邀请码 · 无需登录</small></button>
+      <button class="hd-item" id="shareTop"><span class="hi">📤</span><b>分享给好友</b><small>把 Full Ahead 发给朋友</small></button>
       <button class="hd-item" id="fbQuick"><span class="hi">✎</span><b>纠错 / 反馈</b><small>带上当前页面和条目</small></button>
       <button class="hd-item" id="addTop"><span class="hi">📷</span><b>拍照加词</b><small>拍书页自动认</small></button>
       <button class="hd-item" id="themeBtn"><span class="hi" id="themeIco">☾</span><b>白天 / 夜间</b><small>跟着系统或手动</small></button>
@@ -15093,10 +15099,20 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.35";         /* 外显版本 */
-  const APP_BUILD = "6.0.35";           /* 内部构建号 */
+  const APP_VERSION = "6.0.36";         /* 外显版本 */
+  const APP_BUILD = "6.0.36";           /* 内部构建号 */
   const APP_DATE = "2026-12-21";
   const CHANGELOG = [
+  {
+    "v": "6.0.36",
+    "d": "2026-12-21",
+    "brief": "分享入口搬到顶部菜单，更多按钮改成文字",
+    "fix": [
+      "顶部「⋯」菜单里新增「分享给好友」，不用再进设置找",
+      "右上角三个点改成「更多 ▾」文字按钮，点击区域和指示性都更清楚",
+      "设置里的分享入口保留；分享仍是系统分享面板 + 复制链接 + 二维码"
+    ]
+  },
   {
     "v": "6.0.35",
     "d": "2026-12-21",
@@ -31750,6 +31766,7 @@ window.TALK = {
     if (t.closest("#logTop")) { openLog("word"); return; }
     if (t.closest("#weekTop")) { openFeedback(); return; }
     if (t.closest("#leagueTop")) { openLeague(); return; }
+    if (t.closest("#shareTop")) { openAppSharePanel(); buzz("tap"); return; }
     if (t.closest("#examJump")) { jumpToExam(); return; }   // v3.5.0：接着上次那题
     const oplog = t.closest("[data-act='open-log']");
     if (oplog) { openLog(oplog.dataset.mod || "word"); return; }
