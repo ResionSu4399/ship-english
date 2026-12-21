@@ -439,6 +439,20 @@ h1{font-size:43px;letter-spacing:-1.2px;margin-bottom:18px}
 footer{padding:27px 0}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}
 *{transition:none!important;animation:none!important}}
+  .hero-preview-note{margin:0 0 10px;font-size:10.5px;color:rgba(237,248,243,.48);line-height:1.5}
+  .get-preview-note{margin:-4px 0 12px;color:rgba(237,248,243,.46);font-size:10.5px;line-height:1.5}
+  .preview-modal{text-align:center}
+  .preview-modal .kicker{text-align:center;color:var(--gold)}
+  .preview-modal h3{text-align:center}
+  .preview-icon{width:46px;height:46px;border-radius:50%;background:rgba(226,196,138,.2);color:#8a5c14;display:grid;place-items:center;margin:0 auto 14px}
+  .preview-icon .ico{width:24px;height:24px}
+  .preview-modal .modal-lead{text-align:center;margin-bottom:14px}
+  .preview-list{text-align:left;margin:0 0 18px;padding:0;list-style:none;display:grid;gap:7px}
+  .preview-list li{position:relative;padding-left:15px;color:var(--muted);font-size:12px;line-height:1.65}
+  .preview-list li:before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+  .preview-list b{color:var(--ink);font-weight:650}
+  .preview-modal .modal-actions{margin-bottom:12px}
+  .preview-stable{display:inline-block;color:var(--sea);font-size:11.5px;text-decoration:underline;text-underline-offset:3px}
 </style>
 <script type="application/ld+json">
 {
@@ -516,6 +530,7 @@ footer{padding:27px 0}}
             <a class="btn lg web" href="/app/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>网页版 · iPhone / iPad / Windows（免安装）</a>
             <a class="btn lg preview" href="preview/lunji-words-preview.apk" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 10.2a5.8 5.8 0 0 1 11.6 0v8.6h-2.2v2.2h-2.2v-2.2h-2.8v2.2H8.4v-2.2H6.2v-8.6Z" fill="currentColor"/><path d="M8.4 4.8 7.1 3M15.6 4.8 16.9 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.1" cy="10.8" r=".9" fill="currentColor"/><circle cx="14.9" cy="10.8" r=".9" fill="currentColor"/></svg>下载安卓预览版 <span id="heroPreviewVer">v6.0.36</span></a>
           </div>
+          <p class="hero-preview-note">预览版仅用于尝鲜和开发者预览，不建议作为主力使用</p>
           <p class="hero-meta">Android 7.0+ · Windows 10/11 · iPhone / iPad 网页版 · 免费</p>
         </div>
       </div>
@@ -695,6 +710,7 @@ footer{padding:27px 0}}
               <a class="btn preview" href="preview/lunji-words-preview.apk" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 10.2a5.8 5.8 0 0 1 11.6 0v8.6h-2.2v2.2h-2.2v-2.2h-2.8v2.2H8.4v-2.2H6.2v-8.6Z" fill="currentColor"/><path d="M8.4 4.8 7.1 3M15.6 4.8 16.9 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.1" cy="10.8" r=".9" fill="currentColor"/><circle cx="14.9" cy="10.8" r=".9" fill="currentColor"/></svg>下载安卓预览版 <span id="getPreviewVer">v6.0.36</span></a>
               <a class="btn web" href="/app/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.8 2.4 4.2 5.2 4.2 8.2S14.8 17.8 12 20.2C9.2 17.8 7.8 15 7.8 12S9.2 6.2 12 3.8Z"/></svg>直接打开网页版</a>
             </div>
+            <p class="get-preview-note">预览版仅用于尝鲜和开发者预览，不建议作为主力使用</p>
             <div class="get-meta">页面 <b id="s-ver">v6.0.31</b> · 安装包 <b id="s-apk">6.0.31</b> · 更新 <b id="s-date">2026-12-21</b></div>
           </div>
           <div class="get-side">
@@ -813,6 +829,27 @@ footer{padding:27px 0}}
       <div><b>6.0.26</b><span>预览版液态玻璃试装，导航、卡片、内容区和弹层统一玻璃外观。</span></div>
       <div><b>6.0.12</b><span>AI 深入各板块：今日计划、精听复盘、朗读点评、口试追问、整组记忆。</span></div>
     </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="previewMask" role="dialog" aria-modal="true" aria-labelledby="previewTitle" aria-describedby="previewDesc">
+  <div class="modal-card preview-modal">
+    <button type="button" class="modal-x" data-close-modal aria-label="关闭"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="preview-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 21 20H3L12 3.5Z"/><path d="M12 9v5M12 17v.1"/></svg></div>
+    <p class="kicker">PREVIEW · 预览版</p>
+    <h3 id="previewTitle">预览版下载提醒</h3>
+    <p class="modal-lead" id="previewDesc">仅用于尝鲜和开发者预览，不建议作为主力版本。</p>
+    <ul class="preview-list">
+      <li>用于提前体验尚未正式发布的功能，<b>不代表最终质量</b>。</li>
+      <li>可能出现功能不完整、界面调整、崩溃、卡顿或耗电异常。</li>
+      <li>学习进度、设置和存档<b>可能回档或与正式版不兼容</b>。</li>
+      <li>建议先在正式版「设置 → 数据与备份」导出备份；不建议把它作为主力学习工具。</li>
+    </ul>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" data-close-modal>取消</button>
+      <button type="button" class="btn" id="previewConfirm">仍要下载预览版</button>
+    </div>
+    <a class="preview-stable" href="lunji-words.apk" download data-close-modal>改下载正式版</a>
   </div>
 </div>
 
@@ -1168,6 +1205,24 @@ footer{padding:27px 0}}
   shareOpeners.forEach(function (b) { if (b) b.addEventListener("click", function () { openModal("shareMask"); }); });
   var logBtn = document.getElementById("logFooterBtn");
   if (logBtn) logBtn.addEventListener("click", function () { openModal("logMask"); });
+  var previewLinks = Array.prototype.slice.call(document.querySelectorAll('a[href*="lunji-words-preview.apk"][download]'));
+  var previewConfirm = document.getElementById("previewConfirm");
+  var previewUrl = "preview/lunji-words-preview.apk";
+  previewLinks.forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      previewUrl = a.getAttribute("href") || previewUrl;
+      openModal("previewMask");
+    });
+  });
+  if (previewConfirm) previewConfirm.addEventListener("click", function () {
+    closeModals();
+    try {
+      var a = document.createElement("a");
+      a.href = previewUrl; a.download = ""; a.style.display = "none";
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { location.href = previewUrl; }
+  });
   var shareUrl = "https://fullahead.asia/";
   var shareState = document.getElementById("shareState");
   function setShareState(t) { if (shareState) shareState.textContent = t; }
