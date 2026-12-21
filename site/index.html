@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f1e7">
-<meta name="description" content="Full Ahead（轮机英语）下载与介绍：背词、朗读、听力、会话、题库与 AI 助教，支持 AI 识图加词、专业词语音识别和分享给好友。提供正式版和预览版安卓安装包。">
-<meta name="keywords" content="Full Ahead,轮机英语,轮机英语背词,轮机英语听力,轮机英语口语,轮机英语题库,二三管轮,船员英语,AI识图,语音识别,拍照加词">
+<meta name="description" content="Full Ahead（轮机英语）下载与介绍：背词、朗读、听力、会话、题库与 AI 助教，支持 AI 识图加词、专业词语音识别和分享给好友。提供安卓 APK，以及 iPhone、Windows 可用的网页版 / PWA。">
+<meta name="keywords" content="Full Ahead,轮机英语,轮机英语背词,轮机英语听力,轮机英语口语,轮机英语题库,二三管轮,船员英语,AI识图,语音识别,拍照加词,iPhone,PWA,Windows">
 <link rel="canonical" href="https://ResionSu4399.github.io/ship-english/site/">
 <title>Full Ahead · 轮机英语</title>
 <link rel="icon" href="icon.png">
@@ -84,6 +84,7 @@
   .hero-lead{font-size:17px;color:var(--ink2);max-width:520px;margin-bottom:28px}
   .hero-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
   .hero-meta{font-size:12px;color:var(--muted);margin:0}
+  .hero-meta a{color:var(--sea);text-decoration:underline;text-underline-offset:3px}
   .hero-visual{position:relative;display:flex;justify-content:center;align-items:center;min-height:520px}
   .rings{position:absolute;border-radius:50%;pointer-events:none;border:1px solid rgba(12,92,83,.14)}
   .rings.r1{width:520px;height:520px}
@@ -161,6 +162,19 @@
   .highlight-card h3{font-size:20px;line-height:1.3;letter-spacing:-.1px;margin-bottom:8px}
   .highlight-card p{color:var(--muted);font-size:13px;line-height:1.7;margin:0;position:relative;z-index:1}
 
+  /* iPhone / Windows 网页版 */
+  .platforms{padding:0 0 72px}
+  .platform-card{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:48px;align-items:center;border:1px solid var(--line);border-radius:28px;padding:40px;background:
+      radial-gradient(520px 260px at 100% 0,rgba(167,223,210,.35),transparent 70%),
+      rgba(255,253,247,.72);box-shadow:0 24px 55px -44px rgba(12,46,45,.55)}
+  .platform-copy h2{font-size:clamp(28px,3.6vw,42px);line-height:1.25;margin-bottom:14px}
+  .platform-copy p{color:var(--muted);font-size:14px;max-width:500px;margin-bottom:22px}
+  .platform-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .platform-steps{display:grid;gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .platform-steps div{background:rgba(255,253,247,.55);padding:15px 0}
+  .platform-steps b{display:block;color:var(--sea);font-size:13px;margin-bottom:3px}
+  .platform-steps span{color:var(--muted);font-size:12.5px;line-height:1.65;display:block}
+
   /* 下载 */
   .download{padding:76px 0 80px;background:linear-gradient(160deg,#0b5149,#083c37 56%,#062c29);color:var(--white);position:relative;overflow:hidden}
   .download:before{content:"";position:absolute;left:40%;top:-200px;width:560px;height:560px;border-radius:50%;border:1px solid rgba(167,223,210,.12);box-shadow:0 0 0 55px rgba(167,223,210,.03),0 0 0 110px rgba(167,223,210,.02)}
@@ -229,6 +243,7 @@
     .feature.reverse .feature-visual{order:2}
     .feature-copy p{max-width:600px}
     .preview-card{grid-template-columns:1fr;gap:26px;padding:32px}
+    .platform-card{grid-template-columns:1fr;gap:28px;padding:30px}
     .highlights-head{display:block}
     .highlights-head > p{max-width:600px;margin-top:12px}
     .highlight-grid{grid-template-columns:1fr}
@@ -266,6 +281,9 @@
     .highlights{padding-top:18px}
     .highlights-head{margin-bottom:18px}
     .highlight-card{padding:20px;border-radius:19px}
+    .platforms{padding-bottom:52px}
+    .platform-card{padding:22px;border-radius:22px}
+    .platform-copy h2{font-size:28px}
     .download{padding:54px 0 58px}
     .dl-grid{grid-template-columns:1fr}
     .dl{padding:21px}
@@ -311,6 +329,7 @@
       <a href="#about">关于</a>
       <a href="#new">新功能</a>
       <a href="#features">功能</a>
+      <a href="#pwa">网页版</a>
       <a href="#download">下载</a>
       <a href="#install">安装</a>
       <a href="#faq">问答</a>
@@ -331,7 +350,7 @@
             <a class="btn lg" href="../lunji-words.apk" download>⬇ 下载正式版 <span id="heroStableVer">v6.0.31</span></a>
             <a class="btn lg ghost" href="../preview/lunji-words-preview.apk" download>下载预览版 <span id="heroPreviewVer">v6.0.36</span></a>
           </div>
-          <p class="hero-meta">安卓 7.0 及以上 · 免费 · 无需注册 · 离线可用</p>
+          <p class="hero-meta">安卓 7.0 及以上 · 免费 · 无需注册 · 离线可用 · <a href="../index.html">iPhone / Windows 网页版</a></p>
         </div>
         <div class="hero-visual" aria-label="Full Ahead 背词界面">
           <div class="rings r1"></div>
@@ -470,6 +489,27 @@
           <li><b>学习看板</b><span>每日目标、学习记录、待复习集中在一处。</span></li>
           <li><b>液态玻璃</b><span>6.0 新界面，导航、卡片和学习区统一成一套玻璃语言。</span></li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="platforms" id="pwa">
+    <div class="wrap">
+      <div class="platform-card">
+        <div class="platform-copy">
+          <p class="kicker">iPhone · iPad · Windows · PWA</p>
+          <h2>没有安卓安装包，<br>也能用。</h2>
+          <p>用 Safari、Edge 或 Chrome 打开网页版，添加到主屏幕或安装应用，就能像 App 一样打开。背词、听力、会话、题库和离线页面都能用；网页版 AI 能力受浏览器限制，后续再补。</p>
+          <div class="platform-actions">
+            <a class="btn" href="../index.html">打开网页版</a>
+            <a class="btn ghost" href="#install">看安装步骤</a>
+          </div>
+        </div>
+        <div class="platform-steps">
+          <div><b>iPhone / iPad</b><span>Safari 打开应用页 → 点分享 → 添加到主屏幕</span></div>
+          <div><b>Windows</b><span>Edge / Chrome 打开应用页 → 地址栏或菜单选择「安装应用」</span></div>
+          <div><b>Android</b><span>下载安卓安装包，触感反馈、系统通知和原生 AI 能力最完整</span></div>
+        </div>
       </div>
     </div>
   </section>
