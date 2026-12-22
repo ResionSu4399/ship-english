@@ -1,4 +1,4 @@
-﻿
+
 (function () {
   "use strict";
 
@@ -12,7 +12,7 @@
   }
 
   const APP_VERSION = "6.0.31";         /* 外显版本 */
-  const APP_BUILD = "6.0.31.122201";           /* 内部构建号 */
+  const APP_BUILD = "6.0.31.122202";           /* 内部构建号 */
   const APP_DATE = "2026-12-21";
   const CHANGELOG = [
   {
@@ -5684,8 +5684,9 @@
     const content = safeContentVersion();
     const app = safeAppVersion();
     /* v4.0.0：只有一个版本号了 —— 页面和外壳同一套号，别再让人猜哪个是哪个 */
-    sub.textContent = "v" + APP_VERSION + (app && app !== APP_VERSION ? "（手机上的安装包还是 " + app + "，点「检查更新」装一次就同号）" : " · 已是最新这版");
+    sub.textContent = "v" + APP_VERSION + " · 构建 " + APP_BUILD + (app && app !== APP_VERSION ? "（安装包还是 " + app + "）" : "");
     const p = pendingUpdate();
+    if (p) sub.textContent += " · 有新版 " + p.v;
     if (go) {
       go.textContent = p ? "更新到 v" + p.v : "检查更新";
       go.classList.toggle("primary", !!p);
@@ -6000,7 +6001,7 @@
   function applyUpdate() {
     const p = pendingUpdate();
     if (!p) {
-      if (updPending) { toast("已是最新 · v" + APP_VERSION); refreshUpdLabels(); }
+      if (updPending) { toast("已是最新 · v" + APP_VERSION + "（构建 " + APP_BUILD + "）"); refreshUpdLabels(); }
       else checkUpdate(false);
       return;
     }
