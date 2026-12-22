@@ -12,7 +12,7 @@
   }
 
   const APP_VERSION = "6.0.31";         /* 外显版本 */
-  const APP_BUILD = "6.0.31.122205";           /* 内部构建号 */
+  const APP_BUILD = "6.0.31.122206";           /* 内部构建号 */
   const APP_DATE = "2026-12-21";
   const CHANGELOG = [
   {
@@ -6070,6 +6070,7 @@
     let o = null;
     try { o = JSON.parse(String(raw).replace(/^\uFEFF/, "")); } catch (e) { o = null; }
     if (!o || !o.version) {
+      diagPush("更新", "bad manifest " + String(raw || "").slice(0, 120));
       if (!updAuto) toast("更新信息看不懂，检查一下地址");
       return;
     }
@@ -6131,6 +6132,7 @@
         st.lastAutoUpd = "";
         try { save(); } catch (e) { /* ignore */ }
       }
+      diagPush("更新", "apply failed " + (msg || "unknown"));
       toast("更新没成：" + (msg || "未知原因") + "，过会儿会自动再试");
       return;
     }
@@ -9545,15 +9547,28 @@
     try {
       st.diagLog = Array.isArray(st.diagLog) ? st.diagLog : [];
       st.diagLog.push({ t: Date.now(), w: String(what || "").slice(0, 24), m: String(msg || "").slice(0, 240) });
-      if (st.diagLog.length > 30) st.diagLog.shift();
+      if (st.diagLog.length > 80) st.diagLog.shift();
       save();
     } catch (e) { /* ignore */ }
   }
   function diagReport(issue, note) {
-    function s(v) { try { return String(v == null ? "" : v).slice(0, 160); } catch (e) { return ""; } }
+    function s(v) { try { return String(v == null ? "" : v).slice(0, 180); } catch (e) { return ""; } }
     let info = {};
     try {
       const cs = getComputedStyle(document.documentElement);
+      let dev = {};
+      try { const d = deviceInfo(); dev = { model: s(d.model), brand: s(d.brand), rel: s(d.rel), sdk: s(d.sdk), density: s(d.density), screen: s(d.screen), app: s(d.app), vc: s(d.vc), pkg: s(d.pkg), shell: !!d.shell }; } catch (e) { dev = {}; }
+      let overflowEls = [];
+      try {
+        const vw = Math.max(document.documentElement.clientWidth || 0, innerWidth || 0);
+        const all = document.querySelectorAll("body *");
+        for (let i = 0; i < all.length && overflowEls.length < 6; i++) {
+          const r = all[i].getBoundingClientRect();
+          if (!r || r.width < 2 || r.height < 2) continue;
+          if (r.right > vw + 2 || r.left < -2) overflowEls.push((all[i].id ? "#" + all[i].id : all[i].tagName) + ":" + Math.round(r.left) + "," + Math.round(r.right) + " w" + Math.round(r.width));
+        }
+      } catch (e) { overflowEls = []; }
+      const rect = function (sel) { try { const r = document.querySelector(sel); if (!r) return ""; const q = r.getBoundingClientRect(); return Math.round(q.left) + "," + Math.round(q.top) + "," + Math.round(q.width) + "x" + Math.round(q.height); } catch (e) { return ""; } };
       info = {
         v: APP_VERSION, b: APP_BUILD, channel: (typeof LJ_CHANNEL !== "undefined" ? LJ_CHANNEL : ""),
         platform: navigator.platform, ua: s(navigator.userAgent), lang: navigator.language,
@@ -9561,31 +9576,41 @@
         vv: s(visualViewport ? visualViewport.width + "x" + visualViewport.height : ""), dpr: devicePixelRatio,
         orient: s((screen.orientation && screen.orientation.type) || ""), font: s(cs.fontSize),
         overflow: document.body ? (document.body.scrollWidth > innerWidth + 1) : false,
+        bodyW: document.body ? document.body.scrollWidth : 0, docW: document.documentElement.clientWidth,
+        overflowEls: overflowEls, rects: { head: rect("header"), stage: rect("#stage"), foot: rect("#foot") },
         safe: s((cs.getPropertyValue("--safe-top") || "") + "/" + (cs.getPropertyValue("--safe-bottom") || "")),
         area: s(area), mode: s(mode), splash: !!splashEl, chooser: !!startChooserEl,
-        appVer: s(safeAppVersion()), contentVer: s(safeContentVersion()),
-        micApi: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
-        speechApi: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
-        aiOpen: !!aiChatOpen, aiTool: s(aiPendingTool),
+        appVer: s(safeAppVersion()), contentVer: s(safeContentVersion()), device: dev,
+        micApi: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), micPerm: s(st.diagPerm || "unknown"),
+        speechApi: !!(window.SpeechRecognition || window.webkitSpeechRecognition), micBridge: !!(window.AndroidMic && window.AndroidMic.ensure),
+        aiOpen: !!aiChatOpen, aiTool: s(aiPendingTool), aiLast: st.diagAi || null, aiBridge: !!(window.AndroidAI && window.AndroidAI.chat),
+        ttsApi: !!window.AndroidTTS, ttsReady: (function () { try { return window.AndroidTTS && window.AndroidTTS.ready ? !!window.AndroidTTS.ready() : false; } catch (e) { return false; } })(),
         updPending: s(updPending && updPending.version), updLast: updLastAt || 0,
         storage: (function () { try { return s((JSON.stringify(st).length / 1024).toFixed(1) + "KB"); } catch (e) { return ""; } })()
       };
     } catch (e) { info = { v: s(APP_VERSION), b: s(APP_BUILD) }; }
-    const logs = (Array.isArray(st.diagLog) ? st.diagLog : []).slice(-18);
+    const logs = (Array.isArray(st.diagLog) ? st.diagLog : []).slice(-60);
     let out = { t: "fa_diag", at: new Date().toISOString(), issue: s(issue), note: s(note), info: info, logs: logs };
     let text = JSON.stringify(out);
-    if (text.length > 2300) { out.logs = logs.slice(-8); text = JSON.stringify(out); }
-    return text.slice(0, 2300);
+    if (text.length > 9000) { out.logs = logs.slice(-25); text = JSON.stringify(out); }
+    return text.slice(0, 9000);
   }
   function fbSendRaw(kind, body, cb) {
     const done = typeof cb === "function" ? cb : function () {};
-    const url = PING_PUBLIC + "?title=" + encodeURIComponent(String(kind || "问题日志"))
-      + "&message=" + encodeURIComponent(String(body || "").slice(0, 2300)) + "&tags=warning";
-    try {
-      if (window.AndroidNet && typeof window.AndroidNet.get === "function") { window.AndroidNet.get(url); done(true); return; }
-      if (typeof fetch === "function") { fetch(url).then(function () { done(true); }).catch(function () { done(false); }); return; }
-    } catch (e) { /* fallthrough */ }
-    done(false);
+    const text = String(body || ""); const size = 2800; const parts = [];
+    for (let i = 0; i < text.length; i += size) parts.push(text.slice(i, i + size));
+    if (!parts.length) parts.push("");
+    let ok = true; let left = parts.length;
+    const finish = function (one) { if (!ok) return; if (!one) ok = false; if (--left <= 0) done(ok); };
+    parts.forEach(function (part, idx) {
+      const url = PING_PUBLIC + "?title=" + encodeURIComponent(String(kind || "问题日志") + (parts.length > 1 ? " " + (idx + 1) + "/" + parts.length : ""))
+        + "&message=" + encodeURIComponent(part) + "&tags=warning";
+      try {
+        if (window.AndroidNet && typeof window.AndroidNet.get === "function") { window.AndroidNet.get(url); finish(true); return; }
+        if (typeof fetch === "function") { fetch(url).then(function () { finish(true); }).catch(function () { finish(false); }); return; }
+      } catch (e) { /* fallthrough */ }
+      finish(false);
+    });
   }
   function fbConfirm(title, detail, onYes) {
     try {
@@ -11128,6 +11153,7 @@
         delete aiPending[id];
         reject(new Error("校正超时"));
       }, 8500);
+      try { st.diagAi = { model: "glm-4-flash", at: Date.now(), code: 0, err: "" }; save(); } catch (e) { /* ignore */ }
       aiPending[id] = {
         timer: timer,
         done: function (code, text) {
@@ -14077,8 +14103,11 @@
       const timer = setTimeout(function () {
         if (!aiPending[id]) return;
         delete aiPending[id];
+        diagPush("AI", "timeout 90s");
+        try { st.diagAi = { model: "glm-4-flash", at: Date.now(), code: -1, err: "timeout 90s" }; save(); } catch (e) { /* ignore */ }
         reject(new Error("等太久了，没回话"));
       }, 90000);
+      try { st.diagAi = { model: "glm-4-flash", at: Date.now(), code: 0, err: "" }; save(); } catch (e) { /* ignore */ }
       aiPending[id] = {
         timer: timer,
         done: function (code, text) {
@@ -14088,6 +14117,7 @@
             const msg = j && j.choices && j.choices[0] && j.choices[0].message;
             const out = msg && (msg.content || msg.reasoning_content);
             if (out && String(out).trim()) { resolve(String(out).trim()); return; }
+            diagPush("AI", "HTTP " + code + " empty content");
             reject(new Error("AI 没回内容，再试一次"));
             return;
           }
@@ -14097,6 +14127,8 @@
           else if (j && j.error && j.error.message) err = j.error.message;
           else if (code <= 0) err = text || "网络不通";
           else err = (text || "").slice(0, 120) || ("AI 接口报错 " + code);
+          diagPush("AI", "HTTP " + code + " " + err);
+          try { st.diagAi = { model: "glm-4-flash", at: Date.now(), code: code, err: err }; save(); } catch (e) { /* ignore */ }
           reject(new Error(err));
         }
       };
@@ -19252,8 +19284,11 @@
       const timer = setTimeout(function () {
         if (!aiPending[id]) return;
         delete aiPending[id];
+        diagPush("AI", "timeout 90s");
+        try { st.diagAi = { model: "glm-4-flash", at: Date.now(), code: -1, err: "timeout 90s" }; save(); } catch (e) { /* ignore */ }
         reject(new Error("等太久了，没回话"));
       }, 80000);
+      try { st.diagAi = { model: "glm-4-flash", at: Date.now(), code: 0, err: "" }; save(); } catch (e) { /* ignore */ }
       aiPending[id] = {
         timer: timer,
         done: function (code, text) {
@@ -19274,6 +19309,8 @@
           else if (j && j.error && j.error.message) err = j.error.message;
           else if (code <= 0) err = text || "网络不通";
           else err = (text || "").slice(0, 120) || ("AI 接口报错 " + code);
+          diagPush("AI", "HTTP " + code + " " + err);
+          try { st.diagAi = { model: "glm-4-flash", at: Date.now(), code: code, err: err }; save(); } catch (e) { /* ignore */ }
           reject(new Error(err));
         }
       };
@@ -19925,7 +19962,7 @@
       const b = micBridge();
       if (!b) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          rej({ code: "nobridge" });
+          diagPush("麦克风", "no getUserMedia bridge"); rej({ code: "nobridge" });
           return;
         }
         res();
@@ -19937,7 +19974,7 @@
 
       window.__micResult = function (ok) {
         window.__micResult = null;
-        if (ok) res(); else rej({ code: "denied" });
+        if (ok) res(); else { diagPush("麦克风", "native permission denied"); rej({ code: "denied" }); }
       };
       try { b.ensure(); } catch (e) { /* 下面靠超时兜 */ }
       window.setTimeout(function () {
@@ -19971,6 +20008,7 @@
       rd.busy = false;
       startNativeOrWeb();
     }).catch(function (e) {
+      diagPush("麦克风", "ensure " + ((e && e.code) || (e && e.name) || String(e)));
       rd.busy = false;
       if (e && e.code === "nobridge") {
         rdHint("这个打开方式不能录音");
@@ -20016,6 +20054,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       rdHint("这个壳不给录音");
       setReadBtns("idle");
+      diagPush("麦克风", "no getUserMedia API");
       toast("这个手机录不了音，跟读先跳过");
       return;
     }
@@ -20040,10 +20079,12 @@
         try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e2) { /* ignore */ }
         rdHint("这台手机录不起来");
         setReadBtns("idle");
+        diagPush("麦克风", "MediaRecorder " + (e && e.message ? e.message : e));
         toast("录不起来：" + (e.message || e));
       }
     }).catch(function (err) {
       const name = (err && err.name) ? err.name : "";
+      diagPush("麦克风", "getUserMedia " + name + " " + ((err && err.message) || ""));
       rdHint("麦克风没开");
       setReadBtns("denied");
       toast(name === "NotAllowedError"
@@ -20745,6 +20786,7 @@
     }
   };
   try { const _ce = console.error; console.error = function () { try { diagPush("console", Array.prototype.join.call(arguments, " ")); } catch (e) {} return _ce.apply(console, arguments); }; } catch (e) {}
+  try { if (navigator.permissions && navigator.permissions.query) { navigator.permissions.query({ name: "microphone" }).then(function (p) { st.diagPerm = p.state; try { p.onchange = function () { st.diagPerm = p.state; save(); }; } catch (e) {} save(); }).catch(function () {}); } } catch (e) {}
   window.__resumeSaveNow = saveResumeNow;
   document.addEventListener("visibilitychange", function () { if (document.hidden) saveResumeNow(); });
   window.addEventListener("pagehide", saveResumeNow);
