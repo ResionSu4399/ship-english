@@ -12,8 +12,8 @@
         "windows": {
             "version": "6.0.31",
             "url": "FullAhead-6.0.31-Windows.exe",
-            "size": 10124800,
-            "sha256": "bce1edc401bd4b7ea63ab4524bf4b8f415dd12848c960c1edfa6c57ca349c2fb",
+            "size": 10276352,
+            "sha256": "7222f355a5b4d847387631c238796726fcd2731bd57fa3d39ed9643559919d5b",
             "date": "2026-12-22",
             "signed": false
         },
