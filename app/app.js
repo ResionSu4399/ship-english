@@ -12,7 +12,7 @@
   }
 
   const APP_VERSION = "6.0.31";         /* 外显版本 */
-  const APP_BUILD = "6.0.31.122203";           /* 内部构建号 */
+  const APP_BUILD = "6.0.31.122204";           /* 内部构建号 */
   const APP_DATE = "2026-12-21";
   const CHANGELOG = [
   {
@@ -18339,6 +18339,7 @@
         fbFlush(function (sent) {
           fbSay(sent ? ("已补发 " + sent + " 条") : "还是没发出去，过会儿再试");
           refreshFbBadge();
+          renderFbHistory();
         });
         buzz("ok");
       });
