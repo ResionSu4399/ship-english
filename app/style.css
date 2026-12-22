@@ -6379,3 +6379,8 @@ html.liquid-preview .stage > .actions {
 }
 
   
+.start-chooser .sc-resume { display:flex; flex-direction:column; align-items:flex-start; gap:3px; width:100%; margin:0 0 12px; padding:13px 15px; border-radius:18px; border:1px solid rgba(23,141,128,.32); background:var(--panel); color:var(--txt); font:inherit; text-align:left; cursor:pointer; transition:.14s; }
+.start-chooser .sc-resume:active { transform:scale(.985); }
+.start-chooser .sc-resume span { font-size:10px; letter-spacing:.12em; color:var(--sea); font-weight:700; }
+.start-chooser .sc-resume b { max-width:100%; font-size:14.5px; font-weight:650; line-height:1.45; overflow-wrap:anywhere; }
+.start-chooser .sc-resume small { font-size:10.5px; color:var(--dim2); line-height:1.4; }

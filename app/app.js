@@ -1,4 +1,4 @@
-﻿
+
 (function () {
   "use strict";
 
@@ -12,7 +12,7 @@
   }
 
   const APP_VERSION = "6.0.31";         /* 外显版本 */
-  const APP_BUILD = "6.0.31";           /* 内部构建号 */
+  const APP_BUILD = "6.0.31.1";           /* 内部构建号 */
   const APP_DATE = "2026-12-21";
   const CHANGELOG = [
   {
@@ -5931,11 +5931,13 @@
       try { saveCurrentModeUi(); } catch (e0) { /* ignore */ }
       const w = (typeof cur === "function") ? cur() : null;
       st.resume = {
-        area: area, mode: mode, scope: scope, filter: filter,
+        v: 2, area: area, mode: mode, scope: scope, filter: filter,
         en: w ? w.en : "",
-        flipped: !!cardFlipped,
-        splash: !!splashEl,
-        at: Date.now()
+        flipped: !!cardFlipped, splash: !!splashEl, at: Date.now(),
+        readCh: readCh, readIdx: readIdx,
+        hearCh: hearCh, hearIdx: hearIdx,
+        talkCh: talkCh, talkIdx: talkIdx, talkTab: talkTab, talkLanding: talkLanding,
+        examCh: examCh, examIdx: examIdx, examOnlyWrong: examOnlyWrong
       };
       save();
     } catch (e) { /* 存不上就算了，别影响更新 */ }
@@ -5943,7 +5945,7 @@
   function restoreStudy() {
     const r = st.resume;
     if (!r || !r.at) return null;
-    if (Date.now() - r.at > 12 * 3600 * 1000) { st.resume = null; return null; }   // 半天没动就不接了
+    if (Date.now() - r.at > RESUME_TTL) { st.resume = null; return null; }   // 半天没动就不接了
     if (r.area) area = r.area;
     if (r.mode) mode = r.mode;
     if (r.scope) scope = r.scope;
@@ -6133,13 +6135,15 @@
     }
     buzz("done");
     updStripStop();
-    showUpdStrip("装好了，正在重开页面…", true);
-    snapshotStudy();     // 以真正重开这一刻所在的位置为准（开屏页 / 哪个模块 / 哪张卡）
+    /* 内容更新：后台已落盘并验签，当前会话不打断；下次冷启动自动加载新版。 */
     const uv = ((activeUpd() || {}).version) || "";
     st.afterUpdate = uv;
-    save();
-    toast("已更新到 v" + uv + "，正在重开页面");
-    window.setTimeout(relaunch, 700);
+    st.lastAutoUpd = uv;
+    try { snapshotStudy(); save(); } catch (e) { /* ignore */ }
+    if (!updAuto) { showUpdStrip("已下载 v" + uv + "，下次打开自动生效", true); window.setTimeout(hideUpdStrip, 2600); }
+    updLaunch = "";
+    splashAutoVer = "";
+    return;
   };
 
   let apkAutoRetry = 0;      // 安装包自动重试次数（v2.38.1：4G 下 github.io 偶尔断，自己再试一次）
@@ -6722,6 +6726,25 @@
     if (mode === "card") autoSpeakCurrent();
   }
 
+  const RESUME_TTL = 30 * 24 * 3600 * 1000;
+  function resumeWhen(ts) { const d = Date.now() - Number(ts || 0); if (d < 60000) return "刚刚"; if (d < 3600000) return Math.floor(d / 60000) + " 分钟前"; if (d < 86400000) return "今天"; const n = Math.floor(d / 86400000); return n <= 1 ? "昨天" : n + " 天前"; }
+  function resumeCardInfo() {
+    const r = st.resume; if (!r || !r.at || !r.area || Date.now() - r.at > RESUME_TTL) return null;
+    let label = r.area === "word" ? "背单词" : (MOD_LABEL[r.area] || (r.area === "ai" ? "AI 助教" : "学习")); let detail = "";
+    if (r.area === "word") { const w = WORDS.filter(function (x) { return x.en === r.en; })[0]; detail = w ? (w.en + (w.zh ? " · " + w.zh : "")) : "上次的单词"; }
+    if (!detail && st.learnLast && st.learnLast.mod === r.area) { const L = splashMakeLast(st.learnLast.mod, st.learnLast.key); if (L) { label = L.label || label; detail = L.title + (L.sub ? " · " + L.sub : ""); } }
+    if (!detail) { if (r.area === "audio") detail = "第 " + (Number(r.hearIdx || 0) + 1) + " 段"; else if (r.area === "talk") detail = "第 " + (Number(r.talkIdx || 0) + 1) + " 题"; else if (r.area === "exam") detail = "第 " + (Number(r.examIdx || 0) + 1) + " 题"; else if (r.area === "read") detail = "第 " + (Number(r.readIdx || 0) + 1) + " 篇"; else detail = "上次停在这里"; }
+    return { label: label, detail: detail, time: resumeWhen(r.at) };
+  }
+  function continueLastStudy() {
+    const r = st.resume; if (!r || !r.at || Date.now() - r.at > RESUME_TTL) return; closeStartChooser(); stopSaying();
+    area = r.area || "word"; mode = r.mode || "card"; if (r.scope) scope = r.scope === "old" ? "old" : "new"; if (r.filter) filter = r.filter;
+    if (area === "word") { rebuildKeep(); if (r.en) resumePos(r.en); render(); if (mode === "card") autoSpeakCurrent(); } else { readCh = Number(r.readCh || 0); readIdx = Number(r.readIdx || 0); hearCh = Number(r.hearCh || 0); hearIdx = Number(r.hearIdx || 0); talkCh = Number(r.talkCh || 0); talkIdx = Number(r.talkIdx || 0); talkTab = r.talkTab === "qa" ? "qa" : "speech"; talkLanding = !!r.talkLanding; examCh = Number(r.examCh || 0); examIdx = Number(r.examIdx || 0); examOnlyWrong = !!r.examOnlyWrong; if (area === "ai") { aiChatOpen = false; aiPendingTool = null; } render(); }
+    buzz("tap");
+  }
+  let resumeSaveT = 0;
+  function saveResumeNow() { if (splashEl || startChooserEl) return; snapshotStudy(); }
+  function scheduleResumeSave() { clearTimeout(resumeSaveT); resumeSaveT = setTimeout(saveResumeNow, 350); }
   function splashGoLast(L) {
     if (!L) return false;
     if (L.mod === "word") { splashResumeWord(L.en || L.key); return true; }
@@ -7602,6 +7625,7 @@
       + '<div class="sc-kicker">FULL AHEAD</div>'
       + '<h2 id="scTitle">从哪里开始？</h2>'
       + '<p class="sc-sub">每次打开先选一次；选完直接进对应模块</p>'
+      + (function () { const R = resumeCardInfo(); return R ? '<button type="button" class="sc-resume" data-start="resume"><span>继续上次学习</span><b>' + esc(R.label) + ' · ' + esc(R.detail) + '</b><small>' + esc(R.time) + ' · 点一下回到上次停下的位置</small></button>' : ''; })()
       + '<div class="sc-grid">'
       + items.map(function (it) {
         return '<button type="button" class="sc-go" data-start="' + it[0] + '">'
@@ -7616,6 +7640,7 @@
       if (!b) return;
       ev.preventDefault();
       ev.stopPropagation();
+      if (b.dataset.start === "resume") { continueLastStudy(); return; }
       startFromHere(b.dataset.start || "word");
     });
   }
@@ -15527,6 +15552,7 @@
     updateBrandMark();
     updateMilestoneStars();
     updateHearPlayUi();
+    if (!splashEl && !startChooserEl) scheduleResumeSave();
   }
 
   /* ══════════ 交互 ══════════ */
@@ -15780,7 +15806,7 @@
   }
   /* ══════════ 分享整款软件（6.0.35） ══════════
      和「共享词包」分开：这次分享的是软件本身，落地页会自动显示最新版本号。 */
-  const APP_SHARE_URL = "https://fullahead.asia/?from=web";
+  const APP_SHARE_URL = "https://fullahead.asia/site/";
   const APP_SHARE_TITLE = "Full Ahead 轮机英语";
   const APP_SHARE_TEXT = "我在用 Full Ahead 轮机英语背词，单词、听力、会话和题库都能离线用，不用注册，安卓直接装：\n" + APP_SHARE_URL;
   let appShareEl = null;
@@ -17821,7 +17847,7 @@
       // ── 数据与备份：低频，收起来
       + '<details class="set-fold" id="foldData"><summary><b>数据与备份</b><span class="set-fold-note">换手机迁移 · 今日清零</span></summary>'
       + '<div class="set-card">'
-      + '<div class="set-row" style="display:block"><div class="lab">备份<small>换手机：点导出 → 复制 → 到新设备点恢复（网页版 / 安卓 / Windows 各存各的，不自动同步）</small></div>'
+      + '<div class="set-row" style="display:block"><div class="lab">备份<small>换手机：点导出 → 复制 → 到新设备点恢复</small></div>'
       + '<textarea class="imp" id="backupText" placeholder="点「导出」会在这里生成一段文字，复制走；恢复时粘贴回来再点「恢复」"></textarea>'
       + '<div class="mini-btns">'
       + '<button class="mini" id="exportProg">导出</button>'
@@ -20607,6 +20633,11 @@
       busy: function () { return addBusy; }
     }
   };
+  window.__resumeSaveNow = saveResumeNow;
+  document.addEventListener("visibilitychange", function () { if (document.hidden) saveResumeNow(); });
+  window.addEventListener("pagehide", saveResumeNow);
+  window.addEventListener("beforeunload", saveResumeNow);
+  window.addEventListener("blur", saveResumeNow);
 })();
 
   
