@@ -1,4 +1,4 @@
-
+﻿
 (function () {
   "use strict";
 
@@ -12,7 +12,7 @@
   }
 
   const APP_VERSION = "6.0.31";         /* 外显版本 */
-  const APP_BUILD = "6.0.31.1";           /* 内部构建号 */
+  const APP_BUILD = "6.0.31.122201";           /* 内部构建号 */
   const APP_DATE = "2026-12-21";
   const CHANGELOG = [
   {
