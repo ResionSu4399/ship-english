@@ -21282,13 +21282,18 @@ window.TALK = {
     }
     buzz("done");
     updStripStop();
-    showUpdStrip("装好了，正在重开页面…", true);
-    snapshotStudy();     // 以真正重开这一刻所在的位置为准（开屏页 / 哪个模块 / 哪张卡）
+    /* 内容更新：后台已落盘并验签，当前会话不打断；下次冷启动自动加载新版。 */
     const uv = ((activeUpd() || {}).version) || "";
     st.afterUpdate = uv;
-    save();
-    toast("已更新到 v" + uv + "，正在重开页面");
-    window.setTimeout(relaunch, 700);
+    st.lastAutoUpd = uv;
+    try { snapshotStudy(); save(); } catch (e) { /* ignore */ }
+    if (!updAuto) {
+      showUpdStrip("已下载 v" + uv + "，下次打开自动生效", true);
+      window.setTimeout(hideUpdStrip, 2600);
+    }
+    updLaunch = "";
+    splashAutoVer = "";
+    return;
   };
 
   let apkAutoRetry = 0;      // 安装包自动重试次数（v2.38.1：4G 下 github.io 偶尔断，自己再试一次）
