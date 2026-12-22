@@ -12,7 +12,7 @@
   }
 
   const APP_VERSION = "6.0.31";         /* 外显版本 */
-  const APP_BUILD = "6.0.31.122206";           /* 内部构建号 */
+  const APP_BUILD = "6.0.31.122207";           /* 内部构建号 */
   const APP_DATE = "2026-12-21";
   const CHANGELOG = [
   {
@@ -9351,7 +9351,7 @@
       "编号 " + (d.id || "?"),
       "机型 " + (((d.brand || "") + " " + (d.model || "")).trim() || "?"),
       "系统 Android " + (d.rel || "?") + " / SDK " + (d.sdk || "?"),
-      "壳 " + (d.app || "?") + " · 页面 " + d.page,
+      "壳 " + (d.app || "?") + " · 页面 " + d.page + " · 构建 " + APP_BUILD,
       "屏幕 " + (d.w || 0) + "x" + (d.h || 0) + (d.dpi ? " " + d.dpi + "dpi" : ""),
       "占用 " + (d.data ? (Math.round((d.data / 1048576) * 10) / 10) + "MB" : "?"),
       "网 " + ((typeof navigator !== "undefined" && navigator.onLine === false) ? "离线" : "在线"),
