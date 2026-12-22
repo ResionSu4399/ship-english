@@ -12,7 +12,7 @@
   }
 
   const APP_VERSION = "6.0.31";         /* 外显版本 */
-  const APP_BUILD = "6.0.31.122204";           /* 内部构建号 */
+  const APP_BUILD = "6.0.31.122205";           /* 内部构建号 */
   const APP_DATE = "2026-12-21";
   const CHANGELOG = [
   {
@@ -9540,6 +9540,65 @@
     } catch (e) { /* 老内核没有这些事件 */ }
   }
 
+  /* 主动诊断日志：只记录错误和状态，不记录答题、聊天内容、音频或密钥。 */
+  function diagPush(what, msg) {
+    try {
+      st.diagLog = Array.isArray(st.diagLog) ? st.diagLog : [];
+      st.diagLog.push({ t: Date.now(), w: String(what || "").slice(0, 24), m: String(msg || "").slice(0, 240) });
+      if (st.diagLog.length > 30) st.diagLog.shift();
+      save();
+    } catch (e) { /* ignore */ }
+  }
+  function diagReport(issue, note) {
+    function s(v) { try { return String(v == null ? "" : v).slice(0, 160); } catch (e) { return ""; } }
+    let info = {};
+    try {
+      const cs = getComputedStyle(document.documentElement);
+      info = {
+        v: APP_VERSION, b: APP_BUILD, channel: (typeof LJ_CHANNEL !== "undefined" ? LJ_CHANNEL : ""),
+        platform: navigator.platform, ua: s(navigator.userAgent), lang: navigator.language,
+        screen: s(screen.width + "x" + screen.height), view: s(innerWidth + "x" + innerHeight),
+        vv: s(visualViewport ? visualViewport.width + "x" + visualViewport.height : ""), dpr: devicePixelRatio,
+        orient: s((screen.orientation && screen.orientation.type) || ""), font: s(cs.fontSize),
+        overflow: document.body ? (document.body.scrollWidth > innerWidth + 1) : false,
+        safe: s((cs.getPropertyValue("--safe-top") || "") + "/" + (cs.getPropertyValue("--safe-bottom") || "")),
+        area: s(area), mode: s(mode), splash: !!splashEl, chooser: !!startChooserEl,
+        appVer: s(safeAppVersion()), contentVer: s(safeContentVersion()),
+        micApi: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+        speechApi: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+        aiOpen: !!aiChatOpen, aiTool: s(aiPendingTool),
+        updPending: s(updPending && updPending.version), updLast: updLastAt || 0,
+        storage: (function () { try { return s((JSON.stringify(st).length / 1024).toFixed(1) + "KB"); } catch (e) { return ""; } })()
+      };
+    } catch (e) { info = { v: s(APP_VERSION), b: s(APP_BUILD) }; }
+    const logs = (Array.isArray(st.diagLog) ? st.diagLog : []).slice(-18);
+    let out = { t: "fa_diag", at: new Date().toISOString(), issue: s(issue), note: s(note), info: info, logs: logs };
+    let text = JSON.stringify(out);
+    if (text.length > 2300) { out.logs = logs.slice(-8); text = JSON.stringify(out); }
+    return text.slice(0, 2300);
+  }
+  function fbSendRaw(kind, body, cb) {
+    const done = typeof cb === "function" ? cb : function () {};
+    const url = PING_PUBLIC + "?title=" + encodeURIComponent(String(kind || "问题日志"))
+      + "&message=" + encodeURIComponent(String(body || "").slice(0, 2300)) + "&tags=warning";
+    try {
+      if (window.AndroidNet && typeof window.AndroidNet.get === "function") { window.AndroidNet.get(url); done(true); return; }
+      if (typeof fetch === "function") { fetch(url).then(function () { done(true); }).catch(function () { done(false); }); return; }
+    } catch (e) { /* fallthrough */ }
+    done(false);
+  }
+  function fbConfirm(title, detail, onYes) {
+    try {
+      const el = document.createElement("div");
+      el.className = "fb-confirm";
+      el.innerHTML = '<div class="fb-confirm-box"><b>' + esc(title) + '</b><p>' + esc(detail) + '</p><div class="fb-confirm-btns"><button type="button" class="mini" id="fbConfirmNo">取消</button><button type="button" class="mini primary" id="fbConfirmYes">确认提交</button></div></div>';
+      document.body.appendChild(el);
+      const close = function () { try { el.remove(); } catch (e) {} };
+      el.querySelector("#fbConfirmNo").addEventListener("click", close);
+      el.querySelector("#fbConfirmYes").addEventListener("click", function () { close(); try { onYes(); } catch (e) {} });
+      el.addEventListener("click", function (e) { if (e.target === el) close(); });
+    } catch (e) { onYes(); }
+  }
   function publicOk() {    publicWaiting = false;
     publicReqUrl = "";
     st.publicAt = now();
@@ -17954,7 +18013,7 @@
       + '<details class="set-fold set-fold-sub" id="foldFeedback"><summary><b>反馈与报错</b><span class="set-fold-note">建议 · 问题 · 报错</span></summary>'
       + '<div class="set-card">'
       + '<div class="set-row" style="display:block"><div class="lab">反馈 / 报错 <span class="hint tag">直达后台</span>'
-      + '<small>哪里别扭、想要什么、哪个词错了，写一句就发；会自动带上编号、机型、版本和当前条目位置，你不用管</small></div>'
+      + '<small>写下遇到的问题，点「提交反馈」；会自动附带设备、屏幕、麦克风、AI、更新和最近错误日志；不会发送聊天内容、答题内容、录音和密钥</small></div>'
       + '<div class="mini-btns" id="fbKinds">'
       + '<button class="mini on" data-fb="建议">建议</button>'
       + '<button class="mini" data-fb="问题">问题</button>'
@@ -17962,10 +18021,11 @@
       + "</div>"
       + '<div class="fb-kind-state" id="fbKindState">已选：建议</div>'
       + '<textarea class="fb-box" id="fbText" rows="3" placeholder="比如：希望增加错题导出 / 听力可以按句循环"></textarea>'
-      + '<div class="mini-btns"><button class="mini primary" id="fbSend">发出去</button>'
-      + '<button class="mini" id="fbDiag">上传问题日志</button>'
-      + '<button class="mini" id="fbCopyLog">复制日志</button>'
+      + '<label class="fb-attach"><input type="checkbox" id="fbAttach" checked> 附带诊断日志（设备、屏幕、麦克风、AI、更新和错误）</label>'
+      + '<div class="mini-btns"><button class="mini primary" id="fbSend">提交反馈</button>'
+      + '<button class="mini" id="fbCopyLog" title="只复制，不会发送">复制诊断报告（不会发送）</button>'
       + '<button class="mini" id="fbQueue">重试未发送</button></div>'
+      + '<div class="fb-result" id="fbResult" role="status"></div>'
       + '<div class="hint" id="fbState" style="margin-top:6px"></div></div>'
       + '<div class="fb-hist-title">我的反馈记录</div><div class="fb-hist" id="fbHistory"></div>'
       + "</div></details>"
@@ -18246,6 +18306,7 @@
     };
     const fbState = mask.querySelector("#fbState");
     const fbSay = function (t) { if (fbState) fbState.textContent = t; };
+    const showFbResult = function (kind, msg) { const el = mask.querySelector("#fbResult"); if (!el) return; el.className = "fb-result " + (kind || ""); el.textContent = msg || ""; };
     const fbKinds = mask.querySelector("#fbKinds");
     const fbKindState = mask.querySelector("#fbKindState");
     const syncFbKind = function (kind, button) {
@@ -18276,25 +18337,34 @@
     }
     const fbSendBtn = mask.querySelector("#fbSend");
     if (fbSendBtn) {
+      let fbSending = false;
       fbSendBtn.addEventListener("click", function () {
+        if (fbSending) return;
         const ta = mask.querySelector("#fbText");
         const text = ta ? String(ta.value || "").trim() : "";
-        if (text.length < 2) { fbSay("写一句再发（两个字也行）"); return; }
-        const recId = fbHistoryAdd(fbKind, text, "pending");
-        renderFbHistory();
-        fbSay("正在发…");
-        fbSend(fbKind, text, function (ok) {
-          if (ok) {
-            fbHistoryMark(recId, "sent"); renderFbHistory();
-            if (ta) ta.value = "";
-            fbSay("发出去了，他能看到（" + fbKind + "）");
-            toast("发出去了");
-          } else {
-            fbHistoryMark(recId, "failed"); fbQueuePush(fbKind, text, recId); renderFbHistory();
-            fbSay("这次没发出去，已存到本机；下次打开会自动重试，也可以点「重试未发送」");
-            if (ta) ta.value = "";
-            toast("没发出去，存着了");
-          }
+        if (text.length < 2) { fbSay("先写一句遇到了什么问题，再提交"); if (ta) ta.focus(); return; }
+        const attachEl = mask.querySelector("#fbAttach");
+        const attach = !!(attachEl && attachEl.checked);
+        fbConfirm("提交反馈", attach ? "将提交你写的问题 + 当前设备和错误诊断日志。\n不会包含聊天内容、答题内容、录音和密钥。" : "将只提交你写的问题，不带诊断日志。", function () {
+          if (fbSending) return;
+          fbSending = true; const oldLabel = fbSendBtn.textContent; fbSendBtn.disabled = true; fbSendBtn.textContent = "正在提交…";
+          const recId = fbHistoryAdd(fbKind, text, "pending"); renderFbHistory(); showFbResult("wait", "正在提交反馈…");
+          const done = function (ok) {
+            fbSending = false; fbSendBtn.disabled = false; fbSendBtn.textContent = oldLabel;
+            fbHistoryMark(recId, ok ? "sent" : "failed"); renderFbHistory();
+            if (ok) {
+              if (ta) ta.value = "";
+              const no = String(ensureDevId() || "").slice(0, 6);
+              showFbResult("ok", "反馈已提交" + (no ? "，编号 " + no : "") + "。开发者可以看到这次问题和诊断日志。");
+              fbSay("已提交"); toast("反馈已提交");
+            } else {
+              if (!attach) fbQueuePush(fbKind, text, recId);
+              showFbResult("bad", "没提交成功，已保存在本机。可以点「重试未发送」或「复制诊断报告」发给开发者。");
+              fbSay("提交失败"); toast("没提交成功，已保存");
+            }
+          };
+          if (attach) fbSendRaw("问题日志", diagReport(fbKind, text), done);
+          else fbSend(fbKind, text, done);
         });
         buzz("tap");
       });
@@ -18304,30 +18374,17 @@
       if (!box) return;
       const list = Array.isArray(st.fbHistory) ? st.fbHistory : [];
       if (!list.length) { box.innerHTML = '<div class="hint">还没有反馈记录</div>'; return; }
-      const stLabel = function (s) { return s === "sent" ? "已上报" : (s === "failed" ? "未发送" : "上报中"); };
+      const stLabel = function (s) { return s === "sent" ? "已提交" : (s === "failed" ? "提交失败" : "提交中"); };
       box.innerHTML = list.map(function (x) {
         const cls = x.s === "sent" ? "fb-ok" : (x.s === "failed" ? "fb-bad" : "fb-wait");
         return '<div class="fb-item"><div class="fb-top"><b>' + esc(x.k) + ' · ' + esc(stLabel(x.s)) + '</b><small>' + esc(new Date(x.at).toLocaleString()) + '</small></div><div class="fb-txt">' + esc(x.t || "") + '</div></div>';
       }).join("");
     };
-    const fbDiagBtn = mask.querySelector("#fbDiag");
-    if (fbDiagBtn) fbDiagBtn.addEventListener("click", function () {
-      const ta = mask.querySelector("#fbText");
-      const note = ta ? ta.value : "";
-      const report = diagReport(fbKind, note);
-      const recId = fbHistoryAdd("问题日志", note || "主动诊断日志", "pending"); renderFbHistory();
-      fbSay("正在上传诊断日志…");
-      fbSendRaw("问题日志", report, function (ok) {
-        fbHistoryMark(recId, ok ? "sent" : "failed"); renderFbHistory();
-        if (ok) { fbSay("诊断日志已上传，编号 " + String(ensureDevId() || "").slice(0, 6)); toast("诊断日志已上传"); }
-        else { fbSay("上传没成功，已生成报告，可点「复制日志」发给开发者"); toast("上传没成功，日志已生成"); }
-      });
-      buzz("tap");
-    });
     const fbCopyBtn = mask.querySelector("#fbCopyLog");
     if (fbCopyBtn) fbCopyBtn.addEventListener("click", function () {
       const ta = mask.querySelector("#fbText");
-      copyPlain(diagReport(fbKind, ta ? ta.value : ""), "诊断日志已复制");
+      copyPlain(diagReport(fbKind, ta ? ta.value : ""), "诊断报告已复制（不会自动发送）");
+      showFbResult("", "诊断报告已复制。这只是复制，还没有提交反馈；需要发给开发者。");
       buzz("tap");
     });
     const fbQueueBtn = mask.querySelector("#fbQueue");
