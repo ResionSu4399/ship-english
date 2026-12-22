@@ -12,7 +12,7 @@
   }
 
   const APP_VERSION = "6.0.31";         /* 外显版本 */
-  const APP_BUILD = "6.0.31.122202";           /* 内部构建号 */
+  const APP_BUILD = "6.0.31.122203";           /* 内部构建号 */
   const APP_DATE = "2026-12-21";
   const CHANGELOG = [
   {
@@ -3194,7 +3194,7 @@
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      st = Object.assign(fresh(), JSON.parse(raw));
+      st = Object.assign(fresh(), JSON.parse(String(raw).replace(/^\uFEFF/, "")));
     } else {
       const bak = localStorage.getItem(KEY_BAK);
       if (bak) { st = Object.assign(fresh(), JSON.parse(bak)); storageRecovered = true; }
@@ -6068,7 +6068,7 @@
       return;
     }
     let o = null;
-    try { o = JSON.parse(raw); } catch (e) { o = null; }
+    try { o = JSON.parse(String(raw).replace(/^\uFEFF/, "")); } catch (e) { o = null; }
     if (!o || !o.version) {
       if (!updAuto) toast("更新信息看不懂，检查一下地址");
       return;
@@ -9454,10 +9454,23 @@
       + " | 页面 " + APP_VERSION
       + " | 机型 " + ((((d.brand || "") + " " + (d.model || "")).trim()) || "?");
   }
-  function fbQueuePush(kind, text) {
+  function fbHistoryAdd(kind, text, status) {
+    st.fbHistory = Array.isArray(st.fbHistory) ? st.fbHistory : [];
+    const id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    st.fbHistory.unshift({ id: id, k: String(kind || "反馈").slice(0, 20), t: String(text || "").slice(0, 240), at: now(), s: status || "pending" });
+    if (st.fbHistory.length > 20) st.fbHistory.length = 20;
+    save(); return id;
+  }
+  function fbHistoryMark(id, status) {
+    if (!id) return;
+    st.fbHistory = Array.isArray(st.fbHistory) ? st.fbHistory : [];
+    for (let i = 0; i < st.fbHistory.length; i++) if (st.fbHistory[i].id === id) { st.fbHistory[i].s = status; st.fbHistory[i].u = now(); break; }
+    save();
+  }
+  function fbQueuePush(kind, text, id) {
     st.fbQueue = st.fbQueue || [];
     if (st.fbQueue.length >= 30) st.fbQueue.shift();
-    st.fbQueue.push({ k: kind, t: text, at: now() });
+    st.fbQueue.push({ k: kind, t: text, at: now(), id: id || "" });
     save();
   }
   function fbSend(kind, text, cb) {
@@ -9491,7 +9504,7 @@
         return;
       }
       const one = q[i++];
-      fbSend(one.k, one.t, function (ok) { if (ok) step(); else if (cb) cb(i - 1); });
+      fbSend(one.k, one.t, function (ok) { if (ok) { if (one.id) fbHistoryMark(one.id, "sent"); step(); } else if (cb) cb(i - 1); });
     };
     step();
   }
@@ -9499,6 +9512,7 @@
   let errBudget = 5;
   function fbError(what, msg) {
     try {
+      diagPush(what, msg);
       if (errBudget <= 0) return;
       const key = String(what + ":" + msg).slice(0, 120);
       st.errSent = st.errSent || {};
@@ -9977,7 +9991,7 @@
     try {
       const raw = localStorage.getItem(IPA_CACHE_KEY);
       if (raw) {
-        const o = JSON.parse(raw);
+        const o = JSON.parse(String(raw).replace(/^\uFEFF/, ""));
         if (o && o.w) { ipaPack = o.w; if (cb) cb(); return; }
       }
     } catch (e) { /* 缓存坏了就当没有 */ }
@@ -13947,7 +13961,7 @@
     }
     try {
       const raw = localStorage.getItem(AI_CACHE_KEY);
-      const o = raw ? JSON.parse(raw) : {};
+      const o = raw ? JSON.parse(String(raw).replace(/^\uFEFF/, "")) : {};
       return (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
     } catch (e) { return {}; }
   }
@@ -17557,7 +17571,7 @@
     let raw = "";
     try { raw = String(window.AndroidSync.load() || ""); } catch (e) { raw = ""; }
     let remote = null;
-    if (raw) { try { remote = JSON.parse(raw); } catch (e) { remote = null; } }
+    if (raw) { try { remote = JSON.parse(String(raw).replace(/^\uFEFF/, "")); } catch (e) { remote = null; } }
     let merged = false;
     if (remote && remote.words && typeof remote.words === "object") {
       merged = syncApplyRemote(remote);
@@ -17949,8 +17963,11 @@
       + '<div class="fb-kind-state" id="fbKindState">已选：建议</div>'
       + '<textarea class="fb-box" id="fbText" rows="3" placeholder="比如：希望增加错题导出 / 听力可以按句循环"></textarea>'
       + '<div class="mini-btns"><button class="mini primary" id="fbSend">发出去</button>'
+      + '<button class="mini" id="fbDiag">上传问题日志</button>'
+      + '<button class="mini" id="fbCopyLog">复制日志</button>'
       + '<button class="mini" id="fbQueue">重试未发送</button></div>'
       + '<div class="hint" id="fbState" style="margin-top:6px"></div></div>'
+      + '<div class="fb-hist-title">我的反馈记录</div><div class="fb-hist" id="fbHistory"></div>'
       + "</div></details>"
 
       + '<div class="set-sec set-sec-mini">关于</div>'
@@ -18263,14 +18280,17 @@
         const ta = mask.querySelector("#fbText");
         const text = ta ? String(ta.value || "").trim() : "";
         if (text.length < 2) { fbSay("写一句再发（两个字也行）"); return; }
+        const recId = fbHistoryAdd(fbKind, text, "pending");
+        renderFbHistory();
         fbSay("正在发…");
         fbSend(fbKind, text, function (ok) {
           if (ok) {
+            fbHistoryMark(recId, "sent"); renderFbHistory();
             if (ta) ta.value = "";
             fbSay("发出去了，他能看到（" + fbKind + "）");
             toast("发出去了");
           } else {
-            fbQueuePush(fbKind, text);
+            fbHistoryMark(recId, "failed"); fbQueuePush(fbKind, text, recId); renderFbHistory();
             fbSay("这次没发出去，已存到本机；下次打开会自动重试，也可以点「重试未发送」");
             if (ta) ta.value = "";
             toast("没发出去，存着了");
@@ -18279,6 +18299,37 @@
         buzz("tap");
       });
     }
+    const renderFbHistory = function () {
+      const box = mask.querySelector("#fbHistory");
+      if (!box) return;
+      const list = Array.isArray(st.fbHistory) ? st.fbHistory : [];
+      if (!list.length) { box.innerHTML = '<div class="hint">还没有反馈记录</div>'; return; }
+      const stLabel = function (s) { return s === "sent" ? "已上报" : (s === "failed" ? "未发送" : "上报中"); };
+      box.innerHTML = list.map(function (x) {
+        const cls = x.s === "sent" ? "fb-ok" : (x.s === "failed" ? "fb-bad" : "fb-wait");
+        return '<div class="fb-item"><div class="fb-top"><b>' + esc(x.k) + ' · ' + esc(stLabel(x.s)) + '</b><small>' + esc(new Date(x.at).toLocaleString()) + '</small></div><div class="fb-txt">' + esc(x.t || "") + '</div></div>';
+      }).join("");
+    };
+    const fbDiagBtn = mask.querySelector("#fbDiag");
+    if (fbDiagBtn) fbDiagBtn.addEventListener("click", function () {
+      const ta = mask.querySelector("#fbText");
+      const note = ta ? ta.value : "";
+      const report = diagReport(fbKind, note);
+      const recId = fbHistoryAdd("问题日志", note || "主动诊断日志", "pending"); renderFbHistory();
+      fbSay("正在上传诊断日志…");
+      fbSendRaw("问题日志", report, function (ok) {
+        fbHistoryMark(recId, ok ? "sent" : "failed"); renderFbHistory();
+        if (ok) { fbSay("诊断日志已上传，编号 " + String(ensureDevId() || "").slice(0, 6)); toast("诊断日志已上传"); }
+        else { fbSay("上传没成功，已生成报告，可点「复制日志」发给开发者"); toast("上传没成功，日志已生成"); }
+      });
+      buzz("tap");
+    });
+    const fbCopyBtn = mask.querySelector("#fbCopyLog");
+    if (fbCopyBtn) fbCopyBtn.addEventListener("click", function () {
+      const ta = mask.querySelector("#fbText");
+      copyPlain(diagReport(fbKind, ta ? ta.value : ""), "诊断日志已复制");
+      buzz("tap");
+    });
     const fbQueueBtn = mask.querySelector("#fbQueue");
     if (fbQueueBtn) {
       fbQueueBtn.addEventListener("click", function () {
@@ -18301,6 +18352,7 @@
       btn.title = n ? "本机还有 " + n + " 条没发出去" : "没有待补发的反馈；之前发送失败的会留在这里";
     };
     refreshFbBadge();
+    renderFbHistory && renderFbHistory();
     fbWatchErrors();
 
     renderDeviceBox();
@@ -18601,7 +18653,7 @@
       const raw = bk.value.trim();
       if (!raw) { toast("先把备份文字粘贴到框里"); return; }
       let obj = null;
-      try { obj = JSON.parse(raw); } catch (e) { obj = null; }
+      try { obj = JSON.parse(String(raw).replace(/^\uFEFF/, "")); } catch (e) { obj = null; }
       if (!obj || typeof obj !== "object" || !obj.words) { toast("这段不像备份内容"); return; }
       armConfirm(this, "恢复", () => {
         const merged = Object.assign(fresh(), obj);
@@ -20634,6 +20686,7 @@
       busy: function () { return addBusy; }
     }
   };
+  try { const _ce = console.error; console.error = function () { try { diagPush("console", Array.prototype.join.call(arguments, " ")); } catch (e) {} return _ce.apply(console, arguments); }; } catch (e) {}
   window.__resumeSaveNow = saveResumeNow;
   document.addEventListener("visibilitychange", function () { if (document.hidden) saveResumeNow(); });
   window.addEventListener("pagehide", saveResumeNow);
