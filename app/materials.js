@@ -1,4 +1,3 @@
-
 /* 轮机英语朗读材料（中英对照）—— 由《轮机英语朗读材料（中英对照）》PDF 解析而来。
    结构：window.MATERIALS = [{ name, title, items: [{ n, en, zh }] }]
    en 是整段英文（页面里按句切开显示），zh 是整段中文。
@@ -337,5 +336,3 @@ window.MATERIALS = [
   ]
  }
 ];
-
-  
