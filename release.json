@@ -1,37 +1,37 @@
 {
-    "generated": "2026-12-22",
-    "stable": {
-        "version": "6.0.31",
-        "date": "2026-12-22",
-        "android": {
-            "url": "lunji-words.apk",
-            "size": 1312403,
-            "sha256": "b67d51a8683c81f330e6d4b0ed3dfe84f0ff2616de6fa67c427c30049ed81b94",
-            "signer_sha256": "44d9a28ce774843419adfc1fa3bbfaa1fb8d104b3558b239342c361415742f4e"
-        },
-        "windows": {
-            "version": "6.0.31",
-            "url": "FullAhead-6.0.31-Windows.exe",
-            "size": 10276352,
-            "sha256": "7222f355a5b4d847387631c238796726fcd2731bd57fa3d39ed9643559919d5b",
-            "date": "2026-12-22",
-            "signed": false
-        },
-        "build": "6.0.31.122223"
+  "generated": "2026-12-23",
+  "stable": {
+    "version": "6.0.31",
+    "date": "2026-12-23",
+    "android": {
+      "url": "lunji-words.apk",
+      "size": 1312403,
+      "sha256": "b67d51a8683c81f330e6d4b0ed3dfe84f0ff2616de6fa67c427c30049ed81b94",
+      "signer_sha256": "44d9a28ce774843419adfc1fa3bbfaa1fb8d104b3558b239342c361415742f4e"
     },
-    "preview": {
-        "version": "6.0.37",
-        "date": "2026-12-22",
-        "android": {
-            "url": "preview/lunji-words-preview.apk",
-            "size": 1283731,
-            "sha256": "cf2a0877035652f54277eb28d94e854d6f1abd733ce167023f5aa81f2c59b102",
-            "signer_sha256": "44d9a28ce774843419adfc1fa3bbfaa1fb8d104b3558b239342c361415742f4e"
-        }
+    "windows": {
+      "version": "6.0.31",
+      "url": "FullAhead-6.0.31-Windows.exe",
+      "size": 10276352,
+      "sha256": "7222f355a5b4d847387631c238796726fcd2731bd57fa3d39ed9643559919d5b",
+      "date": "2026-12-22",
+      "signed": false
     },
-    "web": {
-        "version": "6.0.31",
-        "url": "/app/",
-        "build": "6.0.31.122223"
+    "build": "6.0.31.122309"
+  },
+  "preview": {
+    "version": "6.0.38",
+    "date": "2026-12-23",
+    "android": {
+      "url": "preview/lunji-words-preview.apk",
+      "size": 1283731,
+      "sha256": "cf2a0877035652f54277eb28d94e854d6f1abd733ce167023f5aa81f2c59b102",
+      "signer_sha256": "44d9a28ce774843419adfc1fa3bbfaa1fb8d104b3558b239342c361415742f4e"
     }
+  },
+  "web": {
+    "version": "6.0.31",
+    "url": "/app/",
+    "build": "6.0.31.122309"
+  }
 }
