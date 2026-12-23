@@ -1,0 +1,168 @@
+{
+  "updated": "2026-12-23T02:14:18.488Z",
+  "names": {
+    "d82d4e3f895aa3ad": {
+      "at": 1797992058488,
+      "name": "REDMI K80 至尊版",
+      "tag": "我",
+      "note": "Redmi 25060RK16C · Android 17 · 正式版 5.0.9"
+    },
+    "5ebd29a4a2f5": {
+      "at": 1797992058488,
+      "name": "REDMI K80 Pro",
+      "tag": "",
+      "note": ""
+    },
+    "98ec4b8f02a6be13": {
+      "at": 1797992058488,
+      "name": "iQOO Neo10 Pro+",
+      "tag": "",
+      "note": ""
+    },
+    "14f72da300bf5061": {
+      "at": 1797260151134,
+      "name": "vivo X200s",
+      "tag": "",
+      "note": ""
+    },
+    "0000000000000000": {
+      "at": 1797260151134,
+      "name": "",
+      "tag": "",
+      "note": ""
+    },
+    "52e93d5339af": {
+      "at": 1797260151134,
+      "name": "",
+      "tag": "别人",
+      "note": ""
+    },
+    "cd6c8c345858": {
+      "at": 1797260151134,
+      "name": "",
+      "tag": "别人",
+      "note": ""
+    },
+    "17afd4bfaec8": {
+      "at": 1797260151134,
+      "name": "",
+      "tag": "别人",
+      "note": ""
+    },
+    "f477ef4e4066": {
+      "at": 1797260151134,
+      "name": "",
+      "tag": "别人",
+      "note": ""
+    },
+    "32f121889b36": {
+      "at": 1797260151134,
+      "name": "",
+      "tag": "别人",
+      "note": ""
+    },
+    "fb0a094d10e2": {
+      "at": 1797260151134,
+      "name": "",
+      "tag": "别人",
+      "note": ""
+    },
+    "a3d837d135e8": {
+      "at": 1797260151134,
+      "name": "",
+      "tag": "别人",
+      "note": ""
+    },
+    "9b6531e28916": {
+      "at": 1797260151134,
+      "name": "",
+      "tag": "别人",
+      "note": ""
+    },
+    "063fbdfd30fb1dd8": {
+      "at": 1797992058488,
+      "name": "一加 Ace 5 至尊版",
+      "tag": "",
+      "note": ""
+    },
+    "623d388d8bc67c28": {
+      "at": 1797992058488,
+      "name": "一加 15",
+      "tag": "",
+      "note": ""
+    },
+    "ac70a58caa1a": {
+      "at": 1797992058488,
+      "name": "小米 15",
+      "tag": "",
+      "note": ""
+    },
+    "e663dae5e8b1085c": {
+      "name": "HUAWEI Pura 90 Pro Max",
+      "tag": "",
+      "note": "",
+      "at": 1797819196463
+    }
+  },
+  "notice": {
+    "id": "v0.0.1",
+    "title": "轮机背词 v0.0.1，公告推送测试",
+    "body": "没有功能变化，只用来验「公告推送」",
+    "to": [
+      "d82d4e3f895aa3ad"
+    ]
+  },
+  "meta": {
+    "pin": "h3:b9e217b32ff6c4a9:a"
+  },
+  "oplog": [
+    {
+      "id": "mxwn4q42r62mj",
+      "at": 1797819196466,
+      "action": "改设备",
+      "detail": "HUAWEI Pura 90 Pro Max"
+    },
+    {
+      "id": "mxvwmawotbkk9",
+      "at": 1797774666937,
+      "action": "改设备",
+      "detail": "Xiaomi 15 标准版"
+    },
+    {
+      "id": "mxr7ip5auwca9",
+      "at": 1797490643662,
+      "action": "发公告",
+      "detail": "轮机背词 v0.0.1，公告推送测试 · 1 台"
+    },
+    {
+      "id": "mxpsye9asofhf",
+      "at": 1797405715630,
+      "action": "改设备",
+      "detail": "OnePlus 15"
+    },
+    {
+      "id": "mxnf3kyd79ya7",
+      "at": 1797261510613,
+      "action": "改设备",
+      "detail": "Redmi K80 Ultra · 我"
+    },
+    {
+      "id": "mxnekidvy2sp3",
+      "at": 1797260620819,
+      "action": "改设备",
+      "detail": "Redmi K80 Pro"
+    },
+    {
+      "id": "mxneaejc2um0q",
+      "at": 1797260149272,
+      "action": "改设备",
+      "detail": "vivo X200s"
+    },
+    {
+      "id": "mxne9aj7caglv",
+      "at": 1797260097427,
+      "action": "改设备",
+      "detail": "vivo iQOO Neo 10S"
+    }
+  ]
+}
