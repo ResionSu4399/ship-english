@@ -328,7 +328,7 @@
   }
   navigator.serviceWorker.addEventListener("controllerchange", function () {
     if (!hadController) { hadController = true; return; }
-    /* 新版本已后台缓存，下次打开自动生效，不打断当前学习。 */
+    showUpdate();
   });
   window.addEventListener("load", function () {
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
