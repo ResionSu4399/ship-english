@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T00:32:14.768Z",
+  "updated": "2026-12-23T02:00:31.335Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "at": 1797261510613,
@@ -102,6 +102,12 @@
       "name": "HUAWEI Pura 90 Pro Max",
       "tag": "",
       "note": ""
+    },
+    "78ddf91d0e442c62": {
+      "name": "HUAWEI Mate 80",
+      "tag": "",
+      "note": "",
+      "at": 1797991230336
     }
   },
   "marks": {
@@ -142,6 +148,12 @@
     "pin": "h3:b9e217b32ff6c4a9:a"
   },
   "oplog": [
+    {
+      "id": "mxzhk0astsky1",
+      "at": 1797991230340,
+      "action": "改设备",
+      "detail": "HUAWEI Mate 80"
+    },
     {
       "id": "mxzeeheax7sw2",
       "at": 1797985933714,
