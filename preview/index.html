@@ -1100,6 +1100,10 @@ textarea.imp {
 #fbKinds .mini.fb-pop { animation: fbKindPop .24s cubic-bezier(.2,.9,.3,1); }
 @keyframes fbKindPop { 0% { transform: scale(.93); } 55% { transform: translateY(-2px) scale(1.06); } 100% { transform: translateY(-1px) scale(1); } }
 .fb-kind-state { display:inline-flex; align-items:center; gap:6px; margin-top:8px; color: var(--acc); font-size:11.5px; }
+.fb-shot-prev { display:flex; align-items:center; gap:8px; margin:6px 0 2px; }
+.fb-shot-prev:empty { display:none; }
+.fb-shot-prev img { width:72px; height:72px; object-fit:cover; border-radius:10px; border:1px solid var(--line); background:var(--panel); }
+.fb-shot-prev .mini { flex:0 0 auto; }
 .fb-kind-state::before { content:""; width:6px; height:6px; border-radius:50%; background: var(--acc); box-shadow:0 0 8px rgba(var(--acc-rgb), .8); }
 #fbQueue:disabled { opacity: .42; cursor: default; }
 .mini {
@@ -1661,10 +1665,11 @@ body.wide .sp-hero { display: none; }
 .lib-stat { display: flex; gap: 14px; font-size: 12px; color: var(--dim); flex-wrap: wrap; }
 .lib-stat b { color: var(--txt); font-variant-numeric: tabular-nums; }
 .lib-osus { color: var(--acc); }
-.lib-rows { display: flex; flex-direction: column; gap: 6px; max-height: 54vh; overflow-y: auto; padding-right: 2px; }
+.lib-rows { display: flex; flex-direction: column; gap: 6px; max-height: 54vh; overflow-y: auto; overflow-anchor: none; padding-right: 2px; }
 .lib-row {
   display: flex; align-items: center; gap: 8px; padding: 8px 10px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+  flex: 0 0 auto;
 }
 .lib-row .grow { flex: 1; min-width: 0; }
 .lib-row .en { font-weight: 620; font-size: 13.5px; color: var(--txt); }
@@ -2356,6 +2361,7 @@ body {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  overflow-anchor: none;
   scrollbar-width: none;
 }
 .app > .stage::-webkit-scrollbar { display: none; }
@@ -15120,10 +15126,22 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.39";         /* 外显版本 */
-  const APP_BUILD = "6.0.39";           /* 内部构建号 */
+  const APP_VERSION = "6.0.40";         /* 外显版本 */
+  const APP_BUILD = "6.0.40";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.40",
+    "d": "2026-12-23",
+    "brief": "词库滚动更顺滑 · 功能区自动折叠 · 反馈可带截图 · 网页版同步更新",
+    "fix": [
+      "词库列表词条保持自身高度，滑动时不再被压扁、闪跳",
+      "词库滚动时功能区按进度连续收起，回到顶部自动展开；只折叠较大的功能区并保留页签和搜索",
+      "修复 iPhone 网页版切换模块时的滚动跳动",
+      "反馈支持添加截图，自动压缩后随反馈发送，后台可直接查看",
+      "网页版 /app/ 改为随正式发布同步，PWA 缓存更新到新版本"
+    ]
+  },
   {
     "v": "6.0.39",
     "d": "2026-12-23",
@@ -23747,7 +23765,7 @@ window.TALK = {
     const lm = lessonCounts(WORDS);
     const lk = lessonKeys(lm);
     const showLesson = libCat === "__book" || isLessonFilter(libCat);
-    const chips = '<div class="chips" id="libCats">'
+    const chips = '<div class="chips bank-fold-item" id="libCats">'
       + '<button class="chip src' + (libCat === "all" ? " on" : "") + '" data-libcat="all">总词库<span class="n">' + all + "</span></button>"
       + srcChip("book", "__book") + srcChip("exam", "__exam") + srcChip("self", "__self")
       + (offN
@@ -23774,14 +23792,14 @@ window.TALK = {
       ? "教材 " + sc.book + " · 拓展 " + sc.exam + " · 自加 " + sc.self
       : isLessonFilter(libCat) ? "课次：" + lessonName(libCat.slice(1))
         : "筛的是「" + (SRC_LABEL[libCat.slice(2)] || libCat) + "」";    return '<div class="lib-wrap">'
-      + '<div class="lib-intro">总词库 —— 点单词听发音，<b>长按</b>出菜单（编辑 / 移出 / 删除）；'
+      + '<div class="lib-intro bank-fold-item">总词库 —— 点单词听发音，<b>长按</b>出菜单（编辑 / 移出 / 删除）；'
       + "上面一排按来源分：<b>总词库 / 教材单词 / 拓展单词 / 自加单词</b>，换行那几个是<b>主题</b>（书上的章节）。"
       + "「拓展单词」＝教材单词表以外、从朗读 / 对话 / 听力材料、刷题软件和学校纸质题库里摘出来的词。</div>"
-      + '<div class="lib-stat"><span>全表 <b>' + all + "</b></span>"
+      + '<div class="lib-stat bank-fold-item"><span>全表 <b>' + all + "</b></span>"
       + "<span>在背 <b>" + (all - offN) + "</b></span>"
       + "<span>已移出 <b>" + offN + "</b></span>"
       + "<span>筛出 <b>" + rows.length + "</b></span></div>"
-      + '<div class="lib-src-line">' + esc(srcLine) + "</div>"
+      + '<div class="lib-src-line bank-fold-item">' + esc(srcLine) + "</div>"
       + '<div class="search-box"><input type="search" id="libSearch" class="search-input"'
       + ' placeholder="搜英文 / 中文 / 音标" value="' + esc(libQ) + '" autocomplete="off" spellcheck="false"></div>'
       + chips
@@ -23803,7 +23821,7 @@ window.TALK = {
   }
 
   function renderBank() {
-    return '<div class="bank-top">'
+    return '<div class="bank-top bank-fold-item">'
       + '<button class="mini primary" data-act="open-add">📷 拍照 / 选图加词</button>'
       + '<span class="hint">拍完先落在「我的新词本」，核对干净再一键进单词表</span>'
       + "</div>"
@@ -24901,13 +24919,65 @@ window.TALK = {
     st.fbQueue.push({ k: kind, t: text, at: now() });
     save();
   }
-  function fbSend(kind, text, cb) {
+  function fbCompressImage(file, cb) {
+    try {
+      if (!file || !/^image\//.test(file.type || "")) { cb(null); return; }
+      const reader = new FileReader();
+      reader.onload = function () {
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const w = img.naturalWidth || img.width || 1;
+            const h = img.naturalHeight || img.height || 1;
+            const scale = Math.min(1, 1600 / Math.max(w, h));
+            const c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(w * scale));
+            c.height = Math.max(1, Math.round(h * scale));
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            c.toBlob(function (blob) { cb(blob || null); }, "image/jpeg", 0.72);
+          } catch (e) { cb(null); }
+        };
+        img.onerror = function () { cb(null); };
+        img.src = String(reader.result || "");
+      };
+      reader.onerror = function () { cb(null); };
+      reader.readAsDataURL(file);
+    } catch (e) { cb(null); }
+  }
+  function fbSend(kind, text, cb, shot) {
     const done = typeof cb === "function" ? cb : function () {};
     const body = fbText(kind, text);
     const url = PING_PUBLIC
       + "?title=" + encodeURIComponent("反馈 " + String(ensureDevId()).slice(0, 6))
       + "&message=" + encodeURIComponent(body)
       + "&tags=speech_balloon";
+    if (shot) {
+      const name = "feedback-" + Date.now() + ".jpg";
+      const finish = function (ok) { done(!!ok); };
+      if (window.AndroidNet && typeof window.AndroidNet.put === "function" && typeof FileReader !== "undefined") {
+        try {
+          const fr = new FileReader();
+          fr.onload = function () {
+            try {
+              const b64 = String(fr.result || "").split(",")[1] || "";
+              window.__fbPutDone = function (ok) { window.__fbPutDone = null; finish(ok); };
+              window.AndroidNet.put(url, name, shot.type || "image/jpeg", b64);
+            } catch (e) { window.__fbPutDone = null; finish(false); }
+          };
+          fr.onerror = function () { finish(false); };
+          fr.readAsDataURL(shot);
+        } catch (e) { finish(false); }
+        return;
+      }
+      try {
+        fetch(url, {
+          method: "PUT",
+          headers: { "Filename": name, "Content-Type": shot.type || "image/jpeg" },
+          body: shot
+        }).then(function (r) { finish(r && r.ok); }).catch(function () { finish(false); });
+      } catch (e) { finish(false); }
+      return;
+    }
     let sent = false;
     try {
       if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
@@ -26178,6 +26248,78 @@ window.TALK = {
         raf = window.requestAnimationFrame(sync);
       }, { passive: true });
     }
+  }
+
+  let bankFoldState = null;
+  function clearBankFoldStyles() {
+    const old = bankFoldState && bankFoldState.items;
+    if (!old) return;
+    old.forEach(function (it) {
+      it.el.style.height = "";
+      it.el.style.overflow = "";
+      it.el.style.opacity = "";
+      it.el.style.pointerEvents = "";
+    });
+  }
+  function applyBankFold() {
+    const rows = document.getElementById("libRows");
+    const state = bankFoldState;
+    if (!rows || !state) return;
+    const stage = document.getElementById("stage");
+    const y = Math.max(rows.scrollTop || 0, stage ? (stage.scrollTop || 0) : 0);
+    const p = state.available ? Math.max(0, Math.min(1, y / 140)) : 0;
+    state.items.forEach(function (it) {
+      const h = it.h * (1 - p);
+      it.el.style.height = h + "px";
+      it.el.style.overflow = "hidden";
+      it.el.style.opacity = p ? String(1 - p * 0.85) : "";
+      it.el.style.pointerEvents = p > 0.97 ? "none" : "";
+    });
+  }
+  function bindBankFold() {
+    clearBankFoldStyles();
+    bankFoldState = null;
+    const rows = document.getElementById("libRows");
+    const stage = document.getElementById("stage");
+    if (area !== "bank" || bankTab !== "lib" || !rows || !stage) return;
+    const items = Array.prototype.slice.call(document.querySelectorAll(
+      ".bank-top.bank-fold-item, .lib-intro.bank-fold-item, .lib-stat.bank-fold-item, .lib-src-line.bank-fold-item, #libCats.bank-fold-item"
+    ));
+    const all = Array.prototype.slice.call(document.querySelectorAll(
+      ".bank-top, .lib-tabs, .lib-intro, .lib-stat, .lib-src-line, .search-box, #libCats"
+    ));
+    if (!items.length) return;
+    /* 只在功能区占屏幕较大比例时折叠；小功能区保持原样 */
+    let total = 0;
+    all.forEach(function (el) { total += el.getBoundingClientRect().height; });
+    const available = total > (window.innerHeight || 800) * 0.3;
+    items.forEach(function (el) {
+      el.style.height = "";
+      el.style.overflow = "";
+      el.style.opacity = "";
+      el.style.pointerEvents = "";
+    });
+    bankFoldState = {
+      available: available,
+      items: items.map(function (el) {
+        return { el: el, h: el.getBoundingClientRect().height };
+      })
+    };
+    if (rows.dataset.bankFoldBound !== "1") {
+      let raf = 0;
+      const tick = function () {
+        raf = 0;
+        applyBankFold();
+      };
+      const kick = function () {
+        if (raf) return;
+        raf = window.requestAnimationFrame(tick);
+      };
+      rows.addEventListener("scroll", kick, { passive: true });
+      stage.addEventListener("scroll", kick, { passive: true });
+      rows.dataset.bankFoldBound = "1";
+    }
+    applyBankFold();
   }
 
   /* ══════════ 听力 ══════════
@@ -30950,6 +31092,28 @@ window.TALK = {
     if (hdMenuEl) hdMenuEl.classList.remove("show");
   }
 
+  const areaScrollMem = {};
+  function rememberAreaScroll(a) {
+    const stEl = document.getElementById("stage");
+    areaScrollMem[a] = {
+      stage: stEl ? (stEl.scrollTop || 0) : 0,
+      win: (typeof window.scrollY === "number" ? window.scrollY : 0)
+    };
+  }
+  function restoreAreaScroll(a) {
+    const pos = areaScrollMem[a] || { stage: 0, win: 0 };
+    const stEl = document.getElementById("stage");
+    const apply = function () {
+      if (stEl) stEl.scrollTop = pos.stage || 0;
+      try { window.scrollTo(0, pos.win || 0); } catch (e) { /* ignore */ }
+    };
+    apply();
+    const raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 0); };
+    raf(function () {
+      apply();
+      raf(apply);
+    });
+  }
   function syncLandTop() {
     const name = document.getElementById("landAreaName");
     if (name && !landDrawer) name.textContent = landAreaLabel();
@@ -30973,6 +31137,7 @@ window.TALK = {
     bindExamFold();          // v5.6.49：练习题向上滑时收顶部说明条
     bindTalkFold();          // v5.6.53：对话正文向上滑时收顶部任务/出题方式条
     bindTopFold();           // 6.0.02：背词 / 朗读 / 听力也收顶部
+    bindBankFold();           // 词库列表滚动时连续收起次要功能区
     renderBackCard();
     renderExamBack();        // v3.5.0：别处那行「📝 练习题 N / M」
     refreshExamJump();       // 顶栏「⋯」里那一项的小字
@@ -32079,6 +32244,7 @@ window.TALK = {
       /* v3.2.0：换模块先把上一个模块正在念的东西掐掉。
          以前在朗读里听着，切到背单词，朗读的音轨还在后面念。 */
       stopSaying();
+      rememberAreaScroll(area);
       area = ar.dataset.area || "word";
       if (area === "talk") talkLanding = true;
       if (area === "ai") { aiChatOpen = false; aiPendingTool = null; }
@@ -32089,6 +32255,7 @@ window.TALK = {
         markModSeen(mod);
       }
       render();
+      restoreAreaScroll(area);
       /* v2.41.1：从朗读 / 听力 / 对话 切回背单词时**不要**自动念当前词 ——
          那是「换页面」，不是「翻到了新词」，突然出声很吓人 */
       return;
@@ -33418,6 +33585,11 @@ window.TALK = {
       + "</div>"
       + '<div class="fb-kind-state" id="fbKindState">已选：建议</div>'
       + '<textarea class="fb-box" id="fbText" rows="3" placeholder="比如：希望增加错题导出 / 听力可以按句循环"></textarea>'
+      + '<div class="mini-btns" id="fbShotRow">'
+      + '<input type="file" id="fbShot" accept="image/*" style="display:none">'
+      + '<button class="mini" id="fbShotBtn" type="button">添加截图</button>'
+      + '<span class="hint" id="fbShotHint">最多 1 张，发送前自动压缩</span>'
+      + '</div><div class="fb-shot-prev" id="fbShotPrev"></div>'
       + '<div class="mini-btns"><button class="mini primary" id="fbSend">发出去</button>'
       + '<button class="mini" id="fbQueue">重试未发送</button></div>'
       + '<div class="hint" id="fbState" style="margin-top:6px"></div></div>'
@@ -33729,25 +33901,77 @@ window.TALK = {
         buzz("ok");
       });
     }
+    let fbShot = null;
+    const fbShotInput = mask.querySelector("#fbShot");
+    const fbShotBtn = mask.querySelector("#fbShotBtn");
+    const fbShotHint = mask.querySelector("#fbShotHint");
+    const fbShotPrev = mask.querySelector("#fbShotPrev");
+    const clearFbShot = function () {
+      if (fbShot && fbShot.url) { try { URL.revokeObjectURL(fbShot.url); } catch (e) { /* ignore */ } }
+      fbShot = null;
+      if (fbShotPrev) fbShotPrev.innerHTML = "";
+      if (fbShotHint) fbShotHint.textContent = "最多 1 张，发送前自动压缩";
+    };
+    const paintFbShot = function () {
+      if (!fbShot || !fbShotPrev) return;
+      fbShotPrev.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = fbShot.url;
+      img.alt = "反馈截图预览";
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "mini";
+      rm.textContent = "移除截图";
+      rm.addEventListener("click", function (ev) { ev.stopPropagation(); clearFbShot(); });
+      fbShotPrev.appendChild(img);
+      fbShotPrev.appendChild(rm);
+      if (fbShotHint) fbShotHint.textContent = "已附上 1 张，发送时会一起发出去";
+    };
+    if (fbShotBtn && fbShotInput) {
+      fbShotBtn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        try { fbShotInput.click(); } catch (e) { /* ignore */ }
+        buzz("tap");
+      });
+      fbShotInput.addEventListener("change", function () {
+        const file = this.files && this.files[0];
+        this.value = "";
+        if (!file) return;
+        fbSay("正在压缩截图…");
+        fbCompressImage(file, function (blob) {
+          if (!blob) { fbSay("这张图没处理成，换一张试试"); return; }
+          if (fbShot && fbShot.url) { try { URL.revokeObjectURL(fbShot.url); } catch (e) { /* ignore */ } }
+          fbShot = { blob: blob, url: URL.createObjectURL(blob) };
+          paintFbShot();
+          fbSay("截图已附上，点「发出去」一起发");
+        });
+      });
+    }
     const fbSendBtn = mask.querySelector("#fbSend");
     if (fbSendBtn) {
       fbSendBtn.addEventListener("click", function () {
         const ta = mask.querySelector("#fbText");
-        const text = ta ? String(ta.value || "").trim() : "";
-        if (text.length < 2) { fbSay("写一句再发（两个字也行）"); return; }
+        const rawText = ta ? String(ta.value || "").trim() : "";
+        if (rawText.length < 2 && !fbShot) { fbSay("写一句再发，或者先加一张截图"); return; }
+        const text = rawText || "（截图）";
+        const blob = fbShot ? fbShot.blob : null;
         fbSay("正在发…");
         fbSend(fbKind, text, function (ok) {
           if (ok) {
             if (ta) ta.value = "";
+            clearFbShot();
             fbSay("发出去了，他能看到（" + fbKind + "）");
             toast("发出去了");
+          } else if (blob) {
+            fbSay("这次没发出去，截图还在，点「发出去」再试一次");
+            toast("没发出去，截图还留着");
           } else {
             fbQueuePush(fbKind, text);
             fbSay("这次没发出去，已存到本机；下次打开会自动重试，也可以点「重试未发送」");
             if (ta) ta.value = "";
             toast("没发出去，存着了");
           }
-        });
+        }, blob);
         buzz("tap");
       });
     }
