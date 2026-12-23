@@ -15132,10 +15132,19 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.43";         /* 外显版本 */
-  const APP_BUILD = "6.0.43";           /* 内部构建号 */
+  const APP_VERSION = "6.0.44";         /* 外显版本 */
+  const APP_BUILD = "6.0.44";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.44",
+    "d": "2026-12-23",
+    "brief": "反馈回复有顶部未读提醒，查看后自动回执",
+    "add": [
+      "后台回复反馈后，应用顶部常驻未读提示，点击直接打开反馈回复",
+      "用户查看回复后向后台发送已读回执，后台可看用户已读状态"
+    ]
+  },
   {
     "v": "6.0.43",
     "d": "2026-12-23",
@@ -18333,6 +18342,8 @@ window.TALK = {
   /* 正式 / 测试 / 预览统一启用液态玻璃；测试版先验收，再决定正式发布。 */
   try { document.documentElement.classList.add("liquid-preview"); } catch (e) { /* ignore */ }
   const LJ_CH_SHORT = LJ_PRE ? "预览" : (LJ_BETA ? "测试" : "");
+  const IS_WEB_VIEW = !(window.AndroidInfo || window.AndroidUpdate || window.AndroidNet || window.AndroidAudio);
+  const WEB_NOTICE_KEY = "ship-english-web-notice-v1";
   const KEY = LJ_BETA ? "ship-english-beta-v1" : "ship-english-v1";
   /* 在线更新：清单 / 页面 / 安装包固定先走国内 Gitee 直链，不再跟着更新清单的来源或实测速度挑。
      音轨、分享页、离线音标包仍从 GitHub Pages 拉（Gitee 仓库不放这些大文件）。
@@ -18408,6 +18419,9 @@ window.TALK = {
     fbLog: [],
     fbReplies: [],
     fbReplySeen: {},
+    fbReplyRead: {},
+    fbReceiptQueue: [],
+    fbReceiptSent: {},
     updateUrl: UPD_DEFAULT
   });
 
@@ -18691,7 +18705,8 @@ window.TALK = {
           + "&message=" + encodeURIComponent(text)
           + "&tags=bar_chart";
         try {
-          if (window.AndroidNet && typeof window.AndroidNet.get === "function") window.AndroidNet.get(url);
+          if (IS_WEB_VIEW) webReport("usage", text);
+          else if (window.AndroidNet && typeof window.AndroidNet.get === "function") window.AndroidNet.get(url);
           else if (typeof fetch === "function") fetch(url).catch(function () {});
           else return;
         } catch (e) { return; }
@@ -21825,6 +21840,7 @@ window.TALK = {
       + '<button class="bn-go" id="bnGo">去下载</button>'
       + '<button class="bn-x" id="bnClose" title="先不提醒">✕</button>';
     el.classList.add("show");
+    el.dataset.bn = "pack";
     const go = document.getElementById("bnGo");
     const x = document.getElementById("bnClose");
     if (go) {
@@ -21873,6 +21889,7 @@ window.TALK = {
       + '<button class="bn-go" id="bnOpenNotify">去打开</button>'
       + '<button class="bn-x" id="bnClose" title="知道了">✕</button>';
     el.classList.add("show");
+    el.dataset.bn = "notify";
     const go = document.getElementById("bnOpenNotify");
     if (go) go.addEventListener("click", function () { el.classList.remove("show"); openNotifySettings(); });
     const x = document.getElementById("bnClose");
@@ -24746,6 +24763,14 @@ window.TALK = {
      消息在 ntfy 上留约 12 小时，我这边随时可以拉下来看。 */
   const PING_TOPIC = "lunji-dev-6d2f81ac39e4b750";
   const PING_PUBLIC = "https://ntfy.sh/" + PING_TOPIC + "/publish";
+  const WEB_REPORT_URL = "https://ship-leaderboard-d3ed9mjbee84def-1326713578.ap-shanghai.app.tcloudbase.com/api/leaderboard";
+  function webReport(kind, text, extra, cb) {
+    if (!IS_WEB_VIEW || typeof fetch !== "function") { if (cb) cb(false); return; }
+    const payload = Object.assign({ action: "web_report", kind: kind, title: "Full Ahead 网页 " + kind, text: String(text || "") }, extra || {});
+    fetch(WEB_REPORT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().then(function (j) { return !!(r.ok && j && j.ok); }).catch(function () { return false; }); })
+      .then(function (ok) { if (cb) cb(!!ok); }).catch(function () { if (cb) cb(false); });
+  }
 
   /* 设备自报网络信息（2026-12-23）：UA + 公网 IP/归属地，只用于后台排查设备来源。
      公网 IP 由设备自己查一次并缓存 6 小时，不经过服务端；查不到就留空，不影响心跳。 */
@@ -24860,7 +24885,9 @@ window.TALK = {
     publicReqUrl = url;
     window.__pingQuiet = !!silent;
     try {
-      if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
+      if (IS_WEB_VIEW) {
+        webReport("ping", pingText(), null, function (ok) { if (ok) publicOk(); else publicFail(); });
+      } else if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
         window.AndroidNet.get(url);
       } else if (typeof fetch === "function") {
         fetch(url).then(function () { publicOk(); }).catch(function () { publicFail(); });
@@ -24893,7 +24920,8 @@ window.TALK = {
         + "?title=" + encodeURIComponent("回执 " + String(id).slice(0, 6))
         + "&message=" + encodeURIComponent(text)
         + "&tags=mega";
-      if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
+      if (IS_WEB_VIEW) webReport("ack", text);
+      else if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
         window.AndroidNet.get(url);
       } else if (typeof fetch === "function") {
         fetch(url).catch(function () {});
@@ -25040,9 +25068,128 @@ window.TALK = {
         save();
         fbReplyBusy = false;
         paintFbReplies();
+        showReplyBanner();
+        if (fbFeedbackVisible()) fbMarkRepliesRead();
       }).catch(function () { next(); });
     };
     next();
+  }
+  function fbReplyKey(r) { return String((r && (r.replyId || r.key || r.rid || r.at)) || ""); }
+  function fbReplyReadKey(r) { return fbReplyKey(r) + "@" + String((r && r.at) || ""); }
+  function fbUnreadReplies() {
+    const read = st.fbReplyRead || {};
+    return (st.fbReplies || []).filter(function (r) { return r && r.reply && !read[fbReplyReadKey(r)]; });
+  }
+  function fbFeedbackVisible() {
+    try {
+      const mask = document.getElementById("mask");
+      const fold = document.getElementById("foldFeedback");
+      return !!(mask && mask.classList.contains("show") && fold && fold.open);
+    } catch (e) { return false; }
+  }
+  function fbSendReceipt(r, cb) {
+    const done = typeof cb === "function" ? cb : function () {};
+    const id = ensureDevId();
+    const rid = fbReplyKey(r);
+    const at = String((r && r.at) || "");
+    if (!rid) { done(false); return; }
+    const body = "编号 " + id + " | 反馈已读 | " + encodeURIComponent(rid) + " | 回复时间 " + encodeURIComponent(at);
+    const url = PING_PUBLIC
+      + "?title=" + encodeURIComponent("反馈已读 " + String(id).slice(0, 6))
+      + "&message=" + encodeURIComponent(body)
+      + "&tags=white_check_mark";
+    if (IS_WEB_VIEW) { webReport("read", body, null, done); return; }
+    let sent = false;
+    try {
+      if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
+        window.AndroidNet.get(url);
+        sent = true;
+      } else if (typeof fetch === "function") {
+        fetch(url).then(function (x) { done(!!(x && x.ok)); }).catch(function () { done(false); });
+        return;
+      }
+    } catch (e) { sent = false; }
+    done(sent);
+  }
+  let fbReceiptBusy = false;
+  function fbFlushReceipts() {
+    if (fbReceiptBusy) return;
+    const q = (st.fbReceiptQueue || []).slice();
+    if (!q.length) return;
+    fbReceiptBusy = true;
+    const step = function (i) {
+      if (i >= q.length) { fbReceiptBusy = false; save(); return; }
+      const one = q[i];
+      fbSendReceipt(one, function (ok) {
+        if (ok) {
+          st.fbReceiptSent = st.fbReceiptSent || {};
+          st.fbReceiptSent[one.key] = 1;
+          st.fbReceiptQueue = (st.fbReceiptQueue || []).filter(function (x) { return !x || x.key !== one.key; });
+          save();
+          step(i + 1);
+        } else { fbReceiptBusy = false; save(); }
+      });
+    };
+    step(0);
+  }
+  function fbMarkRepliesRead() {
+    if (!fbFeedbackVisible()) return;
+    const unread = fbUnreadReplies();
+    if (!unread.length) { showReplyBanner(); return; }
+    st.fbReplyRead = st.fbReplyRead || {};
+    st.fbReceiptQueue = st.fbReceiptQueue || [];
+    st.fbReceiptSent = st.fbReceiptSent || {};
+    unread.forEach(function (r) {
+      const k = fbReplyReadKey(r);
+      st.fbReplyRead[k] = 1;
+      if (!st.fbReceiptSent[k] && !st.fbReceiptQueue.some(function (x) { return x && x.key === k; })) {
+        st.fbReceiptQueue.push({
+          key: k,
+          replyId: fbReplyKey(r),
+          device: ensureDevId(),
+          at: String(r.at || "")
+        });
+      }
+    });
+    save();
+    showReplyBanner();
+    paintFbReplies();
+    fbFlushReceipts();
+  }
+  let fbBannerShowing = false;
+  function showReplyBanner() {
+    const el = document.getElementById("banner");
+    if (!el) return;
+    const unread = fbUnreadReplies();
+    if (!unread.length) {
+      if (fbBannerShowing || el.dataset.bn === "reply") {
+        el.classList.remove("show");
+        el.dataset.bn = "";
+        fbBannerShowing = false;
+      }
+      return;
+    }
+    el.innerHTML = '<span class="bn-txt">后台回复了你的反馈 <b>' + unread.length + '</b> 条</span>'
+      + '<button class="bn-go" id="bnGo">查看</button>';
+    el.classList.add("show");
+    el.dataset.bn = "reply";
+    fbBannerShowing = true;
+    const go = document.getElementById("bnGo");
+    if (go) go.addEventListener("click", function () { fbOpenFeedback(); });
+  }
+  function fbOpenFeedback() {
+    try {
+      const btn = document.getElementById("openSet");
+      if (btn) btn.click();
+    } catch (e) { /* ignore */ }
+    setTimeout(function () {
+      try {
+        const fold = document.getElementById("foldFeedback");
+        if (fold) { fold.open = true; try { fold.scrollIntoView({ block: "start" }); } catch (e) { fold.scrollIntoView(); } }
+        paintFbReplies();
+        fbMarkRepliesRead();
+      } catch (e) { /* ignore */ }
+    }, 180);
   }
   function fbQueuePush(kind, text) {
     st.fbQueue = st.fbQueue || [];
@@ -25085,6 +25232,18 @@ window.TALK = {
     if (shot) {
       const name = "feedback-" + Date.now() + ".jpg";
       const finish = function (ok) { done(!!ok); };
+      if (IS_WEB_VIEW && typeof FileReader !== "undefined") {
+        try {
+          const fr = new FileReader();
+          fr.onload = function () {
+            const b64 = String(fr.result || "").split(",")[1] || "";
+            webReport("feedback", body, { image: b64, imageType: shot.type || "image/jpeg", imageName: name }, finish);
+          };
+          fr.onerror = function () { finish(false); };
+          fr.readAsDataURL(shot);
+        } catch (e) { finish(false); }
+        return;
+      }
       if (window.AndroidNet && typeof window.AndroidNet.put === "function" && typeof FileReader !== "undefined") {
         try {
           const fr = new FileReader();
@@ -25109,6 +25268,7 @@ window.TALK = {
       } catch (e) { finish(false); }
       return;
     }
+    if (IS_WEB_VIEW) { webReport("feedback", body, null, done); return; }
     let sent = false;
     try {
       if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
@@ -33364,6 +33524,29 @@ window.TALK = {
      预览版：设置最上面一张卡片说清楚「抢先体验」，按钮检查预览更新；
      测试版：设置最上面一张卡片进「测试台」——诊断、切更新源、看错误日志、重置测试数据。
      正式版（LJ_CH === ""）这两处完全不生成，页面跟以前一模一样。 */
+  function webNoticeCardHtml() {
+    if (!IS_WEB_VIEW) return "";
+    return '<div class="set-card" id="webNoticeCard">'
+      + '<div class="set-row" style="display:block"><div class="lab">网页版说明 <span class="hint tag">与安卓版的区别</span></div>'
+      + '<div class="hint" style="line-height:1.7">网页版可正常使用背词、朗读、听力、口述、题库和学习记录。需要安卓版的功能：AI 助教 / AI 讲词 / AI 批改 / AI 对话、AI 拍照识图、语音输入、离线语音包、离线 OCR、系统通知、后台自动更新、正式版与预览版进度互通、反馈截图上传。<br>学习记录只保存在当前浏览器，清理网站数据、换浏览器或换设备会丢失，建议定期导出备份；网页版与正式版的学习记录不互通。</div></div></div>';
+  }
+  function maybeShowWebNotice() {
+    if (!IS_WEB_VIEW) return;
+    try { if (localStorage.getItem(WEB_NOTICE_KEY) === "1") return; } catch (e) { /* ignore */ }
+    const el = document.getElementById("banner");
+    if (!el) return;
+    if (el.dataset && el.dataset.bn === "reply" && el.classList.contains("show")) return;
+    el.innerHTML = '<span class="bn-txt">网页版可正常背词、听读和做题；AI、语音输入、离线语音和系统通知需安卓版。学习记录只存在本浏览器，建议导出备份。</span>'
+      + '<button class="bn-go" id="bnWebOk">知道了</button>';
+    el.classList.add("show");
+    el.dataset.bn = "web";
+    const ok = document.getElementById("bnWebOk");
+    if (ok) ok.addEventListener("click", function () {
+      try { localStorage.setItem(WEB_NOTICE_KEY, "1"); } catch (e) { /* ignore */ }
+      el.classList.remove("show");
+      el.dataset.bn = "";
+    });
+  }
   function channelCardHtml() {
     if (!LJ_CH) return "";
     if (LJ_PRE) {
@@ -33544,6 +33727,7 @@ window.TALK = {
     mask.innerHTML =
       '<div class="sheet set-sheet">'
       + '<h3 class="set-head"><span>设置</span><span class="set-head-sub">常用在前 · 高级收起</span><button class="x" id="closeSet">✕</button></h3>'
+      + webNoticeCardHtml()
       + channelCardHtml()
       + syncCardHtml()
 
@@ -36025,6 +36209,14 @@ window.TALK = {
     return;
   }
   initSettings();
+  try {
+    document.addEventListener("toggle", function (e) {
+      if (e.target && e.target.id === "foldFeedback" && e.target.open) {
+        paintFbReplies();
+        fbMarkRepliesRead();
+      }
+    }, true);
+  } catch (e) { /* ignore */ }
   armGenericHaptic();      // v2.34.0：所有按钮点一下都震（具体动作自己震过的会跳过）
   applyTheme();
   applyRate();
@@ -36062,6 +36254,7 @@ window.TALK = {
   /* v5.0.2：大版本第一次打开，弹一张「这次改了什么」（开屏页在的时候它自己会等，
      见 closeSplash / maybeWhatsNew；热更静默重开没有开屏页，这条兜住） */
   setTimeout(function () { try { maybeWhatsNew(); } catch (e) { /* 弹不出来不影响用 */ } }, 1500);
+  setTimeout(function () { try { maybeShowWebNotice(); } catch (e) { /* ignore */ } }, 1800);
   /* 壳 4.13.0 / 5.0.7：启动时自动上报一次（没报过、或者隔了 12 小时以上）——
      电脑在同一个 Wi-Fi 时，壳自己广播找到它，地址自动填、信息自动发，用户什么都不用点。 */
   setTimeout(function () {
@@ -36136,8 +36329,15 @@ window.TALK = {
     setTimeout(function () { try { fbFlush(function () { }); } catch (e) { /* ignore */ } }, 5200);
     setTimeout(function () { try { fbCheckReplies(true); } catch (e) { /* ignore */ } }, 6500);
     try { setInterval(function () { fbCheckReplies(false); }, 2 * 60 * 1000); } catch (e) { /* ignore */ }
+    setTimeout(function () { try { fbFlushReceipts(); } catch (e) { /* ignore */ } }, 7200);
     // 系统里通知被关掉的话，隔几秒在顶上挂一条，点一下直接跳到那个开关
     setTimeout(function () { if (notifyBlocked()) showNotifyBanner(); }, 6200);
+  }
+
+  if (!updHasApp()) {
+    setTimeout(function () { try { fbCheckReplies(true); } catch (e) { /* ignore */ } }, 2600);
+    try { setInterval(function () { fbCheckReplies(false); }, 2 * 60 * 1000); } catch (e) { /* ignore */ }
+    setTimeout(function () { try { fbFlushReceipts(); } catch (e) { /* ignore */ } }, 3200);
   }
 
   /* v2.46.0：启动时**不再**自动回收「一周没露面」的词 ——
