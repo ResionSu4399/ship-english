@@ -1,4 +1,3 @@
-
 /* 轮机英语 · 口述题 & 问答题 —— 由《轮机英语口述题（中英对照）》《轮机英语会话评估·问答题参考答案》解析而来。
    口述题：_t/parse-speech.py（按 PDF 版式缩进 + 字体解析，标题换行、正文里 "1. the case." 都不会再切错）。
    window.TALK = { speech: [{ name, title, items: [{ n, title, en, zh }] }],
@@ -2733,5 +2732,3 @@ window.TALK = {
   }
  ]
 };
-
-  
