@@ -15120,10 +15120,19 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.38";         /* 外显版本 */
-  const APP_BUILD = "6.0.38";           /* 内部构建号 */
+  const APP_VERSION = "6.0.39";         /* 外显版本 */
+  const APP_BUILD = "6.0.39";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.39",
+    "d": "2026-12-23",
+    "brief": "热更新更安静：内容下载完不再常驻提示，安装包不在学习中自动弹",
+    "fix": [
+      "内容热更下载成功后清掉顶部「正在下…」常驻提示，开屏页显示已下载，下次打开自动生效",
+      "内容热更保持下次冷启动生效；安装包改为后台准备，开屏/下次启动点一下再安装，不再学习中途自动拉起安装器"
+    ]
+  },
   {
     "v": "6.0.37",
     "d": "2026-12-22",
@@ -20589,11 +20598,15 @@ window.TALK = {
     if (!pd) return;
     const key = pd.v + (pd.apk ? "a" : "h");
     if (auto) {
-      /* v5.6.54：只要查到有新版就自动装，背到一半 / 正在开屏 / 要换壳都不再挡。 */
+      /* 内容热更自动下载；安装包只后台预下载，等用户下次打开/点按钮再装。 */
       if (splashEl) { splashSayUpdate(pd, true); return; }   // 开屏页那条路按版本标记排自动更新
       if (updLaunch === key) return;   // 这一份已经在下 / 已经交给安装器了
-      if (!pd.apk && st.lastAutoUpd === pd.v) return;  // 内容换过还是旧版，别反复刷新
-      if (!pd.apk) { st.lastAutoUpd = pd.v; save(); }
+      if (pd.apk) {
+        if (apkCanStage()) stageApkFor(activeUpd(), pd);
+        return;   // 不在学习中途自动拉起系统安装器
+      }
+      if (st.lastAutoUpd === pd.v) return;  // 内容换过还是旧版，别反复刷新
+      st.lastAutoUpd = pd.v; save();
       toast("有新版 v" + pd.v + "，自动更新中…");
       applyUpdate();
       return;
@@ -21071,6 +21084,40 @@ window.TALK = {
     return out;
   }
 
+  let apkStageBusy = "";
+  function apkCanStage() {
+    try {
+      return !!(window.AndroidUpdate
+        && typeof window.AndroidUpdate.prefetchApk === "function"
+        && typeof window.AndroidUpdate.installStagedApk === "function"
+        && typeof window.AndroidUpdate.stagedApkVersion === "function");
+    } catch (e) { return false; }
+  }
+  function stagedApkVersion() {
+    try {
+      return window.AndroidUpdate && typeof window.AndroidUpdate.stagedApkVersion === "function"
+        ? String(window.AndroidUpdate.stagedApkVersion() || "") : "";
+    } catch (e) { return ""; }
+  }
+  function stageApkFor(o, pd) {
+    if (!apkCanStage() || !o || !pd || !pd.apk) return false;
+    if (stagedApkVersion() === pd.apkV) return true;
+    if (apkStageBusy === pd.apkV) return false;
+    const urls = apkCandidates();
+    const url = urls && urls.length ? urls[0] : "";
+    if (!url) return false;
+    apkStageBusy = pd.apkV;
+    try { window.AndroidUpdate.prefetchApk(url, pd.apkV); }
+    catch (e) { apkStageBusy = ""; return false; }
+    return true;
+  }
+  function tryInstallStagedApk(v) {
+    try {
+      return !!(window.AndroidUpdate
+        && typeof window.AndroidUpdate.installStagedApk === "function"
+        && window.AndroidUpdate.installStagedApk(v));
+    } catch (e) { return false; }
+  }
   function startApkDownload() {
     if (!apkQueue.length) apkQueue = apkCandidates();
     const url = apkQueue.shift();
@@ -21172,6 +21219,11 @@ window.TALK = {
     updLaunch = p.v + (p.apk ? "a" : "h");
     apkInstallPending = false;
     if (p.apk) {
+      if (stagedApkVersion() === p.apkV && tryInstallStagedApk(p.apkV)) {
+        apkInstallPending = true;
+        toast("正在打开系统安装器…");
+        return;
+      }
       // 壳新：装壳最稳 —— 装完自带新内容，而且不用再点一次
       toast("这次要装一次新版本 v" + p.apkV + "，正在下…");
       buzz("tap");
@@ -21211,12 +21263,28 @@ window.TALK = {
     }
     toast("正在下 v" + o.version + "…");
     const mb = o.size ? (Math.round((Number(o.size) / 1048576) * 10) / 10) + " MB" : "约 1.5 MB";
-    updStripBusy(function () { return "正在下 v" + o.version + "（" + mb + "，装好会自动重开）"; });
-    try { window.AndroidUpdate.applyContent(url, o.version); } catch (e) { toast("调不动更新接口"); }
+    updStripBusy(function () { return "正在下 v" + o.version + "（" + mb + "，下好后下次打开生效）"; });
+    try {
+      if (!window.AndroidUpdate || typeof window.AndroidUpdate.applyContent !== "function") throw new Error("当前外壳不支持内容热更");
+      window.AndroidUpdate.applyContent(url, o.version);
+    } catch (e) {
+      updStripStop(); hideUpdStrip();
+      updLaunch = ""; splashAutoVer = "";
+      const uv = ((activeUpd() || {}).version) || "";
+      if (st.lastAutoUpd === uv) { st.lastAutoUpd = ""; try { save(); } catch (e2) { /* ignore */ } }
+      splashUpdFail();
+      toast("调不动更新接口");
+    }
   }
 
   function installApkOnline() {
     if (!updHasApp()) { toast("网页版不用装包，刷新就是最新的"); return; }
+    const pd = pendingUpdate();
+    if (pd && pd.apk && stagedApkVersion() === pd.apkV && tryInstallStagedApk(pd.apkV)) {
+      apkInstallPending = true;
+      toast("正在打开系统安装器…");
+      return;
+    }
     toast("正在下安装包…");
     apkQueue = [];
     startApkDownload();
@@ -21245,9 +21313,12 @@ window.TALK = {
       if (splashEl) return;                 // 开屏页自己会立刻自动开始，别重复触发
       const key = pd.v + (pd.apk ? "a" : "h");
       if (updLaunch === key) return;        // 这一份已经在处理
-      if (!pd.apk && st.lastAutoUpd === pd.v) return;  // 内容换过还是旧版，避免来回刷新
-      if (!pd.apk) { st.lastAutoUpd = pd.v; save(); }
-      /* v5.6.54：任何情况下，只要 pendingUpdate 认为有新版（内容或壳）就直接开始。 */
+      if (pd.apk) {
+        if (apkCanStage()) stageApkFor(activeUpd(), pd);
+        return;                             // 安装包只预下载，等用户点安装
+      }
+      if (st.lastAutoUpd === pd.v) return;  // 内容换过还是旧版，避免来回刷新
+      st.lastAutoUpd = pd.v; save();
       toast("有新版 v" + pd.v + "，自动更新中…");
       applyUpdate();
       return;
@@ -21294,16 +21365,19 @@ window.TALK = {
         st.lastAutoUpd = "";
         try { save(); } catch (e) { /* ignore */ }
       }
+      splashUpdFail();
       toast("更新没成：" + (msg || "未知原因") + "，过会儿会自动再试");
       return;
     }
     buzz("done");
     updStripStop();
+    hideUpdStrip();
     /* 内容更新：后台已落盘并验签，当前会话不打断；下次冷启动自动加载新版。 */
     const uv = ((activeUpd() || {}).version) || "";
     st.afterUpdate = uv;
     st.lastAutoUpd = uv;
     try { snapshotStudy(); save(); } catch (e) { /* ignore */ }
+    splashUpdDone(uv);
     if (!updAuto) {
       showUpdStrip("已下载 v" + uv + "，下次打开自动生效", true);
       window.setTimeout(hideUpdStrip, 2600);
@@ -21340,6 +21414,21 @@ window.TALK = {
     apkInstallPending = true;
     buzz("done");
     toast("下好了，点「安装」覆盖旧版 —— 背词进度不动");
+  };
+
+  window.__updApkStaged = function (ok, msg) {
+    apkStageBusy = "";
+    const pd = pendingUpdate();
+    if (!ok) {
+      if (splashEl) {
+        const hint = splashEl.querySelector("#spHint");
+        if (hint) hint.textContent = "新版本准备失败，稍后再试";
+        const go = splashEl.querySelector(".sp-go");
+        if (go) { go.disabled = false; go.textContent = "重试更新"; }
+      }
+      return;
+    }
+    if (splashEl && pd && pd.apk) splashSayUpdate(pd, false);
   };
 
   /* 从本地文件导入（不走网络）*/
@@ -22951,12 +23040,30 @@ window.TALK = {
   }
 
   /* 开屏页还开着的时候发现了新版：底部挂更新；这一页本来没在背，直接自动开始更新 */
+  function splashUpdDone(v) {
+    if (!splashEl) return;
+    const hint = splashEl.querySelector("#spHint");
+    if (hint) hint.textContent = "已下载 v" + v + "，下次打开自动生效";
+    const go = splashEl.querySelector(".sp-go");
+    if (go) { go.textContent = "已下载"; go.disabled = true; }
+  }
+  function splashUpdFail() {
+    if (!splashEl) return;
+    const hint = splashEl.querySelector("#spHint");
+    if (hint) hint.textContent = "这次没更新成，下次打开会自动再试";
+    const go = splashEl.querySelector(".sp-go");
+    if (go) { go.disabled = false; go.textContent = /更新到/.test(go.textContent || "") ? go.textContent : "检查更新"; }
+  }
   function splashSayUpdate(p, autoStart) {
     if (!splashEl || !p) return;
     const box = splashEl.querySelector("#spUpd");
     if (!box) return;
+    const hint = splashEl.querySelector("#spHint");
     box.style.display = "";
-    box.innerHTML = '<button class="mini primary sp-go">更新到 v' + esc(p.v) + "</button>"
+    const btnText = p.apk
+      ? (stagedApkVersion() === p.apkV ? "安装 v" + p.apkV : "更新到 v" + p.apkV)
+      : "更新到 v" + p.v;
+    box.innerHTML = '<button class="mini primary sp-go">' + esc(btnText) + "</button>"
       + "<span>背词进度一点不动</span>";
     const go = box.querySelector(".sp-go");
     if (go) go.addEventListener("click", function (ev) {
@@ -22964,15 +23071,43 @@ window.TALK = {
       if (splashAutoVer === p.v) splashAutoVer = p.v + ":manual";
       applyUpdate();
     });
-    const hint = splashEl.querySelector("#spHint");
-    /* v5.6.54：不再看 gradedThis；开屏页在不在、背到哪一步，有新版就自动开始。 */
+    /* 内容已经下好：不要反复下载，等下次冷启动生效 */
+    if (!p.apk && safeContentVersion() === p.v) {
+      splashAutoVer = p.v;
+      splashUpdDone(p.v);
+      return;
+    }
+    /* 安装包：预下载只在后台做；系统安装器由用户点按钮后再拉起，避免学习中被打断 */
+    if (p.apk) {
+      if (stagedApkVersion() === p.apkV) {
+        splashAutoVer = p.v;
+        if (hint) hint.textContent = "新版已准备好，点一下安装 · 背词进度不动";
+        if (go) go.textContent = "安装 v" + p.apkV;
+        return;
+      }
+      if (apkCanStage() && apkStageBusy === p.apkV) {
+        if (hint) hint.textContent = "正在后台准备新版本，准备好后点一下安装";
+        if (go) go.textContent = "准备中…";
+        return;
+      }
+      const auto = autoStart !== false && splashAutoVer !== p.v;
+      if (apkCanStage() && auto) {
+        splashAutoVer = p.v;
+        if (hint) hint.textContent = "正在后台准备新版本，准备好后点一下安装";
+        if (go) go.textContent = "准备中…";
+        stageApkFor(activeUpd(), p);
+        return;
+      }
+      if (hint) hint.textContent = apkCanStage() ? "新版准备好后会出现安装按钮" : "点上方按钮下载并安装 · 背词进度不动";
+      if (go) go.textContent = "更新到 v" + p.apkV;
+      return;
+    }
+    /* 内容热更：保持自动下载，成功后下次冷启动生效 */
     const auto = autoStart !== false && splashAutoVer !== p.v;
     if (auto) {
       splashAutoVer = p.v;
-      if (!p.apk) {
-        st.lastAutoUpd = p.v;
-        try { save(); } catch (e) { /* ignore */ }
-      }
+      st.lastAutoUpd = p.v;
+      try { save(); } catch (e) { /* ignore */ }
       if (hint) hint.textContent = "正在自动更新，不用点 · 背词进度一点不动";
       if (go) go.textContent = "正在自动更新…";
       toast("有新版 v" + p.v + "，自动更新中…");
