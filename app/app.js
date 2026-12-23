@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
@@ -10,10 +10,19 @@
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.44";         /* 外显版本 */
-  const APP_BUILD = "6.0.44";           /* 内部构建号 */
+  const APP_VERSION = "6.0.45";         /* 外显版本 */
+  const APP_BUILD = "6.0.45";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.45",
+    "d": "2026-12-23",
+    "brief": "网页版功能差异改成进入主页弹窗，重点缺失高亮显示",
+    "fix": [
+      "网页版说明从顶部横幅改为进入主页后的完整弹窗，不再占用反馈回复提醒位置",
+      "设置页网页版说明增加重点功能缺失高亮，学习记录提醒更醒目但不抢眼"
+    ]
+  },
   {
     "v": "6.0.44",
     "d": "2026-12-23",
@@ -3221,7 +3230,7 @@
   try { document.documentElement.classList.add("liquid-preview"); } catch (e) { /* ignore */ }
   const LJ_CH_SHORT = LJ_PRE ? "预览" : (LJ_BETA ? "测试" : "");
   const IS_WEB_VIEW = !(window.AndroidInfo || window.AndroidUpdate || window.AndroidNet || window.AndroidAudio);
-  const WEB_NOTICE_KEY = "ship-english-web-notice-v1";
+  const WEB_NOTICE_KEY = "ship-english-web-notice-v2";
   const KEY = LJ_BETA ? "ship-english-beta-v1" : "ship-english-v1";
   /* 在线更新：清单 / 页面 / 安装包固定先走国内 Gitee 直链，不再跟着更新清单的来源或实测速度挑。
      音轨、分享页、离线音标包仍从 GitHub Pages 拉（Gitee 仓库不放这些大文件）。
@@ -7825,6 +7834,7 @@
     }
     /* v5.0.2：大版本的「这次改了什么」等开屏页退干净再弹，别两层叠在一起 */
     window.setTimeout(function () { try { maybeWhatsNew(); } catch (e) {} }, 620);
+    window.setTimeout(function () { try { showWebNoticeIfHome(); } catch (e) {} }, 700);
   }
 
   /* ══════════ v5.6.52：每次打开先选从哪里开始 ══════════
@@ -7835,6 +7845,7 @@
     const el = startChooserEl;
     startChooserEl = null;
     try { el.remove(); } catch (e) { /* ignore */ }
+    window.setTimeout(function () { try { showWebNoticeIfHome(); } catch (e) {} }, 350);
   }
   function startFromHere(dest) {
     closeStartChooser();
@@ -7860,6 +7871,7 @@
       splashOpenMod(dest);
     }
     buzz("tap");
+    window.setTimeout(function () { try { showWebNoticeIfHome(); } catch (e) {} }, 350);
   }
   function showStartChooser() {
     if (startChooserEl || splashEl) return;
@@ -18406,24 +18418,38 @@
     if (!IS_WEB_VIEW) return "";
     return '<div class="set-card" id="webNoticeCard">'
       + '<div class="set-row" style="display:block"><div class="lab">网页版说明 <span class="hint tag">与安卓版的区别</span></div>'
+      + '<div class="web-notice-key"><b>重点功能缺失</b><span>AI 助教、AI 拍照识图、语音输入</span></div>'
       + '<div class="hint" style="line-height:1.7">网页版可正常使用背词、朗读、听力、口述、题库和学习记录。需要安卓版的功能：AI 助教 / AI 讲词 / AI 批改 / AI 对话、AI 拍照识图、语音输入、离线语音包、离线 OCR、系统通知、后台自动更新、正式版与预览版进度互通、反馈截图上传。<br>学习记录只保存在当前浏览器，清理网站数据、换浏览器或换设备会丢失，建议定期导出备份；网页版与正式版的学习记录不互通。</div></div></div>';
   }
-  function maybeShowWebNotice() {
+  function maybeShowWebNoticeModal() {
     if (!IS_WEB_VIEW) return;
     try { if (localStorage.getItem(WEB_NOTICE_KEY) === "1") return; } catch (e) { /* ignore */ }
-    const el = document.getElementById("banner");
-    if (!el) return;
-    if (el.dataset && el.dataset.bn === "reply" && el.classList.contains("show")) return;
-    el.innerHTML = '<span class="bn-txt">网页版可正常背词、听读和做题；AI、语音输入、离线语音和系统通知需安卓版。学习记录只存在本浏览器，建议导出备份。</span>'
-      + '<button class="bn-go" id="bnWebOk">知道了</button>';
-    el.classList.add("show");
-    el.dataset.bn = "web";
-    const ok = document.getElementById("bnWebOk");
-    if (ok) ok.addEventListener("click", function () {
+    if (document.getElementById("webNoticeMask")) return;
+    const mask = document.createElement("div");
+    mask.id = "webNoticeMask";
+    mask.className = "web-notice-mask show";
+    mask.innerHTML = '<div class="web-notice-card" role="dialog" aria-modal="true" aria-labelledby="webNoticeTitle">'
+      + '<div class="web-notice-kicker">网页版说明</div>'
+      + '<h3 id="webNoticeTitle">网页版可以使用哪些功能？</h3>'
+      + '<p class="web-notice-lead">背词、朗读、听力、口述、题库、学习记录和备份都可以正常使用。</p>'
+      + '<div class="web-notice-key"><b>重点功能缺失</b><span>AI 助教、AI 拍照识图、语音输入</span></div>'
+      + '<div class="web-notice-block"><b>需要安装安卓版的功能</b><span>AI 助教、AI 讲词、AI 批改、AI 对话、AI 拍照识图、语音输入、离线语音包、离线 OCR、系统通知、后台自动更新、正式版与预览版进度互通、反馈截图上传。</span></div>'
+      + '<div class="web-notice-warn"><b>学习记录提醒</b><span>学习记录只保存在当前浏览器，清理网站数据、换浏览器或换设备会丢失，建议定期导出备份；网页版与正式版的学习记录不互通。</span></div>'
+      + '<div class="web-notice-btns"><button class="mini primary" type="button" id="webNoticeOk">知道了</button></div>'
+      + '</div>';
+    document.body.appendChild(mask);
+    const ok = mask.querySelector("#webNoticeOk");
+    const close = function () {
       try { localStorage.setItem(WEB_NOTICE_KEY, "1"); } catch (e) { /* ignore */ }
-      el.classList.remove("show");
-      el.dataset.bn = "";
-    });
+      try { mask.remove(); } catch (e) { /* ignore */ }
+    };
+    if (ok) ok.addEventListener("click", close);
+    mask.addEventListener("click", function (ev) { if (ev.target === mask) close(); });
+  }
+  function showWebNoticeIfHome() {
+    if (!IS_WEB_VIEW) return;
+    if (splashEl || startChooserEl) return;
+    maybeShowWebNoticeModal();
   }
   function channelCardHtml() {
     if (!LJ_CH) return "";
@@ -21132,7 +21158,7 @@
   /* v5.0.2：大版本第一次打开，弹一张「这次改了什么」（开屏页在的时候它自己会等，
      见 closeSplash / maybeWhatsNew；热更静默重开没有开屏页，这条兜住） */
   setTimeout(function () { try { maybeWhatsNew(); } catch (e) { /* 弹不出来不影响用 */ } }, 1500);
-  setTimeout(function () { try { maybeShowWebNotice(); } catch (e) { /* ignore */ } }, 1800);
+  setTimeout(function () { try { showWebNoticeIfHome(); } catch (e) { /* ignore */ } }, 1800);
   /* 壳 4.13.0 / 5.0.7：启动时自动上报一次（没报过、或者隔了 12 小时以上）——
      电脑在同一个 Wi-Fi 时，壳自己广播找到它，地址自动填、信息自动发，用户什么都不用点。 */
   setTimeout(function () {
@@ -21557,3 +21583,4 @@
   window.addEventListener("beforeunload", saveResumeNow);
   window.addEventListener("blur", saveResumeNow);
 })();
+
