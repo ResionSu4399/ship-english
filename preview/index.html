@@ -15132,10 +15132,18 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.42";         /* 外显版本 */
-  const APP_BUILD = "6.0.42";           /* 内部构建号 */
+  const APP_VERSION = "6.0.43";         /* 外显版本 */
+  const APP_BUILD = "6.0.43";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.43",
+    "d": "2026-12-23",
+    "brief": "反馈回复检查更及时：打开设置或回到 App 时会刷新",
+    "fix": [
+      "反馈回复改为应用内每 2 分钟检查一次，回到前台立即检查"
+    ]
+  },
   {
     "v": "6.0.42",
     "d": "2026-12-23",
@@ -36069,6 +36077,7 @@ window.TALK = {
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) return;
       try { pingHeartbeat(); } catch (e) { }
+      try { fbCheckReplies(false); } catch (e) { }
     });
   } catch (e) { /* 没 document 就算了 */ }
   if (!storageOK) {
@@ -36126,7 +36135,7 @@ window.TALK = {
     /* v5.4.4：上次没发出去的反馈，开 App 时补发一次 */
     setTimeout(function () { try { fbFlush(function () { }); } catch (e) { /* ignore */ } }, 5200);
     setTimeout(function () { try { fbCheckReplies(true); } catch (e) { /* ignore */ } }, 6500);
-    try { setInterval(function () { fbCheckReplies(false); }, 10 * 60 * 1000); } catch (e) { /* ignore */ }
+    try { setInterval(function () { fbCheckReplies(false); }, 2 * 60 * 1000); } catch (e) { /* ignore */ }
     // 系统里通知被关掉的话，隔几秒在顶上挂一条，点一下直接跳到那个开关
     setTimeout(function () { if (notifyBlocked()) showNotifyBanner(); }, 6200);
   }
