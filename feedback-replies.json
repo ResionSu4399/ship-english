@@ -1,5 +1,17 @@
 {
   "v": 1,
-  "updated": "",
-  "items": {}
+  "updated": "2026-12-23T12:23:05.417Z",
+  "items": {
+    "d82d4e3f895aa3ad|1798027172000|建议测试 【位置：单词 muster】": {
+      "key": "d82d4e3f895aa3ad|1798027172000|建议测试 【位置：单词 muster】",
+      "device": "d82d4e3f895aa3ad",
+      "kind": "建议",
+      "page": "6.0.41",
+      "rid": "",
+      "text": "建议测试 【位置：单词 muster】",
+      "reply": "建议回复测试",
+      "at": "2026-12-23T12:23:05.416Z",
+      "notify": true
+    }
+  }
 }
