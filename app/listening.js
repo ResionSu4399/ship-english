@@ -1,4 +1,3 @@
-
 /* 轮机英语会话评估 · 短对话理解 —— 由《轮机英语会话评估·短对话理解》PDF 解析而来。
    window. LISTENING = [{ name, title, items: [{ n, s1, s1Zh, s2, s2Zh, q, qZh, a, aZh }] }]
    解析脚本 _t/parse-materials.py（parse3 段）。
@@ -1475,5 +1474,3 @@ window. LISTENING = [
   ]
  }
 ];
-
-  
