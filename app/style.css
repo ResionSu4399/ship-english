@@ -1,4 +1,3 @@
-
 /* ══════════════════════════════════════════════════════════════
    两套主题：默认夜间（深），[data-theme="light"] 换成白天。
    颜色一律走变量 —— 换主题只改下面两块，别在别处写死颜色，
@@ -1035,6 +1034,16 @@ textarea.imp {
 #fbKinds .mini.fb-pop { animation: fbKindPop .24s cubic-bezier(.2,.9,.3,1); }
 @keyframes fbKindPop { 0% { transform: scale(.93); } 55% { transform: translateY(-2px) scale(1.06); } 100% { transform: translateY(-1px) scale(1); } }
 .fb-kind-state { display:inline-flex; align-items:center; gap:6px; margin-top:8px; color: var(--acc); font-size:11.5px; }
+.fb-shot-prev { display:flex; align-items:center; gap:8px; margin:6px 0 2px; }
+.fb-shot-prev:empty { display:none; }
+.fb-shot-prev img { width:72px; height:72px; object-fit:cover; border-radius:10px; border:1px solid var(--line); background:var(--panel); }
+.fb-shot-prev .mini { flex:0 0 auto; }
+.fb-replies { margin-top:8px; display:flex; flex-direction:column; gap:7px; }
+.fb-reply-item { border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:var(--glass-btn); }
+.fb-reply-head { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--dim2); flex-wrap:wrap; }
+.fb-reply-head .tag { margin-left:auto; }
+.fb-reply-orig { margin-top:5px; font-size:11.5px; line-height:1.5; color:var(--dim); white-space:pre-wrap; word-break:break-word; }
+.fb-reply-msg { margin-top:6px; padding:7px 8px; border-radius:9px; background:rgba(var(--acc-rgb), .08); color:var(--txt); font-size:12.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
 .fb-kind-state::before { content:""; width:6px; height:6px; border-radius:50%; background: var(--acc); box-shadow:0 0 8px rgba(var(--acc-rgb), .8); }
 #fbQueue:disabled { opacity: .42; cursor: default; }
 .mini {
@@ -1596,10 +1605,11 @@ body.wide .sp-hero { display: none; }
 .lib-stat { display: flex; gap: 14px; font-size: 12px; color: var(--dim); flex-wrap: wrap; }
 .lib-stat b { color: var(--txt); font-variant-numeric: tabular-nums; }
 .lib-osus { color: var(--acc); }
-.lib-rows { display: flex; flex-direction: column; gap: 6px; max-height: 54vh; overflow-y: auto; padding-right: 2px; }
+.lib-rows { display: flex; flex-direction: column; gap: 6px; max-height: 54vh; overflow-y: auto; overflow-anchor: none; padding-right: 2px; }
 .lib-row {
   display: flex; align-items: center; gap: 8px; padding: 8px 10px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+  flex: 0 0 auto;
 }
 .lib-row .grow { flex: 1; min-width: 0; }
 .lib-row .en { font-weight: 620; font-size: 13.5px; color: var(--txt); }
@@ -2291,6 +2301,7 @@ body {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  overflow-anchor: none;
   scrollbar-width: none;
 }
 .app > .stage::-webkit-scrollbar { display: none; }
@@ -4907,6 +4918,16 @@ body.wide .orderbar, body.wide .order-units { display: none; }
 .start-chooser .sc-go b { font-size: 15px; font-weight: 650; }
 .start-chooser .sc-go span { font-size: 10.5px; color: var(--dim2); line-height: 1.35; }
 .start-chooser .sc-ico { font-size: 19px; line-height: 1.1; }
+.start-chooser .sc-resume {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  width: 100%; margin: 0 0 12px; padding: 13px 15px; border-radius: 18px;
+  border: 1px solid rgba(23, 141, 128, .32); background: var(--panel); color: var(--txt);
+  font: inherit; text-align: left; cursor: pointer; transition: .14s;
+}
+.start-chooser .sc-resume:active { transform: scale(.985); }
+.start-chooser .sc-resume span { font-size: 10px; letter-spacing: .12em; color: var(--sea); font-weight: 700; }
+.start-chooser .sc-resume b { max-width: 100%; font-size: 14.5px; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+.start-chooser .sc-resume small { font-size: 10.5px; color: var(--dim2); line-height: 1.4; }
 
 /* ══════════════════════════════════════════════════════════════
    v5.6.53 · 对话正文可滚动 + 顶部菜单更紧凑 / 上滑收起
@@ -6377,21 +6398,6 @@ html.liquid-preview body.wide .mod-nav .nav-n::before {
 html.liquid-preview .stage > .actions {
   background: transparent !important;
 }
-
-  
-.start-chooser .sc-resume { display:flex; flex-direction:column; align-items:flex-start; gap:3px; width:100%; margin:0 0 12px; padding:13px 15px; border-radius:18px; border:1px solid rgba(23,141,128,.32); background:var(--panel); color:var(--txt); font:inherit; text-align:left; cursor:pointer; transition:.14s; }
-.start-chooser .sc-resume:active { transform:scale(.985); }
-.start-chooser .sc-resume span { font-size:10px; letter-spacing:.12em; color:var(--sea); font-weight:700; }
-.start-chooser .sc-resume b { max-width:100%; font-size:14.5px; font-weight:650; line-height:1.45; overflow-wrap:anywhere; }
-.start-chooser .sc-resume small { font-size:10.5px; color:var(--dim2); line-height:1.4; }
-.fb-hist-title { margin:12px 0 6px; font-size:11.5px; color:var(--dim2); }
-.fb-hist { display:flex; flex-direction:column; gap:6px; }
-.fb-item { border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:var(--panel); }
-.fb-top { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
-.fb-top b { font-size:11.5px; font-weight:650; }
-.fb-top small { font-size:10px; color:var(--dim2); white-space:nowrap; }
-.fb-txt { margin-top:3px; font-size:11px; color:var(--dim2); line-height:1.45; overflow-wrap:anywhere; }
-.fb-ok { color:var(--sea); } .fb-wait { color:#b58a1e; } .fb-bad { color:#c65b5b; }
 
 /* 支持作者收款码弹层 */
 .donate-sheet { max-width: 620px; padding-bottom: calc(14px + var(--safe-bottom)); }
