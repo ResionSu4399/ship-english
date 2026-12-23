@@ -1,5 +1,5 @@
-﻿/* Full Ahead PWA：首屏资源缓存优先，后台更新；更新清单不缓存。 */
-const CACHE = "full-ahead-app-v13";
+/* Full Ahead PWA：首屏资源缓存优先，后台更新；更新清单不缓存。 */
+const CACHE = "full-ahead-app-6.0.44";
 const SHELL_URL = new URL("./index.html", self.registration.scope).href;
 const SHELL = [
   "./index.html", "./style.css", "./app.js", "./words.js", "./mne.js",
@@ -10,7 +10,7 @@ const SHELL = [
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return Promise.all(SHELL.map(function (u) { return cache.add(u).catch(function () {}); }));
+      return Promise.all(SHELL.map(function (u) { return cache.add(new Request(u, { cache: "reload" })).catch(function () {}); }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
