@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T02:01:57.223Z",
+  "updated": "2026-12-23T02:02:24.366Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "at": 1797261510613,
@@ -8,8 +8,8 @@
       "note": "Redmi 25060RK16C · Android 17 · 正式版 5.0.9"
     },
     "5ebd29a4a2f5": {
-      "at": 1797260620814,
-      "name": "Redmi K80 Pro",
+      "at": 1797991343014,
+      "name": "REDMI K80 Pro",
       "tag": "",
       "note": ""
     },
@@ -148,6 +148,12 @@
     "pin": "h3:b9e217b32ff6c4a9:a"
   },
   "oplog": [
+    {
+      "id": "mxzhmf8r2x20h",
+      "at": 1797991343019,
+      "action": "改设备",
+      "detail": "REDMI K80 Pro"
+    },
     {
       "id": "mxzhltvy7n1ht",
       "at": 1797991315342,
