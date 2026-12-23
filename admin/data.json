@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T02:01:12.728Z",
+  "updated": "2026-12-23T02:01:57.223Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "at": 1797261510613,
@@ -14,8 +14,8 @@
       "note": ""
     },
     "98ec4b8f02a6be13": {
-      "at": 1797260151134,
-      "name": "vivo iQOO Neo 10S",
+      "at": 1797991315338,
+      "name": "iQOO Neo10 Pro+",
       "tag": "",
       "note": ""
     },
@@ -148,6 +148,12 @@
     "pin": "h3:b9e217b32ff6c4a9:a"
   },
   "oplog": [
+    {
+      "id": "mxzhltvy7n1ht",
+      "at": 1797991315342,
+      "action": "改设备",
+      "detail": "iQOO Neo10 Pro+"
+    },
     {
       "id": "mxzhkw4jdx2ev",
       "at": 1797991271587,
