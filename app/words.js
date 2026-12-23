@@ -1,4 +1,3 @@
-
 /* 轮机英语 · 二三管轮词库（大连海事大学出版社教材主题顺序）
    字段：en 英文 / pos 词性 / ipa 音标 / hom 中文谐音 / zh 中文 / phrase 教材常见搭配 / cat 分类
    加词照这个格式粘；音标和谐音可以留空字符串。
@@ -914,5 +913,3 @@ window.WORDS = [
   { en: "left-hand propeller", pos: "n.", ipa: "/left hænd prəˈpelə/", hom: "尔埃夫特 · 赫艾恩德 · 普尔厄普埃尔厄", zh: "左旋螺旋桨", phrase: "", cat: "主机", src: "exam" },
   { en: "right-hand propeller", pos: "n.", ipa: "/raɪt hænd prəˈpelə/", hom: "尔艾特 · 赫艾恩德 · 普尔厄普埃尔厄", zh: "右旋螺旋桨", phrase: "", cat: "主机", src: "exam" }
 ];
-
-  
