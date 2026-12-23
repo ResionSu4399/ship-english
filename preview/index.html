@@ -1104,6 +1104,12 @@ textarea.imp {
 .fb-shot-prev:empty { display:none; }
 .fb-shot-prev img { width:72px; height:72px; object-fit:cover; border-radius:10px; border:1px solid var(--line); background:var(--panel); }
 .fb-shot-prev .mini { flex:0 0 auto; }
+.fb-replies { margin-top:8px; display:flex; flex-direction:column; gap:7px; }
+.fb-reply-item { border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:var(--glass-btn); }
+.fb-reply-head { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--dim2); flex-wrap:wrap; }
+.fb-reply-head .tag { margin-left:auto; }
+.fb-reply-orig { margin-top:5px; font-size:11.5px; line-height:1.5; color:var(--dim); white-space:pre-wrap; word-break:break-word; }
+.fb-reply-msg { margin-top:6px; padding:7px 8px; border-radius:9px; background:rgba(var(--acc-rgb), .08); color:var(--txt); font-size:12.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
 .fb-kind-state::before { content:""; width:6px; height:6px; border-radius:50%; background: var(--acc); box-shadow:0 0 8px rgba(var(--acc-rgb), .8); }
 #fbQueue:disabled { opacity: .42; cursor: default; }
 .mini {
@@ -15126,10 +15132,19 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.41";         /* 外显版本 */
-  const APP_BUILD = "6.0.41";           /* 内部构建号 */
+  const APP_VERSION = "6.0.42";         /* 外显版本 */
+  const APP_BUILD = "6.0.42";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.42",
+    "d": "2026-12-23",
+    "brief": "后台可回复反馈，用户可在反馈记录里看到，可选系统通知",
+    "add": [
+      "后台反馈卡片新增回复输入框和“同时发系统通知”开关",
+      "用户端的「我的反馈与回复」显示后台回复，可选收到系统级通知"
+    ]
+  },
   {
     "v": "6.0.41",
     "d": "2026-12-23",
@@ -18382,6 +18397,9 @@ window.TALK = {
     exam: { pick: {} },
     lastAutoUpd: "",          // 上一次自动热更换到的版本（防止清单和页面版本对不上时来回重开）
     noticeSeen: "",
+    fbLog: [],
+    fbReplies: [],
+    fbReplySeen: {},
     updateUrl: UPD_DEFAULT
   });
 
@@ -24911,7 +24929,10 @@ window.TALK = {
     } catch (e) { /* 初始化早期没有位置，就不带 */ }
     return "";
   }
-  function fbText(kind, text) {
+  function fbNewRid() {
+    return "fb" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function fbText(kind, text, rid) {
     const d = deviceInfo();
     const ctx = fbContext();
     const body = fbOneLine(text).slice(0, 300) + (ctx ? " 【位置：" + ctx + "】" : "");
@@ -24919,7 +24940,101 @@ window.TALK = {
       + " | 反馈 " + (kind || "建议")
       + " | " + fbOneLine(body)
       + " | 页面 " + APP_VERSION
-      + " | 机型 " + ((((d.brand || "") + " " + (d.model || "")).trim()) || "?");
+      + " | 机型 " + ((((d.brand || "") + " " + (d.model || "")).trim()) || "?")
+      + (rid ? " | 反馈ID " + rid : "");
+  }
+  function fbLogPush(kind, text, rid) {
+    st.fbLog = st.fbLog || [];
+    st.fbLog.unshift({ rid: rid || "", k: kind || "建议", t: fbOneLine(text).slice(0, 300), at: now() });
+    if (st.fbLog.length > 20) st.fbLog.length = 20;
+    save();
+  }
+  function fbReplyWhen(v) { try { return new Date(v).toLocaleString(); } catch (e) { return ""; } }
+  function fbNativeNotify(r) {
+    const title = "反馈有新回复";
+    const body = fbOneLine(r.reply || "打开 App 查看反馈记录").slice(0, 140);
+    try {
+      if (window.AndroidNotify && typeof window.AndroidNotify.reply === "function") {
+        window.AndroidNotify.reply(title, body);
+        return true;
+      }
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        new Notification(title, { body: body });
+        return true;
+      }
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+  function fbRepliesHtml() {
+    const replies = (st.fbReplies || []).slice();
+    const logs = (st.fbLog || []).slice(0, 5);
+    const used = {};
+    let html = "";
+    function item(kind, text, at, rep) {
+      return '<div class="fb-reply-item">'
+        + '<div class="fb-reply-head"><b>' + esc(kind || "反馈") + '</b><span>' + esc(fbReplyWhen(at)) + '</span>'
+        + (rep ? '<span class="tag me">已回复</span>' : '<span class="tag off">等待回复</span>') + '</div>'
+        + '<div class="fb-reply-orig">' + esc(text || "（截图）") + '</div>'
+        + (rep ? '<div class="fb-reply-msg">' + esc(rep.reply || "") + '</div>' : "")
+        + '</div>';
+    }
+    logs.forEach(function (log) {
+      let rep = null;
+      if (log.rid) rep = replies.filter(function (r) { return r && r.rid === log.rid; })[0] || null;
+      if (rep) used[String(rep.key || rep.rid || rep.at || "")] = 1;
+      html += item(log.k, log.t, log.at, rep);
+    });
+    replies.slice().sort(function (a, b) { return String((b && b.at) || "").localeCompare(String((a && a.at) || "")); }).forEach(function (r) {
+      if (!r || !r.reply) return;
+      const k = String(r.key || r.rid || r.at || "");
+      if (used[k]) return;
+      used[k] = 1;
+      html += item(r.kind, r.text, r.at, r);
+    });
+    return html ? '<div class="fb-reply-head" style="margin:10px 2px 6px"><b>我的反馈与回复</b></div>' + html : "";
+  }
+  function paintFbReplies() {
+    const box = document.getElementById("fbReplyBox");
+    if (!box) return;
+    box.innerHTML = fbRepliesHtml();
+  }
+  let fbReplyBusy = false;
+  let fbReplyLast = 0;
+  function fbCheckReplies(force) {
+    if (fbReplyBusy) return;
+    if (!force && fbReplyLast && now() - fbReplyLast < 60000) return;
+    if (typeof fetch !== "function") return;
+    fbReplyBusy = true;
+    const urls = [
+      ASSET_DEFAULT + "/feedback-replies.json?t=" + now(),
+      UPD_RAW + "/feedback-replies.json?t=" + now(),
+      UPD_MAIN + "/feedback-replies.json?t=" + now()
+    ];
+    let i = 0;
+    const next = function () {
+      if (i >= urls.length) { fbReplyBusy = false; return; }
+      fetch(urls[i++], { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (j) {
+        const items = (j && j.items && typeof j.items === "object") ? Object.keys(j.items).map(function (k) { return Object.assign({ key: k }, j.items[k] || {}); }) : [];
+        const me = String(ensureDevId());
+        const mine = items.filter(function (x) { return x && String(x.device || "") === me; });
+        const seen = st.fbReplySeen || {};
+        mine.forEach(function (r) {
+          if (!r || !r.reply) return;
+          const sk = String(r.key || r.rid || r.at || "") + "@" + String(r.at || "");
+          if (r.notify && !seen[sk] && fbNativeNotify(r)) seen[sk] = 1;
+        });
+        st.fbReplySeen = seen;
+        st.fbReplies = mine.slice(-50);
+        fbReplyLast = now();
+        save();
+        fbReplyBusy = false;
+        paintFbReplies();
+      }).catch(function () { next(); });
+    };
+    next();
   }
   function fbQueuePush(kind, text) {
     st.fbQueue = st.fbQueue || [];
@@ -24952,9 +25067,9 @@ window.TALK = {
       reader.readAsDataURL(file);
     } catch (e) { cb(null); }
   }
-  function fbSend(kind, text, cb, shot) {
+  function fbSend(kind, text, cb, shot, rid) {
     const done = typeof cb === "function" ? cb : function () {};
-    const body = fbText(kind, text);
+    const body = fbText(kind, text, rid);
     const url = PING_PUBLIC
       + "?title=" + encodeURIComponent("反馈 " + String(ensureDevId()).slice(0, 6))
       + "&message=" + encodeURIComponent(body)
@@ -32896,7 +33011,7 @@ window.TALK = {
       }, 100);
       return;
     }
-    if (t.closest("#openSet")) { usageBump("views", "settings", 1); $("#mask").classList.add("show"); refreshTts(); refreshUpdLabels(); refreshNotify(); refreshPackUI(); packStat(); return; }
+    if (t.closest("#openSet")) { usageBump("views", "settings", 1); $("#mask").classList.add("show"); refreshTts(); refreshUpdLabels(); refreshNotify(); refreshPackUI(); packStat(); try { fbCheckReplies(true); paintFbReplies(); } catch (e) { /* ignore */ } return; }
     if (t.id === "mask" || t.closest("#closeSet")) { $("#mask").classList.remove("show"); return; }
   });
 
@@ -33600,7 +33715,7 @@ window.TALK = {
       + '</div><div class="fb-shot-prev" id="fbShotPrev"></div>'
       + '<div class="mini-btns"><button class="mini primary" id="fbSend">发出去</button>'
       + '<button class="mini" id="fbQueue">重试未发送</button></div>'
-      + '<div class="hint" id="fbState" style="margin-top:6px"></div></div>'
+      + '<div class="hint" id="fbState" style="margin-top:6px"></div><div id="fbReplyBox" class="fb-replies"></div></div>'
       + "</div></details>"
 
       + '<div class="set-sec set-sec-mini">关于</div>'
@@ -33963,11 +34078,14 @@ window.TALK = {
         if (rawText.length < 2 && !fbShot) { fbSay("写一句再发，或者先加一张截图"); return; }
         const text = rawText || "（截图）";
         const blob = fbShot ? fbShot.blob : null;
+        const rid = fbNewRid();
         fbSay("正在发…");
         fbSend(fbKind, text, function (ok) {
           if (ok) {
             if (ta) ta.value = "";
             clearFbShot();
+            fbLogPush(fbKind, text, rid);
+            paintFbReplies();
             fbSay("发出去了，他能看到（" + fbKind + "）");
             toast("发出去了");
           } else if (blob) {
@@ -33979,7 +34097,7 @@ window.TALK = {
             if (ta) ta.value = "";
             toast("没发出去，存着了");
           }
-        }, blob);
+        }, blob, rid);
         buzz("tap");
       });
     }
@@ -36007,6 +36125,8 @@ window.TALK = {
     setTimeout(checkNotice, 3200);
     /* v5.4.4：上次没发出去的反馈，开 App 时补发一次 */
     setTimeout(function () { try { fbFlush(function () { }); } catch (e) { /* ignore */ } }, 5200);
+    setTimeout(function () { try { fbCheckReplies(true); } catch (e) { /* ignore */ } }, 6500);
+    try { setInterval(function () { fbCheckReplies(false); }, 10 * 60 * 1000); } catch (e) { /* ignore */ }
     // 系统里通知被关掉的话，隔几秒在顶上挂一条，点一下直接跳到那个开关
     setTimeout(function () { if (notifyBlocked()) showNotifyBanner(); }, 6200);
   }
