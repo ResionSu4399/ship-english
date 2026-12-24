@@ -10,10 +10,20 @@
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.49";         /* 外显版本 */
-  const APP_BUILD = "6.0.49";           /* 内部构建号 */
+  const APP_VERSION = "6.0.50";         /* 外显版本 */
+  const APP_BUILD = "6.0.50";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.50",
+    "d": "2026-12-24",
+    "brief": "反馈回复与定向弹窗读取优化",
+    "fix": [
+      "反馈回复与网页弹窗改为 Gitee/GitHub 多源并行比较最新，30 秒检查",
+      "反馈ID和截图参数正确传递，回复可关联原反馈",
+      "自动报错带上自动标记，便于和用户反馈区分"
+    ]
+  },
   {
     "v": "6.0.49",
     "d": "2026-12-24",
@@ -5827,22 +5837,22 @@
   function checkWebNotice() {
     if (!IS_WEB_VIEW) return;
     const urls = [
+      UPD_MAIN + "/web-notice.json?_=" + now(),
       ASSET_DEFAULT + "/web-notice.json?_=" + now(),
-      UPD_MAIN + "/web-notice.json?_=" + now()
+      UPD_RAW + "/web-notice.json?_=" + now()
     ];
-    let i = 0;
-    const next = function () {
-      if (i >= urls.length) return;
-      const url = urls[i++];
-      if (typeof fetch !== "function") return;
-      fetch(url, { cache: "no-store" }).then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      }).then(function (o) {
-        if (o && o.id) showNotice(o);
-      }).catch(function () { next(); });
-    };
-    next();
+    if (typeof fetch !== "function") return;
+    Promise.all(urls.map(function (u) {
+      return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    })).then(function (js) {
+      let best = null, bestAt = -1;
+      js.forEach(function (o) {
+        if (!o || !o.id) return;
+        const at = Date.parse(o.at || o.updated || "") || 0;
+        if (!best || at > bestAt) { best = o; bestAt = at; }
+      });
+      if (best) showNotice(best);
+    }).catch(function () {});
   }
   function checkNotice() {
     noticeFromNtfy(function (fresh) {
@@ -9978,7 +9988,7 @@
   function fbNewRid() {
     return "fb" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
-  function fbText(kind, text, rid) {
+  function fbText(kind, text, rid, auto) {
     const d = deviceInfo();
     const ctx = fbContext();
     const body = fbOneLine(text).slice(0, 300) + (ctx ? " 【位置：" + ctx + "】" : "");
@@ -9987,7 +9997,8 @@
       + " | " + fbOneLine(body)
       + " | 页面 " + APP_VERSION
       + " | 机型 " + ((((d.brand || "") + " " + (d.model || "")).trim()) || "?")
-      + (rid ? " | 反馈ID " + rid : "");
+      + (rid ? " | 反馈ID " + rid : "")
+      + (auto ? " | 自动=1" : "");
   }
   function fbLogPush(kind, text, rid) {
     st.fbLog = st.fbLog || [];
@@ -10027,6 +10038,9 @@
     logs.forEach(function (log) {
       let rep = null;
       if (log.rid) rep = replies.filter(function (r) { return r && r.rid === log.rid; })[0] || null;
+      if (!rep) rep = replies.filter(function (r) {
+        return r && !r.rid && r.text && log.t && (r.text === log.t || r.text.indexOf(log.t) === 0);
+      })[0] || null;
       if (rep) used[String(rep.key || rep.rid || rep.at || "")] = 1;
       html += item(log.k, log.t, log.at, rep);
     });
@@ -10048,41 +10062,47 @@
   let fbReplyLast = 0;
   function fbCheckReplies(force) {
     if (fbReplyBusy) return;
-    if (!force && fbReplyLast && now() - fbReplyLast < 60000) return;
+    if (!force && fbReplyLast && now() - fbReplyLast < 30000) return;
     if (typeof fetch !== "function") return;
     fbReplyBusy = true;
     const urls = [
+      UPD_MAIN + "/feedback-replies.json?t=" + now(),
       ASSET_DEFAULT + "/feedback-replies.json?t=" + now(),
-      UPD_RAW + "/feedback-replies.json?t=" + now(),
-      UPD_MAIN + "/feedback-replies.json?t=" + now()
+      UPD_RAW + "/feedback-replies.json?t=" + now()
     ];
-    let i = 0;
-    const next = function () {
-      if (i >= urls.length) { fbReplyBusy = false; return; }
-      fetch(urls[i++], { cache: "no-store" }).then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      }).then(function (j) {
-        const items = (j && j.items && typeof j.items === "object") ? Object.keys(j.items).map(function (k) { return Object.assign({ key: k }, j.items[k] || {}); }) : [];
-        const me = String(ensureDevId());
-        const mine = items.filter(function (x) { return x && String(x.device || "") === me; });
-        const seen = st.fbReplySeen || {};
-        mine.forEach(function (r) {
-          if (!r || !r.reply) return;
-          const sk = String(r.key || r.rid || r.at || "") + "@" + String(r.at || "");
-          if (r.notify && !seen[sk] && fbNativeNotify(r)) seen[sk] = 1;
+    Promise.all(urls.map(function (u) {
+      return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    })).then(function (js) {
+      let best = null, bestAt = -1;
+      js.forEach(function (j) {
+        if (!j || !j.items || typeof j.items !== "object") return;
+        let at = Date.parse(j.updated || "") || 0;
+        Object.keys(j.items).forEach(function (k) {
+          const v = j.items[k] || {};
+          const t = Date.parse(v.at || "") || 0;
+          if (t > at) at = t;
         });
-        st.fbReplySeen = seen;
-        st.fbReplies = mine.slice(-50);
-        fbReplyLast = now();
-        save();
-        fbReplyBusy = false;
-        paintFbReplies();
-        showReplyBanner();
-        if (fbFeedbackVisible()) fbMarkRepliesRead();
-      }).catch(function () { next(); });
-    };
-    next();
+        if (!best || at > bestAt) { best = j; bestAt = at; }
+      });
+      if (!best) { fbReplyBusy = false; return; }
+      const items = Object.keys(best.items).map(function (k) { return Object.assign({ key: k }, best.items[k] || {}); });
+      const me = String(ensureDevId());
+      const mine = items.filter(function (x) { return x && String(x.device || "") === me; });
+      const seen = st.fbReplySeen || {};
+      mine.forEach(function (r) {
+        if (!r || !r.reply) return;
+        const sk = String(r.key || r.rid || r.at || "") + "@" + String(r.at || "");
+        if (r.notify && !seen[sk] && fbNativeNotify(r)) seen[sk] = 1;
+      });
+      st.fbReplySeen = seen;
+      st.fbReplies = mine.slice(-50);
+      fbReplyLast = now();
+      save();
+      fbReplyBusy = false;
+      paintFbReplies();
+      showReplyBanner();
+      if (fbFeedbackVisible()) fbMarkRepliesRead();
+    }).catch(function () { fbReplyBusy = false; });
   }
   function fbReplyKey(r) { return String((r && (r.replyId || r.key || r.rid || r.at)) || ""); }
   function fbReplyReadKey(r) { return fbReplyKey(r) + "@" + String((r && r.at) || ""); }
@@ -10214,10 +10234,10 @@
       } catch (e) { /* ignore */ }
     }, 220);
   }
-  function fbQueuePush(kind, text) {
+  function fbQueuePush(kind, text, auto) {
     st.fbQueue = st.fbQueue || [];
     if (st.fbQueue.length >= 30) st.fbQueue.shift();
-    st.fbQueue.push({ k: kind, t: text, at: now() });
+    st.fbQueue.push({ k: kind, t: text, at: now(), auto: !!auto });
     save();
   }
   function fbCompressImage(file, cb) {
@@ -10245,9 +10265,9 @@
       reader.readAsDataURL(file);
     } catch (e) { cb(null); }
   }
-  function fbSend(kind, text, cb, shot, rid) {
+  function fbSend(kind, text, cb, shot, rid, auto) {
     const done = typeof cb === "function" ? cb : function () {};
-    const body = fbText(kind, text, rid);
+    const body = fbText(kind, text, rid, auto);
     const url = PING_PUBLIC
       + "?title=" + encodeURIComponent("反馈 " + String(ensureDevId()).slice(0, 6))
       + "&message=" + encodeURIComponent(body)
@@ -10316,7 +10336,7 @@
         return;
       }
       const one = q[i++];
-      fbSend(one.k, one.t, function (ok) { if (ok) step(); else if (cb) cb(i - 1); });
+      fbSend(one.k, one.t, function (ok) { if (ok) step(); else if (cb) cb(i - 1); }, null, "", !!one.auto);
     };
     step();
   }
@@ -10332,9 +10352,10 @@
       st.errSent[key] = now();
       errBudget--;
       save();
-      fbSend("报错", what + " · " + String(msg).slice(0, 200), function (ok) {
-        if (!ok) fbQueuePush("报错", what + " · " + String(msg).slice(0, 200));
-      });
+      const autoText = what + " · " + String(msg).slice(0, 200);
+      fbSend("报错", autoText, function (ok) {
+        if (!ok) fbQueuePush("报错", autoText, true);
+      }, null, "", true);
     } catch (e) { /* 报错本身出错就算了 */ }
   }
   function fbWatchErrors() {
@@ -21307,8 +21328,8 @@
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) return;
       try { pingHeartbeat(); } catch (e) { }
-      try { fbCheckReplies(false); } catch (e) { }
-      try { if (!updHasApp()) checkWebNotice(); } catch (e) { }
+      try { if (!document.hidden) fbCheckReplies(false); } catch (e) { }
+      try { if (!updHasApp() && !document.hidden) checkWebNotice(); } catch (e) { }
     });
   } catch (e) { /* 没 document 就算了 */ }
   if (!storageOK) {
@@ -21375,7 +21396,7 @@
   if (!updHasApp()) {
     setTimeout(function () { try { fbCheckReplies(true); } catch (e) { /* ignore */ } }, 2600);
     setTimeout(function () { try { checkWebNotice(); } catch (e) { /* ignore */ } }, 1400);
-    try { setInterval(function () { fbCheckReplies(false); checkWebNotice(); }, 2 * 60 * 1000); } catch (e) { /* ignore */ }
+    try { setInterval(function () { if (document.hidden) return; fbCheckReplies(false); checkWebNotice(); }, 30 * 1000); } catch (e) { /* ignore */ }
     setTimeout(function () { try { fbFlushReceipts(); } catch (e) { /* ignore */ } }, 3200);
   }
 
