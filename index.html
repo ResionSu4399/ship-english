@@ -575,6 +575,35 @@ footer{padding:27px 0}}
 }
 </style>
 
+<style id="quickDemoStyle">
+/* 快速体验区改用真实 DOM 演示，避免图片里写死旧例句 */
+.quick-demo{display:flex;flex-direction:column;gap:10px;width:100%;aspect-ratio:780/1688;min-height:430px;padding:20px 14px 14px;border-radius:28px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#f6fdf9 0%,#dcefe8 100%);color:#102e2d}
+.qd-top{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:750;color:#178d80;letter-spacing:.04em}
+.qd-card{padding:15px 10px 13px;border:1px solid rgba(12,92,83,.12);border-radius:18px;background:rgba(255,255,255,.68);text-align:center;box-shadow:0 12px 26px -22px rgba(7,31,30,.5)}
+.qd-label{display:block;font-size:8px;letter-spacing:1.2px;color:#b48a4b;font-weight:750}
+.qd-word{display:block;margin-top:8px;font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:30px;line-height:1.05;letter-spacing:-.5px}
+.qd-word.long{font-size:22px;letter-spacing:-.8px}
+.qd-sub{display:block;margin-top:6px;font-size:10px;color:#637a75}
+.qd-zh{display:block;margin-top:14px;font-size:15px;color:#0c5c53}
+.qd-tags{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.qd-tag{font-size:8px;padding:3px 7px;border-radius:99px;background:rgba(12,92,83,.07);color:#2e4b49}
+.qd-actions{display:flex;gap:7px;margin-top:auto}
+.qd-actions span{flex:1;text-align:center;border:1px solid rgba(12,92,83,.15);border-radius:99px;padding:7px 4px;font-size:9.5px;background:rgba(255,255,255,.56)}
+.qd-actions .primary{background:#0c5c53;color:#fff;border-color:#0c5c53}
+.qd-audio{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid rgba(12,92,83,.11);border-radius:18px;background:rgba(255,255,255,.62)}
+.qd-play{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#0c5c53;color:#fff;font-size:12px;line-height:1;flex:none}
+.qd-wave{display:flex;align-items:center;gap:2px;height:27px;flex:1;overflow:hidden}
+.qd-wave i{display:block;width:2px;border-radius:99px;background:#178d80;opacity:.75}
+.qd-quote{margin:6px 4px 0;font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:15px;line-height:1.38;color:#102e2d}
+.qd-trans{margin:2px 4px 0;font-size:10px;line-height:1.55;color:#637a75}
+.qd-chips{display:flex;gap:6px;margin-top:auto}
+.qd-chips span{padding:5px 8px;border-radius:99px;background:rgba(12,92,83,.07);color:#0c5c53;font-size:8.5px}
+.qd-question{margin:7px 3px 0;font-size:10px;line-height:1.55;color:#102e2d}
+.qd-opts{display:grid;gap:6px;margin-top:8px}
+.qd-opt{display:flex;gap:6px;align-items:flex-start;padding:6px 8px;border:1px solid rgba(12,92,83,.12);border-radius:10px;background:rgba(255,255,255,.45);font-size:9px;line-height:1.35;color:#2e4b49}
+.qd-opt b{color:#178d80;font-weight:750;flex:none}
+</style>
+
 </head>
 <body id="top">
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -673,10 +702,10 @@ footer{padding:27px 0}}
                 <div class="ss-top"><span>背单词</span><span>6.0</span></div>
                 <div class="ss-card">
                   <span class="ss-label">WORD CARD</span>
-                  <strong>impeller</strong>
-                  <span class="ss-phonetic">/ɪmˈpelər/ · n.</span>
-                  <span class="ss-zh">叶轮</span>
-                  <div class="ss-tags"><span>propeller shaft</span><span>pump impeller</span></div>
+                  <strong data-normal="Full Ahead" data-xmas="Merry Christmas">Full Ahead</strong>
+                  <span class="ss-phonetic" data-normal="轮机英语 · 随身学习" data-xmas="圣诞快乐 · 平安航行">轮机英语 · 随身学习</span>
+                  <span class="ss-zh" data-normal="全速前进" data-xmas="平安 · 喜乐">全速前进</span>
+                  <div class="ss-tags"><span data-normal="review" data-xmas="peace">review</span><span data-normal="progress" data-xmas="holiday">progress</span></div>
                 </div>
                 <div class="ss-actions"><span>不认识</span><span class="primary">认识</span></div>
               </div>
@@ -686,8 +715,8 @@ footer{padding:27px 0}}
                   <span class="ss-play">▶</span>
                   <div class="ss-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                 </div>
-                <p class="ss-quote">“Check the impeller clearance before starting the pump.”</p>
-                <div class="ss-sub">启动泵前，先检查叶轮间隙。</div>
+                <p class="ss-quote" data-normal="“Open Full Ahead and review five words before the next watch.”" data-xmas="“Merry Christmas! Let's review five words before the holiday watch.”">“Open Full Ahead and review five words before the next watch.”</p>
+                <div class="ss-sub" data-normal="下次值班前，打开 Full Ahead 复习五个单词。" data-xmas="圣诞快乐！值班前先复习五个单词。">下次值班前，打开 Full Ahead 复习五个单词。</div>
                 <div class="ss-chips"><span>整段播放</span><span>逐句播放</span></div>
               </div>
               <div class="story-scene story-scene-2" data-scene="2">
@@ -697,23 +726,23 @@ footer{padding:27px 0}}
                   <div class="ss-scan-frame"><span>对准词表或笔记</span></div>
                 </div>
                 <div class="ss-rows">
-                  <div><b>impeller</b><span>叶轮</span></div>
-                  <div><b>clearance</b><span>间隙</span></div>
-                  <div><b>bearing</b><span>轴承</span></div>
+                  <div><b data-normal="review" data-xmas="merry">review</b><span data-normal="复习" data-xmas="圣诞">复习</span></div>
+                  <div><b data-normal="progress" data-xmas="holiday">progress</b><span data-normal="进度" data-xmas="节日">进度</span></div>
+                  <div><b data-normal="share" data-xmas="peace">share</b><span data-normal="分享" data-xmas="平安">分享</span></div>
                 </div>
               </div>
               <div class="story-scene story-scene-3" data-scene="3">
                 <div class="ss-top"><span>语音作答</span><span>专业词校正</span></div>
                 <div class="ss-mic"><div class="ss-mic-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg></div></div>
-                <div class="ss-raw"><span>识别</span> check the impeller clearness</div>
-                <div class="ss-fix"><span>已校正</span> check the impeller clearance</div>
+                <div class="ss-raw"><span>识别</span> <span data-normal="open full ahead and review my progress" data-xmas="merry christmas and safe watch">open full ahead and review my progress</span></div>
+                <div class="ss-fix"><span>已校正</span> <span data-normal="Open Full Ahead and review my progress." data-xmas="Merry Christmas and a safe watch.">Open Full Ahead and review my progress.</span></div>
                 <div class="ss-sub">只修明显听错的词，不替你重写答案。</div>
               </div>
               <div class="story-scene story-scene-4" data-scene="4">
                 <div class="ss-top"><span>分享给好友</span><span>更多 ▾</span></div>
                 <div class="ss-share-card">
-                  <div class="ss-share-brand"><span>F</span><b>Full Ahead</b></div>
-                  <p>轮机英语 · 随身学习工具</p>
+                  <div class="ss-share-brand"><span>F</span><b data-normal="Full Ahead" data-xmas="Merry Christmas">Full Ahead</b></div>
+                  <p data-normal="轮机英语 · 随身学习工具" data-xmas="圣诞快乐 · 平安航行">轮机英语 · 随身学习工具</p>
                   <div class="ss-link">fullahead.asia/</div>
                   <img class="ss-share-qr" src="qr-site.png" alt="Full Ahead 官网二维码" width="96" height="96" loading="lazy" decoding="async">
                 </div>
@@ -779,7 +808,7 @@ footer{padding:27px 0}}
         <button type="button" class="quick-tab" data-quick="2" role="tab" aria-selected="false">题库</button>
       </div>
       <div class="quick-panel">
-        <div class="quick-visual"><div class="quick-phone"><img id="quickImg" src="shot-word.webp" alt="Full Ahead 背词界面" width="780" height="1688" loading="lazy" decoding="async"></div></div>
+        <div class="quick-visual"><div class="quick-phone"><div class="quick-demo" id="quickDemo" aria-label="Full Ahead 功能演示"></div></div></div>
         <div class="quick-copy">
           <span class="quick-gold" id="quickKicker">01 / WORDS</span>
           <h3 id="quickTitle">一个词，先听见，再记住。</h3>
@@ -1277,48 +1306,132 @@ footer{padding:27px 0}}
     { img: "shot-exam.webp", alt: "Full Ahead 章节题库界面", kicker: "03 / EXERCISE", title: "按章节做题，错的地方会留下。", desc: "题库按教材章节和节分类；点选即判对错，做错的题能重做。题干和选项里的英文单词，也能直接点开查。", list: ["章节进度、正确率和错题都能回看", "只看错题或重做本节，复习不用从头再来", "题目里的英文单词，点一下就能听发音、看中文"] }
   ];
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".quick-tab"));
-  var img = document.getElementById("quickImg");
+  var demo = document.getElementById("quickDemo");
   var tryBox = document.getElementById("quickTry");
-  if (!tabs.length || !img) return;
-  var quickIndex = 0;
+  if (!tabs.length || !demo) return;
+  var quickIndex = 0, xmasAudioCtx = null, xmasAudioTimer = 0;
+  function isXmasMode() { return document.documentElement.classList.contains("xmas-on"); }
   function setTryState(text, cls) {
     var el = tryBox && tryBox.querySelector("[data-state]");
     if (!el) return;
     el.textContent = text;
     el.className = "try-state" + (cls ? " " + cls : "");
   }
+  function stopQuickAudio() {
+    if (xmasAudioTimer) { clearTimeout(xmasAudioTimer); xmasAudioTimer = 0; }
+    if (xmasAudioCtx) { try { xmasAudioCtx.close(); } catch (e) {} xmasAudioCtx = null; }
+  }
+  function playXmasMusic() {
+    stopQuickAudio();
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { setTryState("当前浏览器不支持音乐播放", "try-bad"); return; }
+    try {
+      var ac = new AC();
+      if (ac.state === "suspended") ac.resume();
+      xmasAudioCtx = ac;
+      /* Jingle Bells 主旋律片段，Web Audio 合成，不请求外部音频 */
+      var melody = [
+        [659.25,.22],[659.25,.22],[659.25,.36],[0,.12],
+        [659.25,.22],[659.25,.22],[659.25,.36],[0,.12],
+        [659.25,.22],[783.99,.22],[523.25,.3],[587.33,.3],[659.25,.5],[0,.18],
+        [698.46,.22],[698.46,.22],[698.46,.36],[0,.12],
+        [698.46,.22],[659.25,.22],[659.25,.22],[659.25,.36],[0,.12],
+        [659.25,.22],[587.33,.22],[587.33,.22],[659.25,.22],[587.33,.4],[0,.18],
+        [783.99,.3],[0,.2]
+      ];
+      var t = ac.currentTime + .05;
+      melody.forEach(function (n) {
+        var freq = n[0], dur = n[1];
+        if (freq > 0) {
+          var osc = ac.createOscillator(), g = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(.055, t + .015);
+          g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+          osc.connect(g); g.connect(ac.destination);
+          osc.start(t); osc.stop(t + dur + .02);
+        }
+        t += dur;
+      });
+      setTryState("正在播放圣诞旋律…", "try-good");
+      xmasAudioTimer = setTimeout(function () {
+        xmasAudioTimer = 0;
+        setTryState("播放完毕 · Merry Christmas", "try-good");
+        stopQuickAudio();
+      }, Math.max(1200, (t - ac.currentTime) * 1000 + 350));
+    } catch (e) {
+      setTryState("当前浏览器不支持音乐播放", "try-bad");
+    }
+  }
+  function renderQuickDemo(i) {
+    if (!demo) return;
+    var xmas = isXmasMode();
+    if (i === 0) {
+      var word = xmas ? "Merry Christmas" : "Full Ahead";
+      var sub = xmas ? "圣诞快乐 · 平安航行" : "轮机英语 · 随身学习";
+      var zh = xmas ? "平安 · 喜乐" : "全速前进";
+      var tags = xmas ? ["peace", "holiday"] : ["review", "progress"];
+      demo.innerHTML = '<div class="qd-top"><span>背单词</span><span>6.0</span></div>'
+        + '<div class="qd-card"><span class="qd-label">WORD CARD</span><strong class="qd-word' + (xmas ? ' long' : '') + '">' + word + '</strong><span class="qd-sub">' + sub + '</span><span class="qd-zh">' + zh + '</span><div class="qd-tags"><span class="qd-tag">' + tags[0] + '</span><span class="qd-tag">' + tags[1] + '</span></div></div>'
+        + '<div class="qd-actions"><span>不认识</span><span class="primary">认识</span></div>';
+    } else if (i === 1) {
+      var quote = xmas ? "Merry Christmas! Let's review five words before the holiday watch." : "Open Full Ahead and review five words before the next watch.";
+      var trans = xmas ? "圣诞快乐！值班前先复习五个单词。" : "下次值班前，打开 Full Ahead 复习五个单词。";
+      var wave = [9,16,24,12,19,28,15,22,11,26,17,10];
+      demo.innerHTML = '<div class="qd-top"><span>听力</span><span>02 / 08</span></div>'
+        + '<div class="qd-audio"><span class="qd-play">▶</span><div class="qd-wave">' + wave.map(function (h) { return '<i style="height:' + h + 'px"></i>'; }).join("") + '</div></div>'
+        + '<p class="qd-quote">“' + quote + '”</p><p class="qd-trans">' + trans + '</p>'
+        + '<div class="qd-chips"><span>整段播放</span><span>逐句播放</span></div>';
+    } else {
+      var q = xmas ? "What do we say on Christmas Day?" : "What does Full Ahead help you do?";
+      var opts = xmas ? [["A", "Merry Christmas"], ["B", "Good morning"], ["C", "Fair winds"], ["D", "Full ahead"]] : [["A", "Review words"], ["B", "Book tickets"], ["C", "Repair engines"], ["D", "Predict weather"]];
+      demo.innerHTML = '<div class="qd-top"><span>题库</span><span>01 / 40</span></div>'
+        + '<p class="qd-question">' + q + '</p><div class="qd-opts">' + opts.map(function (o) { return '<div class="qd-opt"><b>' + o[0] + '.</b><span>' + o[1] + '</span></div>'; }).join("") + '</div>';
+    }
+  }
   function renderTry(i) {
     if (!tryBox) return;
+    stopQuickAudio();
+    var xmas = isXmasMode();
     if (i === 0) {
       tryBox.innerHTML = '<button type="button" data-try="know">认识</button><button type="button" data-try="dont">不认识</button><div class="try-state" data-state>点一下，试试卡片判定</div>';
     } else if (i === 1) {
-      tryBox.innerHTML = '<button type="button" class="primary" data-try="play">▶ 播放例句</button><div class="try-state" data-state>点播放，听一句轮机英语</div>';
+      tryBox.innerHTML = '<button type="button" class="primary" data-try="play">' + (xmas ? "▶ 播放圣诞旋律" : "▶ 播放例句") + '</button><div class="try-state" data-state>' + (xmas ? "点播放，听一段圣诞音乐" : "点播放，听一句 Full Ahead 例句") + '</div>';
     } else {
-      tryBox.innerHTML = '<div class="try-state" style="width:100%;color:var(--ink2)">Medium speed engines are used widely as ___ engines in most merchant cargo ships.</div><button type="button" data-try="opt" data-opt="A">A. main</button><button type="button" data-try="opt" data-opt="B">B. electric power generation</button><button type="button" data-try="opt" data-opt="C">C. propulsion</button><button type="button" data-try="opt" data-opt="D">D. steam</button><div class="try-state" data-state>选一个答案</div>';
+      var q = xmas ? "What do we say on Christmas Day?" : "What does Full Ahead help you do?";
+      var opts = xmas ? [["A", "Merry Christmas"], ["B", "Good morning"], ["C", "Fair winds"], ["D", "Full ahead"]] : [["A", "Review words"], ["B", "Book tickets"], ["C", "Repair engines"], ["D", "Predict weather"]];
+      tryBox.innerHTML = '<div class="try-state" style="width:100%;color:var(--ink2)">' + q + '</div>'
+        + opts.map(function (o) { return '<button type="button" data-try="opt" data-opt="' + o[0] + '">' + o[0] + '. ' + o[1] + '</button>'; }).join("")
+        + '<div class="try-state" data-state>选一个答案</div>';
     }
   }
   if (tryBox) {
     tryBox.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button[data-try]") : null;
       if (!b) return;
-      var kind = b.dataset.try;
+      var kind = b.dataset.try, xmas = isXmasMode();
       if (kind === "know") setTryState("已标记为认识 · 下一个词会很快出现", "try-good");
       else if (kind === "dont") setTryState("已加入复习 · 稍后会再遇到", "try-bad");
       else if (kind === "play") {
-        var sentence = "Check the impeller clearance before starting the pump.";
-        setTryState("正在朗读例句…", "try-good");
-        try {
-          if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-            window.speechSynthesis.cancel();
-            var u = new SpeechSynthesisUtterance(sentence);
-            u.lang = "en-US";
-            window.speechSynthesis.speak(u);
-          }
-        } catch (err) { /* 浏览器不支持语音时只保留演示反馈 */ }
-        window.setTimeout(function () { setTryState("播放完毕，可以对照原文再听一遍", "try-good"); }, 2200);
+        if (xmas) {
+          playXmasMusic();
+        } else {
+          var sentence = "Open Full Ahead and review five words before the next watch.";
+          setTryState("正在朗读例句…", "try-good");
+          try {
+            if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+              window.speechSynthesis.cancel();
+              var u = new SpeechSynthesisUtterance(sentence);
+              u.lang = "en-US";
+              window.speechSynthesis.speak(u);
+            }
+          } catch (err) { /* 浏览器不支持语音时只保留演示反馈 */ }
+          window.setTimeout(function () { setTryState("播放完毕，可以对照原文再听一遍", "try-good"); }, 2200);
+        }
       } else if (kind === "opt") {
-        if (b.dataset.opt === "C") setTryState("正确：C. propulsion（推进）", "try-good");
-        else setTryState("再想想：这里说的是船舶推进用途", "try-bad");
+        if (b.dataset.opt === "A") setTryState(xmas ? "正确：A. Merry Christmas（圣诞快乐）" : "正确：A. Review words（复习单词）", "try-good");
+        else setTryState(xmas ? "再想想：圣诞节的祝福语是什么？" : "再想想：Full Ahead 是背词和学习工具", "try-bad");
       }
     });
   }
@@ -1326,19 +1439,19 @@ footer{padding:27px 0}}
     quickIndex = i;
     var d = data[i] || data[0];
     tabs.forEach(function (b, n) { b.classList.toggle("on", n === i); b.setAttribute("aria-selected", n === i ? "true" : "false"); });
-    img.src = d.img;
-    img.alt = d.alt;
-    img.loading = "lazy";
     document.getElementById("quickKicker").textContent = d.kicker;
     document.getElementById("quickTitle").textContent = d.title;
     document.getElementById("quickDesc").textContent = d.desc;
     var ul = document.getElementById("quickList");
     ul.innerHTML = "";
     d.list.forEach(function (x) { var li = document.createElement("li"); li.textContent = x; ul.appendChild(li); });
+    renderQuickDemo(i);
     renderTry(i);
   }
+  window.__refreshDemoCopy = function () { renderQuickDemo(quickIndex); renderTry(quickIndex); };
   tabs.forEach(function (b) { b.addEventListener("click", function () { show(Number(b.dataset.quick) || 0); }); });
   show(0);
+
 
   var getTabs = Array.prototype.slice.call(document.querySelectorAll(".get-tab"));
   var panes = Array.prototype.slice.call(document.querySelectorAll(".get-pane"));
@@ -1559,10 +1672,18 @@ footer{padding:27px 0}}
     var zh = document.getElementById("heroWordZh");
     if (zh) zh.textContent = enabled ? "平安 · 喜乐" : "全速前进";
   }
+  function applyStoryCopy() {
+    var nodes = document.querySelectorAll("[data-normal][data-xmas]");
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = enabled ? nodes[i].getAttribute("data-xmas") : nodes[i].getAttribute("data-normal");
+    }
+  }
   function apply() {
     root.classList.toggle("xmas-on", enabled);
     if (toggle) toggle.setAttribute("aria-pressed", enabled ? "true" : "false");
     applyHeroCopy();
+    applyStoryCopy();
+    if (typeof window.__refreshDemoCopy === "function") { try { window.__refreshDemoCopy(); } catch (e) { /* ignore */ } }
     if (enabled) startSnow(); else { stopSnow(); root.classList.remove("xmas-night"); stopFx(); }
   }
 
