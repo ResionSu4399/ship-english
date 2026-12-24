@@ -15258,8 +15258,8 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.57";         /* 外显版本 */
-  const APP_BUILD = "6.0.57";           /* 内部构建号 */
+  const APP_VERSION = "6.0.58";         /* 外显版本 */
+  const APP_BUILD = "6.0.58";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
   {
@@ -20989,17 +20989,30 @@ window.TALK = {
     const to = o && o.to;
     if (!to) return true;
     const me = String(ensureDevId());
+    const myCh = LJ_CH || "stable";
+    const hit = function (one) {
+      const s = String(one == null ? "" : one).trim();
+      if (!s) return false;
+      if (s === "all" || s === me) return true;
+      /* 6.0.58：同一台手机多个包共用设备号，用 id@通道（id@preview / id@beta）只发给对应包 */
+      const at = s.lastIndexOf("@");
+      if (at > 0) {
+        const cid = s.slice(0, at);
+        const cch = s.slice(at + 1).toLowerCase();
+        if (cid === me && cch === myCh) return true;
+      }
+      /* 按通道群发（ch=preview 这类） */
+      if (s.toLowerCase() === "ch=" + myCh) return true;
+      return false;
+    };
     if (typeof to === "string") {
       const one = to.trim();
-      return one === "all" || one === "" || one === me;
+      if (!one) return true;
+      return one.split(",").some(hit);
     }
     if (Object.prototype.toString.call(to) === "[object Array]") {
       if (!to.length) return true;
-      for (let i = 0; i < to.length; i++) {
-        const one = String(to[i] == null ? "" : to[i]).trim();
-        if (one === "all" || one === me) return true;
-      }
-      return false;
+      return to.some(hit);
     }
     return true;
   }
@@ -37003,6 +37016,7 @@ window.TALK = {
   window.__se = {
     aiPrompt: aiPrompt,
     aiCacheKey: function () { return AI_CACHE_KEY; },
+    noticeToMe: noticeToMe,
     /* v5.6.4：正式 ↔ 预览学习进度互通（回归验合并规则 / 自动同步 / 卡片） */
     sync: {
       on: syncHasBridge, now: syncNow, payload: syncPayload, merge: syncMergePayloads,
