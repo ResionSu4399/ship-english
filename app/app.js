@@ -10,10 +10,18 @@
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.50";         /* 外显版本 */
-  const APP_BUILD = "6.0.50";           /* 内部构建号 */
+  const APP_VERSION = "6.0.51";         /* 外显版本 */
+  const APP_BUILD = "6.0.51";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.51",
+    "d": "2026-12-24",
+    "brief": "公告弹窗视觉降噪",
+    "fix": [
+      "公告弹窗改为中性深色卡片和青绿色按钮，去掉红色警报背景"
+    ]
+  },
   {
     "v": "6.0.50",
     "d": "2026-12-24",
@@ -5776,10 +5784,10 @@
       mask.id = "critMask";
       mask.innerHTML =
         '<div class="crit-card">'
-        + '<div class="crit-kicker">重要通知</div>'
+        + '<div class="crit-kicker">通知</div>'
         + '<div class="crit-title">' + esc(o.title || "版本回退") + "</div>"
         + '<div class="crit-body">' + esc(o.body || "") + "</div>"
-        + '<button class="crit-ok" id="critOk">我知道了</button>'
+        + '<button class="crit-ok" id="critOk">知道了</button>'
         + "</div>";
       document.body.appendChild(mask);
       document.documentElement.style.overflow = "hidden";
