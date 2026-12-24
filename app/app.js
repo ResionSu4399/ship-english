@@ -10,10 +10,19 @@
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.51";         /* 外显版本 */
-  const APP_BUILD = "6.0.51";           /* 内部构建号 */
+  const APP_VERSION = "6.0.52";         /* 外显版本 */
+  const APP_BUILD = "6.0.52";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.52",
+    "d": "2026-12-24",
+    "brief": "网页启动与加载页优化",
+    "fix": [
+      "新增启动加载页，避免首屏空白等待",
+      "Service Worker 改为缓存优先、后台更新，Safari / Chrome 再次打开更快"
+    ]
+  },
   {
     "v": "6.0.51",
     "d": "2026-12-24",
@@ -7576,6 +7585,14 @@
     return out;
   }
 
+  function hideBootScreen() {
+    try {
+      const b = document.getElementById("bootScreen");
+      if (!b) return;
+      b.classList.add("boot-out");
+      window.setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 280);
+    } catch (e) { /* ignore */ }
+  }
   function showSplash() {
     if (document.getElementById("splash")) return;
     if (startChooserEl) closeStartChooser();   // 回到开屏时先收掉启动选择，别两层叠着
@@ -7656,6 +7673,7 @@
       + "</div>";
     document.body.appendChild(el);
     splashEl = el;
+    hideBootScreen();
     splashGuardSelection(el);
     /* 每天第一次打开：开屏一声很短的汽笛，配下面那圈海面涟漪 */
     try {
@@ -21317,6 +21335,8 @@
     /* v3.0.0：每次正常打开都出「今天简报」（上次背到哪个词在里面，点一下就回去） */
     showSplash();
   }
+  /* 主界面 / 开屏已经接管画面，移除静态启动页 */
+  hideBootScreen();
   /* v5.0.2：大版本第一次打开，弹一张「这次改了什么」（开屏页在的时候它自己会等，
      见 closeSplash / maybeWhatsNew；热更静默重开没有开屏页，这条兜住） */
   setTimeout(function () { try { maybeWhatsNew(); } catch (e) { /* 弹不出来不影响用 */ } }, 1500);
