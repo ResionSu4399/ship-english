@@ -1,5 +1,5 @@
 /* Full Ahead PWA：首屏资源缓存优先，后台更新；更新清单不缓存。 */
-const CACHE = "full-ahead-app-6.0.45";
+const CACHE = "full-ahead-app-6.0.46";
 const SHELL_URL = new URL("./index.html", self.registration.scope).href;
 const SHELL = [
   "./index.html", "./style.css", "./app.js", "./words.js", "./mne.js",
@@ -32,40 +32,21 @@ self.addEventListener("fetch", function (event) {
   if (/\/update\.json$/i.test(url.pathname) || /\/notice\.json$/i.test(url.pathname)
       || /\/version\.json$/i.test(url.pathname) || /\/versions\.json$/i.test(url.pathname)) return;
   if (url.pathname.indexOf("/site/") === 0 || url.pathname.indexOf("/admin") === 0) return;
-
-  if (req.mode === "navigate") {
-    event.respondWith((async function () {
-      const cache = await caches.open(CACHE);
-      const cached = await cache.match(SHELL_URL);
-      const net = fetch(req).then(function (res) {
-        if (res && res.ok) cache.put(SHELL_URL, res.clone());
-        return res;
-      }).catch(function () { return null; });
-      if (cached) {
-        event.waitUntil(net);
-        return cached;
-      }
-      const fresh = await net;
-      return fresh || Response.error();
-    })());
-    return;
-  }
-
   event.respondWith((async function () {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(req);
-    const net = fetch(req).then(function (res) {
-      if (res && res.ok) cache.put(req, res.clone());
-      return res;
-    }).catch(function () { return null; });
-    if (cached) {
-      event.waitUntil(net);
-      return cached;
+    const key = req.mode === "navigate" ? SHELL_URL : req;
+    try {
+      const fresh = await fetch(req, req.mode === "navigate" ? { cache: "no-store" } : undefined);
+      if (fresh && fresh.ok) cache.put(key, fresh.clone()).catch(function () {});
+      return fresh;
+    } catch (e) {
+      const cached = await cache.match(key);
+      if (cached) return cached;
+      if (req.mode === "navigate") {
+        const shell = await cache.match(SHELL_URL);
+        if (shell) return shell;
+      }
+      return Response.error();
     }
-    const fresh = await net;
-    return fresh || Response.error();
   })());
 });
-
-
-
