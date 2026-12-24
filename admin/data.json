@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T04:24:37.104Z",
+  "updated": "2026-12-24T04:29:00.631Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "at": 1797992058488,
@@ -143,21 +143,44 @@
     }
   },
   "notice": {
-    "id": "1.1",
-    "title": "测试标题",
-    "body": "公告弹窗测试",
+    "id": "FA-20261224-122854",
+    "title": "公告测试标题",
+    "body": "公告测试正文，本公告仅用来测试用户是否能够收到推送，请点击“知道了”以发送回执",
     "to": [
       "d82d4e3f895aa3ad"
     ],
     "critical": true,
-    "system": false
+    "system": true
   },
   "noticeDraft": null,
-  "noticeLog": [],
+  "noticeLog": [
+    {
+      "id": "FA-20261224-122854",
+      "title": "公告测试标题",
+      "body": "公告测试正文，本公告仅用来测试用户是否能够收到推送，请点击“知道了”以发送回执",
+      "at": "2026-12-24T04:28:59.508Z",
+      "to": [
+        "d82d4e3f895aa3ad"
+      ],
+      "total": 1,
+      "web": 0,
+      "android": 1,
+      "system": true,
+      "critical": true,
+      "ntfy": false,
+      "gitee": false
+    }
+  ],
   "meta": {
     "pin": "h3:b9e217b32ff6c4a9:a"
   },
   "oplog": [
+    {
+      "id": "my12atbonx2iz",
+      "at": 1798086539508,
+      "action": "发弹窗",
+      "detail": "公告测试标题 · 1 台"
+    },
     {
       "id": "my1255lzbovek",
       "at": 1798086275495,
