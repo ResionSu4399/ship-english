@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T13:03:57.459Z",
+  "updated": "2026-12-24T13:15:03.332Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "at": 1797992058488,
@@ -151,9 +151,9 @@
     }
   },
   "notice": {
-    "id": "FA-20261224-210353",
-    "title": "预览标题测试1",
-    "body": "预览正文测试1",
+    "id": "FA-20261224-211500",
+    "title": "推送测试标题2",
+    "body": "推送测试正文2",
     "to": [
       "d82d4e3f895aa3ad@preview"
     ],
@@ -162,6 +162,22 @@
   },
   "noticeDraft": null,
   "noticeLog": [
+    {
+      "id": "FA-20261224-211500",
+      "title": "推送测试标题2",
+      "body": "推送测试正文2",
+      "at": "2026-12-24T13:15:00.931Z",
+      "to": [
+        "d82d4e3f895aa3ad@preview"
+      ],
+      "total": 1,
+      "web": 0,
+      "android": 0,
+      "system": false,
+      "critical": true,
+      "ntfy": true,
+      "gitee": true
+    },
     {
       "id": "FA-20261224-210353",
       "title": "预览标题测试1",
@@ -231,6 +247,12 @@
     "pin": "h3:b9e217b32ff6c4a9:a"
   },
   "oplog": [
+    {
+      "id": "my1l3a9w7dklt",
+      "at": 1798118100932,
+      "action": "发弹窗",
+      "detail": "推送测试标题2 · 1 台"
+    },
     {
       "id": "my1kp0gbk1g9j",
       "at": 1798117435019,
