@@ -1,0 +1,86 @@
+{
+  "at": "2026-12-24T08:14:09.329Z",
+  "page": "5.7.39",
+  "diag": {
+    "at": "2026-12-24T08:14:08.177Z",
+    "page": "5.7.39",
+    "url": "file:///android_asset/index.html",
+    "protocol": "file:",
+    "userAgent": "Mozilla/5.0 (Linux; Android 17; 25060RK16C Build/CP2A.260605.016; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.58 Mobile Safari/537.36",
+    "viewport": "394x853",
+    "dpr": 3.25,
+    "scrollY": 0,
+    "safeTop": "47px",
+    "safeBottom": "0px",
+    "androidBars": true,
+    "androidDiag": true,
+    "barsInsets": {
+      "top": 47,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "headerRect": {
+      "x": 0,
+      "y": 0,
+      "w": 394,
+      "h": 168,
+      "top": 0,
+      "bottom": 168
+    },
+    "headerPaddingTop": "57px",
+    "headerBackground": "rgba(6, 16, 23, 0.76)",
+    "mainRect": {
+      "x": 0,
+      "y": 168,
+      "w": 394,
+      "h": 3081,
+      "top": 168,
+      "bottom": 3249
+    },
+    "navRect": {
+      "x": 0,
+      "y": 788,
+      "w": 394,
+      "h": 65,
+      "top": 788,
+      "bottom": 853
+    },
+    "bodyBackground": "rgba(0, 0, 0, 0)",
+    "native": {
+      "sdk": 37,
+      "release": "17",
+      "model": "25060RK16C",
+      "manufacturer": "Xiaomi",
+      "display": "CP2A.260605.016",
+      "edgeOn": true,
+      "barColor": "#061017",
+      "barLight": false,
+      "insetsCached": {
+        "top": 47,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "windowFlags": -2122252032,
+      "softInputMode": 16,
+      "cutoutMode": 1,
+      "statusBarColor": 0,
+      "navigationBarColor": 0,
+      "decorLoc": "0,0",
+      "decorSize": "1280x2772",
+      "decorUiVisibility": 0,
+      "visibleFrame": "0,152,1280,2772",
+      "windowInsets": "152,0,0,0",
+      "contentLoc": "0,0",
+      "contentSize": "1280x2772",
+      "webLoc": "0,0",
+      "webSize": "1280x2772",
+      "webPadding": "0,0,0,0",
+      "webBackground": "null",
+      "displayMetrics": "1280x2620@3.25",
+      "dimenStatusBar": 152,
+      "dimenNavBar": 65
+    }
+  }
+}
