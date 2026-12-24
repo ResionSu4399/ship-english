@@ -1,5 +1,5 @@
 /* Full Ahead PWA：首屏资源缓存优先，后台更新；更新清单不缓存。 */
-const CACHE = "full-ahead-app-6.0.51";
+const CACHE = "full-ahead-app-6.0.52";
 const SHELL_URL = new URL("./index.html", self.registration.scope).href;
 const SHELL = [
   "./index.html", "./style.css", "./app.js", "./words.js", "./mne.js",
@@ -40,18 +40,23 @@ self.addEventListener("fetch", function (event) {
   event.respondWith((async function () {
     const cache = await caches.open(CACHE);
     const key = req.mode === "navigate" ? SHELL_URL : req;
-    try {
-      const fresh = await fetch(req, req.mode === "navigate" ? { cache: "no-store" } : undefined);
-      if (fresh && fresh.ok) cache.put(key, fresh.clone()).catch(function () {});
-      return fresh;
-    } catch (e) {
-      const cached = await cache.match(key);
-      if (cached) return cached;
-      if (req.mode === "navigate") {
-        const shell = await cache.match(SHELL_URL);
-        if (shell) return shell;
-      }
-      return Response.error();
+    const cached = await cache.match(key);
+    /* 先给缓存，网络在后台刷新：Safari / Chrome 冷启动都不再等整份页面脚本 */
+    const network = fetch(req, req.mode === "navigate" ? { cache: "no-store" } : { cache: "no-cache" })
+      .then(function (fresh) {
+        if (fresh && fresh.ok) cache.put(key, fresh.clone()).catch(function () {});
+        return fresh;
+      }).catch(function () { return null; });
+    if (cached) {
+      try { event.waitUntil(network); } catch (e) { /* ignore */ }
+      return cached;
     }
+    const fresh = await network;
+    if (fresh) return fresh;
+    if (req.mode === "navigate") {
+      const shell = await cache.match(SHELL_URL);
+      if (shell) return shell;
+    }
+    return Response.error();
   })());
 });
