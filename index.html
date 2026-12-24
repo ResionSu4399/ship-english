@@ -1429,7 +1429,7 @@ footer{padding:27px 0}}
   try { manual = localStorage.getItem(manualKey) || ""; } catch (e) { /* ignore */ }
   function seasonal() {
     var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
-    return (m === 12 && day >= 20) || (m === 1 && day <= 6);
+    return m === 12 && day >= 23 && day <= 31;
   }
   var enabled = manual === "on" || (manual !== "off" && seasonal());
   var temporary = false;
