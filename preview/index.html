@@ -15258,8 +15258,8 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.59";         /* 外显版本 */
-  const APP_BUILD = "6.0.59";           /* 内部构建号 */
+  const APP_VERSION = "6.0.60";         /* 外显版本 */
+  const APP_BUILD = "6.0.60";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
   {
@@ -21078,8 +21078,27 @@ window.TALK = {
     } catch (e) { /* 弹不出来也不能把公告吞掉 */ toast((o.title || "重要通知") + "：" + (o.body || "")); }
   }
 
-  /* 6.0.57：先走 CloudBase 只读代理（手机直连 ntfy.sh 不稳），失败再直连 ntfy.sh */
-  const NTFY_READ_PROXY = "https://ship-leaderboard-d3ed9mjbee84def-1326713578.ap-shanghai.app.tcloudbase.com/api/leaderboard?action=ntfy_read&topic=app&since=3h";
+  /* 6.0.57：先走 CloudBase 只读代理（手机直连 ntfy.sh 不稳），失败再直连 ntfy.sh
+     6.0.60：每次拉 since=3h 太慢（CloudBase → ntfy 偶尔要 7~10 秒，XHR 6 秒就超时丢公告）；
+     记住上次拉到的最新消息 id，之后只拉增量，首次 / 隔太久才用 1h。 */
+  const NTFY_READ_PROXY_BASE = "https://ship-leaderboard-d3ed9mjbee84def-1326713578.ap-shanghai.app.tcloudbase.com/api/leaderboard?action=ntfy_read&topic=app&since=";
+  let NOTICE_NTFY_SINCE = "";
+  try {
+    const o0 = JSON.parse(localStorage.getItem("faNoticeNtfySince") || "null");
+    if (o0 && o0.id && o0.at && Date.now() - o0.at < 6 * 3600 * 1000) NOTICE_NTFY_SINCE = String(o0.id);
+  } catch (e) { /* ignore */ }
+  function saveNoticeNtfySince(text) {
+    try {
+      let best = null;
+      String(text || "").split(/\r?\n/).forEach(function (ln) {
+        try { const o = JSON.parse(ln); if (o && o.id && (!best || (o.time || 0) >= (best.time || 0))) best = o; } catch (e) { /* ignore */ }
+      });
+      if (best) {
+        NOTICE_NTFY_SINCE = String(best.id);
+        localStorage.setItem("faNoticeNtfySince", JSON.stringify({ id: NOTICE_NTFY_SINCE, at: Date.now() }));
+      }
+    } catch (e) { /* ignore */ }
+  }
   function noticeFromNtfy(done) {
     let answered = false;
     const finish = function (o) { if (answered) return; answered = true; done(o); };
@@ -21103,13 +21122,15 @@ window.TALK = {
       });
       return best;
     };
-    const tryUrl = function (url, next) {
+    const since = encodeURIComponent(NOTICE_NTFY_SINCE || "1h");
+    const tryUrl = function (url, next, ms) {
       try {
         const x = new XMLHttpRequest();
         x.open("GET", url, true);
-        x.timeout = 6000;
+        x.timeout = ms || 6000;
         x.onload = function () {
           if (x.status < 200 || x.status >= 300) { next(); return; }
+          saveNoticeNtfySince(x.responseText);
           finish(parse(x.responseText));
         };
         x.onerror = next;
@@ -21117,10 +21138,10 @@ window.TALK = {
         x.send();
       } catch (e) { next(); }
     };
-    tryUrl(NTFY_READ_PROXY, function () {
-      tryUrl("https://ntfy.sh/" + PING_TOPIC + "/json?poll=1&since=3h", function () { finish(null); });
-    });
-    setTimeout(function () { finish(null); }, 13000);   // 卡住就别等了
+    tryUrl(NTFY_READ_PROXY_BASE + since, function () {
+      tryUrl("https://ntfy.sh/" + PING_TOPIC + "/json?poll=1&since=" + since, function () { finish(null); }, 5000);
+    }, 9000);
+    setTimeout(function () { finish(null); }, 15000);   // 卡住就别等了
   }
 
   function checkWebNotice() {
@@ -36938,6 +36959,11 @@ window.TALK = {
       }
     } catch (e) { /* ignore */ }
     setTimeout(checkNotice, 3200);
+  /* 6.0.60：开着 App 时每 60 秒也查一次公告（只查 ntfy 增量，不反复拉 notice.json） */
+  window.setInterval(function () {
+    try { if (document.visibilityState === "hidden") return; } catch (e) { /* ignore */ }
+    noticeFromNtfy(function (fresh) { if (fresh) showNotice(fresh); });
+  }, 60000);
     /* v5.4.4：上次没发出去的反馈，开 App 时补发一次 */
     setTimeout(function () { try { fbFlush(function () { }); } catch (e) { /* ignore */ } }, 5200);
     setTimeout(function () { try { fbCheckReplies(true); } catch (e) { /* ignore */ } }, 6500);
