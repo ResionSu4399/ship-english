@@ -10,10 +10,18 @@
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.48";         /* 外显版本 */
-  const APP_BUILD = "6.0.48";           /* 内部构建号 */
+  const APP_VERSION = "6.0.49";         /* 外显版本 */
+  const APP_BUILD = "6.0.49";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.49",
+    "d": "2026-12-24",
+    "brief": "网页版接收后台定向弹窗通知",
+    "add": [
+      "网页版启动和回前台自动读取后台定向弹窗通知"
+    ]
+  },
   {
     "v": "6.0.48",
     "d": "2026-12-24",
@@ -5816,6 +5824,26 @@
     } catch (e) { finish(null); }
   }
 
+  function checkWebNotice() {
+    if (!IS_WEB_VIEW) return;
+    const urls = [
+      ASSET_DEFAULT + "/web-notice.json?_=" + now(),
+      UPD_MAIN + "/web-notice.json?_=" + now()
+    ];
+    let i = 0;
+    const next = function () {
+      if (i >= urls.length) return;
+      const url = urls[i++];
+      if (typeof fetch !== "function") return;
+      fetch(url, { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (o) {
+        if (o && o.id) showNotice(o);
+      }).catch(function () { next(); });
+    };
+    next();
+  }
   function checkNotice() {
     noticeFromNtfy(function (fresh) {
       if (fresh && showNotice(fresh)) return;
@@ -21280,6 +21308,7 @@
       if (document.hidden) return;
       try { pingHeartbeat(); } catch (e) { }
       try { fbCheckReplies(false); } catch (e) { }
+      try { if (!updHasApp()) checkWebNotice(); } catch (e) { }
     });
   } catch (e) { /* 没 document 就算了 */ }
   if (!storageOK) {
@@ -21345,7 +21374,8 @@
 
   if (!updHasApp()) {
     setTimeout(function () { try { fbCheckReplies(true); } catch (e) { /* ignore */ } }, 2600);
-    try { setInterval(function () { fbCheckReplies(false); }, 2 * 60 * 1000); } catch (e) { /* ignore */ }
+    setTimeout(function () { try { checkWebNotice(); } catch (e) { /* ignore */ } }, 1400);
+    try { setInterval(function () { fbCheckReplies(false); checkWebNotice(); }, 2 * 60 * 1000); } catch (e) { /* ignore */ }
     setTimeout(function () { try { fbFlushReceipts(); } catch (e) { /* ignore */ } }, 3200);
   }
 
