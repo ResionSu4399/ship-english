@@ -10,10 +10,18 @@
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.47";         /* 外显版本 */
-  const APP_BUILD = "6.0.47";           /* 内部构建号 */
+  const APP_VERSION = "6.0.48";         /* 外显版本 */
+  const APP_BUILD = "6.0.48";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.48",
+    "d": "2026-12-24",
+    "brief": "Safari 网页版音轨语速修复",
+    "fix": [
+      "每次音轨加载、可播放和开始播放时重新应用语速，修复 Safari PWA 换音频后语速回到 1.0 的问题"
+    ]
+  },
   {
     "v": "6.0.47",
     "d": "2026-12-24",
@@ -4932,6 +4940,18 @@
   }
 
   /* 语速同步给原生 TTS（WebView 之外的安卓壳子） */
+  function isSafariWeb() {
+    const ua = String((typeof navigator !== "undefined" && navigator.userAgent) || "");
+    return IS_WEB_VIEW && /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(ua);
+  }
+  function applyAudioRate(el) {
+    if (!el) return;
+    const r = Math.max(0.5, Math.min(1.6, Number(st.ttsRate) || 1));
+    try { el.defaultPlaybackRate = r; } catch (e) { /* ignore */ }
+    try { el.playbackRate = r; } catch (e) { /* ignore */ }
+    try { el.preservesPitch = true; } catch (e) { /* ignore */ }
+    try { el.webkitPreservesPitch = true; } catch (e) { /* ignore */ }
+  }
   function applyRate() {
     if (window.AndroidTTS && typeof window.AndroidTTS.setRate === "function") {
       try { window.AndroidTTS.setRate(st.ttsRate); } catch (e) {}
@@ -4940,7 +4960,7 @@
     if (window.AndroidAudio && typeof window.AndroidAudio.setSpeed === "function") {
       try { window.AndroidAudio.setSpeed(Number(st.ttsRate) || 1); } catch (e) {}
     }
-    try { if (auEl) auEl.playbackRate = Math.max(0.5, Math.min(1.6, Number(st.ttsRate) || 1)); } catch (e) {}
+    applyAudioRate(auEl);
   }
 
   /* ══════════ 预生成音色（v2.15.0） ══════════
@@ -5127,13 +5147,23 @@
     /* jsdom 里没有真的媒体播放（play() 会报 Not implemented），测试环境把这个开关关掉 */
     if (!window.__noMedia) {
       try {
-        if (!auEl) { auEl = new Audio(); auEl.preload = "auto"; }
-        try { auEl.playbackRate = Math.max(0.5, Math.min(1.6, Number(st.ttsRate) || 1)); } catch (e) { /* ignore */ }
+        if (!auEl) {
+          auEl = new Audio();
+          auEl.preload = "auto";
+          /* Safari / iOS PWA 载入新 src 时会把 playbackRate 拉回 1：
+             加载完成、可播放、真正开始播放时都要重新套一次语速。 */
+          auEl.addEventListener("loadedmetadata", function () { applyAudioRate(auEl); });
+          auEl.addEventListener("canplay", function () { applyAudioRate(auEl); });
+          auEl.addEventListener("playing", function () { applyAudioRate(auEl); });
+        }
+        applyAudioRate(auEl);
         const my = ++auTick;
         auEl.onerror = function () { if (my === auTick) fb(); };
         auEl.onended = function () { sayDone(); };      // v2.44.0：放完了把「⏸ 暂停」收回去
         auEl.src = auUrl(file);
+        applyAudioRate(auEl);
         const pr = auEl.play();
+        if (pr && typeof pr.then === "function") pr.then(function () { applyAudioRate(auEl); });
         if (pr && typeof pr.catch === "function") pr.catch(function () { if (my === auTick) fb(); });
         auCount++;
         markSaying("track", 0);
