@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T04:29:00.631Z",
+  "updated": "2026-12-24T04:47:26.867Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "at": 1797992058488,
@@ -143,17 +143,33 @@
     }
   },
   "notice": {
-    "id": "FA-20261224-122854",
-    "title": "公告测试标题",
-    "body": "公告测试正文，本公告仅用来测试用户是否能够收到推送，请点击“知道了”以发送回执",
+    "id": "FA-20261224-124720",
+    "title": "标一测试",
+    "body": "正文一测试",
     "to": [
-      "d82d4e3f895aa3ad"
+      "d0d763c39d6b"
     ],
     "critical": true,
-    "system": true
+    "system": false
   },
   "noticeDraft": null,
   "noticeLog": [
+    {
+      "id": "FA-20261224-124720",
+      "title": "标一测试",
+      "body": "正文一测试",
+      "at": "2026-12-24T04:47:25.963Z",
+      "to": [
+        "d0d763c39d6b"
+      ],
+      "total": 1,
+      "web": 1,
+      "android": 0,
+      "system": false,
+      "critical": true,
+      "ntfy": false,
+      "gitee": false
+    },
     {
       "id": "FA-20261224-122854",
       "title": "公告测试标题",
@@ -175,6 +191,12 @@
     "pin": "h3:b9e217b32ff6c4a9:a"
   },
   "oplog": [
+    {
+      "id": "my12yj2jfhki3",
+      "at": 1798087645963,
+      "action": "发弹窗",
+      "detail": "标一测试 · 1 台"
+    },
     {
       "id": "my12atbonx2iz",
       "at": 1798086539508,
