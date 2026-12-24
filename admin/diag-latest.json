@@ -1,9 +1,9 @@
 {
-  "at": "2026-12-24T12:41:20.263Z",
-  "page": "5.7.43",
+  "at": "2026-12-24T12:41:33.856Z",
+  "page": "5.7.44",
   "diag": {
-    "at": "2026-12-24T12:41:18.878Z",
-    "page": "5.7.43",
+    "at": "2026-12-24T12:41:32.546Z",
+    "page": "5.7.44",
     "url": "file:///android_asset/index.html",
     "protocol": "file:",
     "userAgent": "Mozilla/5.0 (Linux; Android 17; 25060RK16C Build/CP2A.260605.016; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.58 Mobile Safari/537.36",
@@ -24,19 +24,19 @@
       "x": 0,
       "y": 0,
       "w": 394,
-      "h": 191,
+      "h": 168,
       "top": 0,
-      "bottom": 191
+      "bottom": 168
     },
     "headerPaddingTop": "57px",
     "headerBackground": "rgba(6, 16, 23, 0.76)",
     "mainRect": {
       "x": 0,
-      "y": 191,
+      "y": 168,
       "w": 394,
-      "h": 1033,
-      "top": 191,
-      "bottom": 1223
+      "h": 3081,
+      "top": 168,
+      "bottom": 3249
     },
     "navRect": {
       "x": 0,
