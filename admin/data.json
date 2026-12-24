@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T02:27:58.659Z",
+  "updated": "2026-12-24T03:04:39.724Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "at": 1797992058488,
@@ -110,10 +110,10 @@
       "note": ""
     },
     "d0d763c39d6b": {
+      "at": 1798074903897,
       "name": "admin的网页版",
       "tag": "",
-      "note": "",
-      "at": 1798074903897
+      "note": ""
     }
   },
   "marks": {
@@ -147,7 +147,7 @@
     "title": "测试标题",
     "body": "公告弹窗测试",
     "to": [
-      "d0d763c39d6b"
+      "d82d4e3f895aa3ad"
     ],
     "critical": true,
     "system": false
@@ -156,6 +156,12 @@
     "pin": "h3:b9e217b32ff6c4a9:a"
   },
   "oplog": [
+    {
+      "id": "my0zacitt7egk",
+      "at": 1798081478885,
+      "action": "发弹窗",
+      "detail": "测试标题 · 1 台"
+    },
     {
       "id": "my0xz5ultd1jz",
       "at": 1798079277405,
