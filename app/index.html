@@ -342,7 +342,7 @@
     window.setInterval(checkSwUpdate, 15 * 60 * 1000);
   }
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js?v=6.0.46", { updateViaCache: "none" }).then(bindSw).catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=6.0.47", { updateViaCache: "none" }).then(bindSw).catch(function () {});
   });
   window.addEventListener("pageshow", function () { window.setTimeout(checkSwUpdate, 900); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) window.setTimeout(checkSwUpdate, 900); });
