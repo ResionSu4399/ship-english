@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   "use strict";
 
   /* ══════════ 版本与更新日志 ══════════ */
@@ -10,10 +10,18 @@
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.52";         /* 外显版本 */
-  const APP_BUILD = "6.0.52";           /* 内部构建号 */
+  const APP_VERSION = "6.0.61";         /* 外显版本 */
+  const APP_BUILD = "6.0.61";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.61",
+    "d": "2026-12-24",
+    "brief": "AI 全面升级，解答万物：联网搜索、识图答疑、讲词批改、模拟考官，样样拿手；录音语音、拍照识图全面升级；全局一搜直达；反馈有回复，公告更快更稳",
+    "add": [
+      "开屏更新提示会显示本版亮点（通用能力升级一览）"
+    ]
+  },
   {
     "v": "6.0.52",
     "d": "2026-12-24",
@@ -3649,7 +3657,7 @@
         const text = "编号 " + id + " | 统计 " + json;
         if (text.length > 3200) return;
         const url = PING_PUBLIC
-          + "?title=" + encodeURIComponent("统计 " + String(id).slice(0, 6))
+          + "&title=" + encodeURIComponent("统计 " + String(id).slice(0, 6))
           + "&message=" + encodeURIComponent(text)
           + "&tags=bar_chart";
         try {
@@ -5741,17 +5749,30 @@
     const to = o && o.to;
     if (!to) return true;
     const me = String(ensureDevId());
+    const myCh = LJ_CH || "stable";
+    const hit = function (one) {
+      const s = String(one == null ? "" : one).trim();
+      if (!s) return false;
+      if (s === "all" || s === me) return true;
+      /* 6.0.58：同一台手机多个包共用设备号，用 id@通道（id@preview / id@beta）只发给对应包 */
+      const at = s.lastIndexOf("@");
+      if (at > 0) {
+        const cid = s.slice(0, at);
+        const cch = s.slice(at + 1).toLowerCase();
+        if (cid === me && cch === myCh) return true;
+      }
+      /* 按通道群发（ch=preview 这类） */
+      if (s.toLowerCase() === "ch=" + myCh) return true;
+      return false;
+    };
     if (typeof to === "string") {
       const one = to.trim();
-      return one === "all" || one === "" || one === me;
+      if (!one) return true;
+      return one.split(",").some(hit);
     }
     if (Object.prototype.toString.call(to) === "[object Array]") {
       if (!to.length) return true;
-      for (let i = 0; i < to.length; i++) {
-        const one = String(to[i] == null ? "" : to[i]).trim();
-        if (one === "all" || one === me) return true;
-      }
-      return false;
+      return to.some(hit);
     }
     return true;
   }
@@ -5817,38 +5838,70 @@
     } catch (e) { /* 弹不出来也不能把公告吞掉 */ toast((o.title || "重要通知") + "：" + (o.body || "")); }
   }
 
+  /* 6.0.57：先走 CloudBase 只读代理（手机直连 ntfy.sh 不稳），失败再直连 ntfy.sh
+     6.0.60：每次拉 since=3h 太慢（CloudBase → ntfy 偶尔要 7~10 秒，XHR 6 秒就超时丢公告）；
+     记住上次拉到的最新消息 id，之后只拉增量，首次 / 隔太久才用 1h。 */
+  const NTFY_READ_PROXY_BASE = "https://ship-leaderboard-d3ed9mjbee84def-1326713578.ap-shanghai.app.tcloudbase.com/api/leaderboard?action=ntfy_read&topic=app&since=";
+  let NOTICE_NTFY_SINCE = "";
+  try {
+    const o0 = JSON.parse(localStorage.getItem("faNoticeNtfySince") || "null");
+    if (o0 && o0.id && o0.at && Date.now() - o0.at < 6 * 3600 * 1000) NOTICE_NTFY_SINCE = String(o0.id);
+  } catch (e) { /* ignore */ }
+  function saveNoticeNtfySince(text) {
+    try {
+      let best = null;
+      String(text || "").split(/\r?\n/).forEach(function (ln) {
+        try { const o = JSON.parse(ln); if (o && o.id && (!best || (o.time || 0) >= (best.time || 0))) best = o; } catch (e) { /* ignore */ }
+      });
+      if (best) {
+        NOTICE_NTFY_SINCE = String(best.id);
+        localStorage.setItem("faNoticeNtfySince", JSON.stringify({ id: NOTICE_NTFY_SINCE, at: Date.now() }));
+      }
+    } catch (e) { /* ignore */ }
+  }
   function noticeFromNtfy(done) {
     let answered = false;
     const finish = function (o) { if (answered) return; answered = true; done(o); };
-    try {
-      const x = new XMLHttpRequest();
-      x.open("GET", "https://ntfy.sh/" + PING_TOPIC + "/json?poll=1&since=3h", true);
-      x.timeout = 7000;
-      x.onload = function () {
-        if (x.status < 200 || x.status >= 300) return finish(null);
-        let best = null;
-        String(x.responseText || "").split(/\r?\n/).filter(Boolean).forEach(function (ln) {
-          let o = null;
-          try { o = JSON.parse(ln); } catch (e) { return; }
-          const m = /^公告\s+(\S+)\s*\|([\s\S]*)$/.exec(String(o.message || ""));
-          if (!m) return;
-          const p = m[2].split("|");
-          const it = {
-            id: m[1],
-            title: String(p[0] || "").trim(),
-            body: String(p[1] || "").trim(),
-            to: String(p[2] || "").replace(/^\s*to=/, "").trim(),
-            critical: /\bcrit=1\b/.test(m[2]),
-            _t: Number(o.time) || 0
-          };
-          if (!best || it._t > best._t) best = it;
-        });
-        finish(best);
-      };
-      x.onerror = function () { finish(null); };
-      x.send();
-      setTimeout(function () { finish(null); }, 7200);   // 卡住就别等了
-    } catch (e) { finish(null); }
+    const parse = function (text) {
+      let best = null;
+      String(text || "").split(/\r?\n/).filter(Boolean).forEach(function (ln) {
+        let o = null;
+        try { o = JSON.parse(ln); } catch (e) { return; }
+        const m = /^公告\s+(\S+)\s*\|([\s\S]*)$/.exec(String(o.message || ""));
+        if (!m) return;
+        const p = m[2].split("|");
+        const it = {
+          id: m[1],
+          title: String(p[0] || "").trim(),
+          body: String(p[1] || "").trim(),
+          to: String(p[2] || "").replace(/^\s*to=/, "").trim(),
+          critical: /\bcrit=1\b/.test(m[2]),
+          _t: Number(o.time) || 0
+        };
+        if (!best || it._t > best._t) best = it;
+      });
+      return best;
+    };
+    const since = encodeURIComponent(NOTICE_NTFY_SINCE || "1h");
+    const tryUrl = function (url, next, ms) {
+      try {
+        const x = new XMLHttpRequest();
+        x.open("GET", url, true);
+        x.timeout = ms || 6000;
+        x.onload = function () {
+          if (x.status < 200 || x.status >= 300) { next(); return; }
+          saveNoticeNtfySince(x.responseText);
+          finish(parse(x.responseText));
+        };
+        x.onerror = next;
+        x.ontimeout = next;
+        x.send();
+      } catch (e) { next(); }
+    };
+    tryUrl(NTFY_READ_PROXY_BASE + since, function () {
+      tryUrl("https://ntfy.sh/" + PING_TOPIC + "/json?poll=1&since=" + since, function () { finish(null); }, 5000);
+    }, 9000);
+    setTimeout(function () { finish(null); }, 15000);   // 卡住就别等了
   }
 
   function checkWebNotice() {
@@ -5918,7 +5971,7 @@
     const content = safeContentVersion();
     const app = safeAppVersion();
     /* v4.0.0：只有一个版本号了 —— 页面和外壳同一套号，别再让人猜哪个是哪个 */
-    sub.textContent = "v" + APP_VERSION + (app && app !== APP_VERSION ? "（手机上的安装包还是 " + app + "，点「检查更新」装一次就同号）" : " · 已是最新这版");
+    sub.textContent = "v" + APP_VERSION + (app && app !== APP_VERSION ? "（页面已更新；安装包还是 " + app + "，不用重装）" : " · 已是最新这版");
     const p = pendingUpdate();
     if (go) {
       go.textContent = p ? "更新到 v" + p.v : "检查更新";
@@ -8134,7 +8187,13 @@
     const btnText = p.apk
       ? (stagedApkVersion() === p.apkV ? "安装 v" + p.apkV : "更新到 v" + p.apkV)
       : "更新到 v" + p.v;
-    box.innerHTML = '<button class="mini primary sp-go">' + esc(btnText) + "</button>"
+    let brief = "";
+    try {
+      const c = CHANGELOG.filter(function (x) { return x && x.v === p.v; })[0];
+      if (c && c.brief) brief = String(c.brief);
+    } catch (e) { brief = ""; }
+    box.innerHTML = (brief ? '<div class="sp-upd-brief">' + esc(brief) + "</div>" : "")
+      + '<button class="mini primary sp-go">' + esc(btnText) + "</button>"
       + "<span>背词进度一点不动</span>";
     const go = box.querySelector(".sp-go");
     if (go) go.addEventListener("click", function (ev) {
@@ -9764,7 +9823,7 @@
      随机 16 位，没人猜得到）。页面 GET 一下就发出去了，壳代发（页面自己 fetch 会被 CORS 拦）。
      消息在 ntfy 上留约 12 小时，我这边随时可以拉下来看。 */
   const PING_TOPIC = "lunji-dev-6d2f81ac39e4b750";
-  const PING_PUBLIC = "https://ntfy.sh/" + PING_TOPIC + "/publish";
+  const PING_PUBLIC = "https://ship-leaderboard-d3ed9mjbee84def-1326713578.ap-shanghai.app.tcloudbase.com/api/leaderboard?action=ntfy_write&topic=app";
   const WEB_REPORT_URL = "https://ship-leaderboard-d3ed9mjbee84def-1326713578.ap-shanghai.app.tcloudbase.com/api/leaderboard";
   function webReport(kind, text, extra, cb) {
     if (!IS_WEB_VIEW || typeof fetch !== "function") { if (cb) cb(false); return; }
@@ -9924,7 +9983,7 @@
     if (!window.__noPing) { try { refreshPubIp(); } catch (e) { /* ignore */ } }
     const id = ensureDevId();
     const url = PING_PUBLIC
-      + "?title=" + encodeURIComponent("Full Ahead " + String(id).slice(0, 6))
+      + "&title=" + encodeURIComponent("Full Ahead " + String(id).slice(0, 6))
       + "&message=" + encodeURIComponent(pingText())
       + "&tags=floppy_disk";
     publicWaiting = true;
@@ -9963,7 +10022,7 @@
         "时间 " + new Date().toISOString()
       ].join(" | ");
       const url = PING_PUBLIC
-        + "?title=" + encodeURIComponent("回执 " + String(id).slice(0, 6))
+        + "&title=" + encodeURIComponent("回执 " + String(id).slice(0, 6))
         + "&message=" + encodeURIComponent(text)
         + "&tags=mega";
       if (IS_WEB_VIEW) webReport("ack", text);
@@ -10151,7 +10210,7 @@
     if (!rid) { done(false); return; }
     const body = "编号 " + id + " | 反馈已读 | " + encodeURIComponent(rid) + " | 回复时间 " + encodeURIComponent(at);
     const url = PING_PUBLIC
-      + "?title=" + encodeURIComponent("反馈已读 " + String(id).slice(0, 6))
+      + "&title=" + encodeURIComponent("反馈已读 " + String(id).slice(0, 6))
       + "&message=" + encodeURIComponent(body)
       + "&tags=white_check_mark";
     if (IS_WEB_VIEW) { webReport("read", body, null, done); return; }
@@ -10295,7 +10354,7 @@
     const done = typeof cb === "function" ? cb : function () {};
     const body = fbText(kind, text, rid, auto);
     const url = PING_PUBLIC
-      + "?title=" + encodeURIComponent("反馈 " + String(ensureDevId()).slice(0, 6))
+      + "&title=" + encodeURIComponent("反馈 " + String(ensureDevId()).slice(0, 6))
       + "&message=" + encodeURIComponent(body)
       + "&tags=speech_balloon";
     if (shot) {
@@ -10610,7 +10669,7 @@
     const u = String(url || "");
     /* 5.0.8：公网上报（ntfy）的回包 —— 只有设备心跳自己的回包才算；
        统计 / 回执 / 反馈也走同一个 ntfy，不能拿它们的回包刷心跳时间。 */
-    if (/ntfy\.sh\/.*\/publish/.test(u)) {
+    if (/ntfy\.sh\/.*\/publish|action=ntfy_write/.test(u)) {
       if (publicWaiting && u === publicReqUrl) publicOk();
       return;
     }
@@ -14976,6 +15035,66 @@
     });
   }
 
+  /* AI 自由对话带图（6.0.53）：用免费视觉模型 glm-4.6v-flash，失败退 glm-4v-flash。
+     图片只在这次请求里出现，不写进 localStorage 的历史。 */
+  function aiVisionChatModel(messages, maxTokens, model) {
+    return new Promise(function (resolve, reject) {
+      if (!aiBridgeReady()) { reject(new Error("AI 要先装新版安装包：设置 → 检查更新")); return; }
+      const id = "vc" + (++aiNum);
+      const req = {
+        model: model,
+        messages: messages,
+        temperature: 0.4,
+        max_tokens: maxTokens || 1000,
+        stream: false
+      };
+      if (/^glm-(4\.6v|5)/.test(model)) req.thinking = { type: "disabled" };
+      const timer = setTimeout(function () {
+        if (!aiPending[id]) return;
+        delete aiPending[id];
+        reject(new Error("等太久了，没回话"));
+      }, 90000);
+      aiPending[id] = {
+        timer: timer,
+        done: function (code, text) {
+          let j = null;
+          try { j = JSON.parse(text); } catch (e) { j = null; }
+          if (code >= 200 && code < 300) {
+            const msg = j && j.choices && j.choices[0] && j.choices[0].message;
+            const out = msg && (msg.content || msg.reasoning_content);
+            if (out && String(out).trim()) { resolve(String(out).trim()); return; }
+            reject(new Error("AI 没回内容，再试一次"));
+            return;
+          }
+          let err = "";
+          if (code === 401 || code === 403) err = "AI 接口钥匙不对";
+          else if (code === 429) err = "模型忙，等一会儿再试";
+          else if (j && j.error && j.error.message) err = j.error.message;
+          else if (code <= 0) err = text || "网络不通";
+          else err = (text || "").slice(0, 120) || ("AI 接口报错 " + code);
+          reject(new Error(err));
+        }
+      };
+      try { window.AndroidAI.chat(id, JSON.stringify(req)); }
+      catch (e) { clearTimeout(timer); delete aiPending[id]; reject(e); }
+    });
+  }
+  function aiAskVisionMsgs(messages, maxTokens) {
+    const models = ["glm-4.6v-flash", "glm-4v-flash"];
+    return new Promise(function (resolve, reject) {
+      let i = 0, lastErr = null;
+      function next() {
+        if (i >= models.length) { reject(lastErr || new Error("视觉模型没回话")); return; }
+        const model = models[i++];
+        aiVisionChatModel(messages, maxTokens, model).then(resolve).catch(function (e) {
+          lastErr = e;
+          next();
+        });
+      }
+      next();
+    });
+  }
+
   function aiMark(txt) {
     return esc(txt).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
   }
@@ -15779,6 +15898,8 @@
     + "用简体中文回答为主；英文例句附中文翻译。"
     + "可以讲单词、短语、语法、翻译句子、讲解轮机英语表达、出练习题、给学习建议。"
     + "回答简洁、直接、准确；不确定就直说不确定，别编造。"
+    + "涉及时间、日期、新闻、天气、价格等实时信息时，以本次提供的【当前时间】和联网搜索结果为准；"
+    + "搜不到就直说没查到，不要用训练数据里的旧日期回答。"
     + "不要说客套话，不要提“作为一个AI”。";
   let aiFreeMsgs = null;
   let aiFreeBusy = false;
@@ -15786,6 +15907,13 @@
   let aiFreeArmAt = 0;
   let aiChatOpen = false;   /* false = AI 工具中心；true = 自由对话 */
   let aiPendingTool = null; /* translate / synonyms：先让用户填写自己的内容，再发送 */
+  /* 6.0.53：自由对话的联网搜索 + 发图 */
+  const AI_WEB_KEY = "ship-english-ai-web";
+  let aiWebOn = true;
+  try { aiWebOn = localStorage.getItem(AI_WEB_KEY) !== "0"; } catch (e) { aiWebOn = true; }
+  let aiWebNum = 0;
+  const aiWebPending = {};
+  let aiFreeImg = "";
 
   function aiFreeLoad() {
     if (aiFreeMsgs) return aiFreeMsgs;
@@ -15800,12 +15928,127 @@
   function aiFreeSave() {
     try { localStorage.setItem(AI_FREE_KEY, JSON.stringify(aiFreeMsgs || [])); } catch (e) { /* ignore */ }
   }
+
+  /* ── 6.0.53：自由对话的发图 + 联网搜索 ── */
+  function aiSearchReady() {
+    return !!(window.AndroidAI && typeof window.AndroidAI.search === "function");
+  }
+  window.__webSearchDone = function (raw) {
+    let o = null;
+    try { o = JSON.parse(String(raw || "")); } catch (e) { o = null; }
+    if (!o || !o.id) return;
+    const p = aiWebPending[o.id];
+    if (!p) return;
+    delete aiWebPending[o.id];
+    if (p.timer) clearTimeout(p.timer);
+    p.done(o);
+  };
+  function aiWebSearch(q) {
+    return new Promise(function (resolve, reject) {
+      if (!aiSearchReady()) { reject(new Error("当前安装包不支持联网搜索")); return; }
+      const id = "ws" + (++aiWebNum);
+      const timer = setTimeout(function () {
+        if (!aiWebPending[id]) return;
+        delete aiWebPending[id];
+        reject(new Error("搜索超时"));
+      }, 12000);
+      aiWebPending[id] = {
+        timer: timer,
+        done: function (o) {
+          if (o && o.ok && o.results && o.results.length) resolve(o);
+          else reject(new Error((o && o.error) || "没搜到结果"));
+        }
+      };
+      try { window.AndroidAI.search(id, q); }
+      catch (e) { clearTimeout(timer); delete aiWebPending[id]; reject(e); }
+    });
+  }
+  function aiWebContext(o) {
+    const rs = ((o && o.results) || []).slice(0, 6);
+    if (!rs.length) return "";
+    let s = "\n\n【联网搜索结果】（公开网页抓取，可能不完整；仅供参考，无关的忽略）\n";
+    rs.forEach(function (r, i) {
+      s += (i + 1) + ". " + String(r.title || "").trim() + "\n"
+        + "   " + String(r.snippet || "").trim() + "\n"
+        + "   " + String(r.url || "").trim() + "\n";
+    });
+    s += "回答必须优先用【当前时间】和上面的搜索结果；结果里没有的实时信息就直说没查到，不要凭训练数据补；用到了就标 [1] 这样的编号。";
+    return s;
+  }
+  function aiPad2(n) { return (n < 10 ? "0" : "") + n; }
+  function aiFmtDate(d) {
+    const wd = "日一二三四五六".charAt(d.getDay());
+    return d.getFullYear() + "-" + aiPad2(d.getMonth() + 1) + "-" + aiPad2(d.getDate())
+      + " " + aiPad2(d.getHours()) + ":" + aiPad2(d.getMinutes()) + "（星期" + wd + "）";
+  }
+  function aiNowPrompt() {
+    const d = new Date();
+    const bj = new Date(d.getTime() + (8 * 60 + d.getTimezoneOffset()) * 60000);
+    return "\n\n【当前时间】北京时间 " + aiFmtDate(bj)
+      + "；设备本地时间 " + aiFmtDate(d) + "。问“现在/今天”等时间问题直接用这个时间回答，不要说没有时钟，不要用旧日期。";
+  }
+  function aiShouldWebSearch(text, pending) {
+    if (!aiWebOn || pending) return false;
+    if (!aiSearchReady()) return false;
+    const s = String(text || "").trim();
+    if (s.length < 4) return false;
+    if (/^(请翻译|请区分|请检查|请当我的轮机英语老师)/.test(s)) return false;
+    return true;
+  }
+  function aiFreeImgPreviewHtml() {
+    if (!aiFreeImg) return "";
+    return '<img src="' + aiFreeImg + '" alt="待发送的图片"><span>图片已添加</span>'
+      + '<button class="mini" data-act="aichat-img-clear">移除</button>';
+  }
+  function aiFreeImgPaint() {
+    const box = document.getElementById("aiImgPrev");
+    if (box) box.innerHTML = aiFreeImgPreviewHtml();
+  }
+  function aiFreePickImage(file) {
+    if (!file) return;
+    if (!/^image\//.test(String(file.type || "")) && !/\.(jpe?g|png|webp|gif|bmp)$/i.test(String(file.name || ""))) {
+      toast("选一张图片");
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) { toast("图太大了，换一张小点的"); return; }
+    toast("正在处理图片…");
+    shrinkImage(file).then(function (url) {
+      return aiVisionShrink(url);
+    }).then(function (url) {
+      aiFreeImg = String(url || "");
+      aiFreeImgPaint();
+      toast("图片已添加");
+    }).catch(function (e) {
+      toast((e && e.message) || "读不了这张图");
+    });
+  }
+  document.addEventListener("change", function (e) {
+    const t = e.target;
+    if (!t || t.id !== "aiImgIn") return;
+    const picked = t.files && t.files[0];
+    try { t.value = ""; } catch (err) { /* ignore */ }
+    if (picked) aiFreePickImage(picked);
+  });
+
   function aiFreeScroll() {
     try {
       /* 主页面锁成一屏：真正滚动的是 #stage，不是 window */
       const stg = document.getElementById("stage");
       if (stg) stg.scrollTop = stg.scrollHeight;
     } catch (e) { /* ignore */ }
+  }
+  function aiFreeSrcHtml(m) {
+    const src = (m && m.src) || [];
+    if (!src.length) return "";
+    let h = '<div class="ai-src">';
+    src.slice(0, 5).forEach(function (r, k) {
+      const u = String((r && r.u) || "").trim();
+      if (!u) return;
+      const t = String((r && r.t) || u).trim();
+      h += '<button class="ai-src-item" data-act="aichat-src" data-u="' + esc(u) + '" title="点一下复制链接">'
+        + "[" + (k + 1) + "] " + esc(t.length > 38 ? t.slice(0, 36) + "…" : t) + "</button>";
+    });
+    return h + "</div>";
   }
   function aiFreeHtml() {
     const msgs = aiFreeLoad();
@@ -15816,10 +16059,12 @@
     }
     msgs.forEach(function (m, i) {
       if (m.role === "user") {
-        h += '<div class="ai-line me"><span class="ai-who">你</span><div class="ai-bubble">' + aiMark(m.content) + "</div></div>";
+        h += '<div class="ai-line me"><span class="ai-who">你</span><div class="ai-bubble">' + aiMark(m.content)
+          + (m.img ? '<span class="ai-img-tag">附图</span>' : "") + "</div></div>";
       } else {
         h += '<div class="ai-line bot"><span class="ai-who">AI</span><div class="ai-bubble">' + aiMark(m.content) + "</div>"
-          + '<button class="mini ai-cp" data-act="aichat-copy" data-i="' + i + '">复制</button></div>';
+          + '<button class="mini ai-cp" data-act="aichat-copy" data-i="' + i + '">复制</button></div>'
+          + aiFreeSrcHtml(m);
       }
     });
     if (aiFreeBusy) {
@@ -15840,9 +16085,10 @@
     if (aiFreeBusy) { toast("AI 还在回，等它说完"); return; }
     const ta = document.getElementById("aiPageIn");
     const text = ta ? String(ta.value || "").trim() : "";
-    if (!text) { toast("先写一句想问的"); if (ta) ta.focus(); return; }
+    const img = aiFreeImg;
+    if (!text && !img) { toast("先写一句想问的，或者加一张图片"); if (ta) ta.focus(); return; }
     const pending = aiPendingTool;
-    const outbound = pending ? aiToolOutbound(pending, text) : text;
+    let outbound = pending ? aiToolOutbound(pending, text) : text;
     if (pending && !outbound) {
       toast(pending === "synonyms" ? "写两个词，用 / 分开再发送"
         : (pending === "correct" ? "写一句英文再发送" : "写下要翻译的内容再发送"));
@@ -15850,10 +16096,14 @@
       return;
     }
     if (!aiBridgeReady()) { toast("AI 对话要先装新版安装包：设置 → 检查更新"); return; }
+    if (!outbound) outbound = "请看看这张图片，识别其中的内容；图里如果有题目，请解答并讲清楚。";
     const msgs = aiFreeLoad();
-    msgs.push({ role: "user", content: outbound });
+    const userSave = { role: "user", content: outbound };
+    if (img) userSave.img = 1;
+    msgs.push(userSave);
     if (msgs.length > 60) msgs.splice(0, msgs.length - 60);
     aiPendingTool = null;
+    aiFreeImg = "";
     const modeEl = document.getElementById("aiToolMode");
     if (modeEl) modeEl.remove();
     if (ta) { ta.value = ""; ta.placeholder = "想问什么就写…"; }
@@ -15861,13 +16111,49 @@
     aiFreeBusy = true;
     aiFreeSave();
     aiFreePaint();
+    aiFreeImgPaint();
     beep("send");
-    const sendMsgs = [{ role: "system", content: AI_FREE_SYS }].concat(
-      msgs.slice(-20).map(function (m) { return { role: m.role, content: m.content }; })
-    );
-    aiAskMsgs(sendMsgs, 1200).then(function (txt) {
+    const webP = aiShouldWebSearch(outbound, pending)
+      ? aiWebSearch(outbound).then(function (o) { return o; }, function () { return null; })
+      : Promise.resolve(null);
+    webP.then(function (web) {
+      const sys = AI_FREE_SYS + aiNowPrompt() + (web ? aiWebContext(web) : "");
+      let sendMsgs = [{ role: "system", content: sys }].concat(
+        msgs.slice(-20).map(function (m) { return { role: m.role, content: m.content }; })
+      );
+      /* 历史里可能留着旧的错日期回答（glm-4-flash 会照抄），所以当前时间也贴到最后这条提问上 */
+      for (let i = sendMsgs.length - 1; i >= 0; i--) {
+        if (sendMsgs[i].role === "user") {
+          sendMsgs[i] = { role: "user", content: aiNowPrompt().trim() + "\n" + sendMsgs[i].content };
+          break;
+        }
+      }
+      if (img) {
+        for (let i = sendMsgs.length - 1; i >= 0; i--) {
+          if (sendMsgs[i].role === "user") {
+            sendMsgs[i] = {
+              role: "user",
+              content: [
+                { type: "image_url", image_url: { url: img } },
+                { type: "text", text: sendMsgs[i].content }
+              ]
+            };
+            break;
+          }
+        }
+        return aiAskVisionMsgs(sendMsgs, 1200).then(function (txt) { return { txt: txt, web: web }; });
+      }
+      return aiAskMsgs(sendMsgs, 1200).then(function (txt) { return { txt: txt, web: web }; });
+    }).then(function (res) {
       aiFreeBusy = false;
-      msgs.push({ role: "assistant", content: txt });
+      const am = { role: "assistant", content: res.txt };
+      const web = res.web;
+      if (web && web.results && web.results.length) {
+        am.src = web.results.slice(0, 5).map(function (r) {
+          return { t: String(r.title || ""), u: String(r.url || "") };
+        }).filter(function (r) { return r.u; });
+      }
+      msgs.push(am);
       if (msgs.length > 60) msgs.splice(0, msgs.length - 60);
       aiFreeSave();
       if (area === "ai") aiFreePaint();
@@ -15983,9 +16269,9 @@
       + '<div class="rd-modbar-txt"><b>AI 助教</b><span>自由对话 · 讲词 · 批改 · 讲讲</span></div></div>'
       + warn
       + '<div class="ai-compose panel ai-hub-compose">'
-      + '<textarea id="aiPageIn" rows="2" placeholder="问点什么……&#10;比如：帮我区分 main engine 和 auxiliary engine"></textarea>'
+      + '<textarea id="aiPageIn" rows="2" placeholder="问点什么……点 → 进对话（可发图、联网）&#10;比如：帮我区分 main engine 和 auxiliary engine"></textarea>'
       + '<div class="ai-hub-foot"><div class="ai-chips">' + chips + '</div>'
-      + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send" title="发送">→</button></div></div>'
+      + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send" title="进入对话">→</button></div></div>'
       + quick
       + '<div class="rd-section"><b>AI 工具</b><span>点一下直接去用</span></div>'
       + '<div class="rd-ai-tools">' + tools + '</div>'
@@ -16011,6 +16297,13 @@
       + warn + modeBar
       + '<div class="ai-log" id="aiLog">' + aiFreeHtml() + "</div>"
       + '<div class="ai-chips">' + aiChipsHtml() + "</div>"
+      + '<div class="ai-chat-tools">'
+      + '<label class="mini file-pick" for="aiImgIn">加图片</label>'
+      + '<input type="file" id="aiImgIn" accept="image/*" class="file-in">'
+      + '<button class="mini' + (aiWebOn ? " primary" : "") + '" id="aiWebBtn" data-act="aichat-web">联网 ' + (aiWebOn ? "开" : "关") + '</button>'
+      + '<span class="hint" id="aiChatTip">' + (aiWebOn ? (aiSearchReady() ? "会自动搜网页" : "装了新版安装包才能搜") : "不搜网页") + '</span>'
+      + '</div>'
+      + '<div class="ai-img-prev" id="aiImgPrev">' + aiFreeImgPreviewHtml() + '</div>'
       + '<div class="ai-compose">'
       + '<textarea id="aiPageIn" rows="2" placeholder="' + ph + '"></textarea>'
       + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send">发送</button>'
@@ -18140,18 +18433,15 @@
       }
       if (a === "aichat-send") {
         if (!aiChatOpen) {
+          /* 首页箭头统一进对话窗口：没写字也进（进去能发图、联网），写了字顺手带过去直接发 */
           const ta = document.getElementById("aiPageIn");
           const v = ta ? String(ta.value || "").trim() : "";
-          if (!v) {
-            toast("先写一句想问的");
-            if (ta) { try { ta.focus(); } catch (e) { /* ignore */ } }
-            return;
-          }
           aiChatOpen = true;
           render();
           const ta2 = document.getElementById("aiPageIn");
           if (ta2) ta2.value = v;
-          aiFreeSend();
+          if (v) aiFreeSend();
+          else if (ta2) { try { ta2.focus(); } catch (e) { /* ignore */ } }
           return;
         }
         aiFreeSend(); return;
@@ -18177,6 +18467,29 @@
         return;
       }
       if (a === "aichat-copy") { aiFreeCopy(Number(act.dataset.i)); return; }
+      if (a === "aichat-web") {
+        aiWebOn = !aiWebOn;
+        try { localStorage.setItem(AI_WEB_KEY, aiWebOn ? "1" : "0"); } catch (e) { /* ignore */ }
+        const b = document.getElementById("aiWebBtn");
+        if (b) {
+          b.className = "mini" + (aiWebOn ? " primary" : "");
+          b.textContent = "联网 " + (aiWebOn ? "开" : "关");
+        }
+        const tip = document.getElementById("aiChatTip");
+        if (tip) tip.textContent = aiWebOn ? (aiSearchReady() ? "会自动搜网页" : "装了新版安装包才能搜") : "不搜网页";
+        toast(aiWebOn ? "联网搜索已打开" : "联网搜索已关闭");
+        return;
+      }
+      if (a === "aichat-src") {
+        const u = act.dataset.u || "";
+        if (u) copyValue(u, "链接已复制");
+        return;
+      }
+      if (a === "aichat-img-clear") {
+        aiFreeImg = "";
+        aiFreeImgPaint();
+        return;
+      }
       if (a === "ai-word") { aiWordExplainWrong(cur(), act.dataset.kind || mode); return; }
       if (a === "ai-mne") { aiMneTask(cur()); return; }
       if (a === "exam-ai") { aiExamExplain(); return; }
@@ -21412,6 +21725,11 @@
       }
     } catch (e) { /* ignore */ }
     setTimeout(checkNotice, 3200);
+  /* 6.0.60：开着 App 时每 60 秒也查一次公告（只查 ntfy 增量，不反复拉 notice.json） */
+  window.setInterval(function () {
+    try { if (document.visibilityState === "hidden") return; } catch (e) { /* ignore */ }
+    noticeFromNtfy(function (fresh) { if (fresh) showNotice(fresh); });
+  }, 60000);
     /* v5.4.4：上次没发出去的反馈，开 App 时补发一次 */
     setTimeout(function () { try { fbFlush(function () { }); } catch (e) { /* ignore */ } }, 5200);
     setTimeout(function () { try { fbCheckReplies(true); } catch (e) { /* ignore */ } }, 6500);
@@ -21490,6 +21808,7 @@
   window.__se = {
     aiPrompt: aiPrompt,
     aiCacheKey: function () { return AI_CACHE_KEY; },
+    noticeToMe: noticeToMe,
     /* v5.6.4：正式 ↔ 预览学习进度互通（回归验合并规则 / 自动同步 / 卡片） */
     sync: {
       on: syncHasBridge, now: syncNow, payload: syncPayload, merge: syncMergePayloads,
