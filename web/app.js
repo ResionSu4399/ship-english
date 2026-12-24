@@ -10,8 +10,8 @@
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.61";         /* 外显版本 */
-  const APP_BUILD = "6.0.61";           /* 内部构建号 */
+  const APP_VERSION = "6.0.50";         /* 外显版本 */
+  const APP_BUILD = "6.0.50";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
   {
