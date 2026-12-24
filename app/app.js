@@ -10,10 +10,19 @@
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.46";         /* 外显版本 */
-  const APP_BUILD = "6.0.46";           /* 内部构建号 */
+  const APP_VERSION = "6.0.47";         /* 外显版本 */
+  const APP_BUILD = "6.0.47";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.47",
+    "d": "2026-12-24",
+    "brief": "网页用户信息补全；新机型自动识别名称",
+    "add": [
+      "网页用户上报浏览器、系统、设备类型、PWA 模式、语言、时区、入口和视口信息",
+      "后台自动匹配 Google Play 机型名称表，减少手动搜索上市名"
+    ]
+  },
   {
     "v": "6.0.46",
     "d": "2026-12-24",
@@ -9753,13 +9762,47 @@
   let publicWaiting = false;
   let publicReqUrl = "";
 
+  function webProfile() {
+    const ua = String((typeof navigator !== "undefined" && navigator.userAgent) || "");
+    let browser = "浏览器", bver = "";
+    let m = /Edg\/([0-9.]+)/.exec(ua);
+    if (m) { browser = "Edge"; bver = m[1]; }
+    else if ((m = /OPR\/([0-9.]+)/.exec(ua))) { browser = "Opera"; bver = m[1]; }
+    else if ((m = /CriOS\/([0-9.]+)/.exec(ua))) { browser = "Chrome iOS"; bver = m[1]; }
+    else if ((m = /Chrome\/([0-9.]+)/.exec(ua))) { browser = "Chrome"; bver = m[1]; }
+    else if ((m = /FxiOS\/([0-9.]+)/.exec(ua)) || (m = /Firefox\/([0-9.]+)/.exec(ua))) { browser = "Firefox"; bver = m[1]; }
+    else if (/Safari\//.test(ua) && /Version\//.test(ua)) { browser = "Safari"; bver = (/Version\/([0-9.]+)/.exec(ua) || [])[1] || ""; }
+    let os = "未知系统", device = "未知设备";
+    if (/iPhone/.test(ua) || /iPod/.test(ua)) { os = "iOS " + ((/OS ([0-9_]+)/.exec(ua) || [])[1] || "").replace(/_/g, "."); device = "iPhone"; }
+    else if (/iPad/.test(ua)) { os = "iPadOS " + ((/OS ([0-9_]+)/.exec(ua) || [])[1] || "").replace(/_/g, "."); device = "iPad"; }
+    else if (/Android/.test(ua)) {
+      const av = (/Android ([0-9.]+)/.exec(ua) || [])[1] || "";
+      os = "Android " + av;
+      const dm = /Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/|\))/.exec(ua);
+      device = dm && dm[1] && !/^K$/.test(dm[1].trim()) ? dm[1].trim() : "Android 手机";
+    }
+    else if (/Windows NT/.test(ua)) { os = "Windows"; device = "Windows 电脑"; }
+    else if (/Macintosh/.test(ua)) { os = "macOS"; device = "Mac"; }
+    else if (/Linux/.test(ua)) { os = "Linux"; device = "Linux 电脑"; }
+    const platform = /iPhone|iPod|Android/.test(ua) ? "手机" : (/iPad/.test(ua) ? "平板" : "桌面");
+    let mode = "普通浏览器";
+    try { if ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone) mode = "PWA 主屏幕"; } catch (e) { /* ignore */ }
+    let lang = "", tz = "";
+    try { lang = navigator.language || ""; } catch (e) { /* ignore */ }
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* ignore */ }
+    const label = browser + (bver ? " " + bver : "") + " · " + os + (device && device !== "未知设备" ? " · " + device : "");
+    return { browser: browser, bver: bver, os: os, device: device, platform: platform, mode: mode, lang: lang, tz: tz,
+      label: label, entry: String((typeof location !== "undefined" && (location.pathname + location.hash)) || ""),
+      viewport: (window.innerWidth || 0) + "x" + (window.innerHeight || 0), touch: (navigator.maxTouchPoints || 0) > 0 ? "是" : "否" };
+  }
   function pingText() {
     const d = deviceInfo();
     const net = readPubIpCache();
-    return [
+    const web = IS_WEB_VIEW ? webProfile() : null;
+    const rows = [
       "编号 " + (d.id || "?"),
-      "机型 " + (((d.brand || "") + " " + (d.model || "")).trim() || "?"),
-      "系统 Android " + (d.rel || "?") + " / SDK " + (d.sdk || "?"),
+      "机型 " + (web ? web.label : (((d.brand || "") + " " + (d.model || "")).trim() || "?")),
+      "系统 " + (web ? web.os : ("Android " + (d.rel || "?") + " / SDK " + (d.sdk || "?"))),
       "壳 " + (d.app || "?") + " · 页面 " + d.page,
       "屏幕 " + (d.w || 0) + "x" + (d.h || 0) + (d.dpi ? " " + d.dpi + "dpi" : ""),
       "占用 " + (d.data ? (Math.round((d.data / 1048576) * 10) / 10) + "MB" : "?"),
@@ -9770,7 +9813,17 @@
       "IP " + (net.ip || ""),
       "IP地 " + (net.loc || ""),
       "时间 " + new Date().toISOString()
-    ].join(" | ");
+    ];
+    if (web) {
+      rows.push("浏览器 " + web.browser + (web.bver ? " " + web.bver : ""));
+      rows.push("平台 " + web.platform);
+      rows.push("显示模式 " + web.mode);
+      rows.push("语言 " + web.lang);
+      rows.push("时区 " + web.tz);
+      rows.push("入口 " + web.entry);
+      rows.push("视口 " + web.viewport);
+    }
+    return rows.join(" | ");
   }
 
   function pushPublic(silent) {
