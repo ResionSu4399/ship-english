@@ -1051,7 +1051,9 @@ textarea.imp {
 /* 强制公告层（v5.4.6）：警报色、盖住一切，只能点「我知道了」关 */
 #critMask {
   position: fixed; inset: 0; z-index: 99999;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(120, 18, 18, .96), rgba(8, 10, 14, .98));
+  background: rgba(6, 12, 15, .72);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   display: flex; align-items: center; justify-content: center; padding: 22px;
   animation: critIn .22s ease-out;
 }
@@ -1064,24 +1066,26 @@ textarea.imp {
   75% { transform: translateX(6px); }
 }
 .crit-card {
-  width: 100%; max-width: 430px; border-radius: 20px; padding: 22px 20px 18px;
-  background: linear-gradient(180deg, #2a0f12, #170a0d);
-  border: 1.5px solid rgba(255, 92, 92, .75);
-  box-shadow: 0 18px 60px rgba(255, 60, 60, .22), inset 0 0 0 1px rgba(255, 140, 140, .08);
-  color: #ffe9e9; text-align: left;
+  width: 100%; max-width: 430px; border-radius: 18px; padding: 20px 18px 16px;
+  background: linear-gradient(180deg, rgba(28, 38, 42, .98), rgba(16, 23, 27, .98));
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, .38);
+  color: #eaf3f1; text-align: left;
 }
 .crit-kicker {
-  display: inline-block; font-size: 11.5px; letter-spacing: .16em; font-weight: 700;
-  color: #180506; background: #ff5a5a; border-radius: 999px; padding: 3px 10px; margin-bottom: 12px;
+  display: inline-block; font-size: 11px; letter-spacing: .08em; font-weight: 650;
+  color: var(--acc); background: rgba(var(--acc-rgb), .12);
+  border: 1px solid rgba(var(--acc-rgb), .28);
+  border-radius: 999px; padding: 3px 10px; margin-bottom: 12px;
 }
-.crit-title { font-size: 20px; font-weight: 800; line-height: 1.35; color: #fff; margin-bottom: 10px; }
-.crit-body { font-size: 14px; line-height: 1.65; color: #ffd6d6; white-space: pre-wrap; word-break: break-word; }
+.crit-title { font-size: 19px; font-weight: 700; line-height: 1.35; color: #f4fbfa; margin-bottom: 9px; }
+.crit-body { font-size: 14px; line-height: 1.65; color: #c8d7d5; white-space: pre-wrap; word-break: break-word; }
 .crit-ok {
-  display: block; width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 13px;
-  background: #ff5a5a; color: #1a0506; font-size: 15px; font-weight: 800; font-family: inherit;
+  display: block; width: 100%; margin-top: 18px; padding: 12px; border: 0; border-radius: 12px;
+  background: rgba(var(--acc-rgb), .9); color: #06110f; font-size: 14px; font-weight: 700; font-family: inherit;
   cursor: pointer; transition: .15s;
 }
-.crit-ok:active { transform: scale(.985); background: #ff7676; }
+.crit-ok:active { transform: scale(.985); background: rgba(var(--acc-rgb), 1); }
 
 /* 反馈输入框（v5.4.4） */
 .fb-box {
@@ -4400,6 +4404,16 @@ html[data-theme="light"] .rd-ai-tool { background: linear-gradient(160deg, rgba(
 .ai-chat-page .ai-compose { display: flex; gap: 8px; align-items: flex-end; margin-top: 0; padding: 10px; border-radius: 18px; border: 1px solid var(--macc-line); background: linear-gradient(150deg, rgba(var(--macc-rgb), .10), rgba(255, 255, 255, .025)), var(--panel); box-shadow: 0 22px 44px -30px rgba(0, 0, 0, .6); }
 .ai-chat-page .ai-compose textarea { background: var(--glass-btn); border: 1px solid var(--glass-btn-line); border-radius: 12px; padding: 10px 11px; }
 .ai-chat-page .ai-compose .btn { flex: 0 0 auto; padding: 12px 15px; border-radius: 12px; background: var(--yes-bg) !important; color: var(--yes-ink) !important; border-color: var(--yes-bd) !important; }
+.ai-chat-page .ai-chat-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.ai-chat-page .ai-chat-tools .mini { border-radius: 999px; padding: 5px 11px; font-size: 11px; }
+.ai-chat-page .ai-chat-tools .hint { font-size: 10px; }
+.ai-chat-page .ai-img-prev { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.ai-chat-page .ai-img-prev:empty { display: none; }
+.ai-chat-page .ai-img-prev img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.ai-chat-page .ai-img-prev span { font-size: 11px; color: var(--dim); }
+.ai-img-tag { margin-left: 6px; font-size: 10px; opacity: .7; }
+.ai-src { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px 34px; }
+.ai-src-item { font-size: 10px; color: var(--dim); border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 3px 8px; max-width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rd-tool-mode { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--macc-line); background: var(--macc-soft); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
 .rd-tool-mode-ico { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--macc-line); background: rgba(255, 255, 255, .04); color: var(--macc); font-family: Georgia, "Times New Roman", serif; font-size: 12px; font-weight: 700; line-height: 1; }
 .rd-tool-mode-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
@@ -6472,6 +6486,118 @@ html.liquid-preview .stage > .actions {
 body.wide .donate-sheet { max-height: 96vh; }
 @media (max-height: 560px) {
   .donate-img { width: auto; max-width: 100%; max-height: 72vh; }
+}
+
+/* v6.0.45：网页版说明弹窗与设置页顶部提示 */
+#webNoticeCard {
+  border: 1px solid rgba(var(--acc-rgb), .30);
+  background: linear-gradient(180deg, rgba(var(--acc-rgb), .075), transparent 70%), var(--panel);
+  box-shadow: 0 0 0 1px rgba(var(--acc-rgb), .04);
+}
+#webNoticeCard .lab { color: var(--txt); }
+#webNoticeCard .hint.tag {
+  color: var(--acc);
+  border-color: rgba(var(--acc-rgb), .35);
+  background: rgba(var(--acc-rgb), .08);
+}
+.web-notice-key {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 9px 0 8px;
+  padding: 8px 10px;
+  border-left: 3px solid #d9a441;
+  border-radius: 9px;
+  background: rgba(217, 164, 65, .12);
+  color: var(--txt);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.web-notice-key b {
+  flex: 0 0 auto;
+  color: #c58a22;
+  font-weight: 700;
+}
+.web-notice-key span { color: var(--dim); }
+html[data-theme="light"] .web-notice-key {
+  background: rgba(196, 139, 35, .10);
+}
+html[data-theme="light"] .web-notice-key b { color: #9a6614; }
+
+.web-notice-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 10, 18, .72);
+  backdrop-filter: blur(6px);
+}
+.web-notice-mask.show { display: flex; animation: fade .2s; }
+.web-notice-card {
+  width: min(100%, 390px);
+  max-height: min(86vh, 700px);
+  overflow: auto;
+  padding: 20px 18px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(var(--acc-rgb), .28);
+  background: var(--panel);
+  color: var(--txt);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .42);
+}
+.web-notice-kicker {
+  margin-bottom: 5px;
+  color: var(--acc);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.web-notice-card h3 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.web-notice-lead {
+  margin: 0 0 4px;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.web-notice-block,
+.web-notice-warn {
+  margin-top: 12px;
+  padding: 10px 11px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--panel2);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.web-notice-block b,
+.web-notice-warn b {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--txt);
+  font-size: 12px;
+}
+.web-notice-block span,
+.web-notice-warn span { color: var(--dim); }
+.web-notice-warn {
+  border-color: rgba(217, 164, 65, .25);
+  background: rgba(217, 164, 65, .08);
+}
+.web-notice-warn b { color: #c58a22; }
+.web-notice-btns {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.web-notice-btns .mini { min-width: 96px; min-height: 38px; }
+@media (max-width: 380px) {
+  .web-notice-mask { padding: 14px; }
+  .web-notice-card { padding: 17px 14px 14px; }
 }
 
   </style>
@@ -15132,10 +15258,80 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.44";         /* 外显版本 */
-  const APP_BUILD = "6.0.44";           /* 内部构建号 */
+  const APP_VERSION = "6.0.53";         /* 外显版本 */
+  const APP_BUILD = "6.0.53";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.52",
+    "d": "2026-12-24",
+    "brief": "网页启动与加载页优化",
+    "fix": [
+      "新增启动加载页，避免首屏空白等待",
+      "Service Worker 改为缓存优先、后台更新，Safari / Chrome 再次打开更快"
+    ]
+  },
+  {
+    "v": "6.0.51",
+    "d": "2026-12-24",
+    "brief": "公告弹窗视觉降噪",
+    "fix": [
+      "公告弹窗改为中性深色卡片和青绿色按钮，去掉红色警报背景"
+    ]
+  },
+  {
+    "v": "6.0.50",
+    "d": "2026-12-24",
+    "brief": "反馈回复与定向弹窗读取优化",
+    "fix": [
+      "反馈回复与网页弹窗改为 Gitee/GitHub 多源并行比较最新，30 秒检查",
+      "反馈ID和截图参数正确传递，回复可关联原反馈",
+      "自动报错带上自动标记，便于和用户反馈区分"
+    ]
+  },
+  {
+    "v": "6.0.49",
+    "d": "2026-12-24",
+    "brief": "网页版接收后台定向弹窗通知",
+    "add": [
+      "网页版启动和回前台自动读取后台定向弹窗通知"
+    ]
+  },
+  {
+    "v": "6.0.48",
+    "d": "2026-12-24",
+    "brief": "Safari 网页版音轨语速修复",
+    "fix": [
+      "每次音轨加载、可播放和开始播放时重新应用语速，修复 Safari PWA 换音频后语速回到 1.0 的问题"
+    ]
+  },
+  {
+    "v": "6.0.47",
+    "d": "2026-12-24",
+    "brief": "网页用户信息补全；新机型自动识别名称",
+    "add": [
+      "网页用户上报浏览器、系统、设备类型、PWA 模式、语言、时区、入口和视口信息",
+      "后台自动匹配 Google Play 机型名称表，减少手动搜索上市名"
+    ]
+  },
+  {
+    "v": "6.0.46",
+    "d": "2026-12-24",
+    "brief": "网页版主屏幕自动更新，反馈回复入口定位修复",
+    "fix": [
+      "Safari 添加到主屏幕的网页版改为网络优先加载，启动和回前台自动检查更新并刷新",
+      "反馈回复顶部提醒点击查看后自动展开更多设置并定位到反馈回复区"
+    ]
+  },
+  {
+    "v": "6.0.45",
+    "d": "2026-12-23",
+    "brief": "网页版功能差异改成进入主页弹窗，重点缺失高亮显示",
+    "fix": [
+      "网页版说明从顶部横幅改为进入主页后的完整弹窗，不再占用反馈回复提醒位置",
+      "设置页网页版说明增加重点功能缺失高亮，学习记录提醒更醒目但不抢眼"
+    ]
+  },
   {
     "v": "6.0.44",
     "d": "2026-12-23",
@@ -18343,7 +18539,7 @@ window.TALK = {
   try { document.documentElement.classList.add("liquid-preview"); } catch (e) { /* ignore */ }
   const LJ_CH_SHORT = LJ_PRE ? "预览" : (LJ_BETA ? "测试" : "");
   const IS_WEB_VIEW = !(window.AndroidInfo || window.AndroidUpdate || window.AndroidNet || window.AndroidAudio);
-  const WEB_NOTICE_KEY = "ship-english-web-notice-v1";
+  const WEB_NOTICE_KEY = "ship-english-web-notice-v2";
   const KEY = LJ_BETA ? "ship-english-beta-v1" : "ship-english-v1";
   /* 在线更新：清单 / 页面 / 安装包固定先走国内 Gitee 直链，不再跟着更新清单的来源或实测速度挑。
      音轨、分享页、离线音标包仍从 GitHub Pages 拉（Gitee 仓库不放这些大文件）。
@@ -20027,6 +20223,18 @@ window.TALK = {
   }
 
   /* 语速同步给原生 TTS（WebView 之外的安卓壳子） */
+  function isSafariWeb() {
+    const ua = String((typeof navigator !== "undefined" && navigator.userAgent) || "");
+    return IS_WEB_VIEW && /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(ua);
+  }
+  function applyAudioRate(el) {
+    if (!el) return;
+    const r = Math.max(0.5, Math.min(1.6, Number(st.ttsRate) || 1));
+    try { el.defaultPlaybackRate = r; } catch (e) { /* ignore */ }
+    try { el.playbackRate = r; } catch (e) { /* ignore */ }
+    try { el.preservesPitch = true; } catch (e) { /* ignore */ }
+    try { el.webkitPreservesPitch = true; } catch (e) { /* ignore */ }
+  }
   function applyRate() {
     if (window.AndroidTTS && typeof window.AndroidTTS.setRate === "function") {
       try { window.AndroidTTS.setRate(st.ttsRate); } catch (e) {}
@@ -20035,7 +20243,7 @@ window.TALK = {
     if (window.AndroidAudio && typeof window.AndroidAudio.setSpeed === "function") {
       try { window.AndroidAudio.setSpeed(Number(st.ttsRate) || 1); } catch (e) {}
     }
-    try { if (auEl) auEl.playbackRate = Math.max(0.5, Math.min(1.6, Number(st.ttsRate) || 1)); } catch (e) {}
+    applyAudioRate(auEl);
   }
 
   /* ══════════ 预生成音色（v2.15.0） ══════════
@@ -20222,13 +20430,23 @@ window.TALK = {
     /* jsdom 里没有真的媒体播放（play() 会报 Not implemented），测试环境把这个开关关掉 */
     if (!window.__noMedia) {
       try {
-        if (!auEl) { auEl = new Audio(); auEl.preload = "auto"; }
-        try { auEl.playbackRate = Math.max(0.5, Math.min(1.6, Number(st.ttsRate) || 1)); } catch (e) { /* ignore */ }
+        if (!auEl) {
+          auEl = new Audio();
+          auEl.preload = "auto";
+          /* Safari / iOS PWA 载入新 src 时会把 playbackRate 拉回 1：
+             加载完成、可播放、真正开始播放时都要重新套一次语速。 */
+          auEl.addEventListener("loadedmetadata", function () { applyAudioRate(auEl); });
+          auEl.addEventListener("canplay", function () { applyAudioRate(auEl); });
+          auEl.addEventListener("playing", function () { applyAudioRate(auEl); });
+        }
+        applyAudioRate(auEl);
         const my = ++auTick;
         auEl.onerror = function () { if (my === auTick) fb(); };
         auEl.onended = function () { sayDone(); };      // v2.44.0：放完了把「⏸ 暂停」收回去
         auEl.src = auUrl(file);
+        applyAudioRate(auEl);
         const pr = auEl.play();
+        if (pr && typeof pr.then === "function") pr.then(function () { applyAudioRate(auEl); });
         if (pr && typeof pr.catch === "function") pr.catch(function () { if (my === auTick) fb(); });
         auCount++;
         markSaying("track", 0);
@@ -20823,10 +21041,10 @@ window.TALK = {
       mask.id = "critMask";
       mask.innerHTML =
         '<div class="crit-card">'
-        + '<div class="crit-kicker">重要通知</div>'
+        + '<div class="crit-kicker">通知</div>'
         + '<div class="crit-title">' + esc(o.title || "版本回退") + "</div>"
         + '<div class="crit-body">' + esc(o.body || "") + "</div>"
-        + '<button class="crit-ok" id="critOk">我知道了</button>'
+        + '<button class="crit-ok" id="critOk">知道了</button>'
         + "</div>";
       document.body.appendChild(mask);
       document.documentElement.style.overflow = "hidden";
@@ -20881,6 +21099,26 @@ window.TALK = {
     } catch (e) { finish(null); }
   }
 
+  function checkWebNotice() {
+    if (!IS_WEB_VIEW) return;
+    const urls = [
+      UPD_MAIN + "/web-notice.json?_=" + now(),
+      ASSET_DEFAULT + "/web-notice.json?_=" + now(),
+      UPD_RAW + "/web-notice.json?_=" + now()
+    ];
+    if (typeof fetch !== "function") return;
+    Promise.all(urls.map(function (u) {
+      return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    })).then(function (js) {
+      let best = null, bestAt = -1;
+      js.forEach(function (o) {
+        if (!o || !o.id) return;
+        const at = Date.parse(o.at || o.updated || "") || 0;
+        if (!best || at > bestAt) { best = o; bestAt = at; }
+      });
+      if (best) showNotice(best);
+    }).catch(function () {});
+  }
   function checkNotice() {
     noticeFromNtfy(function (fresh) {
       if (fresh && showNotice(fresh)) return;
@@ -22595,6 +22833,14 @@ window.TALK = {
     return out;
   }
 
+  function hideBootScreen() {
+    try {
+      const b = document.getElementById("bootScreen");
+      if (!b) return;
+      b.classList.add("boot-out");
+      window.setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 280);
+    } catch (e) { /* ignore */ }
+  }
   function showSplash() {
     if (document.getElementById("splash")) return;
     if (startChooserEl) closeStartChooser();   // 回到开屏时先收掉启动选择，别两层叠着
@@ -22675,6 +22921,7 @@ window.TALK = {
       + "</div>";
     document.body.appendChild(el);
     splashEl = el;
+    hideBootScreen();
     splashGuardSelection(el);
     /* 每天第一次打开：开屏一声很短的汽笛，配下面那圈海面涟漪 */
     try {
@@ -22947,6 +23194,7 @@ window.TALK = {
     }
     /* v5.0.2：大版本的「这次改了什么」等开屏页退干净再弹，别两层叠在一起 */
     window.setTimeout(function () { try { maybeWhatsNew(); } catch (e) {} }, 620);
+    window.setTimeout(function () { try { showWebNoticeIfHome(); } catch (e) {} }, 700);
   }
 
   /* ══════════ v5.6.52：每次打开先选从哪里开始 ══════════
@@ -22957,6 +23205,7 @@ window.TALK = {
     const el = startChooserEl;
     startChooserEl = null;
     try { el.remove(); } catch (e) { /* ignore */ }
+    window.setTimeout(function () { try { showWebNoticeIfHome(); } catch (e) {} }, 350);
   }
   function startFromHere(dest) {
     closeStartChooser();
@@ -22982,6 +23231,7 @@ window.TALK = {
       splashOpenMod(dest);
     }
     buzz("tap");
+    window.setTimeout(function () { try { showWebNoticeIfHome(); } catch (e) {} }, 350);
   }
   function showStartChooser() {
     if (startChooserEl || splashEl) return;
@@ -24854,13 +25104,47 @@ window.TALK = {
   let publicWaiting = false;
   let publicReqUrl = "";
 
+  function webProfile() {
+    const ua = String((typeof navigator !== "undefined" && navigator.userAgent) || "");
+    let browser = "浏览器", bver = "";
+    let m = /Edg\/([0-9.]+)/.exec(ua);
+    if (m) { browser = "Edge"; bver = m[1]; }
+    else if ((m = /OPR\/([0-9.]+)/.exec(ua))) { browser = "Opera"; bver = m[1]; }
+    else if ((m = /CriOS\/([0-9.]+)/.exec(ua))) { browser = "Chrome iOS"; bver = m[1]; }
+    else if ((m = /Chrome\/([0-9.]+)/.exec(ua))) { browser = "Chrome"; bver = m[1]; }
+    else if ((m = /FxiOS\/([0-9.]+)/.exec(ua)) || (m = /Firefox\/([0-9.]+)/.exec(ua))) { browser = "Firefox"; bver = m[1]; }
+    else if (/Safari\//.test(ua) && /Version\//.test(ua)) { browser = "Safari"; bver = (/Version\/([0-9.]+)/.exec(ua) || [])[1] || ""; }
+    let os = "未知系统", device = "未知设备";
+    if (/iPhone/.test(ua) || /iPod/.test(ua)) { os = "iOS " + ((/OS ([0-9_]+)/.exec(ua) || [])[1] || "").replace(/_/g, "."); device = "iPhone"; }
+    else if (/iPad/.test(ua)) { os = "iPadOS " + ((/OS ([0-9_]+)/.exec(ua) || [])[1] || "").replace(/_/g, "."); device = "iPad"; }
+    else if (/Android/.test(ua)) {
+      const av = (/Android ([0-9.]+)/.exec(ua) || [])[1] || "";
+      os = "Android " + av;
+      const dm = /Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/|\))/.exec(ua);
+      device = dm && dm[1] && !/^K$/.test(dm[1].trim()) ? dm[1].trim() : "Android 手机";
+    }
+    else if (/Windows NT/.test(ua)) { os = "Windows"; device = "Windows 电脑"; }
+    else if (/Macintosh/.test(ua)) { os = "macOS"; device = "Mac"; }
+    else if (/Linux/.test(ua)) { os = "Linux"; device = "Linux 电脑"; }
+    const platform = /iPhone|iPod|Android/.test(ua) ? "手机" : (/iPad/.test(ua) ? "平板" : "桌面");
+    let mode = "普通浏览器";
+    try { if ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone) mode = "PWA 主屏幕"; } catch (e) { /* ignore */ }
+    let lang = "", tz = "";
+    try { lang = navigator.language || ""; } catch (e) { /* ignore */ }
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* ignore */ }
+    const label = browser + (bver ? " " + bver : "") + " · " + os + (device && device !== "未知设备" ? " · " + device : "");
+    return { browser: browser, bver: bver, os: os, device: device, platform: platform, mode: mode, lang: lang, tz: tz,
+      label: label, entry: String((typeof location !== "undefined" && (location.pathname + location.hash)) || ""),
+      viewport: (window.innerWidth || 0) + "x" + (window.innerHeight || 0), touch: (navigator.maxTouchPoints || 0) > 0 ? "是" : "否" };
+  }
   function pingText() {
     const d = deviceInfo();
     const net = readPubIpCache();
-    return [
+    const web = IS_WEB_VIEW ? webProfile() : null;
+    const rows = [
       "编号 " + (d.id || "?"),
-      "机型 " + (((d.brand || "") + " " + (d.model || "")).trim() || "?"),
-      "系统 Android " + (d.rel || "?") + " / SDK " + (d.sdk || "?"),
+      "机型 " + (web ? web.label : (((d.brand || "") + " " + (d.model || "")).trim() || "?")),
+      "系统 " + (web ? web.os : ("Android " + (d.rel || "?") + " / SDK " + (d.sdk || "?"))),
       "壳 " + (d.app || "?") + " · 页面 " + d.page,
       "屏幕 " + (d.w || 0) + "x" + (d.h || 0) + (d.dpi ? " " + d.dpi + "dpi" : ""),
       "占用 " + (d.data ? (Math.round((d.data / 1048576) * 10) / 10) + "MB" : "?"),
@@ -24871,7 +25155,17 @@ window.TALK = {
       "IP " + (net.ip || ""),
       "IP地 " + (net.loc || ""),
       "时间 " + new Date().toISOString()
-    ].join(" | ");
+    ];
+    if (web) {
+      rows.push("浏览器 " + web.browser + (web.bver ? " " + web.bver : ""));
+      rows.push("平台 " + web.platform);
+      rows.push("显示模式 " + web.mode);
+      rows.push("语言 " + web.lang);
+      rows.push("时区 " + web.tz);
+      rows.push("入口 " + web.entry);
+      rows.push("视口 " + web.viewport);
+    }
+    return rows.join(" | ");
   }
 
   function pushPublic(silent) {
@@ -24968,7 +25262,7 @@ window.TALK = {
   function fbNewRid() {
     return "fb" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
-  function fbText(kind, text, rid) {
+  function fbText(kind, text, rid, auto) {
     const d = deviceInfo();
     const ctx = fbContext();
     const body = fbOneLine(text).slice(0, 300) + (ctx ? " 【位置：" + ctx + "】" : "");
@@ -24977,7 +25271,8 @@ window.TALK = {
       + " | " + fbOneLine(body)
       + " | 页面 " + APP_VERSION
       + " | 机型 " + ((((d.brand || "") + " " + (d.model || "")).trim()) || "?")
-      + (rid ? " | 反馈ID " + rid : "");
+      + (rid ? " | 反馈ID " + rid : "")
+      + (auto ? " | 自动=1" : "");
   }
   function fbLogPush(kind, text, rid) {
     st.fbLog = st.fbLog || [];
@@ -25017,6 +25312,9 @@ window.TALK = {
     logs.forEach(function (log) {
       let rep = null;
       if (log.rid) rep = replies.filter(function (r) { return r && r.rid === log.rid; })[0] || null;
+      if (!rep) rep = replies.filter(function (r) {
+        return r && !r.rid && r.text && log.t && (r.text === log.t || r.text.indexOf(log.t) === 0);
+      })[0] || null;
       if (rep) used[String(rep.key || rep.rid || rep.at || "")] = 1;
       html += item(log.k, log.t, log.at, rep);
     });
@@ -25038,41 +25336,47 @@ window.TALK = {
   let fbReplyLast = 0;
   function fbCheckReplies(force) {
     if (fbReplyBusy) return;
-    if (!force && fbReplyLast && now() - fbReplyLast < 60000) return;
+    if (!force && fbReplyLast && now() - fbReplyLast < 30000) return;
     if (typeof fetch !== "function") return;
     fbReplyBusy = true;
     const urls = [
+      UPD_MAIN + "/feedback-replies.json?t=" + now(),
       ASSET_DEFAULT + "/feedback-replies.json?t=" + now(),
-      UPD_RAW + "/feedback-replies.json?t=" + now(),
-      UPD_MAIN + "/feedback-replies.json?t=" + now()
+      UPD_RAW + "/feedback-replies.json?t=" + now()
     ];
-    let i = 0;
-    const next = function () {
-      if (i >= urls.length) { fbReplyBusy = false; return; }
-      fetch(urls[i++], { cache: "no-store" }).then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      }).then(function (j) {
-        const items = (j && j.items && typeof j.items === "object") ? Object.keys(j.items).map(function (k) { return Object.assign({ key: k }, j.items[k] || {}); }) : [];
-        const me = String(ensureDevId());
-        const mine = items.filter(function (x) { return x && String(x.device || "") === me; });
-        const seen = st.fbReplySeen || {};
-        mine.forEach(function (r) {
-          if (!r || !r.reply) return;
-          const sk = String(r.key || r.rid || r.at || "") + "@" + String(r.at || "");
-          if (r.notify && !seen[sk] && fbNativeNotify(r)) seen[sk] = 1;
+    Promise.all(urls.map(function (u) {
+      return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    })).then(function (js) {
+      let best = null, bestAt = -1;
+      js.forEach(function (j) {
+        if (!j || !j.items || typeof j.items !== "object") return;
+        let at = Date.parse(j.updated || "") || 0;
+        Object.keys(j.items).forEach(function (k) {
+          const v = j.items[k] || {};
+          const t = Date.parse(v.at || "") || 0;
+          if (t > at) at = t;
         });
-        st.fbReplySeen = seen;
-        st.fbReplies = mine.slice(-50);
-        fbReplyLast = now();
-        save();
-        fbReplyBusy = false;
-        paintFbReplies();
-        showReplyBanner();
-        if (fbFeedbackVisible()) fbMarkRepliesRead();
-      }).catch(function () { next(); });
-    };
-    next();
+        if (!best || at > bestAt) { best = j; bestAt = at; }
+      });
+      if (!best) { fbReplyBusy = false; return; }
+      const items = Object.keys(best.items).map(function (k) { return Object.assign({ key: k }, best.items[k] || {}); });
+      const me = String(ensureDevId());
+      const mine = items.filter(function (x) { return x && String(x.device || "") === me; });
+      const seen = st.fbReplySeen || {};
+      mine.forEach(function (r) {
+        if (!r || !r.reply) return;
+        const sk = String(r.key || r.rid || r.at || "") + "@" + String(r.at || "");
+        if (r.notify && !seen[sk] && fbNativeNotify(r)) seen[sk] = 1;
+      });
+      st.fbReplySeen = seen;
+      st.fbReplies = mine.slice(-50);
+      fbReplyLast = now();
+      save();
+      fbReplyBusy = false;
+      paintFbReplies();
+      showReplyBanner();
+      if (fbFeedbackVisible()) fbMarkRepliesRead();
+    }).catch(function () { fbReplyBusy = false; });
   }
   function fbReplyKey(r) { return String((r && (r.replyId || r.key || r.rid || r.at)) || ""); }
   function fbReplyReadKey(r) { return fbReplyKey(r) + "@" + String((r && r.at) || ""); }
@@ -25184,17 +25488,30 @@ window.TALK = {
     } catch (e) { /* ignore */ }
     setTimeout(function () {
       try {
+        const more = document.getElementById("foldMore");
+        if (more) more.open = true;
         const fold = document.getElementById("foldFeedback");
-        if (fold) { fold.open = true; try { fold.scrollIntoView({ block: "start" }); } catch (e) { fold.scrollIntoView(); } }
+        if (fold) {
+          let p = fold.parentElement;
+          while (p) {
+            if (p.tagName === "DETAILS") p.open = true;
+            p = p.parentElement;
+          }
+          fold.open = true;
+        }
         paintFbReplies();
+        const box = document.getElementById("fbReplyBox") || fold;
+        if (box) {
+          try { box.scrollIntoView({ block: "center" }); } catch (e) { try { box.scrollIntoView(); } catch (e2) { /* ignore */ } }
+        }
         fbMarkRepliesRead();
       } catch (e) { /* ignore */ }
-    }, 180);
+    }, 220);
   }
-  function fbQueuePush(kind, text) {
+  function fbQueuePush(kind, text, auto) {
     st.fbQueue = st.fbQueue || [];
     if (st.fbQueue.length >= 30) st.fbQueue.shift();
-    st.fbQueue.push({ k: kind, t: text, at: now() });
+    st.fbQueue.push({ k: kind, t: text, at: now(), auto: !!auto });
     save();
   }
   function fbCompressImage(file, cb) {
@@ -25222,9 +25539,9 @@ window.TALK = {
       reader.readAsDataURL(file);
     } catch (e) { cb(null); }
   }
-  function fbSend(kind, text, cb, shot, rid) {
+  function fbSend(kind, text, cb, shot, rid, auto) {
     const done = typeof cb === "function" ? cb : function () {};
-    const body = fbText(kind, text, rid);
+    const body = fbText(kind, text, rid, auto);
     const url = PING_PUBLIC
       + "?title=" + encodeURIComponent("反馈 " + String(ensureDevId()).slice(0, 6))
       + "&message=" + encodeURIComponent(body)
@@ -25293,7 +25610,7 @@ window.TALK = {
         return;
       }
       const one = q[i++];
-      fbSend(one.k, one.t, function (ok) { if (ok) step(); else if (cb) cb(i - 1); });
+      fbSend(one.k, one.t, function (ok) { if (ok) step(); else if (cb) cb(i - 1); }, null, "", !!one.auto);
     };
     step();
   }
@@ -25309,9 +25626,10 @@ window.TALK = {
       st.errSent[key] = now();
       errBudget--;
       save();
-      fbSend("报错", what + " · " + String(msg).slice(0, 200), function (ok) {
-        if (!ok) fbQueuePush("报错", what + " · " + String(msg).slice(0, 200));
-      });
+      const autoText = what + " · " + String(msg).slice(0, 200);
+      fbSend("报错", autoText, function (ok) {
+        if (!ok) fbQueuePush("报错", autoText, true);
+      }, null, "", true);
     } catch (e) { /* 报错本身出错就算了 */ }
   }
   function fbWatchErrors() {
@@ -29906,6 +30224,66 @@ window.TALK = {
     });
   }
 
+  /* AI 自由对话带图（6.0.53）：用免费视觉模型 glm-4.6v-flash，失败退 glm-4v-flash。
+     图片只在这次请求里出现，不写进 localStorage 的历史。 */
+  function aiVisionChatModel(messages, maxTokens, model) {
+    return new Promise(function (resolve, reject) {
+      if (!aiBridgeReady()) { reject(new Error("AI 要先装新版安装包：设置 → 检查更新")); return; }
+      const id = "vc" + (++aiNum);
+      const req = {
+        model: model,
+        messages: messages,
+        temperature: 0.4,
+        max_tokens: maxTokens || 1000,
+        stream: false
+      };
+      if (/^glm-(4\.6v|5)/.test(model)) req.thinking = { type: "disabled" };
+      const timer = setTimeout(function () {
+        if (!aiPending[id]) return;
+        delete aiPending[id];
+        reject(new Error("等太久了，没回话"));
+      }, 90000);
+      aiPending[id] = {
+        timer: timer,
+        done: function (code, text) {
+          let j = null;
+          try { j = JSON.parse(text); } catch (e) { j = null; }
+          if (code >= 200 && code < 300) {
+            const msg = j && j.choices && j.choices[0] && j.choices[0].message;
+            const out = msg && (msg.content || msg.reasoning_content);
+            if (out && String(out).trim()) { resolve(String(out).trim()); return; }
+            reject(new Error("AI 没回内容，再试一次"));
+            return;
+          }
+          let err = "";
+          if (code === 401 || code === 403) err = "AI 接口钥匙不对";
+          else if (code === 429) err = "模型忙，等一会儿再试";
+          else if (j && j.error && j.error.message) err = j.error.message;
+          else if (code <= 0) err = text || "网络不通";
+          else err = (text || "").slice(0, 120) || ("AI 接口报错 " + code);
+          reject(new Error(err));
+        }
+      };
+      try { window.AndroidAI.chat(id, JSON.stringify(req)); }
+      catch (e) { clearTimeout(timer); delete aiPending[id]; reject(e); }
+    });
+  }
+  function aiAskVisionMsgs(messages, maxTokens) {
+    const models = ["glm-4.6v-flash", "glm-4v-flash"];
+    return new Promise(function (resolve, reject) {
+      let i = 0, lastErr = null;
+      function next() {
+        if (i >= models.length) { reject(lastErr || new Error("视觉模型没回话")); return; }
+        const model = models[i++];
+        aiVisionChatModel(messages, maxTokens, model).then(resolve).catch(function (e) {
+          lastErr = e;
+          next();
+        });
+      }
+      next();
+    });
+  }
+
   function aiMark(txt) {
     return esc(txt).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
   }
@@ -30716,6 +31094,13 @@ window.TALK = {
   let aiFreeArmAt = 0;
   let aiChatOpen = false;   /* false = AI 工具中心；true = 自由对话 */
   let aiPendingTool = null; /* translate / synonyms：先让用户填写自己的内容，再发送 */
+  /* 6.0.53：自由对话的联网搜索 + 发图 */
+  const AI_WEB_KEY = "ship-english-ai-web";
+  let aiWebOn = true;
+  try { aiWebOn = localStorage.getItem(AI_WEB_KEY) !== "0"; } catch (e) { aiWebOn = true; }
+  let aiWebNum = 0;
+  const aiWebPending = {};
+  let aiFreeImg = "";
 
   function aiFreeLoad() {
     if (aiFreeMsgs) return aiFreeMsgs;
@@ -30730,12 +31115,115 @@ window.TALK = {
   function aiFreeSave() {
     try { localStorage.setItem(AI_FREE_KEY, JSON.stringify(aiFreeMsgs || [])); } catch (e) { /* ignore */ }
   }
+
+  /* ── 6.0.53：自由对话的发图 + 联网搜索 ── */
+  function aiSearchReady() {
+    return !!(window.AndroidAI && typeof window.AndroidAI.search === "function");
+  }
+  window.__webSearchDone = function (raw) {
+    let o = null;
+    try { o = JSON.parse(String(raw || "")); } catch (e) { o = null; }
+    if (!o || !o.id) return;
+    const p = aiWebPending[o.id];
+    if (!p) return;
+    delete aiWebPending[o.id];
+    if (p.timer) clearTimeout(p.timer);
+    p.done(o);
+  };
+  function aiWebSearch(q) {
+    return new Promise(function (resolve, reject) {
+      if (!aiSearchReady()) { reject(new Error("当前安装包不支持联网搜索")); return; }
+      const id = "ws" + (++aiWebNum);
+      const timer = setTimeout(function () {
+        if (!aiWebPending[id]) return;
+        delete aiWebPending[id];
+        reject(new Error("搜索超时"));
+      }, 12000);
+      aiWebPending[id] = {
+        timer: timer,
+        done: function (o) {
+          if (o && o.ok && o.results && o.results.length) resolve(o);
+          else reject(new Error((o && o.error) || "没搜到结果"));
+        }
+      };
+      try { window.AndroidAI.search(id, q); }
+      catch (e) { clearTimeout(timer); delete aiWebPending[id]; reject(e); }
+    });
+  }
+  function aiWebContext(o) {
+    const rs = ((o && o.results) || []).slice(0, 6);
+    if (!rs.length) return "";
+    let s = "\n\n【联网搜索结果】（公开网页抓取，可能不完整；仅供参考，无关的忽略）\n";
+    rs.forEach(function (r, i) {
+      s += (i + 1) + ". " + String(r.title || "").trim() + "\n"
+        + "   " + String(r.snippet || "").trim() + "\n"
+        + "   " + String(r.url || "").trim() + "\n";
+    });
+    s += "回答时优先用上面的信息；用到了就标 [1] 这样的编号，没用到不用硬凑。";
+    return s;
+  }
+  function aiShouldWebSearch(text, pending) {
+    if (!aiWebOn || pending) return false;
+    if (!aiSearchReady()) return false;
+    const s = String(text || "").trim();
+    if (s.length < 4) return false;
+    if (/^(请翻译|请区分|请检查|请当我的轮机英语老师)/.test(s)) return false;
+    return true;
+  }
+  function aiFreeImgPreviewHtml() {
+    if (!aiFreeImg) return "";
+    return '<img src="' + aiFreeImg + '" alt="待发送的图片"><span>图片已添加</span>'
+      + '<button class="mini" data-act="aichat-img-clear">移除</button>';
+  }
+  function aiFreeImgPaint() {
+    const box = document.getElementById("aiImgPrev");
+    if (box) box.innerHTML = aiFreeImgPreviewHtml();
+  }
+  function aiFreePickImage(file) {
+    if (!file) return;
+    if (!/^image\//.test(String(file.type || "")) && !/\.(jpe?g|png|webp|gif|bmp)$/i.test(String(file.name || ""))) {
+      toast("选一张图片");
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) { toast("图太大了，换一张小点的"); return; }
+    toast("正在处理图片…");
+    shrinkImage(file).then(function (url) {
+      return aiVisionShrink(url);
+    }).then(function (url) {
+      aiFreeImg = String(url || "");
+      aiFreeImgPaint();
+      toast("图片已添加");
+    }).catch(function (e) {
+      toast((e && e.message) || "读不了这张图");
+    });
+  }
+  document.addEventListener("change", function (e) {
+    const t = e.target;
+    if (!t || t.id !== "aiImgIn") return;
+    const picked = t.files && t.files[0];
+    try { t.value = ""; } catch (err) { /* ignore */ }
+    if (picked) aiFreePickImage(picked);
+  });
+
   function aiFreeScroll() {
     try {
       /* 主页面锁成一屏：真正滚动的是 #stage，不是 window */
       const stg = document.getElementById("stage");
       if (stg) stg.scrollTop = stg.scrollHeight;
     } catch (e) { /* ignore */ }
+  }
+  function aiFreeSrcHtml(m) {
+    const src = (m && m.src) || [];
+    if (!src.length) return "";
+    let h = '<div class="ai-src">';
+    src.slice(0, 5).forEach(function (r, k) {
+      const u = String((r && r.u) || "").trim();
+      if (!u) return;
+      const t = String((r && r.t) || u).trim();
+      h += '<button class="ai-src-item" data-act="aichat-src" data-u="' + esc(u) + '" title="点一下复制链接">'
+        + "[" + (k + 1) + "] " + esc(t.length > 38 ? t.slice(0, 36) + "…" : t) + "</button>";
+    });
+    return h + "</div>";
   }
   function aiFreeHtml() {
     const msgs = aiFreeLoad();
@@ -30746,10 +31234,12 @@ window.TALK = {
     }
     msgs.forEach(function (m, i) {
       if (m.role === "user") {
-        h += '<div class="ai-line me"><span class="ai-who">你</span><div class="ai-bubble">' + aiMark(m.content) + "</div></div>";
+        h += '<div class="ai-line me"><span class="ai-who">你</span><div class="ai-bubble">' + aiMark(m.content)
+          + (m.img ? '<span class="ai-img-tag">附图</span>' : "") + "</div></div>";
       } else {
         h += '<div class="ai-line bot"><span class="ai-who">AI</span><div class="ai-bubble">' + aiMark(m.content) + "</div>"
-          + '<button class="mini ai-cp" data-act="aichat-copy" data-i="' + i + '">复制</button></div>';
+          + '<button class="mini ai-cp" data-act="aichat-copy" data-i="' + i + '">复制</button></div>'
+          + aiFreeSrcHtml(m);
       }
     });
     if (aiFreeBusy) {
@@ -30770,9 +31260,10 @@ window.TALK = {
     if (aiFreeBusy) { toast("AI 还在回，等它说完"); return; }
     const ta = document.getElementById("aiPageIn");
     const text = ta ? String(ta.value || "").trim() : "";
-    if (!text) { toast("先写一句想问的"); if (ta) ta.focus(); return; }
+    const img = aiFreeImg;
+    if (!text && !img) { toast("先写一句想问的，或者加一张图片"); if (ta) ta.focus(); return; }
     const pending = aiPendingTool;
-    const outbound = pending ? aiToolOutbound(pending, text) : text;
+    let outbound = pending ? aiToolOutbound(pending, text) : text;
     if (pending && !outbound) {
       toast(pending === "synonyms" ? "写两个词，用 / 分开再发送"
         : (pending === "correct" ? "写一句英文再发送" : "写下要翻译的内容再发送"));
@@ -30780,10 +31271,14 @@ window.TALK = {
       return;
     }
     if (!aiBridgeReady()) { toast("AI 对话要先装新版安装包：设置 → 检查更新"); return; }
+    if (!outbound) outbound = "请看看这张图片，识别其中的内容；图里如果有题目，请解答并讲清楚。";
     const msgs = aiFreeLoad();
-    msgs.push({ role: "user", content: outbound });
+    const userSave = { role: "user", content: outbound };
+    if (img) userSave.img = 1;
+    msgs.push(userSave);
     if (msgs.length > 60) msgs.splice(0, msgs.length - 60);
     aiPendingTool = null;
+    aiFreeImg = "";
     const modeEl = document.getElementById("aiToolMode");
     if (modeEl) modeEl.remove();
     if (ta) { ta.value = ""; ta.placeholder = "想问什么就写…"; }
@@ -30791,13 +31286,42 @@ window.TALK = {
     aiFreeBusy = true;
     aiFreeSave();
     aiFreePaint();
+    aiFreeImgPaint();
     beep("send");
-    const sendMsgs = [{ role: "system", content: AI_FREE_SYS }].concat(
-      msgs.slice(-20).map(function (m) { return { role: m.role, content: m.content }; })
-    );
-    aiAskMsgs(sendMsgs, 1200).then(function (txt) {
+    const webP = aiShouldWebSearch(outbound, pending)
+      ? aiWebSearch(outbound).then(function (o) { return o; }, function () { return null; })
+      : Promise.resolve(null);
+    webP.then(function (web) {
+      const sys = AI_FREE_SYS + (web ? aiWebContext(web) : "");
+      let sendMsgs = [{ role: "system", content: sys }].concat(
+        msgs.slice(-20).map(function (m) { return { role: m.role, content: m.content }; })
+      );
+      if (img) {
+        for (let i = sendMsgs.length - 1; i >= 0; i--) {
+          if (sendMsgs[i].role === "user") {
+            sendMsgs[i] = {
+              role: "user",
+              content: [
+                { type: "image_url", image_url: { url: img } },
+                { type: "text", text: sendMsgs[i].content }
+              ]
+            };
+            break;
+          }
+        }
+        return aiAskVisionMsgs(sendMsgs, 1200).then(function (txt) { return { txt: txt, web: web }; });
+      }
+      return aiAskMsgs(sendMsgs, 1200).then(function (txt) { return { txt: txt, web: web }; });
+    }).then(function (res) {
       aiFreeBusy = false;
-      msgs.push({ role: "assistant", content: txt });
+      const am = { role: "assistant", content: res.txt };
+      const web = res.web;
+      if (web && web.results && web.results.length) {
+        am.src = web.results.slice(0, 5).map(function (r) {
+          return { t: String(r.title || ""), u: String(r.url || "") };
+        }).filter(function (r) { return r.u; });
+      }
+      msgs.push(am);
       if (msgs.length > 60) msgs.splice(0, msgs.length - 60);
       aiFreeSave();
       if (area === "ai") aiFreePaint();
@@ -30941,6 +31465,13 @@ window.TALK = {
       + warn + modeBar
       + '<div class="ai-log" id="aiLog">' + aiFreeHtml() + "</div>"
       + '<div class="ai-chips">' + aiChipsHtml() + "</div>"
+      + '<div class="ai-chat-tools">'
+      + '<label class="mini file-pick" for="aiImgIn">加图片</label>'
+      + '<input type="file" id="aiImgIn" accept="image/*" class="file-in">'
+      + '<button class="mini' + (aiWebOn ? " primary" : "") + '" id="aiWebBtn" data-act="aichat-web">联网 ' + (aiWebOn ? "开" : "关") + '</button>'
+      + '<span class="hint" id="aiChatTip">' + (aiWebOn ? (aiSearchReady() ? "会自动搜网页" : "装了新版安装包才能搜") : "不搜网页") + '</span>'
+      + '</div>'
+      + '<div class="ai-img-prev" id="aiImgPrev">' + aiFreeImgPreviewHtml() + '</div>'
       + '<div class="ai-compose">'
       + '<textarea id="aiPageIn" rows="2" placeholder="' + ph + '"></textarea>'
       + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send">发送</button>'
@@ -33107,6 +33638,29 @@ window.TALK = {
         return;
       }
       if (a === "aichat-copy") { aiFreeCopy(Number(act.dataset.i)); return; }
+      if (a === "aichat-web") {
+        aiWebOn = !aiWebOn;
+        try { localStorage.setItem(AI_WEB_KEY, aiWebOn ? "1" : "0"); } catch (e) { /* ignore */ }
+        const b = document.getElementById("aiWebBtn");
+        if (b) {
+          b.className = "mini" + (aiWebOn ? " primary" : "");
+          b.textContent = "联网 " + (aiWebOn ? "开" : "关");
+        }
+        const tip = document.getElementById("aiChatTip");
+        if (tip) tip.textContent = aiWebOn ? (aiSearchReady() ? "会自动搜网页" : "装了新版安装包才能搜") : "不搜网页";
+        toast(aiWebOn ? "联网搜索已打开" : "联网搜索已关闭");
+        return;
+      }
+      if (a === "aichat-src") {
+        const u = act.dataset.u || "";
+        if (u) copyValue(u, "链接已复制");
+        return;
+      }
+      if (a === "aichat-img-clear") {
+        aiFreeImg = "";
+        aiFreeImgPaint();
+        return;
+      }
       if (a === "ai-word") { aiWordExplainWrong(cur(), act.dataset.kind || mode); return; }
       if (a === "ai-mne") { aiMneTask(cur()); return; }
       if (a === "exam-ai") { aiExamExplain(); return; }
@@ -33528,24 +34082,38 @@ window.TALK = {
     if (!IS_WEB_VIEW) return "";
     return '<div class="set-card" id="webNoticeCard">'
       + '<div class="set-row" style="display:block"><div class="lab">网页版说明 <span class="hint tag">与安卓版的区别</span></div>'
+      + '<div class="web-notice-key"><b>重点功能缺失</b><span>AI 助教、AI 拍照识图、语音输入</span></div>'
       + '<div class="hint" style="line-height:1.7">网页版可正常使用背词、朗读、听力、口述、题库和学习记录。需要安卓版的功能：AI 助教 / AI 讲词 / AI 批改 / AI 对话、AI 拍照识图、语音输入、离线语音包、离线 OCR、系统通知、后台自动更新、正式版与预览版进度互通、反馈截图上传。<br>学习记录只保存在当前浏览器，清理网站数据、换浏览器或换设备会丢失，建议定期导出备份；网页版与正式版的学习记录不互通。</div></div></div>';
   }
-  function maybeShowWebNotice() {
+  function maybeShowWebNoticeModal() {
     if (!IS_WEB_VIEW) return;
     try { if (localStorage.getItem(WEB_NOTICE_KEY) === "1") return; } catch (e) { /* ignore */ }
-    const el = document.getElementById("banner");
-    if (!el) return;
-    if (el.dataset && el.dataset.bn === "reply" && el.classList.contains("show")) return;
-    el.innerHTML = '<span class="bn-txt">网页版可正常背词、听读和做题；AI、语音输入、离线语音和系统通知需安卓版。学习记录只存在本浏览器，建议导出备份。</span>'
-      + '<button class="bn-go" id="bnWebOk">知道了</button>';
-    el.classList.add("show");
-    el.dataset.bn = "web";
-    const ok = document.getElementById("bnWebOk");
-    if (ok) ok.addEventListener("click", function () {
+    if (document.getElementById("webNoticeMask")) return;
+    const mask = document.createElement("div");
+    mask.id = "webNoticeMask";
+    mask.className = "web-notice-mask show";
+    mask.innerHTML = '<div class="web-notice-card" role="dialog" aria-modal="true" aria-labelledby="webNoticeTitle">'
+      + '<div class="web-notice-kicker">网页版说明</div>'
+      + '<h3 id="webNoticeTitle">网页版可以使用哪些功能？</h3>'
+      + '<p class="web-notice-lead">背词、朗读、听力、口述、题库、学习记录和备份都可以正常使用。</p>'
+      + '<div class="web-notice-key"><b>重点功能缺失</b><span>AI 助教、AI 拍照识图、语音输入</span></div>'
+      + '<div class="web-notice-block"><b>需要安装安卓版的功能</b><span>AI 助教、AI 讲词、AI 批改、AI 对话、AI 拍照识图、语音输入、离线语音包、离线 OCR、系统通知、后台自动更新、正式版与预览版进度互通、反馈截图上传。</span></div>'
+      + '<div class="web-notice-warn"><b>学习记录提醒</b><span>学习记录只保存在当前浏览器，清理网站数据、换浏览器或换设备会丢失，建议定期导出备份；网页版与正式版的学习记录不互通。</span></div>'
+      + '<div class="web-notice-btns"><button class="mini primary" type="button" id="webNoticeOk">知道了</button></div>'
+      + '</div>';
+    document.body.appendChild(mask);
+    const ok = mask.querySelector("#webNoticeOk");
+    const close = function () {
       try { localStorage.setItem(WEB_NOTICE_KEY, "1"); } catch (e) { /* ignore */ }
-      el.classList.remove("show");
-      el.dataset.bn = "";
-    });
+      try { mask.remove(); } catch (e) { /* ignore */ }
+    };
+    if (ok) ok.addEventListener("click", close);
+    mask.addEventListener("click", function (ev) { if (ev.target === mask) close(); });
+  }
+  function showWebNoticeIfHome() {
+    if (!IS_WEB_VIEW) return;
+    if (splashEl || startChooserEl) return;
+    maybeShowWebNoticeModal();
   }
   function channelCardHtml() {
     if (!LJ_CH) return "";
@@ -36251,10 +36819,12 @@ window.TALK = {
     /* v3.0.0：每次正常打开都出「今天简报」（上次背到哪个词在里面，点一下就回去） */
     showSplash();
   }
+  /* 主界面 / 开屏已经接管画面，移除静态启动页 */
+  hideBootScreen();
   /* v5.0.2：大版本第一次打开，弹一张「这次改了什么」（开屏页在的时候它自己会等，
      见 closeSplash / maybeWhatsNew；热更静默重开没有开屏页，这条兜住） */
   setTimeout(function () { try { maybeWhatsNew(); } catch (e) { /* 弹不出来不影响用 */ } }, 1500);
-  setTimeout(function () { try { maybeShowWebNotice(); } catch (e) { /* ignore */ } }, 1800);
+  setTimeout(function () { try { showWebNoticeIfHome(); } catch (e) { /* ignore */ } }, 1800);
   /* 壳 4.13.0 / 5.0.7：启动时自动上报一次（没报过、或者隔了 12 小时以上）——
      电脑在同一个 Wi-Fi 时，壳自己广播找到它，地址自动填、信息自动发，用户什么都不用点。 */
   setTimeout(function () {
@@ -36270,7 +36840,8 @@ window.TALK = {
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) return;
       try { pingHeartbeat(); } catch (e) { }
-      try { fbCheckReplies(false); } catch (e) { }
+      try { if (!document.hidden) fbCheckReplies(false); } catch (e) { }
+      try { if (!updHasApp() && !document.hidden) checkWebNotice(); } catch (e) { }
     });
   } catch (e) { /* 没 document 就算了 */ }
   if (!storageOK) {
@@ -36336,7 +36907,8 @@ window.TALK = {
 
   if (!updHasApp()) {
     setTimeout(function () { try { fbCheckReplies(true); } catch (e) { /* ignore */ } }, 2600);
-    try { setInterval(function () { fbCheckReplies(false); }, 2 * 60 * 1000); } catch (e) { /* ignore */ }
+    setTimeout(function () { try { checkWebNotice(); } catch (e) { /* ignore */ } }, 1400);
+    try { setInterval(function () { if (document.hidden) return; fbCheckReplies(false); checkWebNotice(); }, 30 * 1000); } catch (e) { /* ignore */ }
     setTimeout(function () { try { fbFlushReceipts(); } catch (e) { /* ignore */ } }, 3200);
   }
 
@@ -36679,6 +37251,7 @@ window.TALK = {
   window.addEventListener("beforeunload", saveResumeNow);
   window.addEventListener("blur", saveResumeNow);
 })();
+
 
   </script>
 <script>
