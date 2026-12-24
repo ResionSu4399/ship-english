@@ -1412,9 +1412,13 @@ textarea.imp {
 /* 更新条 */
 .splash .sp-upd {
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 9px;
-  font-size: 11.5px; color: var(--dim2); margin-top: 10px;
+  font-size: 11.5px; color: var(--dim2); margin-top: 10px; flex-wrap: wrap;
 }
 .splash .sp-upd .sp-go { margin-top: 0; }
+.splash .sp-upd .sp-upd-brief {
+  width: 100%; text-align: center; font-size: 12px; line-height: 1.55; color: var(--txt);
+  padding: 0 6px;
+}
 
 /* 底部 dock：进度 + 提示 */
 .splash .sp-dock {
@@ -15258,10 +15262,18 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.60";         /* 外显版本 */
-  const APP_BUILD = "6.0.60";           /* 内部构建号 */
+  const APP_VERSION = "6.0.61";         /* 外显版本 */
+  const APP_BUILD = "6.0.61";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.61",
+    "d": "2026-12-24",
+    "brief": "AI 全面升级，解答万物：联网搜索、识图答疑、讲词批改、模拟考官，样样拿手；录音语音、拍照识图全面升级；全局一搜直达；反馈有回复，公告更快更稳",
+    "add": [
+      "开屏更新提示会显示本版亮点（通用能力升级一览）"
+    ]
+  },
   {
     "v": "6.0.52",
     "d": "2026-12-24",
@@ -23427,7 +23439,13 @@ window.TALK = {
     const btnText = p.apk
       ? (stagedApkVersion() === p.apkV ? "安装 v" + p.apkV : "更新到 v" + p.apkV)
       : "更新到 v" + p.v;
-    box.innerHTML = '<button class="mini primary sp-go">' + esc(btnText) + "</button>"
+    let brief = "";
+    try {
+      const c = CHANGELOG.filter(function (x) { return x && x.v === p.v; })[0];
+      if (c && c.brief) brief = String(c.brief);
+    } catch (e) { brief = ""; }
+    box.innerHTML = (brief ? '<div class="sp-upd-brief">' + esc(brief) + "</div>" : "")
+      + '<button class="mini primary sp-go">' + esc(btnText) + "</button>"
       + "<span>背词进度一点不动</span>";
     const go = box.querySelector(".sp-go");
     if (go) go.addEventListener("click", function (ev) {
