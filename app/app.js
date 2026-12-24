@@ -10,10 +10,19 @@
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.45";         /* 外显版本 */
-  const APP_BUILD = "6.0.45";           /* 内部构建号 */
+  const APP_VERSION = "6.0.46";         /* 外显版本 */
+  const APP_BUILD = "6.0.46";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
+  {
+    "v": "6.0.46",
+    "d": "2026-12-24",
+    "brief": "网页版主屏幕自动更新，反馈回复入口定位修复",
+    "fix": [
+      "Safari 添加到主屏幕的网页版改为网络优先加载，启动和回前台自动检查更新并刷新",
+      "反馈回复顶部提醒点击查看后自动展开更多设置并定位到反馈回复区"
+    ]
+  },
   {
     "v": "6.0.45",
     "d": "2026-12-23",
@@ -10074,12 +10083,25 @@
     } catch (e) { /* ignore */ }
     setTimeout(function () {
       try {
+        const more = document.getElementById("foldMore");
+        if (more) more.open = true;
         const fold = document.getElementById("foldFeedback");
-        if (fold) { fold.open = true; try { fold.scrollIntoView({ block: "start" }); } catch (e) { fold.scrollIntoView(); } }
+        if (fold) {
+          let p = fold.parentElement;
+          while (p) {
+            if (p.tagName === "DETAILS") p.open = true;
+            p = p.parentElement;
+          }
+          fold.open = true;
+        }
         paintFbReplies();
+        const box = document.getElementById("fbReplyBox") || fold;
+        if (box) {
+          try { box.scrollIntoView({ block: "center" }); } catch (e) { try { box.scrollIntoView(); } catch (e2) { /* ignore */ } }
+        }
         fbMarkRepliesRead();
       } catch (e) { /* ignore */ }
-    }, 180);
+    }, 220);
   }
   function fbQueuePush(kind, text) {
     st.fbQueue = st.fbQueue || [];
