@@ -15258,8 +15258,8 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.54";         /* 外显版本 */
-  const APP_BUILD = "6.0.54";           /* 内部构建号 */
+  const APP_VERSION = "6.0.55";         /* 外显版本 */
+  const APP_BUILD = "6.0.55";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
   {
@@ -21166,7 +21166,7 @@ window.TALK = {
     const content = safeContentVersion();
     const app = safeAppVersion();
     /* v4.0.0：只有一个版本号了 —— 页面和外壳同一套号，别再让人猜哪个是哪个 */
-    sub.textContent = "v" + APP_VERSION + (app && app !== APP_VERSION ? "（手机上的安装包还是 " + app + "，点「检查更新」装一次就同号）" : " · 已是最新这版");
+    sub.textContent = "v" + APP_VERSION + (app && app !== APP_VERSION ? "（页面已更新；安装包还是 " + app + "，不用重装）" : " · 已是最新这版");
     const p = pendingUpdate();
     if (go) {
       go.textContent = p ? "更新到 v" + p.v : "检查更新";
@@ -31310,6 +31310,13 @@ window.TALK = {
       let sendMsgs = [{ role: "system", content: sys }].concat(
         msgs.slice(-20).map(function (m) { return { role: m.role, content: m.content }; })
       );
+      /* 历史里可能留着旧的错日期回答（glm-4-flash 会照抄），所以当前时间也贴到最后这条提问上 */
+      for (let i = sendMsgs.length - 1; i >= 0; i--) {
+        if (sendMsgs[i].role === "user") {
+          sendMsgs[i] = { role: "user", content: aiNowPrompt().trim() + "\n" + sendMsgs[i].content };
+          break;
+        }
+      }
       if (img) {
         for (let i = sendMsgs.length - 1; i >= 0; i--) {
           if (sendMsgs[i].role === "user") {
