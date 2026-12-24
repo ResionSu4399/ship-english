@@ -145,6 +145,7 @@ h1 em{font-style:normal;color:var(--sea)}
 .poster-top span:last-child{color:var(--gold)}
 .poster-card{position:relative;z-index:1;margin-top:38px;padding:21px 15px 18px;text-align:center;background:rgba(255,255,255,.56);border:1px solid rgba(12,92,83,.14);border-radius:21px;box-shadow:0 14px 30px -22px rgba(7,31,30,.5)}
 .poster-label{display:block;color:var(--gold);font-size:9px;letter-spacing:1.4px;font-weight:750}
+.poster-card strong.long{font-size:28px;letter-spacing:-1.2px}
 .poster-card strong{display:block;margin-top:12px;font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:37px;line-height:1;color:var(--ink);letter-spacing:-1px}
 .poster-card small{display:block;margin-top:8px;color:var(--muted);font-size:11px}
 .poster-card b{display:block;margin-top:20px;color:var(--sea);font-size:17px}
@@ -620,9 +621,9 @@ footer{padding:27px 0}}
               <div class="poster-top"><span>背单词</span><span>6.0</span></div>
               <div class="poster-card">
                 <span class="poster-label">WORD CARD</span>
-                <strong>impeller</strong>
-                <small>/ɪmˈpelər/ · n.</small>
-                <b>叶轮</b>
+                <strong id="heroWord">Full Ahead</strong>
+                <small id="heroWordSub">轮机英语 · 随身学习</small>
+                <b id="heroWordZh">全速前进</b>
                 <div class="poster-bar"><i></i></div>
               </div>
             </div>
@@ -1548,9 +1549,20 @@ footer{padding:27px 0}}
     if (fxSnow) fxSnow.start();
   }
   function stopFx() { if (fxSnow) fxSnow.stop(); }
+  function applyHeroCopy() {
+    var w = document.getElementById("heroWord");
+    if (!w) return;
+    w.textContent = enabled ? "Merry Christmas" : "Full Ahead";
+    w.classList.toggle("long", !!enabled);
+    var sub = document.getElementById("heroWordSub");
+    if (sub) sub.textContent = enabled ? "圣诞快乐 · 平安航行" : "轮机英语 · 随身学习";
+    var zh = document.getElementById("heroWordZh");
+    if (zh) zh.textContent = enabled ? "平安 · 喜乐" : "全速前进";
+  }
   function apply() {
     root.classList.toggle("xmas-on", enabled);
     if (toggle) toggle.setAttribute("aria-pressed", enabled ? "true" : "false");
+    applyHeroCopy();
     if (enabled) startSnow(); else { stopSnow(); root.classList.remove("xmas-night"); stopFx(); }
   }
 
