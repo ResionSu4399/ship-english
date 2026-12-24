@@ -21,6 +21,11 @@ self.addEventListener("activate", function (event) {
       return Promise.all(keys.filter(function (k) { return k !== CACHE; })
         .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
+      .then(function () {
+        return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+          list.forEach(function (c) { try { c.navigate(c.url); } catch (e) { /* Safari 不支持就靠页面自己刷新 */ } });
+        });
+      })
   );
 });
 
