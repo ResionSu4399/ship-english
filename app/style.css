@@ -1346,9 +1346,13 @@ textarea.imp {
 /* 更新条 */
 .splash .sp-upd {
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 9px;
-  font-size: 11.5px; color: var(--dim2); margin-top: 10px;
+  font-size: 11.5px; color: var(--dim2); margin-top: 10px; flex-wrap: wrap;
 }
 .splash .sp-upd .sp-go { margin-top: 0; }
+.splash .sp-upd .sp-upd-brief {
+  width: 100%; text-align: center; font-size: 12px; line-height: 1.55; color: var(--txt);
+  padding: 0 6px;
+}
 
 /* 底部 dock：进度 + 提示 */
 .splash .sp-dock {
@@ -4338,6 +4342,16 @@ html[data-theme="light"] .rd-ai-tool { background: linear-gradient(160deg, rgba(
 .ai-chat-page .ai-compose { display: flex; gap: 8px; align-items: flex-end; margin-top: 0; padding: 10px; border-radius: 18px; border: 1px solid var(--macc-line); background: linear-gradient(150deg, rgba(var(--macc-rgb), .10), rgba(255, 255, 255, .025)), var(--panel); box-shadow: 0 22px 44px -30px rgba(0, 0, 0, .6); }
 .ai-chat-page .ai-compose textarea { background: var(--glass-btn); border: 1px solid var(--glass-btn-line); border-radius: 12px; padding: 10px 11px; }
 .ai-chat-page .ai-compose .btn { flex: 0 0 auto; padding: 12px 15px; border-radius: 12px; background: var(--yes-bg) !important; color: var(--yes-ink) !important; border-color: var(--yes-bd) !important; }
+.ai-chat-page .ai-chat-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.ai-chat-page .ai-chat-tools .mini { border-radius: 999px; padding: 5px 11px; font-size: 11px; }
+.ai-chat-page .ai-chat-tools .hint { font-size: 10px; }
+.ai-chat-page .ai-img-prev { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.ai-chat-page .ai-img-prev:empty { display: none; }
+.ai-chat-page .ai-img-prev img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.ai-chat-page .ai-img-prev span { font-size: 11px; color: var(--dim); }
+.ai-img-tag { margin-left: 6px; font-size: 10px; opacity: .7; }
+.ai-src { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px 34px; }
+.ai-src-item { font-size: 10px; color: var(--dim); border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 3px 8px; max-width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rd-tool-mode { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--macc-line); background: var(--macc-soft); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
 .rd-tool-mode-ico { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--macc-line); background: rgba(255, 255, 255, .04); color: var(--macc); font-family: Georgia, "Times New Roman", serif; font-size: 12px; font-weight: 700; line-height: 1; }
 .rd-tool-mode-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
