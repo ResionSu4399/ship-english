@@ -15258,8 +15258,8 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.56";         /* 外显版本 */
-  const APP_BUILD = "6.0.56";           /* 内部构建号 */
+  const APP_VERSION = "6.0.57";         /* 外显版本 */
+  const APP_BUILD = "6.0.57";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
   {
@@ -21065,38 +21065,49 @@ window.TALK = {
     } catch (e) { /* 弹不出来也不能把公告吞掉 */ toast((o.title || "重要通知") + "：" + (o.body || "")); }
   }
 
+  /* 6.0.57：先走 CloudBase 只读代理（手机直连 ntfy.sh 不稳），失败再直连 ntfy.sh */
+  const NTFY_READ_PROXY = "https://ship-leaderboard-d3ed9mjbee84def-1326713578.ap-shanghai.app.tcloudbase.com/api/leaderboard?action=ntfy_read&topic=app&since=3h";
   function noticeFromNtfy(done) {
     let answered = false;
     const finish = function (o) { if (answered) return; answered = true; done(o); };
-    try {
-      const x = new XMLHttpRequest();
-      x.open("GET", "https://ntfy.sh/" + PING_TOPIC + "/json?poll=1&since=3h", true);
-      x.timeout = 7000;
-      x.onload = function () {
-        if (x.status < 200 || x.status >= 300) return finish(null);
-        let best = null;
-        String(x.responseText || "").split(/\r?\n/).filter(Boolean).forEach(function (ln) {
-          let o = null;
-          try { o = JSON.parse(ln); } catch (e) { return; }
-          const m = /^公告\s+(\S+)\s*\|([\s\S]*)$/.exec(String(o.message || ""));
-          if (!m) return;
-          const p = m[2].split("|");
-          const it = {
-            id: m[1],
-            title: String(p[0] || "").trim(),
-            body: String(p[1] || "").trim(),
-            to: String(p[2] || "").replace(/^\s*to=/, "").trim(),
-            critical: /\bcrit=1\b/.test(m[2]),
-            _t: Number(o.time) || 0
-          };
-          if (!best || it._t > best._t) best = it;
-        });
-        finish(best);
-      };
-      x.onerror = function () { finish(null); };
-      x.send();
-      setTimeout(function () { finish(null); }, 7200);   // 卡住就别等了
-    } catch (e) { finish(null); }
+    const parse = function (text) {
+      let best = null;
+      String(text || "").split(/\r?\n/).filter(Boolean).forEach(function (ln) {
+        let o = null;
+        try { o = JSON.parse(ln); } catch (e) { return; }
+        const m = /^公告\s+(\S+)\s*\|([\s\S]*)$/.exec(String(o.message || ""));
+        if (!m) return;
+        const p = m[2].split("|");
+        const it = {
+          id: m[1],
+          title: String(p[0] || "").trim(),
+          body: String(p[1] || "").trim(),
+          to: String(p[2] || "").replace(/^\s*to=/, "").trim(),
+          critical: /\bcrit=1\b/.test(m[2]),
+          _t: Number(o.time) || 0
+        };
+        if (!best || it._t > best._t) best = it;
+      });
+      return best;
+    };
+    const tryUrl = function (url, next) {
+      try {
+        const x = new XMLHttpRequest();
+        x.open("GET", url, true);
+        x.timeout = 6000;
+        x.onload = function () {
+          if (x.status < 200 || x.status >= 300) { next(); return; }
+          finish(parse(x.responseText));
+        };
+        x.onerror = next;
+        x.ontimeout = next;
+        x.send();
+      } catch (e) { next(); }
+    };
+    tryUrl(NTFY_READ_PROXY, function () {
+      tryUrl("https://ntfy.sh/" + PING_TOPIC + "/json?poll=1&since=3h", function () { finish(null); });
+    });
+    setTimeout(function () { finish(null); }, 13000);   // 卡住就别等了
   }
 
   function checkWebNotice() {
