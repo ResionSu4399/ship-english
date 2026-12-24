@@ -1,5 +1,5 @@
 /* Full Ahead PWA：首屏资源缓存优先，后台更新；更新清单不缓存。 */
-const CACHE = "full-ahead-web-6.0.61";
+const CACHE = "full-ahead-web-6.0.50";
 const SHELL_URL = new URL("./index.html", self.registration.scope).href;
 const SHELL = [
   "./index.html", "./style.css", "./app.js", "./words.js", "./mne.js",
