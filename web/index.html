@@ -334,7 +334,7 @@
 <script>
 if ("serviceWorker" in navigator && !window.LJ_CHANNEL) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js").catch(function () { /* PWA 离线外壳注册失败不影响页面 */ });
+    navigator.serviceWorker.register("sw.js?v=6.0.50").catch(function () { /* PWA 离线外壳注册失败不影响页面 */ });
   });
 }
 </script>
