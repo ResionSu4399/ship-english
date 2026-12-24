@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-24T08:14:09.329Z",
+  "at": "2026-12-24T08:28:02.405Z",
   "page": "5.7.39",
   "diag": {
-    "at": "2026-12-24T08:14:08.177Z",
+    "at": "2026-12-24T08:28:00.839Z",
     "page": "5.7.39",
     "url": "file:///android_asset/index.html",
     "protocol": "file:",
@@ -24,19 +24,19 @@
       "x": 0,
       "y": 0,
       "w": 394,
-      "h": 168,
+      "h": 191,
       "top": 0,
-      "bottom": 168
+      "bottom": 191
     },
     "headerPaddingTop": "57px",
     "headerBackground": "rgba(6, 16, 23, 0.76)",
     "mainRect": {
       "x": 0,
-      "y": 168,
+      "y": 191,
       "w": 394,
-      "h": 3081,
-      "top": 168,
-      "bottom": 3249
+      "h": 4525,
+      "top": 191,
+      "bottom": 4716
     },
     "navRect": {
       "x": 0,
