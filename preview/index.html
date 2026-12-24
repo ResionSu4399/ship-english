@@ -15258,8 +15258,8 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.55";         /* 外显版本 */
-  const APP_BUILD = "6.0.55";           /* 内部构建号 */
+  const APP_VERSION = "6.0.56";         /* 外显版本 */
+  const APP_BUILD = "6.0.56";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
   {
@@ -31458,9 +31458,9 @@ window.TALK = {
       + '<div class="rd-modbar-txt"><b>AI 助教</b><span>自由对话 · 讲词 · 批改 · 讲讲</span></div></div>'
       + warn
       + '<div class="ai-compose panel ai-hub-compose">'
-      + '<textarea id="aiPageIn" rows="2" placeholder="问点什么……&#10;比如：帮我区分 main engine 和 auxiliary engine"></textarea>'
+      + '<textarea id="aiPageIn" rows="2" placeholder="问点什么……点 → 进对话（可发图、联网）&#10;比如：帮我区分 main engine 和 auxiliary engine"></textarea>'
       + '<div class="ai-hub-foot"><div class="ai-chips">' + chips + '</div>'
-      + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send" title="发送">→</button></div></div>'
+      + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send" title="进入对话">→</button></div></div>'
       + quick
       + '<div class="rd-section"><b>AI 工具</b><span>点一下直接去用</span></div>'
       + '<div class="rd-ai-tools">' + tools + '</div>'
@@ -33622,18 +33622,15 @@ window.TALK = {
       }
       if (a === "aichat-send") {
         if (!aiChatOpen) {
+          /* 首页箭头统一进对话窗口：没写字也进（进去能发图、联网），写了字顺手带过去直接发 */
           const ta = document.getElementById("aiPageIn");
           const v = ta ? String(ta.value || "").trim() : "";
-          if (!v) {
-            toast("先写一句想问的");
-            if (ta) { try { ta.focus(); } catch (e) { /* ignore */ } }
-            return;
-          }
           aiChatOpen = true;
           render();
           const ta2 = document.getElementById("aiPageIn");
           if (ta2) ta2.value = v;
-          aiFreeSend();
+          if (v) aiFreeSend();
+          else if (ta2) { try { ta2.focus(); } catch (e) { /* ignore */ } }
           return;
         }
         aiFreeSend(); return;
