@@ -1,20 +1,20 @@
 {
-  "updated": "2026-12-23T02:03:23.593Z",
+  "updated": "2026-12-24T02:27:58.659Z",
   "names": {
     "d82d4e3f895aa3ad": {
-      "at": 1797991374909,
+      "at": 1797992058488,
       "name": "REDMI K80 至尊版",
       "tag": "我",
       "note": "Redmi 25060RK16C · Android 17 · 正式版 5.0.9"
     },
     "5ebd29a4a2f5": {
-      "at": 1797991343014,
+      "at": 1797992058488,
       "name": "REDMI K80 Pro",
       "tag": "",
       "note": ""
     },
     "98ec4b8f02a6be13": {
-      "at": 1797991315338,
+      "at": 1797992058488,
       "name": "iQOO Neo10 Pro+",
       "tag": "",
       "note": ""
@@ -80,19 +80,19 @@
       "note": ""
     },
     "063fbdfd30fb1dd8": {
-      "at": 1797991402596,
+      "at": 1797992058488,
       "name": "一加 Ace 5 至尊版",
       "tag": "",
       "note": ""
     },
     "623d388d8bc67c28": {
-      "at": 1797991271584,
+      "at": 1797992058488,
       "name": "一加 15",
       "tag": "",
       "note": ""
     },
     "ac70a58caa1a": {
-      "at": 1797991254187,
+      "at": 1797992058488,
       "name": "小米 15",
       "tag": "",
       "note": ""
@@ -108,6 +108,12 @@
       "name": "HUAWEI Mate 80",
       "tag": "",
       "note": ""
+    },
+    "d0d763c39d6b": {
+      "name": "admin的网页版",
+      "tag": "",
+      "note": "",
+      "at": 1798074903897
     }
   },
   "marks": {
@@ -137,17 +143,31 @@
     }
   },
   "notice": {
-    "id": "v0.0.1",
-    "title": "轮机背词 v0.0.1，公告推送测试",
-    "body": "没有功能变化，只用来验「公告推送」",
+    "id": "1.1",
+    "title": "测试标题",
+    "body": "公告弹窗测试",
     "to": [
-      "d82d4e3f895aa3ad"
-    ]
+      "d0d763c39d6b"
+    ],
+    "critical": true,
+    "system": false
   },
   "meta": {
     "pin": "h3:b9e217b32ff6c4a9:a"
   },
   "oplog": [
+    {
+      "id": "my0xz5ultd1jz",
+      "at": 1798079277405,
+      "action": "发弹窗",
+      "detail": "测试标题 · 1 台"
+    },
+    {
+      "id": "my0vdf8gtn0oh",
+      "at": 1798074903904,
+      "action": "改设备",
+      "detail": "admin的网页版"
+    },
     {
       "id": "mxzhnp7swbcww",
       "at": 1797991402600,
