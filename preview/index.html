@@ -15258,8 +15258,8 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.53";         /* 外显版本 */
-  const APP_BUILD = "6.0.53";           /* 内部构建号 */
+  const APP_VERSION = "6.0.54";         /* 外显版本 */
+  const APP_BUILD = "6.0.54";           /* 内部构建号 */
   const APP_DATE = "2026-12-23";
   const CHANGELOG = [
   {
@@ -31087,6 +31087,8 @@ window.TALK = {
     + "用简体中文回答为主；英文例句附中文翻译。"
     + "可以讲单词、短语、语法、翻译句子、讲解轮机英语表达、出练习题、给学习建议。"
     + "回答简洁、直接、准确；不确定就直说不确定，别编造。"
+    + "涉及时间、日期、新闻、天气、价格等实时信息时，以本次提供的【当前时间】和联网搜索结果为准；"
+    + "搜不到就直说没查到，不要用训练数据里的旧日期回答。"
     + "不要说客套话，不要提“作为一个AI”。";
   let aiFreeMsgs = null;
   let aiFreeBusy = false;
@@ -31159,8 +31161,20 @@ window.TALK = {
         + "   " + String(r.snippet || "").trim() + "\n"
         + "   " + String(r.url || "").trim() + "\n";
     });
-    s += "回答时优先用上面的信息；用到了就标 [1] 这样的编号，没用到不用硬凑。";
+    s += "回答必须优先用【当前时间】和上面的搜索结果；结果里没有的实时信息就直说没查到，不要凭训练数据补；用到了就标 [1] 这样的编号。";
     return s;
+  }
+  function aiPad2(n) { return (n < 10 ? "0" : "") + n; }
+  function aiFmtDate(d) {
+    const wd = "日一二三四五六".charAt(d.getDay());
+    return d.getFullYear() + "-" + aiPad2(d.getMonth() + 1) + "-" + aiPad2(d.getDate())
+      + " " + aiPad2(d.getHours()) + ":" + aiPad2(d.getMinutes()) + "（星期" + wd + "）";
+  }
+  function aiNowPrompt() {
+    const d = new Date();
+    const bj = new Date(d.getTime() + (8 * 60 + d.getTimezoneOffset()) * 60000);
+    return "\n\n【当前时间】北京时间 " + aiFmtDate(bj)
+      + "；设备本地时间 " + aiFmtDate(d) + "。问“现在/今天”等时间问题直接用这个时间回答，不要说没有时钟，不要用旧日期。";
   }
   function aiShouldWebSearch(text, pending) {
     if (!aiWebOn || pending) return false;
@@ -31292,7 +31306,7 @@ window.TALK = {
       ? aiWebSearch(outbound).then(function (o) { return o; }, function () { return null; })
       : Promise.resolve(null);
     webP.then(function (web) {
-      const sys = AI_FREE_SYS + (web ? aiWebContext(web) : "");
+      const sys = AI_FREE_SYS + aiNowPrompt() + (web ? aiWebContext(web) : "");
       let sendMsgs = [{ role: "system", content: sys }].concat(
         msgs.slice(-20).map(function (m) { return { role: m.role, content: m.content }; })
       );
