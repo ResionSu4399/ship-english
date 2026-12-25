@@ -1,10 +1,9 @@
 {
-  "version": "6.0.40",
-  "apkVersion": "6.0.40",
+  "version": "6.0.41",
+  "apkVersion": "6.0.41",
   "channel": "beta",
   "html": "index.html",
   "apk": "lunji-words-beta.apk",
-  "size": 2838423,
-  "built": "2026-12-25 15:22:25",
-  "brief": "词库滚动更顺滑 · 功能区自动折叠 · 反馈可带截图 · 网页版同步更新"
+  "size": 2838453,
+  "built": "2026-12-25 15:38:00"
 }
