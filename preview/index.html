@@ -15577,10 +15577,18 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.78";         /* 外显版本 */
-  const APP_BUILD = "6.0.78";           /* 内部构建号 */
+  const APP_VERSION = "6.0.79";         /* 外显版本 */
+  const APP_BUILD = "6.0.79";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
+  {
+    "v": "6.0.79",
+    "d": "2026-12-25",
+    "brief": "测试亮点：本版亮点文案现在只在新版本安装确认弹窗内显示，可在覆盖安装前查看更新内容。",
+    "add": [
+      "更新清单可携带本版亮点，旧页面热更后也能显示新版本亮点"
+    ]
+  },
   {
     "v": "6.0.78",
     "d": "2026-12-25",
@@ -22065,6 +22073,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   }
   function apkReadyBrief(info) {
     try {
+      const o = activeUpd();
+      if (o && o.brief) return String(o.brief);
       const c = CHANGELOG.filter(function (x) { return x && info && (x.v === info.v || x.v === info.apkV); })[0];
       return c && c.brief ? String(c.brief) : "";
     } catch (e) { return ""; }
