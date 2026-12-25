@@ -6821,6 +6821,10 @@ html.phonics-on .read-wrap { padding-bottom: 24px; }
   border-radius: 50%; background: #ff5d5d; box-shadow: 0 0 0 2px var(--bg);
 }
 
+/* 6.0.78：本版亮点只在新版本就绪确认弹窗内显示 */
+.apk-ready-brief { margin: 10px 2px 0; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); font-size: 12.5px; line-height: 1.55; color: var(--txt); }
+.apk-ready-brief b { display: block; margin-bottom: 3px; font-size: 11.5px; font-weight: 600; color: var(--acc); }
+
   </style>
 </head>
 <body>
@@ -15573,10 +15577,17 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.77";         /* 外显版本 */
-  const APP_BUILD = "6.0.77";           /* 内部构建号 */
+  const APP_VERSION = "6.0.78";         /* 外显版本 */
+  const APP_BUILD = "6.0.78";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
+  {
+    "v": "6.0.78",
+    "d": "2026-12-25",
+    "fix": [
+      "本版亮点文案从开屏更新提示移除，改为只在新版本已准备就绪确认弹窗内显示"
+    ]
+  },
   {
     "v": "6.0.77",
     "d": "2026-12-25",
@@ -22052,9 +22063,16 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       }
     } catch (e) { /* ignore */ }
   }
+  function apkReadyBrief(info) {
+    try {
+      const c = CHANGELOG.filter(function (x) { return x && info && (x.v === info.v || x.v === info.apkV); })[0];
+      return c && c.brief ? String(c.brief) : "";
+    } catch (e) { return ""; }
+  }
   function showApkReadyDialog() {
     const info = apkReadyInfo();
     if (!info) return;
+    const brief = apkReadyBrief(info);
     let d = document.getElementById("apkReadyMask");
     if (!d) {
       d = document.createElement("div");
@@ -22074,6 +22092,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     d.innerHTML = '<div class="sheet apk-ready-sheet">'
       + '<div class="row ipa-head"><b>新版本已准备就绪</b><button class="mini" data-act="apk-ready-later">✕</button></div>'
       + '<div class="apk-ready-body">新版本 <b>v' + esc(info.apkV) + "</b> 已下载完成，是否立即覆盖安装当前版本？</div>"
+      + (brief ? '<div class="apk-ready-brief"><b>本版亮点</b><span>' + esc(brief) + "</span></div>" : "")
       + '<div class="apk-ready-note">安装不会影响您的学习进度。</div>'
       + '<div class="apk-ready-acts"><button class="btn" data-act="apk-ready-later">暂不安装</button>'
       + '<button class="btn primary" data-act="apk-ready-install">立即安装</button></div>'
@@ -24109,13 +24128,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const btnText = p.apk
       ? (stagedApkVersion() === p.apkV ? "安装 v" + p.apkV : "更新到 v" + p.apkV)
       : "更新到 v" + p.v;
-    let brief = "";
-    try {
-      const c = CHANGELOG.filter(function (x) { return x && x.v === p.v; })[0];
-      if (c && c.brief) brief = String(c.brief);
-    } catch (e) { brief = ""; }
-    box.innerHTML = (brief ? '<div class="sp-upd-brief">' + esc(brief) + "</div>" : "")
-      + '<button class="mini primary sp-go">' + esc(btnText) + "</button>"
+    box.innerHTML = '<button class="mini primary sp-go">' + esc(btnText) + "</button>"
       + "<span>背词进度一点不动</span>";
     const go = box.querySelector(".sp-go");
     if (go) go.addEventListener("click", function (ev) {
