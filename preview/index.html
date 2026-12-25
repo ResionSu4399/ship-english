@@ -15537,10 +15537,18 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.72";         /* 外显版本 */
-  const APP_BUILD = "6.0.72";           /* 内部构建号 */
+  const APP_VERSION = "6.0.73";         /* 外显版本 */
+  const APP_BUILD = "6.0.73";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
+  {
+    "v": "6.0.73",
+    "d": "2026-12-25",
+    "fix": [
+      "讯飞发音评测改为百分制：补上 ise_unite=1 与 extra_ability 参数，不再把 5 分制总分 3~5 当百分制显示（同一段语音实测 4.78 → 95.54）",
+      "AI 输入框修复：聊天页高度按可视视口减顶部计算，不再依赖被内容撑高的 #stage；手机端输入区固定在屏内"
+    ]
+  },
   {
     "v": "6.0.72",
     "d": "2026-12-25",
@@ -32798,8 +32806,16 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
         window.addEventListener("resize", function () { fitAiChatPage(); });
         window.addEventListener("orientationchange", function () { window.setTimeout(fitAiChatPage, 200); });
       }
-      const h = stg.clientHeight;
-      if (h > 160) pg.style.height = h + "px";
+      const rect = stg.getBoundingClientRect();
+      const vv = window.visualViewport;
+      const vh = (vv && vv.height) ? vv.height : window.innerHeight;
+      const avail = Math.max(220, Math.floor(vh - rect.top - 4));
+      const ch = stg.clientHeight;
+      /* 手机上 #stage 可能被内容撑高（不是一屏高度），不能拿它当聊天页高度；
+         优先用可视视口扣掉顶部，保证输入区始终在屏内 */
+      const h = (ch > 160 && ch <= avail + 2) ? ch : avail;
+      pg.style.height = h + "px";
+      pg.style.maxHeight = h + "px";
     } catch (e) { /* ignore */ }
   }
   function aiFreeScroll() {
