@@ -1,9 +1,9 @@
 {
-  "version": "6.0.67",
-  "apkVersion": "6.0.67",
+  "version": "6.0.69",
+  "apkVersion": "6.0.69",
   "channel": "preview",
   "html": "index.html",
   "apk": "lunji-words-preview.apk",
-  "size": 2936720,
-  "built": "2026-12-25 07:35:26"
+  "size": 2808976,
+  "built": "2026-12-25 08:12:35"
 }
