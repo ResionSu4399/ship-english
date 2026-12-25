@@ -15551,10 +15551,17 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.74";         /* 外显版本 */
-  const APP_BUILD = "6.0.74";           /* 内部构建号 */
+  const APP_VERSION = "6.0.75";         /* 外显版本 */
+  const APP_BUILD = "6.0.75";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
+  {
+    "v": "6.0.75",
+    "d": "2026-12-25",
+    "fix": [
+      "发音评测右上角 ✕ 关闭修复：弹层标题行被词行念词分支提前拦截，导致 close 按钮点击没反应；现在只有带 data-en 的词行才念词，评测弹层的关闭按钮直连关闭逻辑"
+    ]
+  },
   {
     "v": "6.0.74",
     "d": "2026-12-25",
@@ -30986,7 +30993,11 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       d = document.createElement("div");
       d.className = "mask show"; d.id = "pronMask";
       document.body.appendChild(d);
-      d.addEventListener("click", function (e) { if (e.target === d) pronClose(); });
+      d.addEventListener("click", function (e) {
+      const c = e.target.closest ? e.target.closest('[data-act="pron-close"]') : null;
+      if (c) { try { e.stopPropagation(); } catch (e2) { /* ignore */ } pronClose(); return; }
+      if (e.target === d) pronClose();
+    });
     }
     d.innerHTML = pronMaskHtml();
   }
@@ -35644,7 +35655,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }
 
     const row = t.closest(".row");
-    if (row) { sayWord(row.dataset.en); return; }
+    /* 只有词库那种带 data-en 的词行才念词；弹层标题行（.row.ipa-head）里的按钮不能被这一支吞掉 */
+    if (row && row.dataset.en) { sayWord(row.dataset.en); return; }
 
     const opt = t.closest(".opt[data-opt]");
     if (opt) { pickOpt(Number(opt.dataset.opt)); return; }
