@@ -15573,10 +15573,18 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.76";         /* 外显版本 */
-  const APP_BUILD = "6.0.76";           /* 内部构建号 */
+  const APP_VERSION = "6.0.77";         /* 外显版本 */
+  const APP_BUILD = "6.0.77";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
+  {
+    "v": "6.0.77",
+    "d": "2026-12-25",
+    "fix": [
+      "安装包缓存被部分清理时不再误显示“已就绪”：原生同时校验 update.apk 存在且不小于 20KB",
+      "安装包校验失败时自动关闭确认框、清掉失效状态并重新预下载" 
+    ]
+  },
   {
     "v": "6.0.76",
     "d": "2026-12-25",
@@ -21981,7 +21989,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const info = apkReadyInfo();
     const ver = String(v || (info && info.apkV) || "");
     if (!ver || stagedApkVersion() !== ver) {
-      toast("新版本安装包尚未准备完成");
+      /* 弹窗显示后安装包被清掉：直接当作失效处理，清提示并重新下载 */
+      retryBrokenApkStage();
       return;
     }
     if (!apkInstallAllowed()) {
@@ -22000,6 +22009,24 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       apkInstallPending = true;
       closeApkReadyDialog();
       toast("正在打开系统安装器…");
+    } else {
+      retryBrokenApkStage();
+    }
+  }
+  function retryBrokenApkStage() {
+    closeApkReadyDialog();
+    apkStageBusy = ""; apkStageVer = ""; apkStageQueue = [];
+    renderUpdReadyBar();
+    const pd = pendingUpdate();
+    if (!pd || !pd.apk || !apkCanStage()) {
+      toast("安装包校验失败，请重新下载");
+      return;
+    }
+    if (stageApkFor(activeUpd(), pd)) {
+      showUpdStrip("安装包已失效，正在重新下载 v" + pd.apkV + "…", true);
+      toast("安装包已失效，正在重新下载…");
+    } else if (apkStageBusy === pd.apkV) {
+      toast("安装包正在重新下载中…");
     } else {
       toast("安装包校验失败，请重新下载");
     }
