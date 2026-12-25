@@ -6799,6 +6799,28 @@ html.phonics-on .read-wrap { padding-bottom: 24px; }
 .pron-diag-tip { font-size: 12.5px; line-height: 1.55; color: var(--txt); margin-top: 4px; }
 .pron-diag-ipa { font-size: 11.5px; color: var(--dim); margin-top: 3px; }
 
+/* 6.0.76：新版本已就绪弹窗 / 全局提示条 / 更多红点 */
+#apkReadyMask { z-index: 95000; }
+.apk-ready-sheet { padding: 16px 16px calc(18px + var(--safe-bottom, 0px)); }
+.apk-ready-body { margin: 10px 2px 0; font-size: 15px; line-height: 1.6; color: var(--txt); }
+.apk-ready-note { margin: 6px 2px 14px; font-size: 12px; color: var(--dim); }
+.apk-ready-acts { display: flex; gap: 10px; justify-content: flex-end; }
+.apk-ready-acts .btn { flex: 1 1 0; }
+.upd-ready-bar {
+  display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box;
+  margin: 0; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(255, 196, 90, .38);
+  background: rgba(255, 196, 90, .10); color: var(--txt); font: inherit; font-size: 12.5px;
+  text-align: left; cursor: pointer;
+}
+.upd-ready-bar span { flex: 1 1 auto; min-width: 0; }
+.upd-ready-bar b { flex: 0 0 auto; color: var(--acc); }
+.upd-ready-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff5d5d; box-shadow: 0 0 0 3px rgba(255, 93, 93, .18); flex: 0 0 auto; }
+#hdMore.upd-has-dot, #landMore.upd-has-dot { position: relative; }
+#hdMore.upd-has-dot::after, #landMore.upd-has-dot::after {
+  content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px;
+  border-radius: 50%; background: #ff5d5d; box-shadow: 0 0 0 2px var(--bg);
+}
+
   </style>
 </head>
 <body>
@@ -15551,10 +15573,19 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.75";         /* 外显版本 */
-  const APP_BUILD = "6.0.75";           /* 内部构建号 */
+  const APP_VERSION = "6.0.76";         /* 外显版本 */
+  const APP_BUILD = "6.0.76";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
+  {
+    "v": "6.0.76",
+    "d": "2026-12-25",
+    "add": [
+      "安装包下载完成后弹出「新版本已准备就绪」确认框，提供「立即安装 / 暂不安装」，不再下载完直接拉起安装器",
+      "全局新增新版本就绪提示条，并在“更多”按钮上加红点；APK 就绪后发送本地通知，点击通知进入 App 弹确认框",
+      "安装前预检「安装未知应用」权限，未授权时跳系统授权页，返回后继续安装流程"
+    ]
+  },
   {
     "v": "6.0.75",
     "d": "2026-12-25",
@@ -21301,6 +21332,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
   let tgFetching = false, tgWaiters = [];
   let updLaunch = "";
   let apkInstallPending = false;   // 安装包已交给系统安装器，等用户回来后再允许重试
+let apkPermPending = "";          // 去系统设置开「安装未知应用」权限的版本
+let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队列
   function tgNorm(o) {
     if (!o || typeof o !== "object" || !o.version) return null;
     const v = String(o.version);
@@ -21736,6 +21769,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     if (best.__src) updSrc = String(best.__src).replace(/\/+$/, "");
     try { st.updCache = best; save(); } catch (e) { /* ignore */ }
     refreshUpdLabels();
+    renderUpdReadyBar();
     /* 开屏页还开着：清单一回来就立刻把更新按钮和自动更新挂上去；
        本地缓存只负责先把提示挂出来，自动下载等这次新清单回来再开始，
        免得旧缓存里的慢线先跑起来。 */
@@ -21830,6 +21864,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       splashAutoVer = "";
       updLastAt = now();
     }
+    maybeResumeApkInstall();
+    renderUpdReadyBar();
     autoUpdCheck(true);
   };
 
@@ -21902,12 +21938,141 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     if (stagedApkVersion() === pd.apkV) return true;
     if (apkStageBusy === pd.apkV) return false;
     const urls = apkCandidates();
-    const url = urls && urls.length ? urls[0] : "";
-    if (!url) return false;
-    apkStageBusy = pd.apkV;
-    try { window.AndroidUpdate.prefetchApk(url, pd.apkV); }
-    catch (e) { apkStageBusy = ""; return false; }
+    if (!urls || !urls.length) return false;
+    apkStageBusy = pd.apkV; apkStageVer = pd.apkV; apkStageQueue = urls.slice(1);
+    try { window.AndroidUpdate.prefetchApk(urls[0], pd.apkV); }
+    catch (e) { apkStageBusy = ""; apkStageVer = ""; apkStageQueue = []; return false; }
     return true;
+  }
+  function startNextApkStage() {
+    const v = apkStageVer || apkStageBusy;
+    if (!v || !apkStageQueue.length) {
+      apkStageBusy = ""; apkStageVer = ""; apkStageQueue = [];
+      return false;
+    }
+    const url = apkStageQueue.shift();
+    apkStageBusy = v;
+    try { window.AndroidUpdate.prefetchApk(url, v); return true; }
+    catch (e) { return startNextApkStage(); }
+  }
+  function apkReadyInfo() {
+    try {
+      if (!updHasApp() || !apkCanStage()) return null;
+      const pd = pendingUpdate();
+      if (!pd || !pd.apk) return null;
+      const v = stagedApkVersion();
+      if (!v || v !== pd.apkV) return null;
+      return { v: pd.v, apkV: pd.apkV };
+    } catch (e) { return null; }
+  }
+  function apkInstallAllowed() {
+    try {
+      if (window.AndroidUpdate && typeof window.AndroidUpdate.canInstallApk === "function") {
+        return !!window.AndroidUpdate.canInstallApk();
+      }
+    } catch (e) { /* ignore */ }
+    return true;
+  }
+  function closeApkReadyDialog() {
+    const d = document.getElementById("apkReadyMask");
+    if (d) d.remove();
+  }
+  function launchStagedApk(v) {
+    const info = apkReadyInfo();
+    const ver = String(v || (info && info.apkV) || "");
+    if (!ver || stagedApkVersion() !== ver) {
+      toast("新版本安装包尚未准备完成");
+      return;
+    }
+    if (!apkInstallAllowed()) {
+      apkPermPending = ver;
+      try {
+        if (window.AndroidUpdate && typeof window.AndroidUpdate.openInstallSettings === "function") {
+          window.AndroidUpdate.openInstallSettings();
+          toast("请在系统设置中允许本应用安装未知应用，返回后自动继续");
+          return;
+        }
+      } catch (e) { /* ignore */ }
+      toast("请在系统设置中允许安装未知应用");
+      return;
+    }
+    if (tryInstallStagedApk(ver)) {
+      apkInstallPending = true;
+      closeApkReadyDialog();
+      toast("正在打开系统安装器…");
+    } else {
+      toast("安装包校验失败，请重新下载");
+    }
+  }
+  function maybeResumeApkInstall() {
+    if (!apkPermPending) return;
+    const v = apkPermPending;
+    apkPermPending = "";
+    if (!apkInstallAllowed()) {
+      toast("尚未开启安装未知应用权限，本次暂不安装");
+      return;
+    }
+    window.setTimeout(function () { launchStagedApk(v); }, 260);
+  }
+  function notifyApkReady(ver) {
+    try {
+      const v = String(ver || "");
+      if (!v || st.apkReadyNotify === v) return;
+      if (window.AndroidNotify && typeof window.AndroidNotify.apkReady === "function") {
+        window.AndroidNotify.apkReady(v);
+        st.apkReadyNotify = v;
+        try { save(); } catch (e) { /* ignore */ }
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function showApkReadyDialog() {
+    const info = apkReadyInfo();
+    if (!info) return;
+    let d = document.getElementById("apkReadyMask");
+    if (!d) {
+      d = document.createElement("div");
+      d.className = "mask show"; d.id = "apkReadyMask";
+      document.body.appendChild(d);
+      d.addEventListener("click", function (e) {
+        const b = e.target.closest ? e.target.closest("[data-act]") : null;
+        if (b) {
+          try { e.stopPropagation(); } catch (e2) { /* ignore */ }
+          if (b.dataset.act === "apk-ready-install") launchStagedApk();
+          else if (b.dataset.act === "apk-ready-later") closeApkReadyDialog();
+          return;
+        }
+        if (e.target === d) closeApkReadyDialog();
+      });
+    }
+    d.innerHTML = '<div class="sheet apk-ready-sheet">'
+      + '<div class="row ipa-head"><b>新版本已准备就绪</b><button class="mini" data-act="apk-ready-later">✕</button></div>'
+      + '<div class="apk-ready-body">新版本 <b>v' + esc(info.apkV) + "</b> 已下载完成，是否立即覆盖安装当前版本？</div>"
+      + '<div class="apk-ready-note">安装不会影响您的学习进度。</div>'
+      + '<div class="apk-ready-acts"><button class="btn" data-act="apk-ready-later">暂不安装</button>'
+      + '<button class="btn primary" data-act="apk-ready-install">立即安装</button></div>'
+      + "</div>";
+  }
+  function renderUpdReadyBar() {
+    try {
+      const info = apkReadyInfo();
+      const app = document.querySelector(".app");
+      const areas = document.getElementById("areas");
+      let bar = document.getElementById("updReadyBar");
+      const dot = function (id) { const b = document.getElementById(id); if (b) b.classList.toggle("upd-has-dot", !!info); };
+      dot("hdMore"); dot("landMore");
+      if (!info || !app || !areas) { if (bar) bar.remove(); return; }
+      if (!bar) {
+        bar = document.createElement("button");
+        bar.type = "button"; bar.id = "updReadyBar"; bar.className = "upd-ready-bar";
+        bar.setAttribute("data-act", "apk-ready-open");
+        if (areas.nextSibling) app.insertBefore(bar, areas.nextSibling); else app.appendChild(bar);
+      }
+      if (bar.dataset.v !== info.apkV) {
+        bar.dataset.v = info.apkV;
+        bar.innerHTML = '<i class="upd-ready-dot"></i><span>新版本 v' + esc(info.apkV) + " 已准备就绪</span><b>立即安装</b>";
+      }
+      if (area === "ai") window.setTimeout(fitAiChatPage, 0);
+    } catch (e) { /* ignore */ }
   }
   function tryInstallStagedApk(v) {
     try {
@@ -22017,12 +22182,20 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     updLaunch = p.v + (p.apk ? "a" : "h");
     apkInstallPending = false;
     if (p.apk) {
-      if (stagedApkVersion() === p.apkV && tryInstallStagedApk(p.apkV)) {
-        apkInstallPending = true;
-        toast("正在打开系统安装器…");
+      /* 6.0.76：先预下载到缓存，下完弹确认框；不再下载完直接拉安装器 */
+      if (stagedApkVersion() === p.apkV) { showApkReadyDialog(); return; }
+      if (apkCanStage()) {
+        if (stageApkFor(o, p)) {
+          showUpdStrip("正在下载新版本 v" + p.apkV + "…", true);
+          toast("正在下载新版本…");
+        } else if (apkStageBusy === p.apkV) {
+          toast("新版本正在下载中…");
+        } else {
+          toast("新版本下载启动失败，请稍后再试");
+        }
         return;
       }
-      // 壳新：装壳最稳 —— 装完自带新内容，而且不用再点一次
+      // 旧壳没有预下载接口：只能下载后直接安装
       toast("这次要装一次新版本 v" + p.apkV + "，正在下…");
       buzz("tap");
       apkQueue = [];
@@ -22078,9 +22251,17 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
   function installApkOnline() {
     if (!updHasApp()) { toast("网页版不用装包，刷新就是最新的"); return; }
     const pd = pendingUpdate();
-    if (pd && pd.apk && stagedApkVersion() === pd.apkV && tryInstallStagedApk(pd.apkV)) {
-      apkInstallPending = true;
-      toast("正在打开系统安装器…");
+    if (pd && pd.apk && apkCanStage()) {
+      if (stagedApkVersion() === pd.apkV) { showApkReadyDialog(); return; }
+      if (stageApkFor(activeUpd(), pd)) {
+        showUpdStrip("正在下载新版本 v" + pd.apkV + "…", true);
+        toast("正在下载新版本…");
+      } else if (apkStageBusy === pd.apkV) {
+        toast("新版本正在下载中…");
+      } else {
+        toast("新版本下载启动失败，请稍后再试");
+      }
+      refreshUpdLabels();
       return;
     }
     toast("正在下安装包…");
@@ -22104,6 +22285,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }
     updPending = o;
     refreshUpdLabels();
+    renderUpdReadyBar();
     const pd = pendingUpdate();
     if (pd) splashSayUpdate(pd, updAuto);   // 开屏页还开着就直接写在它上面
     if (updAuto) {
@@ -22215,18 +22397,43 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
   };
 
   window.__updApkStaged = function (ok, msg) {
-    apkStageBusy = "";
     const pd = pendingUpdate();
     if (!ok) {
+      apkStageBusy = "";
+      if (apkStageQueue.length) {
+        toast("这条线不成，换一条再试…");
+        const v = apkStageVer || "";
+        if (startNextApkStage()) {
+          updStripBusy(function () { return "正在下载新版本 v" + v + "…"; });
+          return;
+        }
+      }
+      apkStageBusy = ""; apkStageVer = ""; apkStageQueue = [];
+      updStripStop(); hideUpdStrip();
       if (splashEl) {
         const hint = splashEl.querySelector("#spHint");
         if (hint) hint.textContent = "新版本准备失败，稍后再试";
         const go = splashEl.querySelector(".sp-go");
         if (go) { go.disabled = false; go.textContent = "重试更新"; }
-      }
+      } else toast("新版本下载失败，请稍后再试");
       return;
     }
+    apkStageBusy = ""; apkStageVer = ""; apkStageQueue = [];
+    updStripStop(); hideUpdStrip();
+    renderUpdReadyBar();
+    const info = apkReadyInfo();
+    if (info) {
+      notifyApkReady(info.apkV);
+      if (pd && pd.apk) showApkReadyDialog();
+    }
     if (splashEl && pd && pd.apk) splashSayUpdate(pd, false);
+  };
+  window.__apkReadyNotify = function () {
+    /* 点“新版本已准备就绪”通知进来：弹确认框，不直接拉安装器 */
+    window.setTimeout(function () {
+      if (apkReadyInfo()) showApkReadyDialog();
+      else if (updHasApp()) autoUpdCheck(true);
+    }, 500);
   };
 
   /* 从本地文件导入（不走网络）*/
@@ -34167,6 +34374,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     if (landSig && sig !== landSig && landDrawer) setLandDrawer(false);
     landSig = sig;
     renderAreas();
+    renderUpdReadyBar();
     renderStats(); renderScopes(); renderChips(); renderOrderBar(); renderOrderUnits(); renderTabs(); renderStage();
   /* 6.0.70：进自然拼读时把背单词上面的统计 / 顺序 / 范围 / 背法 / 分类各行收起来，别压在拼读页上面 */
   try { document.documentElement.classList.toggle("phonics-on", area === "word" && phonicsOpen); } catch (e) { /* ignore */ }
@@ -35880,6 +36088,9 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       return;
     }
     if (a === "pron-close") { pronClose(); return; }
+    if (a === "apk-ready-open") { showApkReadyDialog(); return; }
+    if (a === "apk-ready-install") { launchStagedApk(); return; }
+    if (a === "apk-ready-later") { closeApkReadyDialog(); return; }
     if (a === "pron-again") { if (pronLast) pronStart(pronLast.text, pronLast.cat); return; }
     if (a === "phonics-quiz") { phStartQuiz(); if (phMode === "quiz") render(); return; }
     if (a === "phonics-cards") { phMode = "cards"; phQuiz = null; stopIpaAudio(); render(); return; }
