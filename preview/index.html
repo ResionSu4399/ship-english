@@ -6647,6 +6647,7 @@ html[data-theme="light"] .web-notice-key b { color: #9a6614; }
 .ai-img-item { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; margin-right: 6px; }
 .ai-img-item img { max-width: 64px; max-height: 64px; border-radius: 8px; }
 .ai-img-tip { font-size: 10.5px; color: var(--dim); margin-left: 4px; }
+.ai-rename-in { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--txt); font-size: 13px; font-family: inherit; }
 
   </style>
 </head>
@@ -15306,12 +15307,12 @@ window.TALK = {
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.62";         /* 外显版本 */
-  const APP_BUILD = "6.0.62";           /* 内部构建号 */
+  const APP_VERSION = "6.0.63";         /* 外显版本 */
+  const APP_BUILD = "6.0.63";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
-    "v": "6.0.62",
+    "v": "6.0.63",
     "d": "2026-12-25",
     "add": [
       "每个板块新增入口页（首页）：背单词 / 听力 / 题库 / 会话入口结构统一；各入口页都有「回到刚才学到的位置」",
@@ -31491,20 +31492,47 @@ window.TALK = {
   }
   function aiChatRename() {
     const c = aiCurChatObj();
-    const cur = c.title || "新对话";
-    let v = "";
-    try { v = window.prompt("给这段对话起个名字", cur) || ""; } catch (e) { v = ""; }
-    v = String(v).trim();
-    if (!v) return;
-    c.title = v.slice(0, 24);
-    aiChatsPersist();
-    render();
+    const old = document.getElementById("aiRenameMask");
+    if (old) old.remove();
+    const d = document.createElement("div");
+    d.className = "mask show";
+    d.id = "aiRenameMask";
+    d.innerHTML = '<div class="sheet ai-saved-sheet"><div class="row"><b>改个名字</b></div>'
+      + '<input id="aiRenameIn" class="ai-rename-in" maxlength="24" value="' + esc(c.title || "新对话") + '">'
+      + '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="mini" data-rn="cancel">取消</button><button class="mini primary" data-rn="ok">保存</button></div></div>';
+    document.body.appendChild(d);
+    const inp = d.querySelector("#aiRenameIn");
+    d.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const b = e.target.closest ? e.target.closest("[data-rn]") : null;
+      if (!b) { if (e.target === d) d.remove(); return; }
+      if (b.dataset.rn === "cancel") { d.remove(); return; }
+      const v = String((inp && inp.value) || "").trim();
+      if (v) { c.title = v.slice(0, 24); aiChatsPersist(); }
+      d.remove();
+      render();
+    });
+    if (inp) {
+      try { inp.focus(); inp.select(); } catch (e) { /* ignore */ }
+      inp.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") { ev.preventDefault(); const ok = d.querySelector('[data-rn="ok"]'); if (ok) ok.click(); }
+      });
+    }
   }
-  function aiChatDelete() {
+  function aiChatDelete(btn) {
+    if (now() - aiFreeArmAt > 2600) {
+      aiFreeArmAt = now();
+      if (btn) btn.textContent = "再点删";
+      buzz("warn");
+      window.setTimeout(function () {
+        if (now() - aiFreeArmAt < 2600) return;
+        const b = document.querySelector('[data-act="aichat-del"]');
+        if (b) b.textContent = "删";
+      }, 2700);
+      return;
+    }
+    aiFreeArmAt = 0;
     const c = aiCurChatObj();
-    let ok = true;
-    try { ok = window.confirm("删除这段对话？"); } catch (e) { ok = true; }
-    if (!ok) return;
     const a = aiChatsLoad();
     const idx = Math.max(0, a.findIndex(function (x) { return x.id === c.id; }));
     a.splice(idx, 1);
@@ -34504,7 +34532,7 @@ window.TALK = {
       if (a === "aichat-clear") { aiFreeClear(); return; }
       if (a === "aichat-new") { aiChatNew(); return; }
       if (a === "aichat-rename") { aiChatRename(); return; }
-      if (a === "aichat-del") { aiChatDelete(); return; }
+      if (a === "aichat-del") { aiChatDelete(act); return; }
       if (a === "aichat-stop") { aiStopNow(); return; }
       if (a === "aichat-retry") { aiRegenerate(); return; }
       if (a === "aichat-speak") {
