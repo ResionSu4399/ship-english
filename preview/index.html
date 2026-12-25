@@ -15516,10 +15516,17 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.69";         /* 外显版本 */
-  const APP_BUILD = "6.0.69";           /* 内部构建号 */
+  const APP_VERSION = "6.0.70";         /* 外显版本 */
+  const APP_BUILD = "6.0.70";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
+  {
+    "v": "6.0.70",
+    "d": "2026-12-25",
+    "fix": [
+      "讯飞发音评测 48195 真正修复：en_vip 不支持 read_word，单词也按 read_sentence 送评（本地脚本实测 read_sentence 单词/句子都能正常返回分数）"
+    ]
+  },
   {
     "v": "6.0.69",
     "d": "2026-12-25",
@@ -30703,7 +30710,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     if (r.total == null) { pronFail("评测结果里没有分数，再读一次"); return; }
     pronState.busy = false; pronState.phase = "done"; pronState.result = r;
     const bad = (r.words || []).filter(function (x) { return x.s != null && x.s < 60; });
-    if (pronState.cat === "read_word" && r.total < 60) bad.push({ w: pronState.text });
+    if (pronState.text.indexOf(" ") < 0 && r.total < 60) bad.push({ w: pronState.text });
     if (bad.length) bad.forEach(function (x) { phWrongAdd(String(x.w || "").trim()); });
     pronPaint();
   };
@@ -35454,7 +35461,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     if (a === "phonics-pron") {
       const L = phLevelData();
       const it = L && L.items && L.items[phIdx];
-      if (it && it.w) pronStart(it.w, it.w.indexOf(" ") >= 0 ? "read_sentence" : "read_word");
+      if (it && it.w) pronStart(it.w, "read_sentence");
       return;
     }
     if (a === "phonics-dict") { phStartDict(); if (phMode === "dict") render(); return; }
@@ -35489,7 +35496,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     if (a === "phonics-wrong-del") { phWrongDel(act.dataset.w || ""); render(); return; }
     if (a === "card-pron") {
       const w = cur();
-      if (w && w.en) pronStart(w.en, /\s/.test(w.en) ? "read_sentence" : "read_word");
+      if (w && w.en) pronStart(w.en, "read_sentence");
       return;
     }
     if (a === "pron-stop") { pronStop(); return; }
@@ -38325,7 +38332,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     /* 6.0.68：装了新壳就点「跟读」直接走讯飞真发音评测（原来那套音量/节奏跟读只在没有评测桥时兜底） */
     if (!rd.rec && pronReady && pronReady()) {
       if (pronState.phase === "rec") { pronStop(); return; }
-      pronStart(w.en, /\s/.test(w.en) ? "read_sentence" : "read_word");
+      pronStart(w.en, "read_sentence");
       return;
     }
     if (rd.rec) { stopRead(); return; }        // 再点一下 = 停
