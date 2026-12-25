@@ -6714,6 +6714,51 @@ html[data-theme="light"] .web-notice-key b { color: #9a6614; }
 .ph-fb.bad { color: #e06161; }
 .ph-score { text-align: center; font-size: 34px; font-weight: 800; margin: 8px 0; }
 
+/* ══════════ 6.0.67 讯飞发音评测 / 听写 / 错音本 ══════════ */
+.pron-sheet { padding: 14px 14px calc(18px + var(--safe-bottom, 0px)); }
+.pron-text { font-size: 16px; font-weight: 700; text-align: center; margin: 4px 0 12px; line-height: 1.35; }
+.pron-rec { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--txt); margin: 8px 0; }
+.pron-dot { width: 9px; height: 9px; border-radius: 50%; background: #e06161; animation: pronPulse 1s infinite; }
+@keyframes pronPulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+.pron-level { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 6px 0 4px; }
+.pron-level i { display: block; height: 100%; width: 4%; background: var(--acc); border-radius: 99px; transition: width .12s; }
+.pron-total { text-align: center; margin: 6px 0 4px; }
+.pron-total b { font-size: 46px; line-height: 1.05; color: var(--acc); font-weight: 800; }
+.pron-total span { display: block; font-size: 10.5px; color: var(--dim); margin-top: 2px; }
+.pron-metrics { display: flex; justify-content: space-around; gap: 8px; margin: 10px 0; }
+.pron-metrics div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.pron-metrics span { font-size: 10px; color: var(--dim); }
+.pron-metrics b { font-size: 17px; }
+.pron-words { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0 4px; }
+.pron-w { display: inline-flex; align-items: baseline; gap: 3px; padding: 4px 9px; border-radius: 9px; font-size: 15px; font-weight: 600; border: 1px solid var(--line); }
+.pron-w small { font-size: 9px; font-weight: 400; opacity: .75; }
+.pron-w.good { color: #3fae72; border-color: #3fae72; background: rgba(63, 174, 114, .12); }
+.pron-w.mid { color: #c99a2e; border-color: #c99a2e; background: rgba(201, 154, 46, .12); }
+.pron-w.bad { color: #e06161; border-color: #e06161; background: rgba(224, 97, 97, .12); }
+.pron-w.x { color: var(--dim); }
+.pron-tip { font-size: 11px; color: var(--dim); text-align: center; margin: 6px 0; line-height: 1.5; }
+.pron-err { text-align: center; font-size: 12.5px; color: #e06161; padding: 10px 4px; line-height: 1.5; }
+.ph-dict-in { width: 100%; box-sizing: border-box; margin: 4px 0 8px; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--txt); font-size: 18px; font-family: inherit; letter-spacing: .5px; text-align: center; }
+.ph-wrong { margin-top: 10px; padding: 12px; border-radius: 16px; }
+.ph-wrong-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.ph-wrong-item { display: inline-flex; align-items: center; gap: 2px; }
+
+/* 6.0.67 目录：6 单元横向切换 + 每课一行（中文短题 + 英文原题） */
+.us-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.us-tab { white-space: nowrap; flex: 0 0 auto; }
+.us-grid { display: block !important; max-height: 52vh; overflow-y: auto; padding-bottom: 4px; }
+.us-list { display: flex; flex-direction: column; gap: 8px; }
+.us-lesson-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--txt); font-family: inherit; text-align: left; cursor: pointer; }
+.us-lesson-row.on { border-color: var(--acc); background: var(--acc-soft); }
+.us-lesson-row[disabled] { opacity: .5; cursor: default; }
+.us-lno { flex: none; width: 34px; font-size: 13px; font-weight: 700; color: var(--acc); }
+.us-ltxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.us-ltxt b { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.us-ltxt small { font-size: 10px; color: var(--dim); line-height: 1.3; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.us-lcount { flex: none; font-size: 10.5px; color: var(--dim); }
+
+.also-note { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 99px; font-size: 9.5px; color: var(--acc); background: var(--acc-soft); vertical-align: middle; }
+
   </style>
 </head>
 <body>
@@ -9317,9 +9362,7 @@ window.WORDS = [
   { en: "constant pressure turbocharging", pos: "n.", ipa: "/ˈkɑːnstənt ˈpreʃər ˈtɜːrboʊtʃɑːrdʒɪŋ/", hom: "康斯滕特 · 普雷瑟 · 特波查京", zh: "定压增压", phrase: "constant pressure turbocharging system", cat: "燃烧换气" },
   { en: "multi exhaust pipe", pos: "n.", ipa: "/ˈmʌlti ɪɡˈzɔːst paɪp/", hom: "马提 · 伊格-造斯特 · 派普", zh: "多根排气管", phrase: "multi exhaust pipes of pulse system", cat: "燃烧换气" },
   { en: "blade", pos: "n.", ipa: "/bleɪd/", hom: "布莱德", zh: "叶片", phrase: "blade temperature 叶片温度", cat: "燃烧换气" },
-  { en: "impeller", pos: "n.", ipa: "/ɪmˈpelər/", hom: "伊姆佩勒", zh: "叶轮", phrase: "compressor impeller", cat: "燃烧换气" },
   { en: "diffuser", pos: "n.", ipa: "/dɪˈfjuːzər/", hom: "迪菲尤泽", zh: "扩压器", phrase: "diffuser ring", cat: "燃烧换气" },
-  { en: "volute casing", pos: "n.", ipa: "/vəˈluːt ˈkeɪsɪŋ/", hom: "沃鲁特 · 凯辛", zh: "涡壳", phrase: "turbine volute casing", cat: "燃烧换气" },
   { en: "fine spray", pos: "n.", ipa: "/faɪn spreɪ/", hom: "法恩 · 斯普瑞", zh: "细雾（细油雾）", phrase: "fine spray of fuel", cat: "燃烧换气" },
   { en: "sweep out", pos: "v.", ipa: "/swiːp aʊt/", hom: "斯维普 · 奥特", zh: "扫出；清扫", phrase: "sweep out the burnt gases", cat: "燃烧换气" },
   { en: "muffler", pos: "n.", ipa: "/ˈmʌflər/", hom: "马夫勒", zh: "消声器", phrase: "muffler / silencer", cat: "燃烧换气" },
@@ -9365,7 +9408,6 @@ window.WORDS = [
   { en: "circulating system", pos: "n.", ipa: "/ˈsɜːrkjəleɪtɪŋ ˈsɪstəm/", hom: "瑟丘莱听 · 西斯腾", zh: "循环（润滑）系统", phrase: "circulating lubrication system", cat: "油与水" },
 
   // ── 四、辅机与管系 ───────────────────────────────
-  { en: "boiler", pos: "n.", ipa: "/ˈbɔɪlər/", hom: "波伊勒", zh: "锅炉", phrase: "auxiliary boiler, steam pressure", cat: "辅机管系" },
   { en: "feed water", pos: "n.", ipa: "/fiːd ˈwɔːtər/", hom: "菲德 · 沃特", zh: "给水", phrase: "feed water pump, feed water treatment", cat: "辅机管系" },
   { en: "air compressor", pos: "n.", ipa: "/er kəmˈpresər/", hom: "艾尔 · 肯普雷瑟", zh: "空压机", phrase: "starting air compressor", cat: "辅机管系" },
   { en: "air bottle", pos: "n.", ipa: "/er ˈbɑːtl/", hom: "艾尔 · 巴特", zh: "空气瓶（旧称；现多用 air receiver）", phrase: "starting air bottle, drain the air bottle", cat: "辅机管系" },
@@ -9375,8 +9417,6 @@ window.WORDS = [
   { en: "pipeline", pos: "n.", ipa: "/ˈpaɪplaɪn/", hom: "派普-莱恩", zh: "管路；管系", phrase: "bilge pipeline, ballast pipeline", cat: "辅机管系" },
   { en: "steering gear", pos: "n.", ipa: "/ˈstɪrɪŋ ɡɪr/", hom: "斯提尔令 · 吉尔", zh: "舵机", phrase: "steering gear test before departure", cat: "辅机管系" },
   { en: "incinerator", pos: "n.", ipa: "/ɪnˈsɪnəreɪtər/", hom: "因西-呢瑞特", zh: "焚烧炉", phrase: "sludge incinerator", cat: "辅机管系" },
-  { en: "separator", pos: "n.", ipa: "/ˈsepəreɪtər/", hom: "塞普瑞特", zh: "分离器", phrase: "oil separator", cat: "辅机管系" },
-  { en: "compressor", pos: "n.", ipa: "/kəmˈpresər/", hom: "肯普雷瑟", zh: "压缩机", phrase: "air compressor, refrigeration compressor", cat: "辅机管系" },
   { en: "evaporator", pos: "n.", ipa: "/ɪˈvæpəreɪtər/", hom: "伊万-普瑞特", zh: "蒸发器", phrase: "vacuum evaporator", cat: "辅机管系" },
   { en: "sensor", pos: "n.", ipa: "/ˈsensər/", hom: "森瑟", zh: "传感器", phrase: "pressure sensor, temperature sensor", cat: "辅机管系" },
   { en: "bypass", pos: "n./v.", ipa: "/ˈbaɪpæs/", hom: "拜帕斯", zh: "旁通（阀）", phrase: "bypass valve, bypass the filter", cat: "辅机管系" },
@@ -9461,6 +9501,7 @@ window.WORDS = [
   { en: "merchant vessel", pos: "n.", ipa: "/ˈmɜːrtʃənt ˈvesl/", hom: "么钱特 · 外搜", zh: "商船", phrase: "merchant vessel crew", cat: "船舶与通用" },
   { en: "tug", pos: "n.", ipa: "/tʌɡ/", hom: "塔格", zh: "拖船", phrase: "tug boat", cat: "船舶与通用", src: "book", u: 1, l: 10 },
   { en: "ferry", pos: "n.", ipa: "/ˈferi/", hom: "费瑞", zh: "渡船；摆渡", phrase: "passenger ferry", cat: "船舶与通用", src: "book", u: 1, l: 10 },
+  { en: "soot", pos: "n.", ipa: "/sʊt/", hom: "苏特", zh: "烟灰", phrase: "soot fire in the boiler", cat: "锅炉与蒸汽", src: "book", u: 1, l: 10, also: "u2l12@3" },
   { en: "hull form", pos: "n.", ipa: "/hʌl fɔːrm/", hom: "哈尔 · 福姆", zh: "船体型线；船体形状", phrase: "hull form of the vessel（笔记里的 hull formation 应为此词）", cat: "船舶与通用" },
   { en: "propulsion", pos: "n.", ipa: "/prəˈpʌlʃn/", hom: "普若-帕尔申", zh: "推进；推进力", phrase: "propulsion plant 推进装置", cat: "船舶与通用", src: "book", u: 1, l: 1 },
   { en: "revolution", pos: "n.", ipa: "/ˌrevəˈluːʃn/", hom: "瑞沃鲁申", zh: "旋转（课本用词；作转数讲指每转一周）", phrase: "once every two crankshaft revolutions 曲轴每两转一次", cat: "船舶与通用", src: "book", u: 1, l: 2 },
@@ -9526,9 +9567,6 @@ window.WORDS = [
   // ── 八、制冷与空调 ─────────────────────────
   { en: "refrigerating plant", pos: "n.", ipa: "/rɪˈfrɪdʒəreɪtɪŋ plɑːnt/", hom: "瑞弗瑞-哲瑞听 · 普兰特", zh: "制冷装置", phrase: "the refrigerating plant for the provision room", cat: "制冷空调" },
   { en: "refrigeration cycle", pos: "n.", ipa: "/rɪˌfrɪdʒəˈreɪʃn ˈsaɪkl/", hom: "瑞弗瑞-哲瑞申 · 赛扣", zh: "制冷循环", phrase: "vapour compression refrigeration cycle", cat: "制冷空调" },
-  { en: "condenser", pos: "n.", ipa: "/kənˈdensər/", hom: "肯登瑟", zh: "冷凝器", phrase: "shell and tube condenser", cat: "制冷空调" },
-  { en: "expansion valve", pos: "n.", ipa: "/ɪkˈspænʃn vælv/", hom: "伊克-斯潘申 · 瓦尔夫", zh: "膨胀阀", phrase: "thermostatic expansion valve", cat: "制冷空调" },
-  { en: "refrigerant", pos: "n.", ipa: "/rɪˈfrɪdʒərənt/", hom: "瑞弗瑞哲-润特", zh: "制冷剂", phrase: "leakage of refrigerant", cat: "制冷空调" },
   { en: "freon", pos: "n.", ipa: "/ˈfriːɒn/", hom: "弗瑞昂", zh: "氟利昂", phrase: "freon charging", cat: "制冷空调" },
   { en: "ammonia", pos: "n.", ipa: "/əˈməʊniə/", hom: "阿莫尼额", zh: "氨", phrase: "ammonia refrigerating machine", cat: "制冷空调" },
   { en: "cooling coil", pos: "n.", ipa: "/ˈkuːlɪŋ kɔɪl/", hom: "库令 · 阔伊尔", zh: "冷却盘管", phrase: "frost on the cooling coil", cat: "制冷空调" },
@@ -9537,17 +9575,13 @@ window.WORDS = [
   { en: "supply air", pos: "n.", ipa: "/səˈplaɪ eər/", hom: "瑟普莱 · 艾尔", zh: "送风", phrase: "supply air duct", cat: "制冷空调" },
   { en: "return air", pos: "n.", ipa: "/rɪˈtɜːn eər/", hom: "瑞特恩 · 艾尔", zh: "回风", phrase: "return air grille", cat: "制冷空调" },
   { en: "fresh air", pos: "n.", ipa: "/freʃ eər/", hom: "弗莱什 · 艾尔", zh: "新风", phrase: "fresh air intake", cat: "制冷空调" },
-  { en: "humidity", pos: "n.", ipa: "/hjuːˈmɪdəti/", hom: "休米德提", zh: "湿度", phrase: "relative humidity in the engine room", cat: "制冷空调" },
   { en: "relative humidity", pos: "n.", ipa: "/ˈrelətɪv hjuːˈmɪdəti/", hom: "瑞勒-提夫 · 休米德提", zh: "相对湿度", phrase: "keep the relative humidity at 50 per cent", cat: "制冷空调" },
   { en: "dehumidify", pos: "v.", ipa: "/ˌdiːhjuːˈmɪdɪfaɪ/", hom: "迪休米迪-法伊", zh: "除湿", phrase: "dehumidify the cargo hold", cat: "制冷空调" },
   { en: "evaporating pressure", pos: "n.", ipa: "/ɪˈvæpəreɪtɪŋ ˈpreʃər/", hom: "伊万-珀瑞听 · 普瑞舍", zh: "蒸发压力", phrase: "evaporating pressure too low", cat: "制冷空调" },
   { en: "condensing pressure", pos: "n.", ipa: "/kənˈdensɪŋ ˈpreʃər/", hom: "肯登辛 · 普瑞舍", zh: "冷凝压力", phrase: "condensing pressure too high", cat: "制冷空调" },
-  { en: "superheat", pos: "n.", ipa: "/ˈsuːpəhiːt/", hom: "苏珀-希特", zh: "过热度", phrase: "degree of superheat", cat: "制冷空调" },
   { en: "subcooling", pos: "n.", ipa: "/ˌsʌbˈkuːlɪŋ/", hom: "萨布库令", zh: "过冷度", phrase: "subcooling of the liquid refrigerant", cat: "制冷空调" },
-  { en: "defrost", pos: "v.", ipa: "/ˌdiːˈfrɒst/", hom: "迪弗-罗斯特", zh: "除霜", phrase: "defrost the cooling coil", cat: "制冷空调" },
   { en: "low pressure cut-out", pos: "n.", ipa: "/ləʊ ˈpreʃər ˈkʌt aʊt/", hom: "娄 · 普瑞舍 · 卡特-奥特", zh: "低压保护跳脱", phrase: "the low pressure cut-out has tripped", cat: "制冷空调" },
   { en: "high pressure cut-out", pos: "n.", ipa: "/haɪ ˈpreʃər ˈkʌt aʊt/", hom: "海 · 普瑞舍 · 卡特-奥特", zh: "高压保护跳脱", phrase: "reset the high pressure cut-out", cat: "制冷空调" },
-  { en: "solenoid valve", pos: "n.", ipa: "/ˈsəʊlənɔɪd vælv/", hom: "索勒-诺伊德 · 瓦尔夫", zh: "电磁阀", phrase: "liquid line solenoid valve", cat: "制冷空调" },
   { en: "sight glass", pos: "n.", ipa: "/saɪt ɡlɑːs/", hom: "赛特 · 格拉斯", zh: "视液镜", phrase: "bubbles in the sight glass", cat: "制冷空调" },
   { en: "drier", pos: "n.", ipa: "/ˈdraɪər/", hom: "德莱尔", zh: "干燥器", phrase: "filter drier in the liquid line", cat: "制冷空调" },
   { en: "receiver", pos: "n.", ipa: "/rɪˈsiːvər/", hom: "瑞西沃", zh: "储液器", phrase: "liquid receiver", cat: "制冷空调" },
@@ -9565,13 +9599,11 @@ window.WORDS = [
   { en: "composite boiler", pos: "n.", ipa: "/ˈkɒmpəzɪt ˈbɔɪlər/", hom: "康珀-齐特 · 波伊勒", zh: "组合锅炉", phrase: "composite boiler with oil firing", cat: "锅炉与蒸汽" },
   { en: "water tube boiler", pos: "n.", ipa: "/ˈwɔːtər tjuːb ˈbɔɪlər/", hom: "沃特 · 图布 · 波伊勒", zh: "水管锅炉", phrase: "water tube boiler arrangement", cat: "锅炉与蒸汽" },
   { en: "fire tube boiler", pos: "n.", ipa: "/ˈfaɪər tjuːb ˈbɔɪlər/", hom: "法伊尔 · 图布 · 波伊勒", zh: "火管锅炉", phrase: "smoke tube boiler", cat: "锅炉与蒸汽" },
-  { en: "furnace", pos: "n.", ipa: "/ˈfɜːnɪs/", hom: "弗尼思", zh: "炉膛", phrase: "furnace of the boiler", cat: "锅炉与蒸汽" },
   { en: "burner", pos: "n.", ipa: "/ˈbɜːnər/", hom: "伯纳", zh: "燃烧器；喷燃器", phrase: "change over the burner", cat: "锅炉与蒸汽" },
   { en: "atomizer", pos: "n.", ipa: "/ˈætəmaɪzər/", hom: "阿特迈泽", zh: "雾化器", phrase: "clogged atomizer", cat: "锅炉与蒸汽" },
   { en: "fuel oil heater", pos: "n.", ipa: "/ˈfjuːəl ɔɪl ˈhiːtər/", hom: "弗尤-厄尔 · 阔伊尔 · 希特", zh: "燃油加热器", phrase: "steam fuel oil heater", cat: "锅炉与蒸汽" },
   { en: "forced draught fan", pos: "n.", ipa: "/fɔːst drɑːft fæn/", hom: "福斯特 · 德拉夫特 · 范", zh: "强制通风机（美式拼作 forced draft fan）", phrase: "forced draught fan running", cat: "锅炉与蒸汽" },
   { en: "safety valve", pos: "n.", ipa: "/ˈseɪfti vælv/", hom: "塞夫提 · 瓦尔夫", zh: "安全阀", phrase: "safety valve lifting pressure", cat: "锅炉与蒸汽" },
-  { en: "steam drum", pos: "n.", ipa: "/stiːm drʌm/", hom: "斯蒂姆 · 德拉姆", zh: "汽包（上锅筒）", phrase: "water level in the steam drum", cat: "锅炉与蒸汽" },
   { en: "water drum", pos: "n.", ipa: "/ˈwɔːtər drʌm/", hom: "沃特 · 德拉姆", zh: "水包（下锅筒）", phrase: "water drum of the boiler", cat: "锅炉与蒸汽" },
   { en: "water level gauge glass", pos: "n.", ipa: "/ˈwɔːtər ˈlevl ɡeɪdʒ ɡlɑːs/", hom: "沃特 · 莱沃 · 盖吉 · 格拉斯", zh: "水位计玻璃", phrase: "blow through the water level gauge glass", cat: "锅炉与蒸汽" },
   { en: "low water level alarm", pos: "n.", ipa: "/ləʊ ˈwɔːtər ˈlevl əˈlɑːm/", hom: "娄 · 沃特 · 莱沃 · 阿拉姆", zh: "低水位报警", phrase: "the low water level alarm sounded", cat: "锅炉与蒸汽" },
@@ -9586,11 +9618,9 @@ window.WORDS = [
   { en: "economizer", pos: "n.", ipa: "/ɪˈkɒnəmaɪzər/", hom: "伊康-纳迈泽", zh: "经济器", phrase: "economizer in the exhaust gas duct", cat: "锅炉与蒸汽" },
   { en: "air preheater", pos: "n.", ipa: "/eər ˌpriːˈhiːtər/", hom: "艾尔 · 普瑞希特", zh: "空气预热器", phrase: "air preheater tube", cat: "锅炉与蒸汽" },
   { en: "steam pressure", pos: "n.", ipa: "/stiːm ˈpreʃər/", hom: "斯蒂姆 · 普瑞舍", zh: "蒸汽压力", phrase: "working steam pressure", cat: "锅炉与蒸汽" },
-  { en: "saturated steam", pos: "n.", ipa: "/ˈsætʃəreɪtɪd stiːm/", hom: "萨彻瑞-提德 · 斯蒂姆", zh: "饱和蒸汽", phrase: "saturated steam at 7 bar", cat: "锅炉与蒸汽" },
   { en: "superheated steam", pos: "n.", ipa: "/ˌsuːpəˈhiːtɪd stiːm/", hom: "苏珀希-提德 · 斯蒂姆", zh: "过热蒸汽", phrase: "superheated steam line", cat: "锅炉与蒸汽" },
   { en: "condensate", pos: "n.", ipa: "/kənˈdenseɪt/", hom: "肯登-塞特", zh: "冷凝水", phrase: "condensate return to the feed tank", cat: "锅炉与蒸汽" },
   { en: "soot blower", pos: "n.", ipa: "/sʊt ˈbləʊər/", hom: "苏特 · 布娄厄", zh: "吹灰器", phrase: "operate the soot blower", cat: "锅炉与蒸汽" },
-  { en: "soot", pos: "n.", ipa: "/sʊt/", hom: "苏特", zh: "烟灰", phrase: "soot fire in the boiler", cat: "锅炉与蒸汽", src: "book", u: 1, l: 10 },
   { en: "refractory", pos: "n.", ipa: "/rɪˈfræktəri/", hom: "瑞弗拉-克特瑞", zh: "耐火材料", phrase: "refractory in the combustion chamber", cat: "锅炉与蒸汽" },
   { en: "manhole", pos: "n.", ipa: "/ˈmænhəʊl/", hom: "曼侯尔", zh: "人孔", phrase: "open the manhole door", cat: "锅炉与蒸汽" },
   { en: "hydraulic test", pos: "n.", ipa: "/haɪˈdrɒlɪk test/", hom: "海德罗-利克 · 泰斯特", zh: "水压试验", phrase: "hydraulic test of the boiler", cat: "锅炉与蒸汽" },
@@ -9692,9 +9722,7 @@ window.WORDS = [
   { en: "micrometer", pos: "n.", ipa: "/maɪˈkrɒmɪtər/", hom: "麦克-罗米特", zh: "千分尺", phrase: "measure with a micrometer", cat: "修船工具" },
   { en: "vernier caliper", pos: "n.", ipa: "/ˈvɜːniər ˈkælɪpər/", hom: "弗尼尔 · 卡利珀", zh: "游标卡尺", phrase: "vernier caliper reading", cat: "修船工具" },
   { en: "dial gauge", pos: "n.", ipa: "/ˈdaɪəl ɡeɪdʒ/", hom: "戴厄尔 · 盖吉", zh: "千分表；百分表", phrase: "check the deflection with a dial gauge", cat: "修船工具" },
-  { en: "alignment", pos: "n.", ipa: "/əˈlaɪnmənt/", hom: "阿莱恩-门特", zh: "对中；找中", phrase: "alignment of the shafting", cat: "修船工具" },
   { en: "clearance", pos: "n.", ipa: "/ˈklɪərəns/", hom: "克利尔-润斯", zh: "间隙", phrase: "bearing clearance within limit", cat: "修船工具", src: "book", u: 1, l: 4 },
-  { en: "tolerance", pos: "n.", ipa: "/ˈtɒlərəns/", hom: "托勒-润斯", zh: "公差", phrase: "within the allowable tolerance", cat: "修船工具" },
   { en: "gasket", pos: "n.", ipa: "/ˈɡæskɪt/", hom: "盖斯-基特", zh: "垫片；垫床", phrase: "renew the gasket", cat: "修船工具" },
   { en: "O-ring", pos: "n.", ipa: "/ˈəʊ rɪŋ/", hom: "欧 · 令", zh: "O 形圈", phrase: "replace the O-ring", cat: "修船工具" },
   { en: "packing", pos: "n.", ipa: "/ˈpækɪŋ/", hom: "帕金", zh: "填料；盘根", phrase: "renew the gland packing", cat: "修船工具" },
@@ -9739,7 +9767,6 @@ window.WORDS = [
   { en: "injury", pos: "n.", ipa: "/ˈɪndʒəri/", hom: "因哲瑞", zh: "人身伤害", phrase: "personal injury, serious injury", cat: "法规安全" },
   { en: "casualty", pos: "n.", ipa: "/ˈkæʒuəlti/", hom: "卡如-厄尔提", zh: "伤亡事故；海损", phrase: "report the casualty", cat: "法规安全" },
   { en: "abandon", pos: "v.", ipa: "/əˈbændən/", hom: "阿班登", zh: "放弃；弃船", phrase: "abandon ship", cat: "法规安全" },
-  { en: "evacuation", pos: "n.", ipa: "/ɪˌvækjuˈeɪʃn/", hom: "伊万-丘埃申", zh: "撤离；疏散", phrase: "evacuation route, evacuation drill", cat: "法规安全" },
 
   // ── 十五、污染与环保（补进电气防污） ─────────────────────────
   { en: "pollution", pos: "n.", ipa: "/pəˈluːʃn/", hom: "珀鲁申", zh: "污染", phrase: "oil pollution, pollution prevention", cat: "电气防污" },
@@ -9756,14 +9783,12 @@ window.WORDS = [
   { en: "environment", pos: "n.", ipa: "/ɪnˈvaɪrənmənt/", hom: "因瓦伊润-门特", zh: "环境", phrase: "protect the marine environment", cat: "电气防污" },
 
   // ── 十六、管路与仪表（补进辅机管系） ─────────────────────────
-  { en: "filter", pos: "n.", ipa: "/ˈfɪltər/", hom: "菲勒特", zh: "滤器；过滤器", phrase: "clean the filter, suction filter", cat: "辅机管系" },
   { en: "strainer", pos: "n.", ipa: "/ˈstreɪnər/", hom: "斯特瑞纳", zh: "过滤器；粗滤器", phrase: "sea water strainer", cat: "辅机管系", src: "book", u: 1, l: 5 },
   { en: "gauge", pos: "n.", ipa: "/ɡeɪdʒ/", hom: "盖吉", zh: "仪表；表", phrase: "pressure gauge, level gauge", cat: "辅机管系" },
   { en: "temperature", pos: "n.", ipa: "/ˈtemprətʃər/", hom: "泰姆-珀拉彻", zh: "温度", phrase: "exhaust gas temperature", cat: "辅机管系" },
   { en: "parameter", pos: "n.", ipa: "/pəˈræmɪtər/", hom: "珀拉米特", zh: "参数", phrase: "operational parameters", cat: "辅机管系" },
   { en: "reading", pos: "n.", ipa: "/ˈriːdɪŋ/", hom: "瑞丁", zh: "读数", phrase: "take the reading", cat: "辅机管系" },
   { en: "compressed air", pos: "n.", ipa: "/kəmˈprest eər/", hom: "肯普-瑞斯特 · 艾尔", zh: "压缩空气", phrase: "compressed air starting", cat: "辅机管系" },
-  { en: "coupling", pos: "n.", ipa: "/ˈkʌplɪŋ/", hom: "卡普令", zh: "联轴器", phrase: "flexible coupling", cat: "辅机管系", src: "book", u: 1, l: 11 },
 
   // ── 十七、维修与检验（补进修船工具） ─────────────────────────
   { en: "maintenance", pos: "n.", ipa: "/ˈmeɪntənəns/", hom: "梅恩特-嫩斯", zh: "维护；维修", phrase: "routine maintenance, planned maintenance", cat: "修船工具", src: "book", u: 1, l: 5 },
@@ -9780,11 +9805,9 @@ window.WORDS = [
   // ── 十八、船体与人员（补进船舶与通用） ─────────────────────────
   { en: "stern", pos: "n.", ipa: "/stɜːn/", hom: "斯特恩", zh: "船艉", phrase: "at the stern of the ship", cat: "船舶与通用" },
   { en: "bow", pos: "n.", ipa: "/baʊ/", hom: "包", zh: "船艏", phrase: "bow thruster, at the bow", cat: "船舶与通用" },
-  { en: "hull", pos: "n.", ipa: "/hʌl/", hom: "哈尔", zh: "船体", phrase: "hull structure, hull damage", cat: "船舶与通用", src: "book", u: 1, l: 11 },
   { en: "deck", pos: "n.", ipa: "/dek/", hom: "德克", zh: "甲板", phrase: "deck department, main deck", cat: "船舶与通用" },
   { en: "bulkhead", pos: "n.", ipa: "/ˈbʌlkhed/", hom: "巴尔克-海德", zh: "舱壁", phrase: "collision bulkhead", cat: "船舶与通用" },
   { en: "keel", pos: "n.", ipa: "/kiːl/", hom: "基尔", zh: "龙骨", phrase: "keel laid, keel block", cat: "船舶与通用" },
-  { en: "draft", pos: "n.", ipa: "/drɑːft/", hom: "德拉夫特", zh: "吃水（英式拼作 draught）", phrase: "fore draft, summer draft", cat: "船舶与通用" },
   { en: "tonnage", pos: "n.", ipa: "/ˈtʌnɪdʒ/", hom: "坦尼吉", zh: "吨位", phrase: "gross tonnage", cat: "船舶与通用" },
   { en: "displacement", pos: "n.", ipa: "/dɪsˈpleɪsmənt/", hom: "迪斯-普莱斯-门特", zh: "位移；排水量", phrase: "full load displacement", cat: "船舶与通用", src: "book", u: 1, l: 4 },
   { en: "voyage", pos: "n.", ipa: "/ˈvɔɪɪdʒ/", hom: "沃伊吉", zh: "航次；航行", phrase: "on voyage, voyage report", cat: "船舶与通用" },
@@ -9811,6 +9834,116 @@ window.WORDS = [
   { en: "lube oil", pos: "n.", ipa: "/luːb ɔɪl/", hom: "鲁布 · 阔伊尔", zh: "润滑油", phrase: "lube oil system, lube oil consumption", cat: "油与水" },
   { en: "lubricating", pos: "adj.", ipa: "/ˈluːbrɪkeɪtɪŋ/", hom: "鲁布-瑞凯停", zh: "润滑的", phrase: "lubricating oil, lubricating system", cat: "油与水" },
 
+  { en: "shafting", pos: "n.", ipa: "/ˈʃɑːftɪŋ/", hom: "夏夫停", zh: "轴系", phrase: "shafting arrangement 轴系布置", cat: "主机", src: "book", u: 1, l: 11 },
+  { en: "thrust", pos: "n.", ipa: "/θrʌst/", hom: "思拉斯特", zh: "推力", phrase: "astern thrust 倒车推力 / thrust force", cat: "主机", src: "book", u: 1, l: 11 },
+  { en: "hull", pos: "n.", ipa: "/hʌl/", hom: "哈尔", zh: "船体", phrase: "hull structure, hull damage", cat: "船舶与通用", src: "book", u: 1, l: 11 },
+  { en: "coupling", pos: "n.", ipa: "/ˈkʌplɪŋ/", hom: "卡普令", zh: "联轴器", phrase: "flexible coupling", cat: "辅机管系", src: "book", u: 1, l: 11 },
+  { en: "block", pos: "n.", ipa: "/blɒk/", hom: "布洛克", zh: "块；座", phrase: "thrust block 推力块", cat: "主机", src: "book", u: 1, l: 11 },
+  { en: "mount", pos: "v.", ipa: "/maʊnt/", hom: "芒特", zh: "安装；固定", phrase: "mount the engine on the foundation 把主机装在基座上", cat: "主机", src: "book", u: 1, l: 11 },
+  { en: "pad", pos: "n.", ipa: "/pæd/", hom: "帕德", zh: "衬垫；垫块", phrase: "mounting pad 安装垫块", cat: "主机", src: "book", u: 1, l: 11 },
+  { en: "gland", pos: "n.", ipa: "/ɡlænd/", hom: "格兰德", zh: "填料压盖", phrase: "stuffing box gland 填料函压盖", cat: "主机", src: "book", u: 1, l: 11 },
+  { en: "torque", pos: "n.", ipa: "/tɔːk/", hom: "托克", zh: "扭矩", phrase: "torque of the shaft 轴的扭矩", cat: "主机", src: "book", u: 1, l: 11 },
+  { en: "hub", pos: "n.", ipa: "/hʌb/", hom: "哈布", zh: "毂；轮毂", phrase: "propeller hub 螺旋桨毂", cat: "主机", src: "book", u: 1, l: 11 },
+  { en: "engage", pos: "v.", ipa: "/ɪnˈɡeɪdʒ/", hom: "印-盖吉", zh: "啮合；接合", phrase: "engage the clutch 合上离合器", cat: "主机", src: "book", u: 1, l: 11 },
+  { en: "boiler", pos: "n.", ipa: "/bˈɔɪlɜːr/", hom: "博伊勒", zh: "锅炉", phrase: "auxiliary boiler, steam pressure", cat: "锅炉与蒸汽", src: "book", u: 2, l: 12 },
+  { en: "furnace", pos: "n.", ipa: "/fˈɜːrnəs/", hom: "弗恩斯", zh: "炉膛（燃烧室）", phrase: "furnace of the boiler", cat: "锅炉与蒸汽", src: "book", u: 2, l: 12 },
+  { en: "equivalent", pos: "a./n.", ipa: "/ɪkwˈɪvələnt/", hom: "伊克威夫勒恩特", zh: "等量的；相当的；当量", phrase: "", cat: "锅炉与蒸汽", src: "book", u: 2, l: 12, also: "u2l14@15" },
+  { en: "penetrate", pos: "v.", ipa: "/pˈenətrˌeɪt/", hom: "佩恩特雷特", zh: "穿透；渗透", phrase: "", cat: "锅炉与蒸汽", src: "book", u: 2, l: 12 },
+  { en: "hazardous", pos: "a.", ipa: "/hˈæzɜːrdəs/", hom: "哈兹德斯", zh: "危险的", phrase: "", cat: "锅炉与蒸汽", src: "book", u: 2, l: 12 },
+  { en: "scarcity", pos: "n.", ipa: "/skˈersɪtiː/", hom: "斯凯西提", zh: "不足", phrase: "", cat: "锅炉与蒸汽", src: "book", u: 2, l: 12 },
+  { en: "ventilation", pos: "n.", ipa: "/vˌentəlˈeɪʃən/", hom: "韦恩特莱什恩", zh: "通风", phrase: "", cat: "锅炉与蒸汽", src: "book", u: 2, l: 12 },
+  { en: "chemical dosing pump", pos: "n.", ipa: "/ˈkemɪkl ˈdoʊsɪŋ pʌmp/", hom: "凯米克尔 · 多西昂 · 帕姆普", zh: "化学加药泵", phrase: "", cat: "锅炉与蒸汽", src: "book", u: 2, l: 12 },
+  { en: "saturated steam", pos: "n.", ipa: "/sˈætʃɜːrˌeɪtɪd stˈiːm/", hom: "萨彻雷提德 · 斯提姆", zh: "饱和水蒸气", phrase: "saturated steam at 7 bar", cat: "锅炉与蒸汽", src: "book", u: 2, l: 12 },
+  { en: "steam drum", pos: "n.", ipa: "/stˈiːm drˈʌm/", hom: "斯提姆 · 德若姆", zh: "上锅筒", phrase: "water level in the steam drum", cat: "锅炉与蒸汽", src: "book", u: 2, l: 12 },
+  { en: "blow-down valve", pos: "n.", ipa: "/ˈbloʊdaʊn vælv/", hom: "布洛道恩 · 瓦尔夫", zh: "排污阀", phrase: "", cat: "锅炉与蒸汽", src: "book", u: 2, l: 12 },
+  { en: "scum valve", pos: "n.", ipa: "/skˈʌm vˈælv/", hom: "斯卡姆 · 瓦尔夫", zh: "上排污阀", phrase: "", cat: "锅炉与蒸汽", src: "book", u: 2, l: 12 },
+  { en: "centrifugal", pos: "a.", ipa: "/sˈentrɪfjˌuːɡəl/", hom: "赛恩特瑞夫尤格尔", zh: "离心的", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "shroud", pos: "n.", ipa: "/ʃrˈaʊd/", hom: "什劳德", zh: "盖板", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "impeller", pos: "n.", ipa: "/ɪmˈpelər/", hom: "伊姆佩勒", zh: "叶轮", phrase: "compressor impeller", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "alignment", pos: "n.", ipa: "/əlˈaɪnmənt/", hom: "厄莱恩姆恩特", zh: "对中", phrase: "alignment of the shafting", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "involute", pos: "a.", ipa: "/ˈɪnvəluːt/", hom: "伊恩夫鲁特", zh: "渐开线的", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "tolerance", pos: "n.", ipa: "/tˈɑːlɜːrəns/", hom: "塔勒若恩斯", zh: "公差", phrase: "within the allowable tolerance", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "arrangement", pos: "n.", ipa: "/ɜːrˈeɪndʒmənt/", hom: "厄雷恩吉姆恩特", zh: "布置", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "ejection", pos: "n.", ipa: "/ɪdʒˈekʃən/", hom: "伊杰克什恩", zh: "喷射", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "allowance", pos: "n.", ipa: "/əlˈaʊəns/", hom: "厄劳厄恩斯", zh: "限额", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "volute", pos: "n.", ipa: "/vəˈluːt/", hom: "夫鲁特", zh: "蜗壳", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "inducer", pos: "n.", ipa: "/ɪnˈdjuːsər/", hom: "伊恩德尤斯", zh: "引水泵", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "brass", pos: "n.", ipa: "/brˈæs/", hom: "布拉斯", zh: "黄铜", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "kinetic", pos: "a.", ipa: "/kənˈetɪk/", hom: "克内提克", zh: "运动的；动力的", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "vaporization", pos: "n.", ipa: "/veɪpɜːrəzˈeɪʃən/", hom: "韦普若泽什恩", zh: "蒸发", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "rigidity", pos: "n.", ipa: "/rɪdʒˈɪdətiː/", hom: "瑞吉德提", zh: "刚性", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "fixed seal element", pos: "n.", ipa: "/fˈɪkst sˈiːl ˈeləmənt/", hom: "菲克斯特 · 西尔 · 埃勒姆恩特", zh: "静环", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "rotating seal element", pos: "n.", ipa: "/rˈoʊtˌeɪtɪŋ sˈiːl ˈeləmənt/", hom: "罗泰提昂 · 西尔 · 埃勒姆恩特", zh: "动环", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "idler gear", pos: "n.", ipa: "/ˈaɪdəlɜːr ɡˈɪr/", hom: "艾德勒 · 吉尔", zh: "从动轮", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "spring carrier", pos: "n.", ipa: "/sprˈɪŋ kˈæriːɜːr/", hom: "斯普瑞昂 · 卡瑞厄", zh: "弹簧座", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "grub screw", pos: "n.", ipa: "/ɡrˈʌb skrˈuː/", hom: "格若布 · 斯克鲁", zh: "定位螺钉", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "lantern ring", pos: "n.", ipa: "/lˈæntɜːrn rˈɪŋ/", hom: "拉恩特恩 · 瑞昂", zh: "挡环", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "gland follower", pos: "n.", ipa: "/ɡlˈænd fˈɑːloʊɜːr/", hom: "格拉恩德 · 法洛厄", zh: "密封压盖", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "positive displacement pump", pos: "n.", ipa: "/pˈɑːzətɪv dɪsplˈeɪsmənt pˈʌmp/", hom: "帕兹提夫 · 迪斯普莱斯姆恩特 · 帕姆普", zh: "容积式泵", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "white metal bush", pos: "n.", ipa: "/wˈaɪt mˈetəl bˈʊʃ/", hom: "怀特 · 梅特尔 · 布什", zh: "白合金衬", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "lip seal", pos: "n.", ipa: "/lˈɪp sˈiːl/", hom: "利普 · 西尔", zh: "唇装密封", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "volute casing", pos: "n.", ipa: "/vəˈluːt ˈkeɪsɪŋ/", hom: "夫鲁特 · 凯西昂", zh: "蜗壳", phrase: "turbine volute casing", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "priming pump", pos: "n.", ipa: "/prˈaɪmɪŋ pˈʌmp/", hom: "普赖米昂 · 帕姆普", zh: "自吸泵", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "thrust collar", pos: "n.", ipa: "/θrˈʌst kˈɑːlɜːr/", hom: "斯若斯特 · 卡勒", zh: "推力环", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "stripping pump", pos: "n.", ipa: "/strˈɪpɪŋ pˈʌmp/", hom: "斯特瑞皮昂 · 帕姆普", zh: "扫舱泵", phrase: "", cat: "辅机管系", src: "book", u: 2, l: 13 },
+  { en: "refrigeration", pos: "n.", ipa: "/rɪfrˌɪdʒɜːrˈeɪʃən/", hom: "瑞夫瑞哲雷什恩", zh: "冷藏；制冷", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "isentropic", pos: "a.", ipa: "/ˌaɪzəntrˈɑːpək/", hom: "艾兹恩特拉普克", zh: "等熵的", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "adiabatic", pos: "a.", ipa: "/ˌeɪdaɪəˈbætɪk/", hom: "埃戴厄巴提克", zh: "绝热的；隔热的", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "enthalpy", pos: "n.", ipa: "/ˈenθəlpi/", hom: "埃恩斯尔皮", zh: "焓；热焓", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "halogenate", pos: "v.", ipa: "/hˈælədʒənˌeɪt/", hom: "哈勒哲内特", zh: "卤化", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "hydrocarbon", pos: "n.", ipa: "/hˌaɪdroʊkˈɑːrbən/", hom: "海德罗卡本", zh: "碳氢化合物；烃", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "bellows", pos: "n.", ipa: "/bˈeloʊz/", hom: "贝洛兹", zh: "波纹管", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "veg", pos: "n.", ipa: "/vedʒ/", hom: "韦吉", zh: "蔬菜（口）", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "compressor", pos: "n.", ipa: "/kəmprˈesɜːr/", hom: "克姆普雷斯", zh: "压缩机", phrase: "air compressor, refrigeration compressor", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "diverter", pos: "n.", ipa: "/daɪˈvɜːrtər/", hom: "戴夫特", zh: "转向器；分流器", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "thermostat", pos: "n.", ipa: "/θˈɜːrməstˌæt/", hom: "斯姆斯塔特", zh: "温度调节装置", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "defrost", pos: "v.", ipa: "/dɪfrˈɔːst/", hom: "迪夫罗斯特", zh: "除霜", phrase: "defrost the cooling coil", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "condenser", pos: "n.", ipa: "/kəndˈensɜːr/", hom: "肯戴恩斯", zh: "冷凝器", phrase: "shell and tube condenser", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "extract", pos: "v.", ipa: "/ˈekstrˌækt/", hom: "埃克斯特拉克特", zh: "提取", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "onboard", pos: "ad.", ipa: "/ˈɑːnbˌɔːrd/", hom: "阿恩博德", zh: "在船上", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "saturation", pos: "n.", ipa: "/sˌætʃɜːrˈeɪʃən/", hom: "萨彻雷什恩", zh: "饱和", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "restrict", pos: "v.", ipa: "/riːstrˈɪkt/", hom: "瑞斯特瑞克特", zh: "限制", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "evacuation", pos: "n.", ipa: "/ɪvˌækjəwˈeɪʃən/", hom: "伊瓦克耶韦什恩", zh: "撤离；疏散", phrase: "evacuation route, evacuation drill", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "overcharge", pos: "v.", ipa: "/ˈoʊvɜːrtʃˌɑːrdʒ/", hom: "奥夫查吉", zh: "过充", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "delicate", pos: "a.", ipa: "/dˈeləkət/", hom: "戴勒克特", zh: "精致的", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "insulation", pos: "n.", ipa: "/ˌɪnsəlˈeɪʃən/", hom: "伊恩斯莱什恩", zh: "绝缘", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "lagging", pos: "a.", ipa: "/lˈæɡɪŋ/", hom: "拉吉昂", zh: "滞后的", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "troubleshoot", pos: "n.", ipa: "/trˈʌbəlʃˌuːt/", hom: "特若布尔舒特", zh: "发现并修理故障", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "expansion valve", pos: "n.", ipa: "/ɪkspˈænʃən vˈælv/", hom: "伊克斯帕恩什恩 · 瓦尔夫", zh: "膨胀阀", phrase: "thermostatic expansion valve", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "balance line", pos: "n.", ipa: "/bˈæləns lˈaɪn/", hom: "巴勒恩斯 · 莱恩", zh: "平衡管", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "solenoid valve", pos: "n.", ipa: "/ˈsoʊlənɔɪd vælv/", hom: "索勒诺伊德 · 瓦尔夫", zh: "电磁阀", phrase: "liquid line solenoid valve", cat: "制冷空调", src: "book", u: 2, l: 14 },
+  { en: "humidity", pos: "n.", ipa: "/hjuːmˈɪdətiː/", hom: "赫尤米德提", zh: "湿度", phrase: "relative humidity in the engine room", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "barometer", pos: "n.", ipa: "/bɜːrˈɑːmɪtɜːr/", hom: "布拉米特", zh: "气压表", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "thermometer", pos: "n.", ipa: "/θɜːrmˈɑːmətɜːr/", hom: "斯马姆特", zh: "温度计", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "disinfectant", pos: "n.", ipa: "/dɪsɪnfˈektənt/", hom: "迪西恩费克特恩特", zh: "消毒剂", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "plenum", pos: "n.", ipa: "/plˈenəm/", hom: "普莱恩姆", zh: "气室", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "refrigerant", pos: "n.", ipa: "/rɪfrˈɪdʒɜːrənt/", hom: "瑞夫瑞哲若恩特", zh: "制冷剂", phrase: "leakage of refrigerant", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "propane", pos: "n.", ipa: "/prˈoʊpˌeɪn/", hom: "普罗佩恩", zh: "丙烷", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "drip", pos: "v.", ipa: "/drˈɪp/", hom: "德瑞普", zh: "滴", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "isobutane", pos: "n.", ipa: "/ˌaɪsoʊˈbjuːteɪn/", hom: "艾索布尤泰恩", zh: "异丁烷", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "stagnate", pos: "v.", ipa: "/stˈæɡnˌeɪt/", hom: "斯塔格内特", zh: "淤塞；停滞", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "catchment", pos: "n.", ipa: "/kˈætʃmənt/", hom: "卡奇姆恩特", zh: "集水；集油", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "tray", pos: "n.", ipa: "/trˈeɪ/", hom: "特雷", zh: "托盘", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "drainage", pos: "n.", ipa: "/drˈeɪnədʒ/", hom: "德雷恩吉", zh: "排水", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "viz", pos: "ad.", ipa: "/vɪz/", hom: "维兹", zh: "即；那就", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "dictate", pos: "v.", ipa: "/dɪktˈeɪt/", hom: "迪克泰特", zh: "要求；规定", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "superheat", pos: "n.", ipa: "/ˈsuːpərhiːt/", hom: "苏普希特", zh: "过热", phrase: "degree of superheat", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "determine", pos: "v.", ipa: "/dətˈɜːrmən/", hom: "德特门", zh: "决定", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "fine", pos: "a.", ipa: "/fˈaɪn/", hom: "法恩", zh: "细的；精的", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "separator", pos: "n.", ipa: "/sˈepərˌeɪtɜːr/", hom: "赛普雷特", zh: "分离器", phrase: "oil separator", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "filter", pos: "n.", ipa: "/fˈɪltɜːr/", hom: "菲尔特", zh: "过滤器", phrase: "clean the filter, suction filter", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "perforate", pos: "v.", ipa: "/pˈɜːrfɜːrˌeɪt/", hom: "普弗雷特", zh: "穿过；穿孔", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "depleting", pos: "n.", ipa: "/dɪplˈiːtɪŋ/", hom: "迪普利提昂", zh: "消耗；用尽", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "conversion", pos: "n.", ipa: "/kənvˈɜːrʒən/", hom: "肯夫日厄恩", zh: "转换", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "greenhouse", pos: "n.", ipa: "/ɡrˈiːnhˌaʊs/", hom: "格瑞恩豪斯", zh: "温室", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "stringent", pos: "a.", ipa: "/strˈɪndʒənt/", hom: "斯特瑞恩哲恩特", zh: "严格的", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "draft", pos: "n.", ipa: "/drˈæft/", hom: "德拉夫特", zh: "起草", phrase: "fore draft, summer draft", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "dew point", pos: "n.", ipa: "/dˈuː pˈɔɪnt/", hom: "杜 · 波伊恩特", zh: "露点", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "legionnaire's bacteria", pos: "n.", ipa: "/ˌliːdʒəˈnerz bækˈtɪriə/", hom: "利哲内兹 · 巴克提瑞厄", zh: "军团菌群", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "specific enthalpy", pos: "n.", ipa: "/spəˈsɪfɪk ˈenθəlpi/", hom: "斯普西菲克 · 埃恩斯尔皮", zh: "比焓", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "HCFC's", pos: "n.", ipa: "/ˌeɪtʃ siː ef siːz/", hom: "埃奇 · 西 · 埃夫 · 西兹", zh: "氢氯氟烃类", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "CFC's", pos: "n.", ipa: "/ˌsiː ef siːz/", hom: "西 · 埃夫 · 西兹", zh: "氯氟烃类", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
+  { en: "HFC's", pos: "n.", ipa: "/ˌeɪtʃ ef siːz/", hom: "埃奇 · 埃夫 · 西兹", zh: "氢氟烃类", phrase: "", cat: "制冷空调", src: "book", u: 2, l: 15 },
   // ── 二十、练习题里捞出来的词（v4.2.0，src: "exam"） ─────────────────
   // 做法：把 exam.js 那 96 道题的题干 + 四个选项全扫一遍，词库里没有、又确实是术语或常用的，补进来
   // （重跑核对用 `node _t/extract-exam-words.js`）。**没补的**：屈折变化（used / begins / drawn / taken）、
@@ -9823,10 +9956,8 @@ window.WORDS = [
   { en: "crankcase", pos: "n.", ipa: "/ˈkræŋkkeɪs/", hom: "克兰克 · 凯斯", zh: "曲柄箱；曲轴箱", phrase: "crankcase explosion / crankcase door", cat: "主机", src: "book", u: 1, l: 3 },
   { en: "crank", pos: "n.", ipa: "/kræŋk/", hom: "克兰克", zh: "曲柄", phrase: "crank angle / crank throw 曲柄半径", cat: "主机", src: "exam" },
   { en: "flywheel", pos: "n.", ipa: "/ˈflaɪwiːl/", hom: "弗莱 · 唯尔", zh: "飞轮", phrase: "flywheel and turning gear", cat: "主机", src: "book", u: 1, l: 2 },
-  { en: "shafting", pos: "n.", ipa: "/ˈʃɑːftɪŋ/", hom: "夏夫停", zh: "轴系", phrase: "shafting arrangement 轴系布置", cat: "主机", src: "book", u: 1, l: 11 },
   { en: "shaft", pos: "n.", ipa: "/ʃɑːft/", hom: "夏夫特", zh: "轴；传动轴", phrase: "intermediate shaft / tail shaft 中间轴 / 尾轴", cat: "主机", src: "book", u: 1, l: 1 },
   { en: "gearbox", pos: "n.", ipa: "/ˈɡɪəbɒks/", hom: "吉尔 · 波克斯", zh: "齿轮箱", phrase: "with a gearbox to provide a propeller speed of …", cat: "主机", src: "book", u: 1, l: 1 },
-  { en: "thrust", pos: "n.", ipa: "/θrʌst/", hom: "思拉斯特", zh: "推力", phrase: "astern thrust 倒车推力 / thrust force", cat: "主机", src: "book", u: 1, l: 11 },
   { en: "thrust bearing", pos: "n.", ipa: "/θrʌst ˈbeərɪŋ/", hom: "思拉斯特 · 贝额令", zh: "推力轴承", phrase: "the thrust is transferred to the hull through a thrust bearing", cat: "主机", src: "exam" },
   { en: "propeller", pos: "n.", ipa: "/prəˈpelər/", hom: "普若-佩勒", zh: "螺旋桨", phrase: "propeller shaft / propeller efficiency", cat: "主机", src: "book", u: 1, l: 1 },
   { en: "fixed pitch propeller", pos: "n.", ipa: "/fɪkst pɪtʃ prəˈpelər/", hom: "菲克斯特 · 皮奇 · 普若佩勒", zh: "定距螺旋桨", phrase: "fixed pitch propeller 定距桨（对着 controllable pitch propeller 记）", cat: "主机", src: "exam" },
@@ -9929,7 +10060,7 @@ window.WORDS = [
   { en: "hydraulic", pos: "a.", ipa: "/haɪˈdrɒlɪk/", hom: "海-卓利克", zh: "液压的", phrase: "hydraulic tools 液压工具", cat: "甲板机械", src: "book", u: 1, l: 3 },
   { en: "column", pos: "n.", ipa: "/ˈkɒləm/", hom: "扣勒姆", zh: "机架", phrase: "A-frame column A 形机架", cat: "主机", src: "book", u: 1, l: 3 },
   { en: "deformation", pos: "n.", ipa: "/ˌdiːfɔːˈmeɪʃn/", hom: "迪佛-梅申", zh: "变形", phrase: "deformation of the frame 机架变形", cat: "主机", src: "book", u: 1, l: 3 },
-  { en: "vibration", pos: "n.", ipa: "/vaɪˈbreɪʃn/", hom: "外-布雷申", zh: "振动", phrase: "vibration of the engine 发动机振动", cat: "主机", src: "book", u: 1, l: 3 },
+  { en: "vibration", pos: "n.", ipa: "/vaɪˈbreɪʃn/", hom: "外-布雷申", zh: "振动", phrase: "vibration of the engine 发动机振动", cat: "主机", src: "book", u: 1, l: 3, also: "u1l11@9" },
   { en: "oblique", pos: "a.", ipa: "/əˈbliːk/", hom: "额-布利克", zh: "斜的", phrase: "oblique 斜的（对着 transverse / longitudinal 记）", cat: "主机", src: "book", u: 1, l: 3 },
   { en: "deposit", pos: "n.", ipa: "/dɪˈpɒzɪt/", hom: "迪-波齐特", zh: "堆积物；沉淀物", phrase: "carbon deposit 积碳 / deposit in the tank 柜里沉淀物", cat: "燃烧换气", src: "book", u: 1, l: 3 },
   { en: "topland", pos: "n.", ipa: "/ˈtɒplænd/", hom: "托普-兰德", zh: "顶岸", phrase: "topland of the piston 活塞顶岸", cat: "主机", src: "book", u: 1, l: 3 },
@@ -10109,13 +10240,6 @@ window.WORDS = [
   { en: "kit", pos: "n.", ipa: "/kɪt/", hom: "基特", zh: "成套工具；成套设备", phrase: "a repair kit 一套修理工具", cat: "修船工具", src: "book", u: 1, l: 10 },
   { en: "dissipate", pos: "v.", ipa: "/ˈdɪsɪpeɪt/", hom: "迪西-佩特", zh: "消散；消除", phrase: "dissipate the heat 把热散掉", cat: "电气防污", src: "book", u: 1, l: 10 },
   { en: "SCR (Selective Catalytic Reduction)", pos: "n.", ipa: "/ˌes siː ˈɑː(r)/", hom: "艾斯 · 西 · 阿尔", zh: "选择性催化还原法（Selective Catalytic Reduction）", phrase: "SCR reduces NOx 选择性催化还原降低氮氧化物", cat: "电气防污", src: "book", u: 1, l: 10 },
-  { en: "block", pos: "n.", ipa: "/blɒk/", hom: "布洛克", zh: "块；座", phrase: "thrust block 推力块", cat: "主机", src: "book", u: 1, l: 11 },
-  { en: "mount", pos: "v.", ipa: "/maʊnt/", hom: "芒特", zh: "安装；固定", phrase: "mount the engine on the foundation 把主机装在基座上", cat: "主机", src: "book", u: 1, l: 11 },
-  { en: "pad", pos: "n.", ipa: "/pæd/", hom: "帕德", zh: "衬垫；垫块", phrase: "mounting pad 安装垫块", cat: "主机", src: "book", u: 1, l: 11 },
-  { en: "gland", pos: "n.", ipa: "/ɡlænd/", hom: "格兰德", zh: "填料压盖", phrase: "stuffing box gland 填料函压盖", cat: "主机", src: "book", u: 1, l: 11 },
-  { en: "torque", pos: "n.", ipa: "/tɔːk/", hom: "托克", zh: "扭矩", phrase: "torque of the shaft 轴的扭矩", cat: "主机", src: "book", u: 1, l: 11 },
-  { en: "hub", pos: "n.", ipa: "/hʌb/", hom: "哈布", zh: "毂；轮毂", phrase: "propeller hub 螺旋桨毂", cat: "主机", src: "book", u: 1, l: 11 },
-  { en: "engage", pos: "v.", ipa: "/ɪnˈɡeɪdʒ/", hom: "印-盖吉", zh: "啮合；接合", phrase: "engage the clutch 合上离合器", cat: "主机", src: "book", u: 1, l: 11 },
   { en: "port", pos: "n.", ipa: "/pˈɔːrt/", hom: "普奥尔特", zh: "左舷", phrase: "", cat: "船舶与通用", src: "exam" },
   { en: "midship", pos: "n.", ipa: "/ˈmɪdʃɪp/", hom: "姆伊德什伊普", zh: "舯部（船中）", phrase: "", cat: "船舶与通用", src: "exam" },
   { en: "freeboard", pos: "n.", ipa: "/ˈfriːbɔːd/", hom: "夫尔伊布奥德", zh: "干舷", phrase: "", cat: "船舶与通用", src: "exam" },
@@ -15382,10 +15506,19 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.66";         /* 外显版本 */
-  const APP_BUILD = "6.0.66";           /* 内部构建号 */
+  const APP_VERSION = "6.0.67";         /* 外显版本 */
+  const APP_BUILD = "6.0.67";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
+  {
+    "v": "6.0.67",
+    "d": "2026-12-25",
+    "add": [
+      "教材单词：Unit 1 第 11 课补上漏掉的 vibration；新增 Unit 2 第 12–15 课 101 个单词（按书页顺序），词库 948 词、教材词 371 词",
+      "自然拼读二期：接入讯飞语音评测，读单词 / 句子给总分、准确度、流利度、完整度和逐词颜色；读错的词自动记进错音本",
+      "自然拼读新增听写练习，错音本可点读、可移除；背单词卡音标旁新增「评发音」"
+    ]
+  },
   {
     "v": "6.0.66",
     "d": "2026-12-25",
@@ -19588,10 +19721,12 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
   let phQuiz = null;
   let phDone = {};
   let phBest = {};
+  let phWrong = {};
+  let phDict = null;
   try {
     const pho = JSON.parse(localStorage.getItem("ship-english-phonics-v1") || "{}");
-    phDone = (pho && pho.done) || {}; phBest = (pho && pho.best) || {};
-  } catch (e) { phDone = {}; phBest = {}; }
+    phDone = (pho && pho.done) || {}; phBest = (pho && pho.best) || {}; phWrong = (pho && pho.wrong) || {};
+  } catch (e) { phDone = {}; phBest = {}; phWrong = {}; }
   let mode = "card";           // card | quiz | spell | listen | list
   const MODE_LABEL = { card: "卡片", quiz: "选择", spell: "拼写", listen: "听音", list: "列表" };
   let filter = "all";          // all | 错词 | 收藏 | 分类名（外加临时 @lib / @due）
@@ -23807,12 +23942,42 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     return m ? "Unit " + m[1] + " · L" + m[2] : String(key || "");
   }
   function isLessonFilter(f) { return /^@u\d+l\d+$/.test(String(f || "")); }
-  /* 各课次有几个词（传进来的 list 决定在什么范围里数） */
+  /* 6.0.67：教材重复词只存一条主条（总词库/全部单元不重复）；主条在最早课次，
+     also: "u1l11@9" 表示第 9 个位置也属于 U1L11。只有单选那一课时才带出来。 */
+  function lessonAliases(w) {
+    const raw = w && typeof w === "object" ? w.also : "";
+    if (!raw) return [];
+    const s = String(raw);
+    if (typeof raw === "object" && raw.length) return raw.map(function (x) { return String(x); });
+    return s.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function lessonAliasKey(x) { const m = /^(u\d+l\d+)(?:@(\d+))?$/.exec(String(x || "")); return m ? m[1] : ""; }
+  function lessonAliasPos(w, key) {
+    const arr = lessonAliases(w);
+    for (let i = 0; i < arr.length; i++) {
+      const m = /^(u\d+l\d+)(?:@(\d+))?$/.exec(arr[i]);
+      if (m && m[1] === key) return m[2] ? Number(m[2]) : 0;
+    }
+    return 0;
+  }
+  function lessonAliasNote(w) {
+    return lessonAliases(w).map(lessonAliasKey).filter(Boolean).map(function (k) {
+      const m = /^u(\d+)l(\d+)$/.exec(k);
+      return m ? "U" + m[1] + " L" + m[2] : k;
+    }).join("、");
+  }
+  function lessonsOf(w) {
+    const out = [];
+    const p = lessonOf(w);
+    if (p) out.push(p);
+    lessonAliases(w).forEach(function (x) { const k = lessonAliasKey(x); if (k && out.indexOf(k) < 0) out.push(k); });
+    return out;
+  }
+  /* 各课次有几个词（传进来的 list 决定在什么范围里数；重复词按课次归属算进那一课） */
   function lessonCounts(list) {
     const m = {};
     (list || WORDS).forEach(function (w) {
-      const k = lessonOf(w);
-      if (k) m[k] = (m[k] || 0) + 1;
+      lessonsOf(w).forEach(function (k) { m[k] = (m[k] || 0) + 1; });
     });
     return m;
   }
@@ -23866,7 +24031,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       if (filter === "@d2") return d === dayKey(2);
       return d < dayKey(2);                   // 更早：前天以前（没有 lg 的老档也归这儿）
     }
-    if (isLessonFilter(filter)) return lessonOf(w) === filter.slice(1);     // 教材按课次（v4.4.1）
+    if (isLessonFilter(filter)) return lessonsOf(w).indexOf(filter.slice(1)) >= 0;   // 单选某课时把 also 重复词也带出来
     if (GROUP_ORDER.indexOf(filter) >= 0) return groupOf(w) === filter;      // 主题大类（v4.4.2）
     if (filter === "@book" || filter === "@exam") return srcOf(w) === filter.slice(1);   // 按来源：教材 / 习题（v4.4.0）
     if (filter === "@mine") return isMine(w.en);          // 只看「自己加的」词（v2.24.0，放在 inScope 之后才按层分）
@@ -23881,17 +24046,29 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     if (wordOrderUnit()) {
       /* v5.6.52：教材单词按 Unit → Lesson 走，同一课里保持词库原顺序；
          没有课次的词排在最后，不跟教材顺序搅在一起。 */
-      list.sort(function (a, b) {
-        const ua = Number(a.u) || 0, la = Number(a.l) || 0;
-        const ub = Number(b.u) || 0, lb = Number(b.l) || 0;
-        const ha = ua > 0 && la > 0, hb = ub > 0 && lb > 0;
-        if (ha !== hb) return ha ? -1 : 1;
-        if (ha && hb) {
-          if (ua !== ub) return ua - ub;
-          if (la !== lb) return la - lb;
-        }
-        return WORDS.indexOf(a) - WORDS.indexOf(b);
-      });
+      if (isLessonFilter(filter)) {
+        /* 单选一课：重复词按书页位置插回那一课（主条保持唯一，全部单元不重复） */
+        const lk = filter.slice(1);
+        const prim = WORDS.filter(function (x) { return lessonOf(x) === lk; });
+        list.sort(function (a, b) {
+          const pa = lessonAliasPos(a, lk), pb = lessonAliasPos(b, lk);
+          const oa = pa ? pa - 0.5 : prim.indexOf(a) + 1;
+          const ob = pb ? pb - 0.5 : prim.indexOf(b) + 1;
+          return oa - ob;
+        });
+      } else {
+        list.sort(function (a, b) {
+          const ua = Number(a.u) || 0, la = Number(a.l) || 0;
+          const ub = Number(b.u) || 0, lb = Number(b.l) || 0;
+          const ha = ua > 0 && la > 0, hb = ub > 0 && lb > 0;
+          if (ha !== hb) return ha ? -1 : 1;
+          if (ha && hb) {
+            if (ua !== ub) return ua - ub;
+            if (la !== lb) return la - lb;
+          }
+          return WORDS.indexOf(a) - WORDS.indexOf(b);
+        });
+      }
       if (st.unitShuffle) {
         if (isLessonFilter(filter)) {
           shuffle(list);
@@ -24289,7 +24466,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       + (w.ipa ? '<span class="ipa">' + esc(w.ipa) + "</span>" : "")
       + (libSel ? "" : '<button class="lib-say" data-act="lib-say" data-en="' + esc(w.en) + '" title="念这个单词">🔊</button>')
       + "</div>"
-      + '<div class="zh">' + zhHtml(w.zh || "") + '<span class="lib-src ' + srcOf(w) + '">' + esc(SRC_TAG[srcOf(w)] || "") + "</span></div>"
+      + '<div class="zh">' + zhHtml(w.zh || "") + '<span class="lib-src ' + srcOf(w) + '">' + esc(SRC_TAG[srcOf(w)] || "") + "</span>"
+      + (lessonAliasNote(w) ? ' <span class="also-note">也见 ' + esc(lessonAliasNote(w)) + "</span>" : "") + "</div>"
       + levelBar(c.box) + "</div>"
       + (libSel
         ? ""
@@ -29627,21 +29805,61 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
   let unitSheetEl = null;
   let unitSheetUnit = 0;
 
+  /* 教材《轮机英语（二／三管轮）》目录：6 个单元 51 课，长英文课名用中文短名做主标题 */
+  const BOOK_TOC = [
+    { u: 1, zh: "主推进装置", en: "Main Propulsion Plant", lessons: [
+      [1, "船舶推进系统", "Marine Propulsion System"], [2, "柴油机工作原理", "Working Principle of Marine Diesel Engine"],
+      [3, "柴油机构造（固定部件）", "Diesel Engine Construction (Fixed Parts)"], [4, "柴油机构造（运动部件）", "Diesel Engine Construction (Moving Parts)"],
+      [5, "燃油系统", "Fuel Oil System"], [6, "润滑系统", "Lubricating System"], [7, "冷却水系统", "Cooling Water System"],
+      [8, "压缩空气/起动空气系统", "Compressed Air/Starting Air System"], [9, "主机控制系统（ECS）", "Engine Control System (ECS)"],
+      [10, "柴油机定期维护", "Regular Maintenance of Marine Diesel Engines"], [11, "传动系统", "Transmission System"]
+    ]},
+    { u: 2, zh: "辅机机械", en: "Auxiliary Machinery", lessons: [
+      [12, "船用锅炉", "Marine Boiler"], [13, "船用泵", "Marine Pump"], [14, "船舶制冷", "Marine Refrigeration"],
+      [15, "空调系统", "Air Conditioning System"], [16, "油水分离器", "Oily Water Separator"], [17, "焚烧炉", "Incinerators"],
+      [18, "生活污水处理装置", "Sewage Treatment Plant"], [19, "分油机", "Oil Separator"], [20, "船用压缩机", "Marine Compressors"],
+      [21, "造水机", "Fresh Water Generator"], [22, "甲板机械", "Deck Machinery"], [23, "舵机", "Steering Gear"]
+    ]},
+    { u: 3, zh: "船舶电气与自动化", en: "Marine Electrical System and Automatization", lessons: [
+      [24, "交流发电机", "Alternating Current Generator"], [25, "发电机并车与解列", "Parallel and Removal Operation of Alternators"],
+      [26, "船舶配电系统", "Marine Electricity Distribution System"], [27, "船用电动机", "Marine Motors"],
+      [28, "电气设备维护", "Maintenance of Electrical Equipment"], [29, "自动控制基本原理", "Basic Theory of Automatic Control"],
+      [30, "自动控制系统典型实例", "Typical Examples of Automatic Control System"], [31, "无人值班机舱", "Unattended Machinery Spaces"]
+    ]},
+    { u: 4, zh: "轮机管理", en: "Marine Engineering Management", lessons: [
+      [32, "备车准备", "Preparations for Standby"], [33, "海上消防", "Fire Fighting at Sea"], [34, "海上安全作业", "Safe Working Practice at Sea"],
+      [35, "燃油管理", "Fuel Oil"], [36, "加装燃油操作", "The Bunkering Operation"], [37, "物料备件订购", "Ordering Stores and Spare Parts"],
+      [38, "船舶修理", "Ship's Repair"], [39, "港口国监督", "Port State Control"]
+    ]},
+    { u: 5, zh: "国际公约与法规", en: "International Conventions and Regulations", lessons: [
+      [40, "轮机值班基本原则", "Basic Principles to Be Observed in Keeping an Engineering Watch"], [41, "SOLAS 公约", "SOLAS Convention"],
+      [42, "国际安全管理规则", "International Safety Management Code"], [43, "国际船舶和港口设施保安规则", "International Ship and Port Facility Security Code"],
+      [44, "STCW 公约", "STCW Convention"], [45, "MARPOL 73/78 公约", "MARPOL 73/78 Convention"],
+      [46, "2006 年海事劳工公约", "International Maritime Labor Convention 2006"], [47, "压载水管理公约", "Ballast Water Management Convention"]
+    ]},
+    { u: 6, zh: "写作", en: "Writing", lessons: [
+      [48, "机舱日志", "Engine Room Log Book"], [49, "修理单", "Repair List"],
+      [50, "主要设备操作规程", "Operating Instructions for Key Equipment"], [51, "信函与电报", "Letters and Telegrams"]
+    ]}
+  ];
+  function tocUnits() {
+    return BOOK_TOC.map(function (u) {
+      return { unit: u.u, zh: u.zh, en: u.en, lessons: u.lessons.map(function (x) { return { l: x[0], zh: x[1], en: x[2] }; }) };
+    });
+  }
+
   function unitSheetData() {
     const live = WORDS.filter(function (w) { return !card(w.en).skip; });
     const scoped = live.filter(inScope);
     const lm = lessonCounts(scoped);
     const lk = lessonKeys(lm);
-    const units = [], byU = {};
-    lk.forEach(function (k) {
-      const m = /^u(\d+)l(\d+)$/.exec(k);
-      if (!m) return;
-      const u = Number(m[1]), l = Number(m[2]);
-      if (!byU[u]) { byU[u] = { unit: u, count: 0, lessons: [] }; units.push(byU[u]); }
-      byU[u].lessons.push({ key: k, lesson: l, count: lm[k] });
-      byU[u].count += lm[k];
+    const units = tocUnits().map(function (u) {
+      const lessons = u.lessons.map(function (L) {
+        return { key: "u" + u.unit + "l" + L.l, lesson: L.l, zh: L.zh, en: L.en, count: lm["u" + u.unit + "l" + L.l] || 0 };
+      });
+      const count = lessons.reduce(function (a, x) { return a + x.count; }, 0);
+      return { unit: u.unit, zh: u.zh, en: u.en, count: count, lessons: lessons };
     });
-    units.sort(function (a, b) { return a.unit - b.unit; });
     let total = 0;
     units.forEach(function (u) { total += u.count; });
     return { lm: lm, lk: lk, units: units, total: total };
@@ -29660,7 +29878,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       + '<div class="us-panel" role="dialog" aria-modal="true" aria-labelledby="usTitle">'
       + '<div class="us-head"><div class="us-title" id="usTitle">选择教材单元</div>'
       + '<button type="button" class="us-x" data-unit-close="1" title="关掉">✕</button></div>'
-      + '<div class="us-sub">选一课只背这一课；选「全部单元」按整本 Unit → Lesson 顺序往下走</div>'
+      + '<div class="us-sub">选一课只背这一课；选「全部单元」按整本 Unit → Lesson 顺序往下走（共 6 单元 51 课）</div>'
       + '<div class="us-tabs" id="usTabs"></div>'
       + '<div class="us-grid" id="usGrid"></div>'
       + '<button type="button" class="us-all" id="usAll" data-wordunit="@book"></button>'
@@ -29675,17 +29893,20 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     if (!cur) { cur = d.units[0] || null; unitSheetUnit = cur ? cur.unit : 0; }
     const tabs = d.units.map(function (u) {
       return '<button type="button" class="us-tab' + (u.unit === unitSheetUnit ? " on" : "") + '" data-unit-tab="' + u.unit + '">'
-        + "Unit " + u.unit + '<span class="n">' + u.count + "</span></button>";
+        + "Unit " + u.unit + " · " + esc(u.zh) + '<span class="n">' + u.count + "</span></button>";
     }).join("");
     const tabsEl = document.getElementById("usTabs");
     if (tabsEl) tabsEl.innerHTML = tabs || '<span class="us-empty" style="padding:0">这一层还没有教材单词</span>';
     const grid = document.getElementById("usGrid");
     if (grid) {
       grid.innerHTML = cur
-        ? cur.lessons.map(function (l) {
-          return '<button type="button" class="us-lesson' + (filter === "@" + l.key ? " on" : "") + '" data-wordunit="@' + l.key + '">'
-            + "<b>L" + l.lesson + "</b><span>" + l.count + " 个</span></button>";
-        }).join("")
+        ? '<div class="us-list">' + cur.lessons.map(function (l) {
+          const has = l.count > 0;
+          return '<button type="button" class="us-lesson-row' + (filter === "@" + l.key ? " on" : "") + '" data-wordunit="@' + l.key + '"' + (has ? "" : ' disabled') + '>'
+            + '<span class="us-lno">L' + l.lesson + "</span>"
+            + '<span class="us-ltxt"><b>' + esc(l.zh) + "</b><small>" + esc(l.en) + "</small></span>"
+            + '<span class="us-lcount">' + (has ? l.count + " 个" : "待录") + "</span></button>";
+        }).join("") + "</div>"
         : '<div class="us-empty">暂无课次</div>';
     }
     const all = document.getElementById("usAll");
@@ -30318,6 +30539,180 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       if (c) { stopIpaAudio(); d.remove(); }
     });
   }
+  /* ── 6.0.67 讯飞真发音评测 + 听写 + 错音本 ── */
+  let pronState = { busy: false, phase: "", text: "", cat: "read_word", result: null, error: "", level: 0 };
+  let pronAuto = 0;
+  let pronLast = null;
+  function pronReady() { return !!(window.AndroidPron && typeof window.AndroidPron.start === "function"); }
+  function pronParseXml(xml) {
+    const out = { total: null, acc: null, flu: null, integ: null, std: null, words: [] };
+    try {
+      const doc = new DOMParser().parseFromString(String(xml || ""), "text/xml");
+      const pick = doc.querySelector("[total_score]") || doc.documentElement;
+      const num = function (el, a) {
+        if (!el || !el.getAttribute) return null;
+        const v = el.getAttribute(a);
+        if (v == null || v === "") return null;
+        const f = parseFloat(v);
+        return isNaN(f) ? null : f;
+      };
+      out.total = num(pick, "total_score"); out.acc = num(pick, "accuracy_score");
+      out.flu = num(pick, "fluency_score"); out.integ = num(pick, "integrity_score");
+      out.std = num(pick, "standard_score"); if (out.std == null) out.std = num(pick, "phone_score");
+      let wl = doc.querySelectorAll("word[content]");
+      if (!wl.length) wl = doc.querySelectorAll("word");
+      for (let i = 0; i < wl.length; i++) {
+        const w = wl[i];
+        const content = String(w.getAttribute("content") || "").trim();
+        if (!content) continue;
+        let sc = num(w, "accuracy_score");
+        if (sc == null) sc = num(w, "total_score");
+        out.words.push({ w: content, s: sc, e: String(w.getAttribute("serr_msg") || "") });
+      }
+    } catch (e) { /* ignore */ }
+    return out;
+  }
+  function pronMaskHtml() {
+    const st = pronState;
+    let h = '<div class="sheet pron-sheet"><div class="row ipa-head"><b>发音评测</b><span class="hint">讯飞语音评测 · 百分制</span>'
+      + '<button class="mini" data-act="pron-close">✕</button></div>'
+      + '<div class="pron-text">' + esc(st.text || "") + "</div>";
+    if (st.phase === "rec") {
+      h += '<div class="pron-rec"><span class="pron-dot"></span>正在听… 读完点「读完了」</div>'
+        + '<div class="pron-level"><i id="pronLv" style="width:' + Math.max(4, Math.min(100, st.level || 4)) + '%"></i></div>'
+        + '<div class="ph-acts"><button class="btn primary" data-act="pron-stop">读完了 · 出分</button></div>';
+    } else if (st.phase === "wait") {
+      h += '<div class="pron-rec">正在评测…</div>';
+    } else if (st.phase === "err") {
+      h += '<div class="pron-err">' + esc(st.error || "评测没成功") + "</div>"
+        + '<div class="ph-acts"><button class="mini primary" data-act="pron-again">重读一遍</button><button class="mini" data-act="pron-close">关闭</button></div>';
+    } else if (st.phase === "done" && st.result) {
+      const r = st.result;
+      const fmt = function (v) { return v == null ? "—" : String(Math.round(v)); };
+      const lvl = function (v) { return v == null ? "x" : (v >= 85 ? "good" : v >= 60 ? "mid" : "bad"); };
+      h += '<div class="pron-total"><b>' + fmt(r.total) + "</b><span>总分</span></div>"
+        + '<div class="pron-metrics"><div><span>准确度</span><b>' + fmt(r.acc) + "</b></div>"
+        + '<div><span>流利度</span><b>' + fmt(r.flu) + "</b></div>"
+        + '<div><span>完整度</span><b>' + fmt(r.integ) + "</b></div></div>";
+      if (r.words && r.words.length) {
+        h += '<div class="pron-words">';
+        r.words.forEach(function (x) {
+          h += '<span class="pron-w ' + lvl(x.s) + '" title="' + esc(x.e || "") + '">' + esc(x.w)
+            + (x.s != null ? "<small>" + Math.round(x.s) + "</small>" : "") + "</span>";
+        });
+        h += "</div>";
+      }
+      const bad = (r.words || []).filter(function (x) { return x.s != null && x.s < 60; });
+      if (bad.length) h += '<div class="pron-tip">读错的词：' + bad.map(function (x) { return esc(x.w); }).join("、") + "（已记进错音本）</div>";
+      if (r.total != null && r.total < 60) h += '<div class="pron-tip">总分低于 60：慢一点，按音节一个一个读。</div>';
+      h += '<div class="ph-acts"><button class="mini primary" data-act="pron-again">再读一遍</button><button class="mini" data-act="pron-close">关闭</button></div>';
+    }
+    return h + "</div>";
+  }
+  function pronPaint() {
+    let d = document.getElementById("pronMask");
+    if (!d) {
+      d = document.createElement("div");
+      d.className = "mask show"; d.id = "pronMask";
+      document.body.appendChild(d);
+      d.addEventListener("click", function (e) { if (e.target === d) pronClose(); });
+    }
+    d.innerHTML = pronMaskHtml();
+  }
+  function pronStart(text, cat) {
+    if (!pronReady()) { toast("真发音评测要装新版预览安装包（6.0.67）"); return; }
+    if (pronState.busy) { toast("还在评测中，稍等"); return; }
+    try { stopSaying(); } catch (e) { /* ignore */ }
+    stopIpaAudio();
+    pronState = { busy: true, phase: "rec", text: String(text || ""), cat: cat || "read_word", result: null, error: "", level: 0 };
+    pronLast = { text: pronState.text, cat: pronState.cat };
+    pronPaint();
+    try { window.AndroidPron.start(pronState.text, pronState.cat); }
+    catch (e) { pronFail("调不起评测"); return; }
+    clearTimeout(pronAuto);
+    pronAuto = window.setTimeout(function () { if (pronState.phase === "rec") pronStop(); }, 20000);
+  }
+  function pronStop() {
+    if (pronState.phase !== "rec") return;
+    pronState.phase = "wait";
+    clearTimeout(pronAuto);
+    pronPaint();
+    try { window.AndroidPron.stop(); } catch (e) { /* ignore */ }
+  }
+  function pronFail(msg) {
+    clearTimeout(pronAuto);
+    pronState.busy = false; pronState.phase = "err"; pronState.error = String(msg || "评测失败");
+    pronPaint();
+  }
+  function pronClose() {
+    try { if (pronState.phase === "rec") window.AndroidPron.stop(); } catch (e) { /* ignore */ }
+    clearTimeout(pronAuto);
+    pronState.busy = false; pronState.phase = "";
+    const d = document.getElementById("pronMask");
+    if (d) d.remove();
+  }
+  window.__pronLevel = function (lv) {
+    pronState.level = Number(lv) || 0;
+    const el = document.getElementById("pronLv");
+    if (el) el.style.width = Math.max(4, Math.min(100, pronState.level)) + "%";
+  };
+  window.__pronResult = function (xml) {
+    clearTimeout(pronAuto);
+    const r = pronParseXml(xml);
+    if (r.total == null) { pronFail("评测结果里没有分数，再读一次"); return; }
+    pronState.busy = false; pronState.phase = "done"; pronState.result = r;
+    const bad = (r.words || []).filter(function (x) { return x.s != null && x.s < 60; });
+    if (pronState.cat === "read_word" && r.total < 60) bad.push({ w: pronState.text });
+    if (bad.length) bad.forEach(function (x) { phWrongAdd(String(x.w || "").trim()); });
+    pronPaint();
+  };
+  window.__pronFail = function (msg) { pronFail(msg); };
+  function phWrongHtml() {
+    const ws = Object.keys(phWrong || {}).filter(function (w) { return window.IPA_WORD_AUDIO && window.IPA_WORD_AUDIO[w]; }).slice(0, 12);
+    if (!ws.length) return "";
+    let h = '<div class="ph-wrong panel"><div class="ph-top"><span class="mini">错音本（' + Object.keys(phWrong).length + "）</span>"
+      + '<span class="hint">多听几遍再回拼读卡</span></div><div class="ph-wrong-list">';
+    ws.forEach(function (w) {
+      h += '<span class="ph-wrong-item"><button class="mini" data-act="phonics-wrong-play" data-w="' + esc(w) + '">🔊 ' + esc(w) + "</button>"
+        + '<button class="mini" data-act="phonics-wrong-del" data-w="' + esc(w) + '" title="移出错音本">×</button></span>';
+    });
+    return h + "</div></div>";
+  }
+  function phStartDict() {
+    const L = phLevelData();
+    if (!L || L.kind === "letters") { toast("听写从短元音 CVC 这一关开始"); return; }
+    const pool = (L.items || []).slice();
+    function shuf(a) {
+      a = a.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a;
+    }
+    phDict = { list: shuf(pool).slice(0, Math.min(5, pool.length)), i: 0, score: 0, checked: false, ok: false, done: false, typed: "" };
+    phMode = "dict";
+  }
+  function phRenderDict() {
+    const D = phDict;
+    if (!D) return "";
+    if (D.done) {
+      return '<div class="ph-card panel ph-result"><div class="ph-top"><span class="mini">听写完成</span><span class="hint">'
+        + (D.score >= 4 ? "拼得很稳" : "错词已进错音本") + '</span></div><div class="ph-score">' + D.score + " / " + D.list.length + "</div>"
+        + '<div class="ph-acts"><button class="mini primary" data-act="phonics-dict-again">再听写一轮</button>'
+        + '<button class="mini" data-act="phonics-cards">回拼读卡</button></div></div>';
+    }
+    const it = D.list[D.i];
+    let h = '<div class="ph-card panel"><div class="ph-top"><span class="mini">听写 ' + (D.i + 1) + " / " + D.list.length + " </span>"
+      + '<span class="hint">听单词，把拼写打出来</span></div>'
+      + '<div class="ph-quiz-bar"><button class="btn primary" data-act="phonics-dict-play">🔊 听单词</button>'
+      + '<button class="mini" data-act="phonics-cards">回拼读卡</button></div>'
+      + '<input id="phDictIn" class="ph-dict-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在这里输入听到的单词"'
+      + (D.checked ? " disabled" : "") + ' value="' + esc(D.typed || "") + '">';
+    if (!D.checked) h += '<div class="ph-acts"><button class="mini primary" data-act="phonics-dict-check">对照一下</button></div>';
+    else {
+      h += '<div class="ph-fb ' + (D.ok ? "ok" : "bad") + '">' + (D.ok ? "✓ 拼对了：" : "✗ 正确拼写是：") + esc(it.w) + "</div>"
+        + '<div class="ph-acts"><button class="mini primary" data-act="phonics-dict-next">' + (D.i >= D.list.length - 1 ? "看结果" : "下一个 ›") + "</button></div>";
+    }
+    return h + "</div>";
+  }
   function phLevelData() {
     const arr = window.PHONICS_LEVELS || [];
     if (!arr.length) return null;
@@ -30325,8 +30720,16 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     return arr[phLevel];
   }
   function phSaveState() {
-    try { localStorage.setItem("ship-english-phonics-v1", JSON.stringify({ done: phDone, best: phBest })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem("ship-english-phonics-v1", JSON.stringify({ done: phDone, best: phBest, wrong: phWrong })); } catch (e) { /* ignore */ }
   }
+  function phWrongAdd(w) {
+    w = String(w || "").trim().toLowerCase();
+    if (!w || !/^[a-z][a-z' -]*$/.test(w)) return;
+    if (!window.IPA_WORD_AUDIO || !window.IPA_WORD_AUDIO[w]) return;
+    phWrong[w] = (phWrong[w] || 0) + 1;
+    phSaveState();
+  }
+  function phWrongDel(w) { const k = String(w || "").toLowerCase(); delete phWrong[k]; phSaveState(); }
   function phIsDone(lid, i) { return !!(phDone[lid] && Object.prototype.hasOwnProperty.call(phDone[lid], String(i))); }
   function phSetDone(lid, i) {
     if (!phDone[lid]) phDone[lid] = {};
@@ -30400,7 +30803,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
           return '<button class="ph-level' + (i === phLevel ? " on" : "") + '" data-act="phonics-level" data-i="' + i + '">'
             + "<b>" + esc((i + 1) + " · " + x.name) + "</b><small>" + phDoneCount(x.id) + "/" + ((x.items || []).length) + "</small></button>";
         }).join("") + "</div>";
-    if (phMode === "quiz" && phQuiz) return h + phRenderQuiz() + "</div>";
+    if (phMode === "quiz" && phQuiz) return h + phRenderQuiz() + phWrongHtml() + "</div>";
+    if (phMode === "dict" && phDict) return h + phRenderDict() + phWrongHtml() + "</div>";
     if (L.kind === "letters") {
       h += '<div class="ph-tip panel">点字母听它最常见的读音，再跟着例词读一遍。</div>'
         + '<div class="hint ph-prog">已听 ' + phDoneCount(L.id) + " / " + ((L.items || []).length) + " 个字母</div>"
@@ -30409,7 +30813,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
             return '<button class="ph-letter panel' + (on ? " on" : "") + '" data-act="phonics-letter" data-i="' + i + '">'
               + "<b>" + esc(it.g) + "</b><small>/" + esc((it.ph || []).join(" ")) + "/</small><span>" + esc(it.ex || "") + "</span></button>";
           }).join("") + "</div>";
-      return h + "</div>";
+      return h + phWrongHtml() + "</div>";
     }
     const items = L.items || [];
     phIdx = Math.max(0, Math.min(items.length - 1, phIdx || 0));
@@ -30426,6 +30830,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       + '<div class="ph-acts">'
       + '<button class="mini primary" data-act="phonics-blend">拼一拼</button>'
       + '<button class="mini" data-act="phonics-word">听整词</button>'
+      + '<button class="mini" data-act="phonics-pron">评发音</button>'
+      + '<button class="mini" data-act="phonics-dict">听写</button>'
       + '<button class="mini" data-act="phonics-say">🎤 说这个词</button>'
       + "</div></div>"
       + '<div class="ph-nav">'
@@ -30433,7 +30839,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       + '<button class="mini primary" data-act="phonics-quiz">开始小测' + (best ? "（最好 " + best + "/5）" : "") + "</button>"
       + '<button class="mini" data-act="phonics-next"' + (phIdx >= items.length - 1 ? " disabled" : "") + '>下一个 ›</button>'
       + "</div>";
-    return h + "</div>";
+    return h + phWrongHtml() + "</div>";
   }
   function renderWordLanding() {
     const w = cur();
@@ -32819,7 +33225,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     const meta = (w.pos || w.ipa)
       ? '<div class="meta-line">'
         + (w.pos ? '<span class="pos">' + esc(w.pos) + "</span>" : "")
-        + (w.ipa ? '<span class="ipa">' + ipaHtml(w.ipa) + '</span><button class="mini ipa-open" data-act="ipa-table" title="打开音标表">音标表</button>' : "")
+        + (w.ipa ? '<span class="ipa">' + ipaHtml(w.ipa) + '</span><button class="mini ipa-open" data-act="ipa-table" title="打开音标表">音标表</button><button class="mini ipa-open" data-act="card-pron" title="讯飞真发音评测">评发音</button>' : "")
+        + (lessonAliasNote(w) ? ' <span class="also-note">也见 ' + esc(lessonAliasNote(w)) + "</span>" : "")
         + "</div>"
       : "";
     const hom = (w.hom && st.showHom)
@@ -34944,6 +35351,50 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       });
       return;
     }
+    if (a === "phonics-pron") {
+      const L = phLevelData();
+      const it = L && L.items && L.items[phIdx];
+      if (it && it.w) pronStart(it.w, it.w.indexOf(" ") >= 0 ? "read_sentence" : "read_word");
+      return;
+    }
+    if (a === "phonics-dict") { phStartDict(); if (phMode === "dict") render(); return; }
+    if (a === "phonics-dict-play") {
+      const D = phDict; const it = D && D.list && D.list[D.i];
+      if (it) phWordSound(it.w);
+      return;
+    }
+    if (a === "phonics-dict-check") {
+      const D = phDict;
+      if (!D || D.checked) return;
+      const it = D.list[D.i];
+      const inp = document.getElementById("phDictIn");
+      const typed = inp ? String(inp.value || "") : "";
+      D.typed = typed;
+      const norm = function (s) { return String(s || "").toLowerCase().replace(/[^a-z]/g, ""); };
+      D.ok = norm(typed) === norm(it.w);
+      D.checked = true;
+      if (D.ok) D.score++; else phWrongAdd(it.w);
+      render();
+      return;
+    }
+    if (a === "phonics-dict-next") {
+      if (!phDict) return;
+      if (phDict.i >= phDict.list.length - 1) phDict.done = true;
+      else { phDict.i++; phDict.checked = false; phDict.ok = false; phDict.typed = ""; }
+      render();
+      return;
+    }
+    if (a === "phonics-dict-again") { phStartDict(); if (phMode === "dict") render(); return; }
+    if (a === "phonics-wrong-play") { phWordSound(act.dataset.w || ""); return; }
+    if (a === "phonics-wrong-del") { phWrongDel(act.dataset.w || ""); render(); return; }
+    if (a === "card-pron") {
+      const w = cur();
+      if (w && w.en) pronStart(w.en, /\s/.test(w.en) ? "read_sentence" : "read_word");
+      return;
+    }
+    if (a === "pron-stop") { pronStop(); return; }
+    if (a === "pron-close") { pronClose(); return; }
+    if (a === "pron-again") { if (pronLast) pronStart(pronLast.text, pronLast.cat); return; }
     if (a === "phonics-quiz") { phStartQuiz(); if (phMode === "quiz") render(); return; }
     if (a === "phonics-cards") { phMode = "cards"; phQuiz = null; stopIpaAudio(); render(); return; }
     if (a === "phonics-quiz-play") {
@@ -34957,6 +35408,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       const kk = Math.max(0, Math.min(q.opts.length - 1, Number(act.dataset.i) || 0));
       q.picked = kk;
       if (q.opts[kk] && q.opts[kk].w === q.target.w) { phQuiz.score++; phWordSound(q.target.w); }
+      else phWrongAdd(q.target.w);
       render();
       return;
     }
