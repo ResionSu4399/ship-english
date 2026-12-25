@@ -6785,6 +6785,20 @@ html.phonics-on .read-wrap { padding-bottom: 24px; }
 .read-wrap.phonics-page > * { flex: 0 0 auto !important; }
 .phonics-page .ph-levels { overflow-y: hidden; }
 
+/* 6.0.74 评测结果：哪里不准 + 怎么读 */
+.pron-diag { margin: 10px 2px 2px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.03); text-align: left; }
+.pron-diag.ok { border-color: rgba(72,213,151,.35); display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--dim); }
+.pron-diag.ok b { color: var(--acc); }
+.pron-diag-title { font-size: 12px; color: var(--dim); margin-bottom: 4px; }
+.pron-diag-item + .pron-diag-item { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.pron-diag-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.pron-diag-head b { font-size: 16px; color: var(--txt); }
+.pron-diag-head .mini { padding: 3px 7px; font-size: 11px; }
+.pron-ph { font-size: 12.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; color: #ff9a86; border: 1px solid rgba(255,110,90,.4); background: rgba(255,110,90,.12); }
+.pron-diag-syll { font-size: 12px; color: var(--dim); margin-top: 5px; }
+.pron-diag-tip { font-size: 12.5px; line-height: 1.55; color: var(--txt); margin-top: 4px; }
+.pron-diag-ipa { font-size: 11.5px; color: var(--dim); margin-top: 3px; }
+
   </style>
 </head>
 <body>
@@ -15537,10 +15551,18 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.73";         /* 外显版本 */
-  const APP_BUILD = "6.0.73";           /* 内部构建号 */
+  const APP_VERSION = "6.0.74";         /* 外显版本 */
+  const APP_BUILD = "6.0.74";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
+  {
+    "v": "6.0.74",
+    "d": "2026-12-25",
+    "fix": [
+      "发音评测结果新增「哪里不准 / 怎么读」：逐音节、逐音素标出最弱音，给出音标、口型舌位说明和例词，并带标准音标",
+      "评测结果每个薄弱音可点「听标准读音」，不再只提示读错词"
+    ]
+  },
   {
     "v": "6.0.73",
     "d": "2026-12-25",
@@ -30726,9 +30748,31 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
           const w = wl[i];
           const content = String(w.getAttribute("content") || "").trim();
           if (!content) continue;
-          let sc = num(w, "accuracy_score");
-          if (sc == null) sc = num(w, "total_score");
-          out.words.push({ w: content, s: sc, e: String(w.getAttribute("serr_msg") || "") });
+          let sc = num(w, "total_score");
+          if (sc == null) sc = num(w, "accuracy_score");
+          const wobj = { w: content, s: sc, e: String(w.getAttribute("dp_message") || ""), sylls: [] };
+          const sls = w.querySelectorAll("syll");
+          for (let j = 0; j < sls.length; j++) {
+            const syEl = sls[j];
+            const sy = {
+              content: String(syEl.getAttribute("content") || "").trim(),
+              s: num(syEl, "syll_score"),
+              e: String(syEl.getAttribute("serr_msg") || "0"),
+              accent: String(syEl.getAttribute("syll_accent") || "0"),
+              phones: []
+            };
+            const phs = syEl.querySelectorAll("phone");
+            for (let k = 0; k < phs.length; k++) {
+              const ph = phs[k];
+              const pcode = String(ph.getAttribute("content") || "").trim();
+              if (!pcode) continue;
+              const dp = parseInt(ph.getAttribute("dp_message") || "0", 10) || 0;
+              const gv = parseFloat(ph.getAttribute("gwpp"));
+              sy.phones.push({ p: pcode, dp: dp, g: isNaN(gv) ? null : gv });
+            }
+            wobj.sylls.push(sy);
+          }
+          out.words.push(wobj);
         }
       } catch (e) { /* ignore */ }
       /* XML 不规整（带 BOM / 前后杂字符 / 多段拼接）时，直接正则取属性 */
@@ -30753,6 +30797,153 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       }
     } catch (e) { /* ignore */ }
     return out;
+  }
+  /* 6.0.74：讯飞音素代号 → 音标 + 中文读法（代号表按讯飞文档：aa=ɑː、ae=æ、sh=ʃ…） */
+  const PRON_PHONE_TIPS = {
+    aa: ["ɑː", "嘴张大、舌身后缩、喉咙打开，像 car 里的 ar", "car"],
+    ae: ["æ", "嘴张大、嘴角向两边拉、舌尖抵下齿，短促，像 cat 里的 a", "cat"],
+    ah: ["ʌ", "嘴自然半开、舌头放松，短促的「啊」，像 cup", "cup"],
+    ao: ["ɔː", "双唇收圆、舌身后缩，像 door", "door"],
+    ar: ["eə", "从 e 滑到 ə，一口气，像 hair", "hair"],
+    ax: ["ə", "最放松的短音「厄」，舌头放平、嘴唇放松，像 about 开头", "about"],
+    aw: ["aʊ", "从 a 滑到 u，一口气，嘴唇由大变小，像 now", "now"],
+    ay: ["aɪ", "从 a 滑到 ɪ，一口气，像 my", "my"],
+    eh: ["e", "嘴半开、嘴角略向两边，短促，像 bed", "bed"],
+    er: ["ɜː", "舌身中部抬起、舌尖略卷，像 bird（美音后面带 r）", "bird"],
+    ey: ["eɪ", "从 e 滑到 ɪ，一口气，像 day", "day"],
+    ih: ["ɪ", "嘴微开、舌头放松，短促的「衣」，像 sit", "sit"],
+    ir: ["ɪə", "从 ɪ 滑到 ə，像 here", "here"],
+    iy: ["iː", "嘴角向两边拉、舌前部抬高，长音「衣」，像 see", "see"],
+    oo: ["ɒ", "嘴张大、舌身后缩、双唇略圆，像 hot", "hot"],
+    ow: ["əʊ", "从 ə 滑到 ʊ，嘴唇收圆，像 go", "go"],
+    oy: ["ɔɪ", "从 ɔ 滑到 ɪ，一口气，像 boy", "boy"],
+    uh: ["ʊ", "嘴唇略圆、舌身后缩，短促，像 book", "book"],
+    uw: ["uː", "嘴唇收圆前突、舌后部抬高，长音「呜」，像 food", "food"],
+    ur: ["ʊə", "从 ʊ 滑到 ə，像 tourist", "tourist"],
+    b: ["b", "双唇闭住憋气，再轻轻放开并振动声带，不要拖成「波」", "boy"],
+    ch: ["tʃ", "先像 t 憋住，再滑成 ʃ，像 chair", "chair"],
+    d: ["d", "舌尖抵上齿龈，声带振动后放开，不要拖成「德」", "dog"],
+    dh: ["ð", "舌尖轻伸到上下齿间并振动声带，像 this", "this"],
+    dr: ["dr", "先 d 再 r，像 dry", "dry"],
+    dz: ["dz", "先 d 再 z，像 beds 结尾", "beds"],
+    f: ["f", "上齿轻咬下唇、吹气摩擦，声带不振动", "fish"],
+    g: ["ɡ", "舌后部抵软腭，声带振动后放开，不要拖成「哥」", "go"],
+    hh: ["h", "嘴巴张开，气流从喉咙轻轻呼出，声带不振动", "hat"],
+    jh: ["dʒ", "先像 d 再滑成 ʒ，声带振动，像 job", "job"],
+    k: ["k", "舌后部抵软腭，憋气后爆破送气，声带不振动", "cat"],
+    l: ["l", "舌尖抵上齿龈，气流从舌头两边出来", "leg"],
+    m: ["m", "双唇闭住，气流从鼻子出来，声带振动", "man"],
+    n: ["n", "舌尖抵上齿龈，气流从鼻子出来，声带振动", "no"],
+    ng: ["ŋ", "舌后部抵软腭，气流从鼻子出来，像 sing 结尾", "sing"],
+    p: ["p", "双唇闭住再爆破送气，声带不振动，不要拖成「坡」", "pen"],
+    r: ["r", "舌尖卷起但不碰上齿龈，双唇略收圆，像 red", "red"],
+    s: ["s", "舌尖靠近上齿龈，气流从缝里摩擦出来，声带不振动", "sun"],
+    sh: ["ʃ", "双唇略收圆、舌面抬起摩擦送气，像 she；不要读成 s", "ship"],
+    t: ["t", "舌尖抵上齿龈，憋气后轻轻爆破，不要拖成「特」", "tea"],
+    th: ["θ", "舌尖轻伸到上下齿间吹气，声带不振动，像 think", "think"],
+    tr: ["tr", "先 t 再 r，像 tree", "tree"],
+    ts: ["ts", "先 t 再 s，像 cats 结尾", "cats"],
+    v: ["v", "上齿轻咬下唇，送气并振动声带，像 very", "very"],
+    w: ["w", "双唇收圆前突，再马上滑向后面的元音，像 we", "we"],
+    y: ["j", "舌前部抬向硬腭，像 yes 开头", "yes"],
+    z: ["z", "舌尖靠近上齿龈，摩擦并振动声带，像 zoo", "zoo"],
+    zh: ["ʒ", "和 ʃ 口型相同但要振动声带，像 measure", "measure"]
+  };
+  function pronPhoneInfo(code) {
+    const k = String(code || "").toLowerCase().replace(/[0-9]/g, "").trim();
+    return PRON_PHONE_TIPS[k] ? { ipa: PRON_PHONE_TIPS[k][0], tip: PRON_PHONE_TIPS[k][1], ex: PRON_PHONE_TIPS[k][2] } : null;
+  }
+  function pronDpLabel(dp) {
+    const n = Number(dp) || 0;
+    if (!n) return "不准";
+    const a = [];
+    if (n & 16) a.push("漏读");
+    if (n & 32) a.push("多读");
+    if (n & 64) a.push("重复");
+    if (n & 128) a.push("替换");
+    return a.join("/") || "不准";
+  }
+  function pronWordIpa(word) {
+    try {
+      const key = String(word || "").toLowerCase();
+      const it = (window.WORDS || []).filter(function (x) { return String(x.en || "").toLowerCase() === key; })[0];
+      return it && it.ipa ? String(it.ipa).replace(/^\/+|\/+$/g, "") : "";
+    } catch (e) { return ""; }
+  }
+  function pronSyllIpa(sy) {
+    if (!sy) return "";
+    if (sy.phones && sy.phones.length) return sy.phones.map(function (p) { const t = pronPhoneInfo(p.p); return t ? t.ipa : p.p; }).join(" · ");
+    return String(sy.content || "").replace(/\s+/g, " · ");
+  }
+  function pronDiagnose(r) {
+    const out = { items: [], ok: false };
+    if (!r) return out;
+    const lowAcc = r.acc != null && r.acc < 80;
+    const lowTotal = r.total != null && r.total < 85;
+    const pickWeak = function (list) {
+      let best = null;
+      (list || []).forEach(function (p) {
+        const sc = (p.dp && p.dp !== 0) ? (-1000 + p.dp) : (typeof p.g === "number" ? p.g : 0);
+        if (!best || sc < best.sc) best = { p: p, sc: sc };
+      });
+      return best;
+    };
+    (r.words || []).forEach(function (w) {
+      if (!w || !w.w) return;
+      const sylls = w.sylls || [];
+      const badSylls = sylls.filter(function (s) { return (s.e && s.e !== "0") || (s.s != null && s.s < 60); });
+      const targets = [];
+      if (badSylls.length) {
+        badSylls.forEach(function (s) { const wk = pickWeak(s.phones); if (wk) targets.push({ sy: s, ph: wk.p }); });
+      } else {
+        const allPh = [].concat.apply([], sylls.map(function (s) { return s.phones || []; }));
+        const wk = pickWeak(allPh);
+        if (wk && (lowTotal || lowAcc || (w.s != null && w.s < 80) || (wk.p.dp && wk.p.dp !== 0))) targets.push({ sy: null, ph: wk.p });
+      }
+      targets.forEach(function (t) {
+        if (out.items.length >= 2) return;
+        const info = pronPhoneInfo(t.ph.p);
+        const syllIpa = t.sy ? pronSyllIpa(t.sy) : "";
+        const wordPhon = (sylls.length ? sylls.map(function (s) { return (s.phones || []).map(function (p) { const pi = pronPhoneInfo(p.p); return pi ? pi.ipa : p.p; }).join(""); }).join("") : "");
+        out.items.push({
+          w: w.w, s: w.s, phone: t.ph, wordPhon: wordPhon,
+          ipa: info ? info.ipa : String(t.ph.p || ""),
+          tip: info ? info.tip : "", ex: info ? info.ex : "",
+          hard: !!(t.ph.dp && t.ph.dp !== 0), dpLabel: pronDpLabel(t.ph.dp),
+          syllIpa: t.sy ? pronSyllIpa(t.sy) : "", syllScore: t.sy && t.sy.s != null ? t.sy.s : null
+        });
+      });
+    });
+    if (!out.items.length && (lowAcc || lowTotal)) {
+      let ww = null;
+      (r.words || []).forEach(function (w) { if (w && w.w && w.s != null && (!ww || w.s < ww.s)) ww = w; });
+      if (ww) out.items.push({ w: ww.w, s: ww.s, fallback: true, ipa: pronWordIpa(ww.w), tip: "", ex: "" });
+    }
+    if (!out.items.length && !lowAcc && !lowTotal && r.total != null) out.ok = true;
+    return out;
+  }
+  function pronDiagHtml(r) {
+    const d = pronDiagnose(r);
+    if (!d.items.length) {
+      if (d.ok) return '<div class="pron-diag ok"><b>音素都读到了</b><span>每个音都读到了，继续保持这口气读完。</span></div>';
+      if (r && ((r.acc != null && r.acc < 80) || (r.total != null && r.total < 85))) return '<div class="pron-diag"><div class="pron-diag-title">哪里不准</div><div class="pron-diag-tip">整体准确度 / 流利度偏低：对照标准音标，一个音一个音慢读，再连起来读。</div></div>';
+      return "";
+    }
+    let h = '<div class="pron-diag"><div class="pron-diag-title">哪里不准</div>';
+    d.items.forEach(function (it) {
+      const wipa = pronWordIpa(it.w);
+      h += '<div class="pron-diag-item"><div class="pron-diag-head"><b>' + esc(it.w) + "</b>";
+      if (it.s != null) h += '<span class="mini">词分 ' + Math.round(it.s) + "</span>";
+      if (it.ipa) h += '<span class="pron-ph">' + (it.hard ? esc(it.dpLabel) + "：" : "最弱：") + "/" + esc(it.ipa) + "/</span>";
+      h += '<button class="mini" data-act="pron-say" data-w="' + esc(it.w) + '">听标准读音</button></div>';
+      if (it.syllIpa) h += '<div class="pron-diag-syll">音节：' + esc(it.syllIpa) + (it.syllScore != null ? " · 音节分 " + Math.round(it.syllScore) : "") + "</div>";
+      if (it.tip) h += '<div class="pron-diag-tip">' + esc(it.tip) + "</div>";
+      else h += '<div class="pron-diag-tip">放慢速度，对照标准音标把这个音单独读三遍，再放回单词里连起来读。</div>';
+      const showIpa = it.wordPhon || wipa;
+      if (showIpa) h += '<div class="pron-diag-ipa">标准音标：/' + esc(showIpa) + "/</div>";
+      h += "</div>";
+    });
+    return h + "</div>";
   }
   function pronMaskHtml() {
     const st = pronState;
@@ -30784,9 +30975,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
         });
         h += "</div>";
       }
-      const bad = (r.words || []).filter(function (x) { return x.s != null && x.s < 60; });
-      if (bad.length) h += '<div class="pron-tip">读错的词：' + bad.map(function (x) { return esc(x.w); }).join("、") + "（已记进错音本）</div>";
-      if (r.total != null && r.total < 60) h += '<div class="pron-tip">总分低于 60：慢一点，按音节一个一个读。</div>';
+      h += pronDiagHtml(r);
       h += '<div class="ph-acts"><button class="mini primary" data-act="pron-again">再读一遍</button><button class="mini" data-act="pron-close">关闭</button></div>';
     }
     return h + "</div>";
@@ -35673,6 +35862,11 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       return;
     }
     if (a === "pron-stop") { pronStop(); return; }
+    if (a === "pron-say") {
+      const ww = String(act.dataset.w || "").trim();
+      if (ww) sayWord(ww);
+      return;
+    }
     if (a === "pron-close") { pronClose(); return; }
     if (a === "pron-again") { if (pronLast) pronStart(pronLast.text, pronLast.cat); return; }
     if (a === "phonics-quiz") { phStartQuiz(); if (phMode === "quiz") render(); return; }
@@ -39498,6 +39692,11 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       atHome: areaAtHome,
       ipaHtml: ipaHtml,
       flags: function () { return { word: wordLanding, hear: hearLanding, exam: examLanding, talk: talkLanding, aiChat: aiChatOpen }; }
+    },
+    pron: {
+      parse: pronParseXml,
+      diag: function (xml) { return pronDiagnose(pronParseXml(xml)); },
+      html: function (xml) { return pronDiagHtml(pronParseXml(xml)); }
     },
     aiTest: {
       localLookup: aiLocalLookup,
