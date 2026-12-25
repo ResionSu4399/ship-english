@@ -15651,8 +15651,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.40";         /* 外显版本 */
-  const APP_BUILD = "6.0.40";           /* 内部构建号 */
+  const APP_VERSION = "6.0.41";         /* 外显版本 */
+  const APP_BUILD = "6.0.41";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -22152,6 +22152,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     try {
       const o = activeUpd();
       if (o && o.brief) return String(o.brief);
+      if (LJ_BETA) return "";
       const c = CHANGELOG.filter(function (x) { return x && info && (x.v === info.v || x.v === info.apkV); })[0];
       return c && c.brief ? String(c.brief) : "";
     } catch (e) { return ""; }
