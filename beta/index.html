@@ -6825,6 +6825,63 @@ html.phonics-on .read-wrap { padding-bottom: 24px; }
 .apk-ready-brief { margin: 10px 2px 0; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); font-size: 12.5px; line-height: 1.55; color: var(--txt); }
 .apk-ready-brief b { display: block; margin-bottom: 3px; font-size: 11.5px; font-weight: 600; color: var(--acc); }
 
+/* ══════════ 6.0.39 测试版：底部三栏布局（学习 / 工具 / 我的） ══════════
+   只做外层布局与入口层级，不重画各模块内部元素。 */
+.main-view { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 0 10px; scrollbar-width: none; }
+.main-view::-webkit-scrollbar { display: none; }
+.main-view[hidden] { display: none !important; }
+.fa-page { padding: 2px 2px 0; }
+.fa-kicker { color: var(--acc); font-size: 11px; letter-spacing: .18em; margin: 2px 2px 3px; }
+.fa-title { margin: 0 2px 3px; font-size: 24px; line-height: 1.15; font-weight: 750; letter-spacing: .01em; }
+.fa-sub { margin: 0 2px 12px; color: var(--dim); font-size: 12px; line-height: 1.5; }
+.fa-section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 12px 2px 7px; }
+.fa-section-head b { font-size: 13px; }
+.fa-section-head small { color: var(--dim2); font-size: 10.5px; }
+.fa-voice-card { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px 13px; min-height: 80px; border: 1px solid var(--line); border-radius: 17px; background: var(--panel); margin-bottom: 9px; }
+.fa-voice-card .ic { width: 43px; height: 43px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 14px; color: var(--acc); background: rgba(var(--acc-rgb), .10); border: 1px solid rgba(var(--acc-rgb), .22); font-size: 20px; }
+.fa-voice-card .cp { min-width: 0; flex: 1; }
+.fa-voice-card .cp b { display: block; font-size: 15px; margin-bottom: 3px; }
+.fa-voice-card .cp small { display: block; color: var(--dim); font-size: 11.5px; line-height: 1.4; }
+.fa-voice-card .go { color: var(--dim2); font-size: 20px; margin-left: auto; }
+.fa-tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fa-tool-tile { text-align: left; min-height: 76px; padding: 11px 12px; border: 1px solid var(--line2); border-radius: 15px; background: var(--panel); }
+.fa-tool-tile i { display: block; font-style: normal; color: var(--acc); font-size: 16px; margin-bottom: 6px; }
+.fa-tool-tile b { display: block; font-size: 12.5px; margin-bottom: 2px; }
+.fa-tool-tile small { display: block; color: var(--dim); font-size: 10.5px; }
+.fa-profile { display: flex; align-items: center; gap: 12px; padding: 14px 13px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); margin: 8px 0 14px; }
+.fa-profile .av { width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: var(--acc); background: rgba(var(--acc-rgb), .13); border: 1px solid rgba(var(--acc-rgb), .28); font-size: 18px; }
+.fa-profile b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+.fa-profile small { display: block; color: var(--dim); font-size: 11px; }
+.fa-list { border: 1px solid var(--line2); border-radius: 16px; overflow: hidden; background: var(--panel); margin-bottom: 11px; }
+.fa-list-row { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 9px 12px; text-align: left; }
+.fa-list-row + .fa-list-row { border-top: 1px solid var(--line2); }
+.fa-list-row .li { width: 25px; height: 25px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 9px; background: rgba(var(--acc-rgb), .10); color: var(--acc); font-size: 13px; }
+.fa-list-row .tx { min-width: 0; flex: 1; }
+.fa-list-row .tx b { display: block; font-size: 12.5px; font-weight: 550; margin-bottom: 1px; }
+.fa-list-row .tx small { display: block; color: var(--dim); font-size: 10.5px; }
+.fa-list-row .rt { color: var(--dim2); font-size: 11px; margin-left: auto; white-space: nowrap; }
+.fa-list-row .rt.acc { color: var(--acc); }
+.fa-draft-note { color: var(--dim2); font-size: 10.5px; text-align: center; margin: 12px 0 2px; }
+.main-view .read-wrap.phonics-page { padding-top: 0; }
+
+.main-tabs { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 2px; margin: 0; padding: 5px 3px calc(6px + var(--safe-bottom, 0px)); border-top: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.main-tabs button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 46px; border: 0; border-radius: 13px; background: transparent; color: var(--dim); font-family: inherit; font-size: 10.5px; line-height: 1; cursor: pointer; transition: .16s; }
+.main-tabs button svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.main-tabs button.on { color: var(--acc); }
+.main-tabs button.on::before { content: ""; position: absolute; top: 0; left: 50%; width: 22px; height: 3px; margin-left: -11px; border-radius: 0 0 4px 4px; background: var(--acc); box-shadow: 0 0 12px rgba(var(--acc-rgb), .55); }
+.main-tabs button:active, .fa-voice-card:active, .fa-tool-tile:active, .fa-list-row:active { transform: scale(.99); }
+.app[data-main="learn"] > #toolsView, .app[data-main="learn"] > #mineView { display: none !important; }
+.app[data-main="tools"] > #areas, .app[data-main="tools"] > #stats, .app[data-main="tools"] > #orderbar, .app[data-main="tools"] > #orderUnits, .app[data-main="tools"] > #filters, .app[data-main="tools"] > #tabs, .app[data-main="tools"] > #stage, .app[data-main="tools"] > .progress, .app[data-main="tools"] > #foot,
+.app[data-main="mine"] > #areas, .app[data-main="mine"] > #stats, .app[data-main="mine"] > #orderbar, .app[data-main="mine"] > #orderUnits, .app[data-main="mine"] > #filters, .app[data-main="mine"] > #tabs, .app[data-main="mine"] > #stage, .app[data-main="mine"] > .progress, .app[data-main="mine"] > #foot { display: none !important; }
+.app[data-main="tools"] > .hd .icon-btn, .app[data-main="tools"] > .hd .hd-menu, .app[data-main="tools"] > .hd .mode-pop,
+.app[data-main="mine"] > .hd .icon-btn, .app[data-main="mine"] > .hd .hd-menu, .app[data-main="mine"] > .hd .mode-pop { display: none !important; }
+
+/* 学习页：原顶部板块栏改成页内的五段切换，首页 / 更多词库不再占这一行 */
+.areas .area-home, .areas .area-more, .areas .more-pop { display: none !important; }
+.areas { gap: 0; }
+.areas .areas-main { flex: 1; padding: 4px; border-radius: 15px; background: var(--panel); }
+.areas .area { min-height: 34px; padding: 7px 2px; border-radius: 11px; font-size: 12px; }
+
   </style>
 </head>
 <body>
@@ -6959,7 +7016,7 @@ html.phonics-on .read-wrap { padding-bottom: 24px; }
   <button class="lt-btn lt-say" id="landSay" title="朗读方式：点一下切 自动 / 手动">手动</button>
   <button class="lt-btn lt-more" id="landMore" title="更多：练习题 / 学习记录 / 设置">⋯</button>
 </div>
-<div class="app">
+<div class="app" data-main="learn">
 
   <header class="hd">
     <div class="brand">
@@ -7048,6 +7105,23 @@ html.phonics-on .read-wrap { padding-bottom: 24px; }
   </div>
 
   <div class="foot" id="foot"></div>
+
+  <main class="main-view" id="toolsView" hidden></main>
+  <main class="main-view" id="mineView" hidden></main>
+  <nav class="main-tabs" id="mainTabs" aria-label="主导航">
+    <button class="on" data-main-tab="learn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h6"/></svg>
+      <span>学习</span>
+    </button>
+    <button data-main-tab="tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L4 17l3 3 5.3-5.3a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.8-.7-.7-2.8z"/></svg>
+      <span>工具</span>
+    </button>
+    <button data-main-tab="mine">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.6 3.6-5.6 7.5-5.6s6.7 2 7.5 5.6"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
 </div>
 
 <script>
@@ -15577,8 +15651,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.39";         /* 外显版本 */
-  const APP_BUILD = "6.0.39";           /* 内部构建号 */
+  const APP_VERSION = "6.0.40";         /* 外显版本 */
+  const APP_BUILD = "6.0.40";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -19891,6 +19965,9 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
   let examLanding = false;
   /* 6.0.66：音标表 + 自然拼读一期（数据在 ipa.js） */
   let phonicsOpen = false;
+/* 6.0.39：底部主导航（学习 / 工具 / 我的）+ 工具子页 */
+let mainTab = "learn";
+let toolsSub = "home";
   let phLevel = 0;
   let phIdx = 0;
   let phMode = "cards";
@@ -30707,6 +30784,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   }
   function switchArea(id, home) {
     if (!id) return;
+    mainTab = "learn";
     stopSaying();
     stopIpaAudio();
     rememberAreaScroll(area);
@@ -34412,7 +34490,106 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     if (name && !landDrawer) name.textContent = landAreaLabel();
   }
 
-  function render() {
+  function renderToolsView() {
+  const tv = document.getElementById("toolsView");
+  if (!tv) return;
+  if (mainTab !== "tools") return;
+  if (toolsSub === "phonics") {
+    tv.innerHTML = renderPhonicsPage().replace(/‹ 背单词/g, "‹ 工具");
+    return;
+  }
+  tv.innerHTML = '<div class="fa-page">'
+    + '<div class="fa-kicker">TOOLS</div><h1 class="fa-title">工具</h1>'
+    + '<p class="fa-sub">发音、记录和辅助功能，不再藏在背单词里。</p>'
+    + '<div class="fa-section-head"><b>语音基础</b><small>随时可练</small></div>'
+    + '<button class="fa-voice-card" data-act="tools-ipa"><span class="ic">≋</span>'
+    + '<span class="cp"><b>音标表</b><small>44 个音素 · 男声 / 女声点读</small></span><span class="go">›</span></button>'
+    + '<button class="fa-voice-card" data-act="tools-phonics"><span class="ic">Aa</span>'
+    + '<span class="cp"><b>自然拼读</b><small>字母音 · 短元音 · 常见组合</small></span><span class="go">›</span></button>'
+    + '<div class="fa-section-head"><b>学习辅助</b><small>常用工具</small></div>'
+    + '<div class="fa-tool-grid">'
+    + '<button class="fa-tool-tile" data-act="tools-log"><i>▤</i><b>学习记录</b><small>每天背了哪些</small></button>'
+    + '<button class="fa-tool-tile" data-act="tools-week"><i>◔</i><b>学习看板</b><small>周报 · 连续天数</small></button>'
+    + '<button class="fa-tool-tile" data-act="tools-search"><i>⌕</i><b>全局搜索</b><small>单词 · 题 · 听力</small></button>'
+    + '<button class="fa-tool-tile" data-act="tools-add"><i>▣</i><b>拍照加词</b><small>拍照识别生词</small></button>'
+    + '<button class="fa-tool-tile" data-act="tools-bank"><i>▥</i><b>词库</b><small>全部词表与管理</small></button>'
+    + '</div></div>';
+}
+function renderMineView() {
+  const mv = document.getElementById("mineView");
+  if (!mv) return;
+  let mastered = "", due = "";
+  try {
+    const a = document.getElementById("statMastered"), b = document.getElementById("statDue");
+    mastered = a ? String(a.textContent || "").trim() : "";
+    due = b ? String(b.textContent || "").trim() : "";
+  } catch (e) { /* ignore */ }
+  mv.innerHTML = '<div class="fa-page">'
+    + '<div class="fa-kicker">ACCOUNT</div><h1 class="fa-title">我的</h1>'
+    + '<p class="fa-sub">进度、通知和设置，集中在一处。</p>'
+    + '<div class="fa-profile"><div class="av">◉</div><div><b>本机学习进度</b>'
+    + '<small>' + (mastered ? '已掌握 ' + esc(mastered) : '学习进度自动保存在本机')
+    + (due ? ' · 待复习 ' + esc(due) : '') + '</small></div></div>'
+    + '<div class="fa-list">'
+    + '<button class="fa-list-row" data-act="mine-settings"><span class="li">⚙</span><span class="tx"><b>设置</b><small>目标 · 语速 · 备份 · 进度同步</small></span><span class="rt">›</span></button>'
+    + '<button class="fa-list-row" data-act="mine-update"><span class="li">✓</span><span class="tx"><b>检查更新</b><small>发现新版后提示安装</small></span><span class="rt acc">v' + esc(APP_VERSION) + '</span></button>'
+    + '<button class="fa-list-row" data-act="mine-notify"><span class="li">◉</span><span class="tx"><b>通知设置</b><small>新版提醒 · 反馈回复</small></span><span class="rt">›</span></button>'
+    + '</div><div class="fa-list">'
+    + '<button class="fa-list-row" data-act="mine-week"><span class="li">◔</span><span class="tx"><b>学习看板</b><small>周报 · 连续 · 错题曲线</small></span><span class="rt">›</span></button>'
+    + '<button class="fa-list-row" data-act="mine-league"><span class="li">♧</span><span class="tx"><b>班级 / 好友榜</b><small>邀请码 · 无需登录</small></span><span class="rt">›</span></button>'
+    + '<button class="fa-list-row" data-act="mine-feedback"><span class="li">✎</span><span class="tx"><b>反馈与建议</b><small>问题反馈 · 后台回复</small></span><span class="rt">›</span></button>'
+    + '<button class="fa-list-row" data-act="mine-share"><span class="li">↗</span><span class="tx"><b>分享给好友</b><small>把 Full Ahead 发给朋友</small></span><span class="rt">›</span></button>'
+    + '<button class="fa-list-row" data-act="mine-theme"><span class="li">☾</span><span class="tx"><b>白天 / 夜间</b><small>跟着系统或手动</small></span><span class="rt">›</span></button>'
+    + '</div></div>';
+}
+function renderMainViews() {
+  const app = document.querySelector(".app");
+  if (!app) return;
+  app.dataset.main = mainTab;
+  const tv = document.getElementById("toolsView"), mv = document.getElementById("mineView");
+  if (tv) tv.hidden = mainTab !== "tools";
+  if (mv) mv.hidden = mainTab !== "mine";
+  const nav = document.getElementById("mainTabs");
+  if (nav) {
+    nav.querySelectorAll("[data-main-tab]").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-main-tab") === mainTab);
+    });
+  }
+  renderToolsView();
+  renderMineView();
+}
+function setMainTab(tab) {
+  if (tab !== "learn" && tab !== "tools" && tab !== "mine") return;
+  if (tab === mainTab) {
+    if (tab === "tools" && toolsSub !== "home") { toolsSub = "home"; render(); }
+    return;
+  }
+  stopSaying();
+  stopIpaAudio();
+  mainTab = tab;
+  if (tab === "tools") toolsSub = "home";
+  render();
+  try {
+    window.scrollTo(0, 0);
+    const tv = document.getElementById("toolsView"), mv = document.getElementById("mineView");
+    if (tv) tv.scrollTop = 0;
+    if (mv) mv.scrollTop = 0;
+  } catch (e) { /* ignore */ }
+  buzz("tap");
+}
+function bindMainTabs() {
+  const nav = document.getElementById("mainTabs");
+  if (!nav || nav.dataset.bound) return;
+  nav.dataset.bound = "1";
+  nav.addEventListener("click", function (e) {
+    const b = e.target.closest ? e.target.closest("[data-main-tab]") : null;
+    if (!b) return;
+    try { e.stopPropagation(); } catch (e2) { /* ignore */ }
+    setMainTab(b.getAttribute("data-main-tab"));
+  });
+}
+
+function render() {
     usageView(usageScreenKey());
     /* 朗读题归在会话里，主题也沿用会话的 VHF 珊瑚色，不再单独变青色 */
     const themeArea = area === "read" ? "talk" : (area || "word");
@@ -34426,8 +34603,12 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     renderAreas();
     renderUpdReadyBar();
     renderStats(); renderScopes(); renderChips(); renderOrderBar(); renderOrderUnits(); renderTabs(); renderStage();
-  /* 6.0.70：进自然拼读时把背单词上面的统计 / 顺序 / 范围 / 背法 / 分类各行收起来，别压在拼读页上面 */
-  try { document.documentElement.classList.toggle("phonics-on", area === "word" && phonicsOpen); } catch (e) { /* ignore */ }
+  renderMainViews();
+  /* 6.0.39：拼读页作为工具子页出现时，也把学习页的辅助栏收起来 */
+  try {
+    document.documentElement.classList.toggle("phonics-on",
+      (mainTab === "learn" && area === "word" && phonicsOpen) || (mainTab === "tools" && toolsSub === "phonics"));
+  } catch (e) { /* ignore */ }
     applyRandBar();          // 「随机词库」那条横条（只在本页有随机批次时插到卡片上面）
     bindLibRows();
     bindExamFold();          // v5.6.49：练习题向上滑时收顶部说明条
@@ -36027,7 +36208,39 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       buzz("tap");
       return;
     }
+    if (a === "tools-ipa") { openIpaTable(); return; }
+    if (a === "tools-phonics") {
+      mainTab = "tools"; toolsSub = "phonics"; phMode = "cards"; phQuiz = null; stopIpaAudio();
+      render();
+      try { const tv = document.getElementById("toolsView"); if (tv) tv.scrollTop = 0; } catch (e) { /* ignore */ }
+      buzz("tap");
+      return;
+    }
+    if (a === "tools-back") {
+      toolsSub = "home"; stopIpaAudio(); render();
+      try { const tv = document.getElementById("toolsView"); if (tv) tv.scrollTop = 0; } catch (e) { /* ignore */ }
+      return;
+    }
+    if (a === "tools-log") { openLog("word"); return; }
+    if (a === "tools-week") { openFeedback(); return; }
+    if (a === "tools-search") { openSearch(""); return; }
+    if (a === "tools-add") { openAddPanel(); return; }
+    if (a === "tools-bank") { switchArea("bank", true); return; }
+    if (a === "mine-settings") { const b = document.getElementById("openSet"); if (b) b.click(); return; }
+    if (a === "mine-update") { checkUpdate(false); return; }
+    if (a === "mine-notify") { openNotifySettings(); return; }
+    if (a === "mine-week") { openFeedback(); return; }
+    if (a === "mine-league") { openLeague(); return; }
+    if (a === "mine-feedback") { fbOpenFeedback(); return; }
+    if (a === "mine-share") { openAppSharePanel(); return; }
+    if (a === "mine-theme") { toggleTheme(); return; }
     if (a === "phonics-exit") {
+      if (mainTab === "tools") {
+        toolsSub = "home"; stopIpaAudio(); render();
+        try { const tv = document.getElementById("toolsView"); if (tv) tv.scrollTop = 0; } catch (e) { /* ignore */ }
+        buzz("tap");
+        return;
+      }
       phonicsOpen = false; wordLanding = true; phMode = "cards"; phQuiz = null;
       stopIpaAudio(); render();
       try { window.scrollTo(0, 0); const stg = document.getElementById("stage"); if (stg) stg.scrollTop = 0; } catch (e) { /* ignore */ }
@@ -39593,7 +39806,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   };
 
   /* 安卓壳子里：安静地看一眼有没有新版内容，有就提示一句，不自动换 */
-  armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会自检（没壳也挂上，只是不查）
+  bindMainTabs();              // 6.0.39：底部学习 / 工具 / 我的
+armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会自检（没壳也挂上，只是不查）
   if (updHasApp()) {
     /* v5.4.7：以前要等 2.2 秒才开查，壳那条网络又慢，体感就是「进软件半天没反应」。
        现在页面自己 300 毫秒就并行敲三个源（github.io / jsDelivr / raw），谁先回用谁；
