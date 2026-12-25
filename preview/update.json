@@ -1,10 +1,10 @@
 {
   "version": "6.0.79",
-  "apkVersion": "6.0.78",
+  "apkVersion": "6.0.79",
   "channel": "preview",
   "html": "index.html",
   "apk": "lunji-words-preview.apk",
   "size": 2823169,
-  "built": "2026-12-25 14:27:43",
+  "built": "2026-12-25 14:43:15",
   "brief": "测试亮点：本版亮点文案现在只在新版本安装确认弹窗内显示，可在覆盖安装前查看更新内容。"
 }
