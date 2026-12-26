@@ -1,7 +1,25 @@
 {
   "v": 1,
-  "updated": "2026-12-26T08:50:56.124Z",
+  "updated": "2026-12-26T08:52:03.000Z",
   "items": [
+    {
+      "to": [
+        "d82d4e3f895aa3ad@beta"
+      ],
+      "source": "manual",
+      "title": "紧急通知测试",
+      "body": "正文",
+      "urgency": "urgent",
+      "lifetime": "forced",
+      "interaction": "reply",
+      "placement": "exam-top",
+      "confirmLabel": "",
+      "replyHint": "",
+      "id": "NT-20261226-165201",
+      "sourceName": "我",
+      "createdAt": "2026-12-26T08:52:01.820Z",
+      "active": true
+    },
     {
       "source": "assistant",
       "title": "测试5·重要强制全局",
