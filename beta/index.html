@@ -7827,6 +7827,42 @@ html.asr-on body .app .ai-mic-btn { box-shadow: inset 0 0 0 2px rgba(var(--acc-r
 .privacy-actions .privacy-link { width: auto; flex: 1 1 110px; margin: 0; padding: 9px 4px; }
 .fa-footer-btn { flex-basis: 96px !important; }
 
+/* ══════════ 6.0.48：额度弱提示 / 逐句评发音 / AI 讲解建议 ══════════ */
+.ai-quota-slot { display: flex; justify-content: flex-end; padding: 5px 2px 0; min-height: 0; }
+.ai-quota-slot:empty { display: none; }
+.quota-inline:empty, .pron-quota-line:has(.quota-inline:empty) { display: none; }
+.quota-hint {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 0;
+  padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--glass-btn, var(--panel)); color: var(--dim);
+  font-size: 10px; line-height: 1.35; white-space: nowrap;
+}
+.quota-hint i { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: currentColor; opacity: .75; }
+.quota-hint.quota-weak { color: var(--dim2); border-color: var(--line); background: transparent; }
+.quota-hint.quota-low { color: #a96f18; border-color: rgba(169, 111, 24, .30); background: rgba(169, 111, 24, .08); }
+.quota-hint.quota-critical,
+.quota-hint.quota-zero { color: #c84d4d; border-color: rgba(200, 77, 77, .34); background: rgba(200, 77, 77, .08); font-weight: 600; }
+html[data-theme="dark"] .quota-hint.quota-low { color: #ffd28a; }
+html[data-theme="dark"] .quota-hint.quota-critical,
+html[data-theme="dark"] .quota-hint.quota-zero { color: #ff9a9a; }
+.pron-quota-line { display: flex; justify-content: center; margin: 0 0 4px; }
+.pron-inline-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; height: 22px; margin-left: 2px; padding: 2px 6px !important;
+  border: 1px solid rgba(var(--acc-rgb), .28); border-radius: 999px;
+  background: var(--glass-btn, var(--panel)); color: var(--acc) !important;
+  font: inherit; font-size: 10px !important; line-height: 1.2; cursor: pointer;
+}
+.pron-ai {
+  margin: 10px 0 2px; padding: 10px 11px; border: 1px solid var(--line);
+  border-radius: 14px; background: var(--glass-btn, var(--panel));
+}
+.pron-ai-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pron-ai-head .mini.primary { border-radius: 10px; }
+.pron-ai-busy { margin-top: 7px; color: var(--dim); font-size: 11.5px; line-height: 1.5; }
+.pron-ai-text { margin-top: 8px; color: var(--txt); font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pron-ai-err { margin-top: 7px; color: var(--bad); font-size: 11.5px; line-height: 1.5; }
+
   </style>
 </head>
 <body>
@@ -16601,8 +16637,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.47";         /* 外显版本 */
-  const APP_BUILD = "6.0.47";           /* 内部构建号 */
+  const APP_VERSION = "6.0.48";         /* 外显版本 */
+  const APP_BUILD = "6.0.48";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -26415,7 +26451,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const paired = zhList.length > 1 && zhList.length === sentList.length;
     const sents = sentList.map(function (s, j) {
       const enSpan = '<span class="sent">' + wordsHtml(s)
-        + '<button class="sent-play" data-rsent="' + i + "|" + j + '" title="念这一句">🔊</button></span>';
+        + '<button class="sent-play" data-rsent="' + i + "|" + j + '" title="念这一句">🔊</button>'
+        + '<button class="pron-inline-btn" data-act="mt-pron" data-i="' + i + '" data-s="' + j + '" title="跟读评测这一句">评</button></span>';
       if (!paired) return enSpan;
       return '<span class="rl"><span class="rl-en">' + enSpan + "</span>"
         + '<span class="rl-zh">' + zhHtml(zhList[j]) + "</span></span>";
@@ -28265,6 +28302,12 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       modMark("read", key, "play");
       sayReadPara(readCh, i, it.en, document.querySelector(".mt-en")); buzz("tap"); return;
     }
+  if (btn.dataset.act === "mt-pron") {
+    const sList = splitSent(it.en || "");
+    const sx = sList[Number(btn.dataset.s) || 0];
+    if (sx) { pronStart(sx, "read_sentence"); buzz("tap"); }
+    return;
+  }
     if (btn.dataset.act === "mt-read") {
       modMark("read", key, "act");
       openReadPanel({ en: it.en, zh: it.zh, ipa: "", pos: "" });
@@ -28862,7 +28905,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
         enLines += '<div class="ls-line"><span class="who' + (who === "S2" ? " s2" : "") + '">' + who + "</span>"
           + '<span class="say">' + wordsHtml(en)
           + '<button class="sent-play" data-act="ls-say" data-i="' + i + '" data-who="' + whoKey
-          + '" title="念这一句">🔊</button></span></div>';
+          + '" title="念这一句">🔊</button>'
+          + '<button class="pron-inline-btn" data-act="ls-pron" data-i="' + i + '" data-who="' + whoKey + '" title="跟读评测这一句">评</button></span></div>';
         if (zh && zhOn) zhLines += '<div class="ls-zh">' + zhHtml(zh) + "</div>";
       });
 
@@ -29720,7 +29764,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
         const cur = j++;
         return '<span class="sent">' + wordsHtml(x)
           + '<button class="sent-play" data-act="talk-sent" data-i="' + i + '" data-j="' + cur
-          + '" title="念这一句">🔊</button></span>';
+          + '" title="念这一句">🔊</button>'
+          + '<button class="pron-inline-btn" data-act="talk-pron" data-i="' + i + '" data-j="' + cur + '" title="跟读评测这一句">评</button></span>';
       }).join(" ");
       const zhLine = (p.zh && p.zh.length)
         ? '<span class="rl-zh">' + p.zh.map(zhHtml).join("") + "</span>" : "";
@@ -29737,10 +29782,16 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   }
 
   /* 参考答案那块（初次渲染和「展开答案」共用一份 —— 以前两处写法不一样，展开后断行就没了） */
+  function qaAnswerSentsHtml(text, i) {
+    return splitSent2(text || "").map(function (s, j) {
+      return '<span class="sline">' + wordsHtml(s)
+        + '<button class="pron-inline-btn" data-act="qa-pron" data-i="' + i + '" data-j="' + j + '" title="跟读评测这一句">评</button></span>';
+    }).join("");
+  }
   function qaAnswerInner(it, zhOn, i) {
     const showZh = !!zhOn;
     return ansHeadHtml(i)
-      + sentsHtml(it.a || "", true)
+      + qaAnswerSentsHtml(it.a || "", i)
       + (showZh && it.aZh ? '<div class="talk-azh">' + zhHtml(it.aZh) + "</div>" : "")
       + (showZh && it.note ? '<div class="talk-note">' + zhHtml(it.note) + "</div>" : "");
   }
@@ -30047,6 +30098,12 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       buzz("tap");
       return;
     }
+  if (a === "ls-pron") {
+    const who = btn.dataset.who === "S2" ? "S2" : (btn.dataset.who === "S1B" ? "S1B" : "S1");
+    const lineText = who === "S1" ? it.s1 : (who === "S1B" ? it.s1b : it.s2);
+    if (lineText) { pronStart(lineText, "read_sentence"); buzz("tap"); }
+    return;
+  }
     if (a === "ls-qsay") {
       modMark("audio", key, "play");
       sayHearQ(hearCh, i, it.q, btn.closest(".ls-q"));
@@ -30204,6 +30261,13 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       buzz("tap");
       return;
     }
+  if (a === "talk-pron" || a === "qa-pron") {
+    const j = Number(btn.dataset.j);
+    const list = splitSent2(a === "qa-pron" ? (it.a || "") : (it.en || ""));
+    const x = list[j];
+    if (x) { pronStart(x, "read_sentence"); buzz("tap"); }
+    return;
+  }
     if (a === "talk-play") {
       modMark("talk", tKey, "play");
       usageEff("talk:" + talkTab, "play", tKey);
@@ -32032,6 +32096,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   }
   /* ── 6.0.67 讯飞真发音评测 + 听写 + 错音本 ── */
   let pronState = { busy: false, phase: "", text: "", cat: "read_word", result: null, error: "", level: 0, seq: 0, closed: false };
+  let pronAiInfo = { busy: false, text: "", error: "", seq: 0 };
+  const PRON_AI_CACHE_KEY = "ship-english-pron-ai-v1";
   let pronAuto = 0;
   let pronLast = null;
   let pronSeqN = 0;
@@ -32272,10 +32338,78 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     });
     return h + "</div>";
   }
+  function pronAiLoad() {
+    try { const o = JSON.parse(localStorage.getItem(PRON_AI_CACHE_KEY) || "{}"); return (o && typeof o === "object" && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; }
+  }
+  function pronAiCacheKey() {
+    const r = pronState.result || {};
+    const d = pronDiagnose(r);
+    const weak = (d.items || []).map(function (x) { return (x.w || "") + ":" + (x.ipa || ""); }).join(",");
+    const sig = String(pronState.text || "") + "|" + [r.total, r.acc, r.flu, r.integ].map(function (v) { return v == null ? "" : Math.round(v); }).join("|") + "|" + weak;
+    try { return usageHash(sig); } catch (e) { return sig.slice(0, 120); }
+  }
+  function pronAiCacheGet(key) {
+    const o = pronAiLoad(), v = o[key];
+    return (v && typeof v.t === "string" && v.t.trim()) ? v.t : "";
+  }
+  function pronAiCachePut(key, text) {
+    const o = pronAiLoad();
+    o[key] = { t: String(text || "").slice(0, 2000), at: Date.now() };
+    const keys = Object.keys(o);
+    if (keys.length > 50) {
+      keys.sort(function (a, b) { return (o[a].at || 0) - (o[b].at || 0); }).slice(0, keys.length - 50).forEach(function (k) { delete o[k]; });
+    }
+    try { localStorage.setItem(PRON_AI_CACHE_KEY, JSON.stringify(o)); } catch (e) { /* ignore */ }
+  }
+  function pronAiExplain() {
+    if (!pronState || pronState.closed || pronState.phase !== "done" || !pronState.result) return;
+    if (pronAiInfo.busy) return;
+    const seq = pronState.seq, r = pronState.result;
+    const key = pronAiCacheKey();
+    const cached = pronAiCacheGet(key);
+    if (cached) { pronAiInfo = { busy: false, text: cached, error: "", seq: seq }; pronPaint(); return; }
+    if (!aiBridgeReady()) {
+      pronAiInfo = { busy: false, text: "", error: "AI 讲解要先装带 AI 的新版安装包。当前仍可看上面的本地诊断。", seq: seq };
+      pronPaint(); return;
+    }
+    if (aiQuotaGet().n >= AI_DAILY_MAX) {
+      pronAiInfo = { busy: false, text: "", error: "今天的 AI 讲解次数用完了（每天 " + AI_DAILY_MAX + " 次），明天再来；发音评测不受影响。", seq: seq };
+      pronPaint(); paintQuotaHints(); return;
+    }
+    const d = pronDiagnose(r);
+    const weak = (d.items || []).slice(0, 4).map(function (x) {
+      return (x.w || "") + (x.s != null ? "（词分 " + Math.round(x.s) + "）" : "") + (x.ipa ? " 音 /" + x.ipa + "/" : "") + (x.tip ? "：" + x.tip : "");
+    }).join("；");
+    const wordLine = (r.words || []).filter(function (x) { return x && x.w; }).slice(0, 24).map(function (x) {
+      return x.w + "(" + (x.s == null ? "—" : Math.round(x.s)) + ")";
+    }).join(", ");
+    const sys = "你是轮机英语口语发音教练。只根据给定的讯飞评测分数、弱词和弱音素做讲解；不要虚构没听到的内容，不要编造分数，不要重复报总分，不要输出与发音无关的泛泛建议。用中文回答。";
+    const user = "练习文本：" + pronState.text + "\n总分：" + (r.total == null ? "—" : Math.round(r.total))
+      + "；准确度 " + (r.acc == null ? "—" : Math.round(r.acc)) + "；流利度 " + (r.flu == null ? "—" : Math.round(r.flu)) + "；完整度 " + (r.integ == null ? "—" : Math.round(r.integ))
+      + "\n逐词分数：" + (wordLine || "无") + "\n薄弱项：" + (weak || "无")
+      + "\n请按三部分输出：1）一句话结论；2）最多 2～3 个重点问题，说明口型/舌位或发音方法，只引用上面的薄弱项；3）一个立刻可以重读的练习句或动作。总字数不超过 180 字，不要开场白。";
+    aiQuotaUse();
+    pronAiInfo = { busy: true, text: "", error: "", seq: seq };
+    pronPaint(); paintQuotaHints();
+    aiAskMsgs([{ role: "system", content: sys }, { role: "user", content: user }], 520).then(function (txt) {
+      if (!txt) throw new Error("AI 没回内容，再试一次");
+      pronAiCachePut(key, txt);
+      if (pronState && !pronState.closed && pronState.seq === seq) {
+        pronAiInfo = { busy: false, text: txt, error: "", seq: seq };
+        pronPaint();
+      }
+    }).catch(function (e) {
+      if (pronState && !pronState.closed && pronState.seq === seq) {
+        pronAiInfo = { busy: false, text: "", error: String((e && e.message) || e || "AI 讲解失败，稍后再试"), seq: seq };
+        pronPaint();
+      }
+    });
+  }
   function pronMaskHtml() {
     const st = pronState;
     let h = '<div class="sheet pron-sheet"><div class="row ipa-head"><b>发音评测</b><span class="hint">讯飞语音评测 · 百分制</span>'
       + '<button class="mini" data-act="pron-close">✕</button></div>'
+      + '<div class="pron-quota-line"><span class="quota-inline" data-quota-slot="pron">' + quotaHintHtml("pron") + '</span></div>'
       + '<div class="pron-text">' + esc(st.text || "") + "</div>";
     if (st.phase === "rec") {
       h += '<div class="pron-rec"><span class="pron-dot"></span>正在听… 读完点「读完了」</div>'
@@ -32303,6 +32437,13 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
         h += "</div>";
       }
       h += pronDiagHtml(r);
+      h += '<div class="pron-ai">'
+        + '<div class="pron-ai-head"><button class="mini primary" data-act="pron-ai-explain"' + (pronAiInfo.busy ? " disabled" : "") + '>AI 讲解建议</button>'
+        + '<span class="quota-inline" data-quota-slot="ai">' + quotaHintHtml("ai") + '</span></div>'
+        + (pronAiInfo.busy ? '<div class="pron-ai-busy">正在根据本次评分生成讲解…</div>' : "")
+        + (pronAiInfo.text ? '<div class="pron-ai-text">' + esc(pronAiInfo.text) + "</div>" : "")
+        + (pronAiInfo.error ? '<div class="pron-ai-err">' + esc(pronAiInfo.error) + "</div>" : "")
+        + "</div>";
       h += '<div class="ph-acts"><button class="mini primary" data-act="pron-again">再读一遍</button><button class="mini" data-act="pron-close">关闭</button></div>';
     }
     return h + "</div>";
@@ -32320,21 +32461,26 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     });
     }
     d.innerHTML = pronMaskHtml();
+    try { paintQuotaHints(); } catch (e) { /* ignore */ }
   }
   function pronStart(text, cat) {
     if (!pronReady()) { toast("真发音评测要装新版预览安装包（6.0.67）"); return; }
     if (pronState.busy) { toast("还在评测中，稍等"); return; }
+    if (pronQuotaLeft() <= 0) { toast("今天的评发音次数用完了（每台设备每天 " + PRON_DAILY_MAX + " 次），明天再来；卡片跟读仍可用"); return; }
     try { stopSaying(); } catch (e) { /* ignore */ }
     stopIpaAudio();
     const seq = ++pronSeqN;
     pronState = { busy: true, phase: "rec", text: String(text || ""), cat: cat || "read_word", result: null, error: "", level: 0, seq: seq, closed: false };
+    pronAiInfo = { busy: false, text: "", error: "", seq: 0 };
     pronLast = { text: pronState.text, cat: pronState.cat };
     pronPaint();
-    try { window.AndroidPron.start(pronState.text, pronState.cat, seq); }
+    let started = false;
+    try { window.AndroidPron.start(pronState.text, pronState.cat, seq); started = true; }
     catch (e) {
-      try { window.AndroidPron.start(pronState.text, pronState.cat); }
+      try { window.AndroidPron.start(pronState.text, pronState.cat); started = true; }
       catch (e2) { pronFail("调不起评测"); return; }
     }
+    if (started) { pronQuotaUse(); pronPaint(); }
     clearTimeout(pronAuto);
     pronAuto = window.setTimeout(function () { if (pronState.phase === "rec") pronStop(); }, 20000);
   }
@@ -32548,7 +32694,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       + '<button class="mini" data-act="phonics-pron">评发音</button>'
       + '<button class="mini" data-act="phonics-dict">听写</button>'
       + '<button class="mini" data-act="phonics-say">🎤 说这个词</button>'
-      + "</div></div>"
+    + "</div>"
+    + '<div class="pron-entry-hint"><span class="quota-inline" data-quota-slot="pron">' + quotaHintHtml("pron") + "</span></div></div>"
       + '<div class="ph-nav">'
       + '<button class="mini" data-act="phonics-prev"' + (phIdx <= 0 ? " disabled" : "") + '>‹ 上一个</button>'
       + '<button class="mini primary" data-act="phonics-quiz">开始小测' + (best ? "（最好 " + best + "/5）" : "") + "</button>"
@@ -34168,7 +34315,53 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const q = aiQuotaGet();
     q.n = (q.n || 0) + 1;
     try { localStorage.setItem(AI_QUOTA_KEY, JSON.stringify(q)); } catch (e) { /* ignore */ }
+    try { paintQuotaHints(); } catch (e) { /* ignore */ }
     return q.n;
+  }
+  const PRON_QUOTA_KEY = "ship-english-pron-quota-v1";
+  const PRON_DAILY_MAX = 80;
+  function pronQuotaGet() {
+    let q = { d: aiQuotaToday(), n: 0 };
+    try { q = JSON.parse(localStorage.getItem(PRON_QUOTA_KEY) || "") || q; } catch (e) { q = { d: aiQuotaToday(), n: 0 }; }
+    if (q.d !== aiQuotaToday()) q = { d: aiQuotaToday(), n: 0 };
+    return q;
+  }
+  function pronQuotaLeft() {
+    return Math.max(0, PRON_DAILY_MAX - (Number(pronQuotaGet().n) || 0));
+  }
+  function pronQuotaUse() {
+    const q = pronQuotaGet();
+    q.n = (Number(q.n) || 0) + 1;
+    try { localStorage.setItem(PRON_QUOTA_KEY, JSON.stringify(q)); } catch (e) { /* ignore */ }
+    try { paintQuotaHints(); } catch (e) { /* ignore */ }
+    return q.n;
+  }
+  function quotaTier(left, max) {
+    const n = Math.max(0, Number(left) || 0);
+    if (n <= 0) return "zero";
+    const ratio = max ? n / max : 0;
+    if (n <= 2 || ratio <= 0.03) return "critical";
+    if (n <= 10 || ratio <= 0.125) return "low";
+    if (n <= 20 || ratio <= 0.25) return "weak";
+    return "";
+  }
+  function quotaHintHtml(kind) {
+    const isPron = kind === "pron";
+    const max = isPron ? PRON_DAILY_MAX : AI_DAILY_MAX;
+    const left = isPron ? pronQuotaLeft() : Math.max(0, AI_DAILY_MAX - (Number(aiQuotaGet().n) || 0));
+    const tier = quotaTier(left, max);
+    if (!tier) return "";
+    const label = isPron ? "评发音" : "AI";
+    const text = tier === "zero" ? "今日 " + label + " 次数已用完" : "今日 " + label + " 剩余 " + left + " 次";
+    return '<span class="quota-hint quota-' + tier + '" role="status"><i></i>' + text + '</span>';
+  }
+  function paintQuotaHints() {
+    const paint = function (slot) {
+      const v = slot.getAttribute("data-quota-slot");
+      if (v !== "ai" && v !== "pron") return;
+      slot.innerHTML = quotaHintHtml(v);
+    };
+    try { document.querySelectorAll("[data-quota-slot]").forEach(paint); } catch (e) { /* ignore */ }
   }
 
   /* ── 6.0.53：自由对话的发图 + 联网搜索 ── */
@@ -34738,6 +34931,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
         toast("今天 AI 次数用完了，这条用软件内资料直接回答");
       } else {
         aiFreeErr = "今天的 AI 提问次数用完了（每天 " + AI_DAILY_MAX + " 次），明天再来；软件内查题、查词不受影响。";
+      paintQuotaHints();
         aiFreePaint();
       }
       return;
@@ -34980,6 +35174,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       + '<div class="ai-send-group">'
       + '<button class="ai-mic-btn" data-act="aichat-voice" type="button" title="语音输入" aria-label="语音输入"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>'
       + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send" title="进入对话">→</button></div></div></div>'
+      + '<div class="ai-quota-slot" data-quota-slot="ai">' + quotaHintHtml("ai") + '</div>'
       + quick
       + '</div>';
   }
@@ -35012,6 +35207,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       + '<span class="hint" id="aiChatTip">' + (aiWebOn ? (aiSearchReady() ? "会自动搜网页" : "装了新版安装包才能搜") : "不搜网页") + '</span>'
       + '</div>'
       + '<div class="ai-img-prev" id="aiImgPrev">' + aiFreeImgPreviewHtml() + '</div>'
+      + '<div class="ai-quota-slot" data-quota-slot="ai">' + quotaHintHtml("ai") + '</div>'
       + '<div class="ai-compose">'
       + '<textarea id="aiPageIn" rows="2" placeholder="' + ph + '"></textarea>'
       + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send">发送</button>'
@@ -35520,6 +35716,7 @@ function renderAiView() {
   if (!av) return;
   if (mainTab !== "ai") return;
   av.innerHTML = renderAiPage();
+  paintQuotaHints();
   fitAiChatPage();
   window.setTimeout(function () { fitAiChatPage(); if (aiChatOpen) aiFreeScroll(); }, 40);
 }
@@ -36053,7 +36250,7 @@ function privacyPolicyHtml() {
     + '<h4>3. 语音与图片</h4>'
     + '<p>使用语音输入或讯飞发音评测时，麦克风录到的音频会发送到讯飞开放平台进行识别或评分。拍照加词的文字识别在本机处理；使用 AI 识图 / 拍照提问时，选中的图片会发送到 AI 服务。麦克风和相机只在用户主动操作时使用，不会后台录音或自动读取相册。</p>'
     + '<h4>4. AI 与联网搜索</h4>'
-    + '<p>AI 对话、讲词、批改、识图时，输入的文字和图片会发送给智谱 AI 以生成回复；开启联网搜索时，搜索问题会发送给 Bing 或 DuckDuckGo。班级 / 好友榜会同步你的昵称（如填写）和学习统计，用于展示排行。</p>'
+    + '<p>AI 对话、讲词、批改、识图时，输入的文字和图片会发送给智谱 AI 以生成回复；开启联网搜索时，搜索问题会发送给 Bing 或 DuckDuckGo。使用发音评测的「AI 讲解建议」时，练习文本、分数、弱词和弱音素会发送给智谱 AI 生成建议，不发送原始录音。班级 / 好友榜会同步你的昵称（如填写）和学习统计，用于展示排行。</p>'
     + '<h4>5. 反馈与第三方服务</h4>'
     + '<p>提交反馈时，反馈文字、可选截图、设备信息和联系方式（如填写）会发送给作者用于处理问题。应用使用的第三方服务包括：讯飞开放平台（语音识别、发音评测）、智谱 AI（AI 对话与识图）、Bing / DuckDuckGo（联网搜索）、有道（部分在线发音）、GitHub / Gitee（更新与素材下载）、ntfy（公告和部分反馈同步）。各服务按其自身规则处理数据。</p>'
     + '<h4>6. 权限说明</h4>'
@@ -37542,6 +37739,7 @@ function openSharePanel() {
     if (a === "apk-ready-install") { launchStagedApk(); return; }
     if (a === "apk-ready-later") { closeApkReadyDialog(); return; }
     if (a === "pron-again") { if (pronLast) pronStart(pronLast.text, pronLast.cat); return; }
+    if (a === "pron-ai-explain") { pronAiExplain(); return; }
     if (a === "phonics-quiz") { phStartQuiz(); if (phMode === "quiz") render(); return; }
     if (a === "phonics-cards") { phMode = "cards"; phQuiz = null; stopIpaAudio(); render(); return; }
     if (a === "phonics-quiz-play") {
@@ -40386,7 +40584,7 @@ function openSharePanel() {
     const w = cur();
     if (!w || mode !== "card") return;
     /* 6.0.68：装了新壳就点「跟读」直接走讯飞真发音评测（原来那套音量/节奏跟读只在没有评测桥时兜底） */
-    if (!rd.rec && pronReady && pronReady()) {
+    if (!rd.rec && pronReady && pronReady() && pronQuotaLeft() > 0) {
       if (pronState.phase === "rec") { pronStop(); return; }
       pronStart(w.en, "read_sentence");
       return;
@@ -41378,7 +41576,10 @@ armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会�
     pron: {
       parse: pronParseXml,
       diag: function (xml) { return pronDiagnose(pronParseXml(xml)); },
-      html: function (xml) { return pronDiagHtml(pronParseXml(xml)); }
+      html: function (xml) { return pronDiagHtml(pronParseXml(xml)); },
+      start: pronStart,
+      quotaLeft: pronQuotaLeft,
+      aiState: function () { return pronAiInfo; }
     },
     aiTest: {
       localLookup: aiLocalLookup,
