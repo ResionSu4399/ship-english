@@ -8735,6 +8735,54 @@ html body .splash .sp-hint{color:var(--dim2)!important}
   html body .splash .sp-info-card .sp-cell{padding:8px 2px 7px!important}
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.69 · 屏幕物理圆角适配（原生桥传值）+ 顶栏通栏 + 底部同心 dock
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --screen-corner-top: 0px;
+  --screen-corner-bottom: 0px;
+}
+/* 手机竖屏：顶栏背景铺到屏幕左右边缘，由系统圆形/圆角裁切；内容仍按安全区内缩 */
+@media (max-width: 719px) {
+  html body .app > .hd{
+    margin-left: calc(-10px - var(--safe-left, 0px)) !important;
+    margin-right: calc(-10px - var(--safe-right, 0px)) !important;
+    padding-left: calc(19px + var(--safe-left, 0px)) !important;
+    padding-right: calc(19px + var(--safe-right, 0px)) !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-top: 0 !important;
+    border-radius: 0 0 24px 24px !important;
+    background: linear-gradient(150deg, var(--lgx-sheen) 0%, transparent 34%), var(--glass-bg-strong) !important;
+    box-shadow: 0 12px 30px rgba(0, 8, 18, .16), var(--glass-hi) !important;
+  }
+}
+
+/* 底部主导航：屏幕圆角 R 与 dock 圆角 r 同心；边距 = R - r，且不少于四角安全内缩 */
+html body .main-tabs{
+  --fa-dock-r: 28px;
+  --fa-dock-inset: max(18px, var(--corner-safe, 0px), calc(var(--screen-corner-bottom, 0px) - var(--fa-dock-r)));
+  --fa-dock-safe: max(4px, calc(var(--fa-dock-inset) - var(--safe-bottom, 0px) - 2px));
+  margin-left: max(2px, calc(var(--fa-dock-inset) - 10px - var(--safe-left, 0px))) !important;
+  margin-right: max(2px, calc(var(--fa-dock-inset) - 10px - var(--safe-right, 0px))) !important;
+  margin-bottom: var(--fa-dock-safe) !important;
+  border-radius: var(--fa-dock-r) !important;
+  background: linear-gradient(150deg, var(--lgx-sheen) 0%, transparent 34%), var(--glass-bg-strong) !important;
+  box-shadow: 0 14px 34px rgba(0, 8, 18, .22), var(--glass-hi) !important;
+}
+html body .main-tabs button{
+  border-radius: calc(var(--fa-dock-r) - 8px) !important;
+}
+/* 无毛玻璃能力时退回可读的实体玻璃色，不让文字糊在背景上 */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html body .app > .hd,
+  html body .main-tabs{background: var(--sheet-bg) !important;}
+}
+/* 用户关闭动态效果时，不做额外缩放/缓动 */
+@media (prefers-reduced-motion: reduce) {
+  html body .main-tabs, html body .main-tabs button{transition: none !important;}
+}
+
   </style>
 </head>
 <body>
@@ -17585,8 +17633,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.68";         /* 外显版本 */
-  const APP_BUILD = "6.0.68";           /* 内部构建号 */
+  const APP_VERSION = "6.0.69";         /* 外显版本 */
+  const APP_BUILD = "6.0.69";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -21688,8 +21736,26 @@ function clearPrivacyConsent() {
     root.style.setProperty("--safe-bottom", num(b) + "px");
     root.style.setProperty("--safe-left", num(l) + "px");
     root.style.setProperty("--safe-right", num(r) + "px");
+    try {
+      const br = window.AndroidBars;
+      if (br && typeof br.corners === "function") applyScreenCorners(JSON.parse(br.corners() || "{}"));
+    } catch (e) { /* 没有圆角桥就沿用 CSS 回退 */ }
   }
   window.__safeInsets = applySafeInsets;
+  function applyScreenCorners(info) {
+    const root = document.documentElement;
+    if (!root) return;
+    const num = function (v) { v = Number(v); return isFinite(v) && v > 0 ? v : 0; };
+    const top = num(info && info.top), bottom = num(info && info.bottom);
+    root.style.setProperty("--screen-corner-top", top + "px");
+    root.style.setProperty("--screen-corner-bottom", bottom + "px");
+    const r = Math.max(top, bottom);
+    if (r > 0) {
+      root.style.setProperty("--corner-safe", Math.max(12, r * 0.2929 + 2).toFixed(1) + "px");
+      root.setAttribute("data-screen-corners", "native");
+    }
+  }
+  window.__screenCorners = applyScreenCorners;
   function pullSafeInsets() {
     try {
       const br = window.AndroidBars;
@@ -21697,8 +21763,14 @@ function clearPrivacyConsent() {
         const v = JSON.parse(br.insets() || "{}");
         applySafeInsets(v.top, v.bottom, v.left, v.right);
       }
+      if (br && typeof br.corners === "function") {
+        const c = JSON.parse(br.corners() || "{}");
+        applyScreenCorners(c);
+      }
     } catch (e) { /* 没有这个桥就沿用 env() 或 0 */ }
   }
+  window.addEventListener("resize", function () { try { pullSafeInsets(); } catch (e) { /* ignore */ } });
+  window.addEventListener("orientationchange", function () { try { setTimeout(pullSafeInsets, 120); } catch (e) { /* ignore */ } });
 
   function applyTheme() {
     const t = themeNow();
