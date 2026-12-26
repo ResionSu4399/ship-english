@@ -1,5 +1,24 @@
 {
   "v": 1,
-  "updated": "2026-12-26T08:42:30.423Z",
-  "items": []
+  "updated": "2026-12-26T08:42:37.211Z",
+  "items": [
+    {
+      "source": "assistant",
+      "title": "测试1·一般弹幕推送",
+      "body": "一般 + 弹幕型 + 推送性 + 全局。应自动消失，不需要已读。",
+      "urgency": "normal",
+      "lifetime": "danmu",
+      "interaction": "push",
+      "placement": "global",
+      "confirmLabel": "",
+      "replyHint": "",
+      "sourceName": "助手",
+      "to": [
+        "d82d4e3f895aa3ad@beta"
+      ],
+      "id": "NT-20261226-164237",
+      "createdAt": "2026-12-26T08:42:37.210Z",
+      "active": true
+    }
+  ]
 }
