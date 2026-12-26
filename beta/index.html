@@ -3301,20 +3301,6 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 .ex-bar { flex-wrap: wrap; row-gap: 5px; }
 .ex-bar .hint { flex: 1 0 100%; margin: 0; font-variant-numeric: tabular-nums; }
 
-/* ══════════ v3.7.0：巧记（卡片正面那一行） ══════════
-   一句话，别抢单词的风头：字号比谐音再小一档，左边一道竖线把它和读音分开。 */
-.mne {
-  margin-top: 9px; font-size: 12.5px; line-height: 1.75; color: var(--dim);
-  border-left: 2px solid var(--line2); padding-left: 9px;
-  max-width: 92%; text-align: left;
-}
-.mne .mne-tag {
-  display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 5px;
-  font-size: 10px; letter-spacing: .5px; vertical-align: 1px;
-  color: var(--acc2); background: rgba(var(--acc-rgb), .12);
-}
-.mne.empty { color: var(--dim3); font-size: 11.5px; border-left-color: transparent; padding-left: 0; }
-
 /* ══════════ 醒目提示条（v3.12.0）══════════
    用户：「巧记这里加一个醒目提示，仅黄色提示框还是不太容易一眼发现」—— 虚线细框太轻。
    改成实心暖色条：左边一道粗色条 + 加粗标题（带一枚实心徽章）+ 缓慢呼吸光，扫一眼就会停一下。
@@ -3348,9 +3334,6 @@ button:active, .chip:active, .tab:active, .area:active, .stat:active, .switch:ac
 /* 横屏：提示条缩成「标题 + 一行摘要」—— 横屏缺高度，但这两条提醒必须看得见 */
 body.wide .tipbar { padding: 6px 10px; margin-bottom: 6px; }
 body.wide .tipbar .tb-s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* 巧记那一层的横幅（v3.7.3 起；v3.12.0 换成上面的醒目条，这里只留排布） */
-.mne-note { margin-bottom: 8px; }
 
 /* ══════════ v3.6.0：页码面板（点底部「3 / 7」弹出来）══════════ */
 .page-sheet { padding: 16px 16px calc(14px + var(--safe-bottom)); }
@@ -3462,7 +3445,6 @@ body.land .stage:has(> .card-wrap) {
   overscroll-behavior: none;
 }
 /* 巧记那一层的测试横幅 / 随机那条横条：整行铺在最上面（没有就整行塌成 0 高） */
-body.land .stage > .mne-note,
 body.land .stage > .rand-bar { grid-area: extra; margin: 0; }
 body.land .stage > .card-wrap { grid-area: card; min-height: 0; }
 body.land .stage:has(> .card-wrap) .card { min-height: 0; }
@@ -3766,7 +3748,6 @@ body.land .stage > .hint { font-size: 10px; line-height: 1.4; }
 body.land .stage > .card-wrap .face { padding: 10px 16px; gap: 6px; }
 body.land .stage > .card-wrap .word { font-size: clamp(26px, 5vw, 46px); }
 body.land .stage > .card-wrap .zh { font-size: clamp(20px, 3.6vw, 32px); }
-body.land .stage > .card-wrap .mne { font-size: 11.5px; margin-top: 6px; }
 
 /* ── 开屏页横屏：罗盘、小纸船、版本行收掉，别把正文挤没 ── */
 body.wide .splash { padding: 6px 16px; }
@@ -4022,10 +4003,6 @@ html[data-theme="light"] .face-art.fa-dark { display: none; }
 .ex-en { font-size: 14px; line-height: 1.45; color: var(--txt); font-weight: 500; word-break: break-word; }
 .ex-en .hl { color: var(--acc2); font-weight: 700; background: var(--acc-soft); border-radius: 3px; padding: 0 2px; }
 
-/* 巧记：做成浅条浅框，不抢单词 */
-.stage > .card-wrap .mne { border-left: 0; margin-top: 8px; padding: 7px 11px; border-radius: 12px; background: var(--panel2); max-width: 92%; font-size: 12px; line-height: 1.55; }
-.stage > .card-wrap .mne .mne-tag { background: var(--acc-soft); color: var(--acc2); }
-
 /* 卡片右上角的 AI / 收藏：圆钮改浅底中性，AI 徽章保留一点绿 */
 .stage > .card-wrap .card-tools .tool-btn { width: 34px; height: 34px; background: var(--panel2); border-color: transparent; color: var(--dim); }
 .stage > .card-wrap .card-tools .tool-btn.ai-btn { color: var(--acc2); border-color: transparent; background: var(--acc-soft); }
@@ -4201,7 +4178,6 @@ html[data-ui-area="word"] .stage > .card-wrap .face.front .word:not(.is-phrase) 
 html[data-ui-area="word"] .stage > .card-wrap .face .word,
 html[data-ui-area="word"] .stage > .card-wrap .face .zh,
 html[data-ui-area="word"] .stage > .card-wrap .face .meta-line,
-html[data-ui-area="word"] .stage > .card-wrap .face .mne,
 html[data-ui-area="word"] .stage > .card-wrap .face .hom,
 html[data-ui-area="word"] .stage > .card-wrap .face .hint,
 html[data-ui-area="word"] .stage > .card-wrap .face .wnote,
@@ -4220,7 +4196,6 @@ html[data-ui-area="word"] .stage > .card-wrap .face .hint.card-level { margin-to
 html[data-ui-area="word"] .stage > .card-wrap .face .hint.card-level .lv { display: inline-flex; gap: 4px; }
 html[data-ui-area="word"] .stage > .card-wrap .face .hint.card-level .lv i { width: 23px; height: 4px; border-radius: 3px; background: var(--lvbg); }
 html[data-ui-area="word"] .stage > .card-wrap .face .hint.card-level .lv i.f { background: linear-gradient(90deg, var(--acc), var(--acc2)); box-shadow: 0 0 10px -2px var(--acc); }
-html[data-ui-area="word"] .stage > .card-wrap .face .mne { background: var(--panel2); border-radius: 12px; border-left: 0; padding: 9px 12px; max-width: 92%; }
 html[data-ui-area="word"] .stage > .card-wrap .card-tools { gap: 10px; top: 16px; right: 16px; }
 html[data-ui-area="word"] .stage > .card-wrap .card-tools .tool-btn {
   width: 28px; height: 28px; border-radius: 999px; padding: 0;
@@ -11408,37 +11383,6 @@ window.WORDS = [
 
   </script>
 <script>
-/* 巧记（v3.7.2 · 测试模块）
-   一条一句话，形式不固定：能拆就拆、能谐音就谐音、能讲故事就讲故事。
-
-   五条规矩（v3.7.1 / v3.7.2 按用户反馈定的，别破）：
-     1. **别每条都用同一个句式开头** —— 尤其别每条都先摆谐音再破折号，
-        十二个词一个模子，读三条就腻了（v3.7.2 用户原话：「不要每一个巧记都先说它的谐音」）；
-     2. 谐音**只在真帮得上忙时**用，而且要谐成**一句像人话的中文**（「憋了急」「死扳那」这种），
-        不是把音标再念一遍；用了就跟卡片那行对得上（卡片写瑟沃莫特，就别写涩沃-莫特）；
-     3. **不引入新的英文单词**：为懂一个词先记 tele / graph 这种，等于一个词变三个 ——
-        除非那个词他本来就会（steering / gear / life / boat 这种）；
-     4. 一个词**只留一个挂钩**，别叠解释；
-     5. **口语、动作、画面**，宁可糙一点；写成词典释义就失败（「还是有点生硬」）。
-
-   键是词库里的 en（小写），必须是词库里真有的词，否则不会出现在「巧记」那一层。 */
-window.MNE = {
-  "throttle": "油门被人一把掐住，气「嘶」一下就细了 —— 这就叫节流。",
-  "bilge": "比尔吉，听着像「憋了急」—— 舱底那摊憋着没处放的水，越憋越臭。",
-  "servomotor": "这词不用记：中文「伺服马达」本来就是照着它念的。",
-  "bridge": "老船的驾驶台就是一座横跨船宽的桥，所以到今天还叫 bridge。",
-  "hatch": "掀开舱盖那一下 —— 哈奇。",
-  "sump tank": "舱底那个泡着油的铁箱子，油先在里面转一圈再出去 —— 循环柜。",
-  "steering gear": "steering 是操舵，gear 是齿轮 —— 操舵的那套齿轮，舵机。",
-  "drain": "拽住塞子往上一摁，水顺着管子就下去了 —— 放残。",
-  "spanner": "死命扳那颗螺母，扳到手都酸 ——「死扳那」。",
-  "torque wrench": "拧到「咔」一声就是够了 —— 这扳手专管「拧多紧」。",
-  "lifeboat": "出事时唯一不跟着往下沉的那条船 —— 装命的。",
-  "telegraph": "船长在驾驶台「叮」一下，机舱那台机器就跳到「前进三」 —— 车钟。"
-};
-
-  </script>
-<script>
 /* 练习题题库（v3.3.0）
    来源：大连海事大学出版社《轮机英语（二／三管轮）（第 2 版）》选择题，
    第一章 船舶主推进装置 · 第一节 / 第二节 / 第三节，p1–p86 逐页录入 583 道。
@@ -16637,8 +16581,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.48";         /* 外显版本 */
-  const APP_BUILD = "6.0.48";           /* 内部构建号 */
+  const APP_VERSION = "6.0.49";         /* 外显版本 */
+  const APP_BUILD = "6.0.49";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -20221,7 +20165,6 @@ function clearPrivacyConsent() {
     st.publicAt = 0;
   }
   if (!st.words) st.words = {};
-  if (!st.aiMne || typeof st.aiMne !== "object" || Array.isArray(st.aiMne)) st.aiMne = {};
   if (!Array.isArray(st.custom)) st.custom = [];
   if (!Array.isArray(st.banks)) st.banks = [];
   st.banks = st.banks.filter(function (b) { return b && b.id && Array.isArray(b.words); });
@@ -20992,7 +20935,7 @@ let toolsReturnArea = "word";
      scope = new 只看没学过的（学新词）／old 只看学过的（复习）。
      它跟下面是两层：复习 + 错词 = 学过的词里错的那些。 */
   let scope = "new";
-  const SCOPE_LABEL = { new: "学新词", old: "复习", mne: "巧记" };
+const SCOPE_LABEL = { new: "学新词", old: "复习" };
   /* 「随机 N」：从没学过的词里抽一批（v2.13.0）。
      v2.16.0 起这一批是「活着」的：
        · 点「随机」不会再重抽（原来点一下就换一批，人被踹回第 1 个）；
@@ -25459,24 +25402,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     /* 按单元顺序是一条固定的教材队列：不再分学新词 / 复习 / 巧记，学过与否都不把词挪走 */
     if (wordOrderUnit()) return true;
     /* v3.7.0：巧记那一层只走「写了巧记」的词 —— 是一个小测试池，跟学新词 / 复习各走各的 */
-    if (scope === "mne") return !!mneOf(w.en);
     return scope === "old" ? isLearned(w) : !isLearned(w);
-  }
-
-  /* ── 巧记（v3.7.0）──────────────────────────────────────────
-     数据在 mne.js 的 window.MNE（键 = 词库里的 en 小写）。
-     一条一句话，拆词 / 谐音 / 故事都行；空着就不显示，不硬编（生硬比没有更糟）。 */
-  function mneOf(en) {
-    const M = window.MNE || {};
-    const raw = en == null ? "" : String(en);
-    let v = M[raw.toLowerCase()] || M[raw];
-    if ((typeof v !== "string" || !v) && st && st.aiMne) {
-      v = st.aiMne[raw.toLowerCase()] || st.aiMne[raw] || "";
-    }
-    return typeof v === "string" ? v : "";
-  }
-  function mneWords() {
-    return WORDS.filter(function (w) { return !!mneOf(w.en) && !card(w.en).skip; });
   }
 
   function inFilter(w) {
@@ -25551,8 +25477,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
           }
         }
       }
-    } else if (scope !== "mne") {
-      /* 巧记那一层：按词库顺序一个一个走（就十几个词，一屏一个，跳来跳去反而看不住） */
+    } else {
       shuffle(list);
       const t = now();
       list.sort((x, y) => {
@@ -31293,7 +31218,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       /* 乱序背恢复自己上次的层和筛选，不继承教材课的 filter */
       filter = ui.filter || "all";
       if (filter === "@rand" && !randPick) filter = "all";
-      scope = (ui.scope === "new" || ui.scope === "old" || ui.scope === "mne") ? ui.scope : "new";
+      scope = (ui.scope === "new" || ui.scope === "old") ? ui.scope : "new";
     }
     save();
     buildQueue();
@@ -31536,8 +31461,6 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const pin = scope === "old"
       ? [{ f: "all", n: total, label: "全部" }].concat(SRC_PINS,
         [{ f: "错词", n: wrongN, label: "不认识" }, { f: "认识", n: rightN, label: "认识" }, { f: "收藏", n: favN }])
-      : scope === "mne"
-        ? [{ f: "all", n: total, label: "全部" }]
         : [{ f: "all", n: total, label: "全部" }].concat(SRC_PINS,
           [{ f: "@rand", n: randPick ? randLeft() + "/" + randOrder.length : randSize(), label: "随机" }]);
     const PIN_F = { all: 1, "错词": 1, "认识": 1, "收藏": 1, "@rand": 1, "@mine": 1, "@due": 1, "@lib": 1, "@book": 1, "@exam": 1 };
@@ -31662,20 +31585,19 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const el = document.getElementById("scopes");
     if (!el) return;
     const live = WORDS.filter(function (w) { return !card(w.en).skip; });
-    let newN = 0, oldN = 0, mneN = 0;
+    let newN = 0, oldN = 0;
     live.forEach(function (w) {
       if (isLearned(w)) oldN++; else newN++;
-      if (mneOf(w.en)) mneN++;
     });
     if (wordOrderUnit()) {
       el.style.display = "none";
       el.innerHTML = "";
     } else {
       el.style.display = "";
-      el.innerHTML = ["new", "old", "mne"].map(function (k) {
-        const n = k === "new" ? newN : k === "old" ? oldN : mneN;
+      el.innerHTML = ["new", "old"].map(function (k) {
+        const n = k === "new" ? newN : oldN;
         return '<button class="' + (scope === k ? "on" : "") + '" data-scope="' + k + '"'
-          + (k === "mne" ? ' title="巧记 · 测试功能，当前仅作功能演示"' : "") + ">"
+          + ">"
           + SCOPE_LABEL[k] + '<span class="n">' + n + "</span></button>";
       }).join("");
     }
@@ -33177,9 +33099,6 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     if (w.zh) p.push("中文：" + w.zh);
     if (w.phrase) p.push("教材搭配：" + w.phrase);
     if (w.cat) p.push("分类：" + w.cat);
-    let mne = "";
-    try { mne = mneOf(w.en) || ""; } catch (e) { mne = ""; }
-    if (mne) p.push("已有巧记：" + mne);
     p.push("");
     p.push("按四点回答，每点一两句，总字数不超过 220 字：");
     p.push("1. 用大白话解释意思和用法，别照抄中文释义");
@@ -33859,30 +33778,6 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
         renderAdd();
         addStatus("AI 整理好了 " + rows.length + " 行 —— 核对一下再导入");
         toast("识别行已替换");
-        return true;
-      }
-    }, false);
-  }
-
-  function aiMneTask(w) {
-    if (!w) return;
-    aiBeginTask({
-      head: "AI 巧记", word: w.en,
-      meta: "只生成一句，可反复点换",
-      system: "你是轮机英语老师，只给一句短、能记住、不引入新英文词的中文巧记。",
-      prompt: "单词：" + w.en + (w.zh ? "（" + w.zh + "）" : "") + "\n"
-        + "请给这个词写一句中文巧记，帮助航海职业院校学生记住它。\n"
-        + "要求：一句话，尽量不超过 28 个汉字；可以用谐音、拆分、画面或船上场景；不要编造词根；不要用英文解释，不要分点，不要标题，只输出这一句。",
-      cacheKey: "aimne|" + String(w.en).toLowerCase(), maxTokens: 160, again: "换一句巧记",
-      applyLabel: "存为巧记",
-      onApply: function (txt) {
-        const line = String(txt || "").split(/\r?\n/).map(function (x) { return x.replace(/^\s*[-*•\d]+[.、)．]?\s*/, "").replace(/^["“”'‘’]+|["“”'‘’]+$/g, "").trim(); }).filter(Boolean)[0] || "";
-        if (!line) { toast("AI 没有给出可用的巧记"); return false; }
-        st.aiMne = st.aiMne || {};
-        st.aiMne[String(w.en).toLowerCase()] = line.slice(0, 80);
-        save();
-        render();
-        toast("已存为这件卡的巧记");
         return true;
       }
     }, false);
@@ -34578,7 +34473,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     return "【软件内 · 词库】" + w.en + (w.pos ? " " + w.pos : "") + (w.ipa ? " " + w.ipa : "")
       + "\n中文：" + (w.zh || "")
       + (w.phrase ? "\n教材搭配：" + w.phrase : "")
-      + (w.hom ? "\n巧记：" + w.hom : "")
+      + (w.hom ? "\n谐音：" + w.hom : "")
       + (w.cat ? "\n分类：" + w.cat : "");
   }
   function aiLocalLookup(text) {
@@ -35233,18 +35128,11 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const hom = (w.hom && st.showHom)
       ? '<div class="hom"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>"
       : "";
-    /* 巧记（v3.7.0）：一行就够，正面就摆出来 —— 想记住的时候是看它的，不是翻面以后。
-       巧记那一层里没写到的词，给一句空白提示，好知道是缺数据不是坏了。 */
-    const mneTxt = mneOf(w.en);
-    const mneLine = mneTxt
-      ? '<div class="mne"><span class="mne-tag">巧记</span>' + esc(mneTxt) + "</div>"
-      : (scope === "mne" ? '<div class="mne empty">这个词还没写巧记</div>' : "");
     /* 右上角只留三个（v2.36.0）：收藏 / 跟读（就地录，不开面板）/ 翻面。
        删除挪进长按那张卡片 —— 一天删不了几个词，没必要常驻占位置。 */
     /* 右上角只剩收藏（低频，位置高一点无所谓）；跟读 / 翻面搬到下面拇指够得到的地方（v2.40.0） */
     const tools = '<div class="card-tools">'
       + '<button class="tool-btn ai-btn" data-act="ai" title="AI 讲讲这个词">AI</button>'
-      + '<button class="tool-btn ai-btn" data-act="ai-mne" title="AI 生成一句巧记">巧</button>'
       + '<button class="tool-btn' + (c.fav ? " on" : "") + '" data-act="fav" title="收藏 / 取消收藏">' + (c.fav ? "★" : "☆") + "</button>"
       + "</div>";
     /* v4.10.6：反向模式（看中文想英文）—— 正面摆中文，背面才是英文 + 音标 + 谐音 */
@@ -35296,7 +35184,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       + '<div class="face front">'
       + tools
       + faceArt
-      + (reverse ? '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + zhBlock + mneLine + hom : enBlock + frontPhraseBlock)
+      + (reverse ? '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + zhBlock + hom : enBlock + frontPhraseBlock)
       + masteryLine(c.box)
       /* 跟读就地在卡片上录（v2.36.0）：放在正面里面，跟着卡片的排版走，
          别甩到卡片外面去 —— 那样会被 stage 裁掉半行（v2.36.1 修的） */
@@ -35314,7 +35202,6 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       + (reverse ? enBlock
         : '<span class="cat-tag">' + esc(w.cat || "") + "</span>"
           + zhBlock
-          + mneLine
           + (w.note ? '<div class="wnote">' + zhHtml(w.note) + "</div>" : "")
           + (phraseBlock ? '<div class="card-line"></div>' + phraseBlock : "")
           + (w.ipa ? '<div class="back-word">' + ipaHtml(w.ipa) + "</div>" : "")
@@ -35553,26 +35440,6 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       + '<input type="search" id="listSearch" class="search-input" placeholder="搜英文 / 中文 / 音标 / 例句"'
       + ' value="' + esc(searchText) + '" autocomplete="off" spellcheck="false"></div>'
       + '<div class="list" id="listBody">' + renderRows() + "</div>";
-  }
-
-  /* 巧记那一层的「测试功能」横幅（v3.7.3 起，v3.12.0 换成醒目条）：
-     只在 scope === "mne" 时插到 #stage 最前面。用户：「仅黄色提示框还是不太容易一眼发现」——
-     所以换成 `.tipbar`（实心暖色条 + 左边粗色条 + 加粗标题 + 呼吸光）。 */
-  function applyMneNote() {
-    const stEl = document.getElementById("stage");
-    if (!stEl) return;
-    const old = stEl.querySelector(".mne-note");
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-    if (area !== "word" || scope !== "mne") return;
-    const div = document.createElement("div");
-    div.className = "mne-note tipbar";
-    div.innerHTML = '<span class="tb-ico">⚠</span>'
-      + '<div class="tb-body">'
-      + '<b class="tb-t">巧记 · 测试功能<span class="tb-badge">仅作演示</span></b>'
-      + '<span class="tb-s">这 ' + mneWords().length + " 条只是巧记写法的样本，<b>不是正式词库内容</b>；"
-      + "按这个味道往下铺，铺完再转正。</span>"
-      + "</div>";
-    stEl.insertBefore(div, stEl.firstChild);
   }
 
   /* 练习题顶上的「题库没录完」（v3.12.0）：用户要「醒目提示标明题目不全和当前仅到的位置，并表明后续工作」。
@@ -35853,7 +35720,6 @@ function render() {
     renderBackCard();
     renderExamBack();        // v3.5.0：别处那行「📝 练习题 N / M」
     refreshExamJump();       // 顶栏「⋯」里那一项的小字
-    applyMneNote();          // v3.7.3：巧记那一层的「测试功能 · 仅作演示」
     applyWide();             // v3.8.0：横屏「值班台」（竖屏什么都不会发生）
     applyFontScale();
     refreshRateLabels();
@@ -37333,7 +37199,7 @@ function openSharePanel() {
     const scBtn = t.closest("[data-scope]");
     if (scBtn) {
       const want = scBtn.dataset.scope;
-      const next = want === "old" ? "old" : want === "mne" ? "mne" : "new";
+      const next = want === "old" ? "old" : "new";
       if (next === scope) { render(); return; }
       rememberPos();
       scope = next;
@@ -37345,7 +37211,6 @@ function openSharePanel() {
          v3.7.0：进「巧记」也一律回「全部」，那层就一个池子。 */
       if (scope === "old" && filter === "@rand") filter = "all";
       if (scope === "new" && (filter === "错词" || isDayFilter(filter))) filter = "all";
-      if (scope === "mne" && filter !== "all") filter = "all";
       buildQueue();
       const keep = posByFilter[posKey()];
       if (keep) {
@@ -37360,8 +37225,6 @@ function openSharePanel() {
         const n = learnedCount();
         const tN = todayLearnedCount();
         toast("复习：判定过的 " + n + " 个（含今天的 " + tN + " 个，再往前的也在）");
-      } else if (scope === "mne") {
-        toast("巧记：先放了 " + mneWords().length + " 个词在这儿试 —— 一个词一行巧记，看看顺不顺");
       } else {
         toast("学新词：还没判定过的 " + countNewWords() + " 个");
       }
@@ -37983,7 +37846,6 @@ function openSharePanel() {
         return;
       }
       if (a === "ai-word") { aiWordExplainWrong(cur(), act.dataset.kind || mode); return; }
-      if (a === "ai-mne") { aiMneTask(cur()); return; }
       if (a === "exam-ai") { aiExamExplain(); return; }
       if (a === "exam-variants") { aiExamVariants(); return; }
       if (a === "ai-hear-brief") { aiHearBrief(); return; }
