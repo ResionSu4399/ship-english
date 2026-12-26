@@ -8945,6 +8945,204 @@ html body .app #banner.min .bn-ico{
   min-height: 28px !important;
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.74 · 「我的」页从压缩列表重做为分层磁贴 + 液态玻璃减法
+   ══════════════════════════════════════════════════════════════════ */
+#mineView .my-page{
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-bottom: 0 !important;
+}
+#mineView .fa-kicker{
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  margin: 0 2px 2px !important;
+}
+#mineView .fa-title{
+  font-size: 24px !important;
+  line-height: 1.08 !important;
+  margin: 0 2px 2px !important;
+}
+#mineView .fa-sub{
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  margin: 0 2px 4px !important;
+}
+#mineView .my-sec-head{
+  margin: 7px 2px 5px !important;
+}
+#mineView .my-sec-head b{
+  font-size: 12.5px !important;
+  font-weight: 650;
+}
+#mineView .my-sec-head small{
+  font-size: 9.5px !important;
+}
+#mineView .my-grid{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 2px;
+}
+#mineView .my-primary{
+  margin-bottom: 2px;
+}
+#mineView .my-tile{
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 7px;
+  min-height: 86px;
+  padding: 10px 11px;
+  text-align: left;
+  color: var(--txt);
+  border: 1px solid var(--glass-line-soft, var(--line2)) !important;
+  border-radius: 22px !important;
+  background: var(--glass-bg-soft, var(--panel)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  backdrop-filter: blur(12px) saturate(145%);
+  transition: transform .14s linear, background-color .2s linear, border-color .2s linear !important;
+}
+#mineView .my-tile:active{ transform: scale(.975); }
+#mineView .my-top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#mineView .my-ico{
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(var(--acc-rgb), .12);
+  color: var(--acc);
+  font-size: 15px;
+  line-height: 1;
+}
+#mineView .my-arrow{
+  color: var(--dim2);
+  font-size: 16px;
+  line-height: 1;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+#mineView .my-ver{
+  font-size: 10px;
+  color: var(--acc);
+  opacity: .9;
+}
+#mineView .my-tx{
+  display: block;
+  min-width: 0;
+}
+#mineView .my-tx b{
+  display: block;
+  color: var(--txt);
+  font-size: 13.5px;
+  line-height: 1.25;
+  font-weight: 650;
+}
+#mineView .my-tx small{
+  display: block;
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: 10px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mineView .my-tile-sm{
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 9px;
+  border-radius: 18px !important;
+}
+#mineView .my-tile-sm .my-ico{ width: 28px; height: 28px; font-size: 13px; border-radius: 9px; }
+#mineView .my-tile-sm .my-tx{ flex: 1; }
+#mineView .my-tile-sm .my-tx b{ font-size: 12.5px; }
+#mineView .my-tile-sm .my-tx small{ font-size: 9.5px; }
+#mineView .my-tile-sm .my-arrow{ margin-left: 0; }
+#mineView .my-tile-wide{
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  min-height: 58px;
+  padding: 8px 11px;
+  border-radius: 18px !important;
+}
+#mineView .my-tile-wide .my-tx{ flex: 1; }
+#mineView .my-tile-wide .my-tx b{ font-size: 12.5px; }
+#mineView .my-tile-wide .my-tx small{ font-size: 9.5px; }
+#mineView .my-tile-wide .my-arrow{ margin-left: 0; }
+#mineView .fa-footer{
+  margin-top: auto !important;
+  padding: 8px 2px 0 !important;
+}
+#mineView .fa-footer-head b{ font-size: 12px !important; }
+#mineView .fa-footer-note{
+  font-size: 9.5px !important;
+  line-height: 1.4 !important;
+  margin: 5px 0 5px !important;
+}
+#mineView .fa-footer-btn{
+  min-height: 30px !important;
+  padding: 7px 9px !important;
+  font-size: 11px !important;
+}
+
+/* 液态玻璃减法：内容卡片不再层层加重模糊/边框，只保留顶栏、dock、浮层做重玻璃 */
+html body .app .panel,
+html body .app .fa-tool-tile,
+html body .app .fa-voice-card,
+html body .app .rd-talk-card,
+html body .app .rd-ai-tool,
+html body .app .rd-ai-recent,
+html body .app .fa-list,
+html body .app .fa-profile{
+  -webkit-backdrop-filter: blur(12px) saturate(145%) !important;
+  backdrop-filter: blur(12px) saturate(145%) !important;
+  border-color: var(--glass-line-soft, var(--line2)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 10px 28px rgba(0, 6, 14, .14) !important;
+}
+html body{
+  background:
+    radial-gradient(900px 640px at 8% -10%, rgba(var(--acc-rgb), .18) 0%, transparent 62%),
+    radial-gradient(820px 560px at 96% 4%, rgba(92, 150, 255, .16) 0%, transparent 62%),
+    radial-gradient(760px 520px at 50% 110%, rgba(var(--acc-rgb), .10) 0%, transparent 66%),
+    var(--bg) !important;
+}
+html[data-theme="light"] body{
+  background:
+    radial-gradient(900px 640px at 8% -10%, rgba(var(--acc-rgb), .12) 0%, transparent 62%),
+    radial-gradient(820px 560px at 96% 4%, rgba(120, 180, 255, .12) 0%, transparent 62%),
+    radial-gradient(760px 520px at 50% 110%, rgba(var(--acc-rgb), .08) 0%, transparent 66%),
+    var(--bg) !important;
+}
+
+/* 短屏（如 360×800）也要一屏：只收磁贴内边距和图标，不再压缩文字 */
+@media (max-width: 719px) and (max-height: 820px) {
+  #mineView .my-tile{ padding: 8px 10px !important; gap: 5px !important; }
+  #mineView .my-tile .my-ico{ width: 28px !important; height: 28px !important; font-size: 14px !important; }
+  #mineView .my-tile-sm{ min-height: 58px !important; padding: 6px 8px !important; gap: 7px !important; }
+  #mineView .my-tile-sm .my-ico{ width: 26px !important; height: 26px !important; }
+  #mineView .my-tile-wide{ min-height: 52px !important; padding: 7px 10px !important; }
+  #mineView .my-sec-head{ margin-top: 5px !important; margin-bottom: 4px !important; }
+  #mineView .fa-footer{ padding-top: 6px !important; }
+}
+
   </style>
 </head>
 <body>
@@ -17819,8 +18017,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.73";         /* 外显版本 */
-  const APP_BUILD = "6.0.73";           /* 内部构建号 */
+  const APP_VERSION = "6.0.74";         /* 外显版本 */
+  const APP_BUILD = "6.0.74";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -37651,29 +37849,26 @@ function renderAiView() {
 function renderMineView() {
   const mv = document.getElementById("mineView");
   if (!mv) return;
-  let mastered = "", due = "";
-  try {
-    const a = document.getElementById("statMastered"), b = document.getElementById("statDue");
-    mastered = a ? String(a.textContent || "").trim() : "";
-    due = b ? String(b.textContent || "").trim() : "";
-  } catch (e) { /* ignore */ }
-  mv.innerHTML = '<div class="fa-page">'
+  const unread = ntUnreadCount();
+  const arrow = '<span class="my-arrow">›</span>';
+  const badge = unread ? '<span class="fa-mine-badge">' + Math.min(99, unread) + '</span>' : arrow;
+  mv.innerHTML = '<div class="fa-page my-page">'
     + '<div class="fa-kicker">ACCOUNT</div><h1 class="fa-title">我的</h1>'
-    + '<p class="fa-sub">进度、通知和设置，集中在一处。</p>'
-    + '<div class="fa-profile"><div class="av">◉</div><div><b>本机学习进度</b>'
-    + '<small>' + (mastered ? '已掌握 ' + esc(mastered) : '学习进度自动保存在本机')
-    + (due ? ' · 待复习 ' + esc(due) : '') + '</small></div></div>'
-    + '<div class="fa-list">'
-    + '<button class="fa-list-row" data-act="mine-settings"><span class="li">⚙</span><span class="tx"><b>设置</b><small>目标 · 语速 · 备份 · 进度同步</small></span><span class="rt">›</span></button>'
-    + '<button class="fa-list-row" data-act="mine-update"><span class="li">✓</span><span class="tx"><b>检查更新</b><small>发现新版后提示安装</small></span><span class="rt acc">v' + esc(APP_VERSION) + '</span></button>'
-    + '<button class="fa-list-row" data-act="mine-inbox"><span class="li">✉</span><span class="tx"><b>通知中心</b><small>全部通知 · 未读提醒 · 回执</small></span><span class="rt">' + (ntUnreadCount() ? '<span class="fa-mine-badge">' + Math.min(99, ntUnreadCount()) + '</span>' : '›') + '</span></button>'
-    + '<button class="fa-list-row" data-act="mine-notify"><span class="li">◉</span><span class="tx"><b>通知设置</b><small>新版提醒 · 反馈回复</small></span><span class="rt">›</span></button>'
-    + '</div><div class="fa-list">'
-    + '<button class="fa-list-row" data-act="mine-week"><span class="li">◔</span><span class="tx"><b>学习看板</b><small>周报 · 连续 · 错题曲线</small></span><span class="rt">›</span></button>'
-    + '<button class="fa-list-row" data-act="mine-league"><span class="li">♧</span><span class="tx"><b>班级 / 好友榜</b><small>邀请码 · 无需登录</small></span><span class="rt">›</span></button>'
-    + '<button class="fa-list-row" data-act="mine-feedback"><span class="li">✎</span><span class="tx"><b>反馈与建议</b><small>问题反馈 · 后台回复</small></span><span class="rt">›</span></button>'
-    + '<button class="fa-list-row" data-act="mine-share"><span class="li">↗</span><span class="tx"><b>分享给好友</b><small>把 Full Ahead 发给朋友</small></span><span class="rt">›</span></button>'
-    + '<button class="fa-list-row" data-act="mine-theme"><span class="li">☾</span><span class="tx"><b>白天 / 夜间</b><small>跟着系统或手动</small></span><span class="rt">›</span></button>'
+    + '<p class="fa-sub">设置、看板和日常入口，集中在一处。</p>'
+    + '<div class="fa-section-head my-sec-head"><b>常用</b><small>高频入口</small></div>'
+    + '<div class="my-grid my-primary">'
+    + '<button class="my-tile" data-act="mine-settings"><span class="my-top"><span class="my-ico">⚙</span>' + arrow + '</span><span class="my-tx"><b>设置</b><small>目标 · 语速 · 备份 · 进度同步</small></span></button>'
+    + '<button class="my-tile" data-act="mine-week"><span class="my-top"><span class="my-ico">◔</span>' + arrow + '</span><span class="my-tx"><b>学习看板</b><small>周报 · 连续 · 错题曲线</small></span></button>'
+    + '<button class="my-tile" data-act="mine-update"><span class="my-top"><span class="my-ico">✓</span><span class="my-arrow my-ver">v' + esc(APP_VERSION) + '</span></span><span class="my-tx"><b>检查更新</b><small>发现新版后提示安装</small></span></button>'
+    + '<button class="my-tile" data-act="mine-inbox"><span class="my-top"><span class="my-ico">✉</span>' + badge + '</span><span class="my-tx"><b>通知中心</b><small>全部通知 · 未读提醒</small></span></button>'
+    + '</div>'
+    + '<div class="fa-section-head my-sec-head"><b>更多</b><small>通知 · 外观 · 其他</small></div>'
+    + '<div class="my-grid my-more">'
+    + '<button class="my-tile my-tile-sm" data-act="mine-notify"><span class="my-ico">◉</span><span class="my-tx"><b>通知设置</b><small>新版提醒 · 反馈回复</small></span><span class="my-arrow">›</span></button>'
+    + '<button class="my-tile my-tile-sm" data-act="mine-theme"><span class="my-ico">☾</span><span class="my-tx"><b>白天 / 夜间</b><small>跟着系统或手动</small></span><span class="my-arrow">›</span></button>'
+    + '<button class="my-tile my-tile-sm" data-act="mine-league"><span class="my-ico">♧</span><span class="my-tx"><b>班级 / 好友榜</b><small>邀请码 · 无需登录</small></span><span class="my-arrow">›</span></button>'
+    + '<button class="my-tile my-tile-sm" data-act="mine-feedback"><span class="my-ico">✎</span><span class="my-tx"><b>反馈与建议</b><small>问题反馈 · 后台回复</small></span><span class="my-arrow">›</span></button>'
+    + '<button class="my-tile my-tile-wide" data-act="mine-share"><span class="my-ico">↗</span><span class="my-tx"><b>分享给好友</b><small>把 Full Ahead 发给朋友</small></span><span class="my-arrow">›</span></button>'
     + '</div>'
     + '<div class="fa-footer">'
     + '<div class="fa-footer-head"><span class="fa-footer-mark">◈</span><div><b>Full Ahead</b><small>轮机英语 · 本地学习工具</small></div><span class="fa-footer-ver">v' + esc(APP_VERSION) + '</span></div>'
