@@ -8817,6 +8817,134 @@ html body .main-tabs{
   min-height: calc(var(--fa-dock-r) * 2) !important;
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.73 · 「我的」页压成一屏 + 折叠通知圆钮收进顶栏铃铛位
+   ══════════════════════════════════════════════════════════════════ */
+/* 折叠通知：不再悬浮在顶栏上方，缩成 32px，占据顶栏原铃铛的位置；
+   折叠期间隐藏顶栏自己的铃铛，避免两个铃铛叠在一起。 */
+html body.fa-banner-min .app > .hd #topNotify{
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+html body .app #banner.min{
+  top: calc(var(--safe-top, 0px) + 6px) !important;
+  right: max(57px, calc((100vw - 860px) / 2 + 57px)) !important;
+  width: 32px !important;
+  height: 32px !important;
+  max-width: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
+html body .app #banner.min .bn-ico{
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+}
+
+/* 「我的」：压掉标题/进度/列表/页脚之间的空隙，9 行入口保留两行字但变矮 */
+#mineView .fa-page{
+  padding-bottom: 0 !important;
+}
+#mineView .fa-kicker{
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+  margin: 0 2px 1px !important;
+}
+#mineView .fa-title{
+  font-size: 21px !important;
+  line-height: 1.05 !important;
+  margin: 0 2px 1px !important;
+}
+#mineView .fa-sub{
+  font-size: 10.5px !important;
+  line-height: 1.3 !important;
+  margin: 0 2px 5px !important;
+}
+#mineView .fa-profile{
+  padding: 7px 11px !important;
+  margin: 3px 0 5px !important;
+  gap: 9px !important;
+  min-height: 48px !important;
+}
+#mineView .fa-profile .av{
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 16px !important;
+}
+#mineView .fa-profile b{
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+  margin-bottom: 1px !important;
+}
+#mineView .fa-profile small{
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+}
+#mineView .fa-list{
+  margin-bottom: 6px !important;
+}
+#mineView .fa-list-row{
+  min-height: 42px !important;
+  padding: 5px 11px !important;
+  gap: 8px !important;
+}
+#mineView .fa-list-row .li{
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 8px !important;
+  font-size: 11px !important;
+}
+#mineView .fa-list-row .tx b{
+  font-size: 12px !important;
+  line-height: 1.15 !important;
+  margin-bottom: 0 !important;
+}
+#mineView .fa-list-row .tx small{
+  font-size: 9.5px !important;
+  line-height: 1.2 !important;
+}
+#mineView .fa-list-row .rt{
+  font-size: 10px !important;
+}
+#mineView .fa-footer{
+  padding: 4px 2px 0 !important;
+}
+#mineView .fa-footer-head{
+  gap: 7px !important;
+}
+#mineView .fa-footer-mark{
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+}
+#mineView .fa-footer-head b{
+  font-size: 11.5px !important;
+  line-height: 1.15 !important;
+}
+#mineView .fa-footer-head small{
+  font-size: 9px !important;
+  margin-top: 1px !important;
+}
+#mineView .fa-footer-ver{
+  font-size: 9px !important;
+}
+#mineView .fa-footer-note{
+  font-size: 9px !important;
+  line-height: 1.35 !important;
+  margin: 4px 0 5px !important;
+}
+#mineView .fa-footer-actions{
+  gap: 6px !important;
+}
+#mineView .fa-footer-btn{
+  padding: 6px 8px !important;
+  font-size: 10.5px !important;
+  min-height: 28px !important;
+}
+
   </style>
 </head>
 <body>
@@ -17605,6 +17733,22 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       window.setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 230);
     } catch (e) { /* ignore */ }
   }
+  function faBannerMiniSet(el, on) {
+    try {
+      const n = document.getElementById("topNotify");
+      if (on) {
+        el.style.setProperty("height", "32px", "important");
+        el.style.setProperty("min-height", "32px", "important");
+        el.style.setProperty("max-height", "32px", "important");
+        el.style.setProperty("width", "32px", "important");
+        el.style.setProperty("max-width", "32px", "important");
+        if (n) n.style.setProperty("visibility", "hidden", "important");
+      } else {
+        ["height", "min-height", "max-height", "width", "max-width"].forEach(function (k) { el.style.removeProperty(k); });
+        if (n) n.style.removeProperty("visibility");
+      }
+    } catch (e) { /* ignore */ }
+  }
   function faBannerArm(el) {
     if (!el) return;
     clearTimeout(faBannerTimer);
@@ -17612,6 +17756,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       if (!el.classList.contains("show")) return;
       if (el.contains(document.activeElement)) { faBannerArm(el); return; }
       el.classList.add("min");
+      faBannerMiniSet(el, true);
+      try { document.body.classList.add("fa-banner-min"); } catch (e) { /* ignore */ }
       try { el.title = "通知：点开查看"; } catch (e) { /* ignore */ }
     }, 5200);
   }
@@ -17626,12 +17772,16 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       }, true);
     }
     el.classList.remove("min");
+    faBannerMiniSet(el, false);
+    try { document.body.classList.remove("fa-banner-min"); } catch (e) { /* ignore */ }
     el.classList.add("show");
     faBannerArm(el);
   }
   function faBannerExpand(el) {
     if (!el) return;
     el.classList.remove("min");
+    faBannerMiniSet(el, false);
+    try { document.body.classList.remove("fa-banner-min"); } catch (e) { /* ignore */ }
     faBannerArm(el);
   }
   function faBannerClose(el) {
@@ -17639,6 +17789,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     if (!el) return;
     el.classList.remove("show");
     el.classList.remove("min");
+    faBannerMiniSet(el, false);
+    try { document.body.classList.remove("fa-banner-min"); } catch (e) { /* ignore */ }
   }
   function faAnimateSwitch() {
     if (faReduceMotion()) return;
@@ -17667,8 +17819,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.72";         /* 外显版本 */
-  const APP_BUILD = "6.0.72";           /* 内部构建号 */
+  const APP_VERSION = "6.0.73";         /* 外显版本 */
+  const APP_BUILD = "6.0.73";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
