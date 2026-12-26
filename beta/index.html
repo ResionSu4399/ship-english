@@ -7322,6 +7322,106 @@ html[data-ui-area="exam"][data-theme="light"] {
 }
 .fa-list-row + .fa-list-row { border-top: 1px solid var(--glass-line-soft) !important; }
 
+/* ══════════ 6.0.43 反馈修复：板块配色恢复 / 底部导航圆角 / 去掉按钮外阴影 ══════════ */
+/* 1) 恢复六个板块原本的识别色：背词青绿、会话珊瑚、题库琥珀、听力蓝、朗读青、AI 紫 */
+html[data-ui-area="word"] {
+  --acc: #63d4bb; --acc-rgb: 99, 212, 187; --acc2: #e6c07b; --acc-soft: rgba(99, 212, 187, .14);
+  --macc: #63d4bb; --macc-rgb: 99, 212, 187; --macc-soft: rgba(99, 212, 187, .13); --macc-line: rgba(99, 212, 187, .32); --card-glow: rgba(99, 212, 187, .15);
+}
+html[data-ui-area="word"][data-theme="light"] {
+  --acc: #1d8b78; --acc-rgb: 29, 139, 120; --acc2: #a77a2b; --acc-soft: rgba(29, 139, 120, .10);
+  --macc: #1d8b78; --macc-rgb: 29, 139, 120; --macc-soft: rgba(29, 139, 120, .10); --macc-line: rgba(29, 139, 120, .28); --card-glow: rgba(29, 139, 120, .07);
+}
+html[data-ui-area="talk"] {
+  --acc: #ef9d80; --acc-rgb: 239, 157, 128; --acc2: #ffd2c1; --acc-soft: rgba(239, 157, 128, .14);
+  --macc: #ef9d80; --macc-rgb: 239, 157, 128; --macc-soft: rgba(239, 157, 128, .14); --macc-line: rgba(239, 157, 128, .34); --card-glow: rgba(239, 157, 128, .16);
+}
+html[data-ui-area="talk"][data-theme="light"] {
+  --acc: #b65c3f; --acc-rgb: 182, 92, 63; --acc2: #c48b70; --acc-soft: rgba(182, 92, 63, .10);
+  --macc: #b65c3f; --macc-rgb: 182, 92, 63; --macc-soft: rgba(182, 92, 63, .10); --macc-line: rgba(182, 92, 63, .27); --card-glow: rgba(182, 92, 63, .09);
+}
+html[data-ui-area="exam"] {
+  --acc: #e0b25e; --acc-rgb: 224, 178, 94; --acc2: #9fb7c0; --acc-soft: rgba(224, 178, 94, .13);
+  --macc: #e0b25e; --macc-rgb: 224, 178, 94; --macc-soft: rgba(224, 178, 94, .13); --macc-line: rgba(224, 178, 94, .34); --card-glow: rgba(224, 178, 94, .15);
+}
+html[data-ui-area="exam"][data-theme="light"] {
+  --acc: #9a6b22; --acc-rgb: 154, 107, 34; --acc2: #6e8790; --acc-soft: rgba(154, 107, 34, .10);
+  --macc: #9a6b22; --macc-rgb: 154, 107, 34; --macc-soft: rgba(154, 107, 34, .10); --macc-line: rgba(154, 107, 34, .27); --card-glow: rgba(154, 107, 34, .08);
+}
+
+/* 2) 底部主导航改成四角圆角悬浮玻璃条 */
+.main-tabs {
+  margin: 0 2px calc(4px + var(--safe-bottom, 0px)) !important;
+  padding: 5px 6px 6px !important;
+  border: 1px solid var(--glass-line) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 12px 32px rgba(0, 8, 18, .22), var(--glass-hi) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+  backdrop-filter: blur(26px) saturate(180%) !important;
+}
+.main-tabs button { border-radius: 18px !important; }
+
+/* 3) 去掉按钮外圈的矩形阴影；只保留按钮自己的玻璃底和细边 */
+button,
+[role="button"],
+.btn,
+.mini,
+.chip,
+.tab,
+.area,
+.icon-btn,
+.stat,
+.fa-voice-card,
+.fa-tool-tile,
+.fa-list-row,
+.rd-ai-tool,
+.rd-talk-card,
+.ai-quick-act,
+.rtc-preview,
+.tool-btn,
+.card-acts .act-btn,
+.mod-nav .nav-btn,
+.nav-btn {
+  box-shadow: none !important;
+}
+
+/* 深色工具页卡片标题不再继承浏览器黑色按钮文字 */
+.fa-voice-card,
+.fa-tool-tile { color: var(--txt) !important; }
+.fa-voice-card .cp b,
+.fa-tool-tile b { color: var(--txt) !important; }
+
+/* 顶栏提升层级，避免「更多」菜单被模块条 / 统计 / 卡片盖住 */
+.hd { z-index: 40; }
+.hd-menu { z-index: 60; }
+
+/* 底部翻页器上移到底部主导航上方，并让页面滚动内容留出空间 */
+.mod-nav {
+  bottom: calc(var(--safe-bottom, 0px) + 78px) !important;
+}
+#stage:has(.mod-nav) { padding-bottom: 78px; }
+
+/* 6.0.43 收尾：手机端旧「更多」让位给版本徽标与底部三栏，滚动时不自动跳动 */
+@media (max-width: 600px) {
+  .hd .hd-more-btn, #hdMenu { display: none !important; }
+  .hd { gap: 8px; }
+  .brand h1 { gap: 6px; }
+}
+#stage, .main-view { overflow-anchor: none; }
+
+/* 横滑章节标签：右侧可滚到底，并给一点渐隐提示 */
+#readChips, #examChapters, #examChips, #hearChips, #talkChips {
+  padding-right: 18px !important;
+  scroll-padding-right: 18px;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+}
+
+@media (max-width: 600px) {
+  html[data-xmas="1"] .brand h1::after { display: none !important; }
+}
+
   </style>
 </head>
 <body>
@@ -16091,8 +16191,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.42";         /* 外显版本 */
-  const APP_BUILD = "6.0.42";           /* 内部构建号 */
+  const APP_VERSION = "6.0.43";         /* 外显版本 */
+  const APP_BUILD = "6.0.43";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
