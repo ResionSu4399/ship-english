@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "at": 1798256063644,
+  "at": 1798258197504,
   "list": [
     {
       "version": "6.0.79",
@@ -309,6 +309,17 @@
       "built": "2026-12-24 14:01:04",
       "note": "整合发布：源码 v6.0.61 打正式号 v6.0.50",
       "at": 1798120864888
+    },
+    {
+      "version": "6.0.48",
+      "channel": "beta",
+      "html": "versions/6.0.48/beta/index.html",
+      "apk": "versions/6.0.48/beta/lunji-words-beta.apk",
+      "apkVersion": "6.0.48",
+      "size": 2907484,
+      "built": "2026-12-26 04:09:56",
+      "note": "",
+      "at": 1798258197504
     },
     {
       "version": "6.0.47",
