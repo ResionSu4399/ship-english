@@ -8808,6 +8808,15 @@ html body .main-tabs{
   margin-bottom: var(--fa-dock-safe) !important;
 }
 
+/* 6.0.72：真机屏幕圆角 48 CSS px，dock 安全内缩 16px → 同心圆角应为 32px。
+   把 dock 最小高度补到 2×圆角，让 32px 圆角能成立，既同心也不牺牲宽度/离底。 */
+html body .main-tabs{
+  --fa-dock-inset: max(16px, var(--corner-safe, 0px)) !important;
+  --fa-dock-r: clamp(28px, calc(var(--screen-corner-bottom, 0px) - var(--fa-dock-inset)), 32px) !important;
+  border-radius: var(--fa-dock-r) !important;
+  min-height: calc(var(--fa-dock-r) * 2) !important;
+}
+
   </style>
 </head>
 <body>
@@ -17658,8 +17667,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.71";         /* 外显版本 */
-  const APP_BUILD = "6.0.71";           /* 内部构建号 */
+  const APP_VERSION = "6.0.72";         /* 外显版本 */
+  const APP_BUILD = "6.0.72";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
