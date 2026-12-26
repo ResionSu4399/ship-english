@@ -8019,6 +8019,78 @@ body:not(.wide) .app .stage:has(> .card-wrap) .card { min-height: clamp(260px, 3
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
+/* ══════════ 6.0.51 统一通知通道 ══════════ */
+@keyframes faNtIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes faNtFade { from { opacity: 0; } to { opacity: 1; } }
+.fa-nt-layer {
+  position: fixed; inset: 0; z-index: 130;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: calc(16px + var(--safe-top, 0px)) 14px 14px;
+  pointer-events: none;
+}
+.fa-nt-layer:empty { display: none; }
+.fa-nt-layer-urgent {
+  align-items: center; pointer-events: auto;
+  background: rgba(3, 9, 12, .56); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  animation: faNtFade .2s linear;
+}
+.fa-nt-wrap { width: 100%; max-width: 480px; display: flex; justify-content: center; pointer-events: none; }
+.fa-nt-card {
+  width: 100%; pointer-events: auto; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 16px;
+  background: var(--panel); color: var(--txt);
+  padding: 13px 14px 10px; animation: faNtIn .22s linear;
+  backdrop-filter: blur(18px) saturate(1.15); -webkit-backdrop-filter: blur(18px) saturate(1.15);
+}
+.fa-nt-card.fa-nt-important { border-color: rgba(230, 179, 107, .6); background: linear-gradient(160deg, rgba(230, 179, 107, .10), var(--panel) 46%); }
+.fa-nt-card.fa-nt-urgent { border-color: rgba(241, 139, 135, .7); background: linear-gradient(160deg, rgba(241, 139, 135, .14), var(--panel) 46%); }
+.fa-nt-layer-urgent .fa-nt-card { max-width: 420px; }
+.fa-nt-layer-urgent .fa-nt-title { font-size: 16px; }
+.fa-nt-top { display: flex; align-items: center; gap: 7px; min-height: 22px; }
+.fa-nt-tag {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px;
+  background: var(--inset); color: var(--dim); font-size: 10.5px; letter-spacing: .04em;
+}
+.fa-nt-important .fa-nt-tag { color: #e6b36b; background: rgba(230, 179, 107, .12); }
+.fa-nt-urgent .fa-nt-tag { color: #f18b87; background: rgba(241, 139, 135, .14); }
+.fa-nt-kind { font-size: 10.5px; color: var(--dim3); }
+.fa-nt-x {
+  margin-left: auto; flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--dim2); font-size: 14px; line-height: 1;
+}
+.fa-nt-x:active { background: var(--inset); }
+.fa-nt-title { margin-top: 6px; font-size: 15px; line-height: 1.45; font-weight: 650; word-break: break-word; }
+.fa-nt-body { margin-top: 4px; color: var(--dim); font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.fa-nt-acts { margin-top: 11px; display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.fa-nt-replybox { flex-direction: column; }
+.fa-nt-reply {
+  width: 100%; box-sizing: border-box; min-height: 58px; resize: vertical;
+  border: 1px solid var(--line); border-radius: 11px; background: var(--panel2); color: var(--txt);
+  padding: 9px 10px; font: inherit; font-size: 13px; line-height: 1.5;
+}
+.fa-nt-btn {
+  flex: 1 1 auto; min-height: 38px; padding: 8px 14px; border-radius: 11px;
+  border: 1px solid var(--line); background: var(--panel2); color: var(--txt);
+  font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.fa-nt-btn.pri { border-color: transparent; background: var(--acc); color: #08120f; }
+.fa-nt-btn:active { transform: scale(.97); }
+.fa-nt-done { margin-top: 9px; color: var(--ok); font-size: 12.5px; }
+.fa-nt-src { margin-top: 8px; color: var(--dim3); font-size: 10.5px; }
+.fa-nt-compact { padding: 10px 12px 8px; border-radius: 13px; }
+.fa-nt-compact .fa-nt-title { font-size: 13.5px; margin-top: 4px; }
+.fa-nt-compact .fa-nt-body { font-size: 12.5px; margin-top: 3px; }
+.fa-nt-compact .fa-nt-src { margin-top: 5px; }
+.fa-nt-pinned {
+  position: fixed; z-index: 98; top: calc(8px + var(--safe-top, 0px)); left: 50%; transform: translateX(-50%);
+  width: min(calc(100vw - 28px), 820px); display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+}
+.fa-nt-pinned .fa-nt-card { pointer-events: auto; }
+.fa-nt-slot { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; }
+.fa-nt-slot .fa-nt-card { animation: faNtIn .2s linear; }
+body.wide .fa-nt-pinned { display: none; }
+
   </style>
 </head>
 <body>
@@ -16840,8 +16912,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.50";         /* 外显版本 */
-  const APP_BUILD = "6.0.50";           /* 内部构建号 */
+  const APP_VERSION = "6.0.51";         /* 外显版本 */
+  const APP_BUILD = "6.0.51";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -22980,6 +23052,294 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       } catch (e) { /* 没网就不查 */ }
     });
   }
+
+  /* ══════════ 6.0.51 统一通知通道 ══════════ */
+  const NT_STORE_KEY = "ship-english-notify-v1";
+  let ntStore = { seenOnce: {}, acked: {}, replied: {}, local: [], remote: { updated: "", items: [] } };
+  try {
+    const raw = localStorage.getItem(NT_STORE_KEY);
+    if (raw) {
+      const j = JSON.parse(raw) || {};
+      if (j.seenOnce && typeof j.seenOnce === "object") ntStore.seenOnce = j.seenOnce;
+      if (j.acked && typeof j.acked === "object") ntStore.acked = j.acked;
+      if (j.replied && typeof j.replied === "object") ntStore.replied = j.replied;
+      if (Array.isArray(j.local)) ntStore.local = j.local;
+      if (j.remote && Array.isArray(j.remote.items)) ntStore.remote = { updated: String(j.remote.updated || ""), items: j.remote.items };
+    }
+  } catch (e) { /* ignore */ }
+  let ntSessionDismissed = {};
+  let ntRuntime = [];
+  let ntCurrent = null;
+  let ntTimer = 0;
+  function ntSave() { try { localStorage.setItem(NT_STORE_KEY, JSON.stringify(ntStore)); } catch (e) { /* ignore */ } }
+  function ntSourceLabel(s) { return s === "assistant" ? "助手" : (s === "auto" ? "软件" : (s === "manual" ? "我" : (String(s || "") || "软件"))); }
+  function ntUrgencyLabel(s) { return s === "urgent" ? "紧急" : (s === "important" ? "重要" : "一般"); }
+  function ntLifetimeLabel(s) { return s === "forced" ? "强制型" : (s === "persistent" ? "常驻型" : (s === "temporary" ? "暂时型" : "弹幕型")); }
+  function ntNorm(o) {
+    const n = Object.assign({}, o || {});
+    n.urgency = ["normal", "important", "urgent"].indexOf(n.urgency) >= 0 ? n.urgency : "normal";
+    n.lifetime = ["danmu", "temporary", "persistent", "forced"].indexOf(n.lifetime) >= 0 ? n.lifetime : "temporary";
+    n.interaction = ["push", "confirm", "reply"].indexOf(n.interaction) >= 0 ? n.interaction : "push";
+    if (n.interaction !== "push" && (n.lifetime === "danmu" || n.lifetime === "temporary")) n.lifetime = "persistent";
+    if (n.urgency === "urgent" && (n.lifetime === "danmu" || n.lifetime === "temporary")) n.lifetime = "persistent";
+    n.placement = n.placement === "exam-top" ? "exam-top" : "global";
+    n.source = n.source || "auto";
+    n.sourceName = n.sourceName || ntSourceLabel(n.source);
+    return n;
+  }
+  function ntMerged() {
+    const out = [], seen = {};
+    function add(x, origin) {
+      if (!x || !x.id) return;
+      if (seen[x.id]) return;
+      const n = ntNorm(x); n._origin = origin;
+      seen[x.id] = 1; out.push(n);
+    }
+    (ntStore.remote.items || []).forEach(function (x) { add(x, "remote"); });
+    (ntStore.local || []).forEach(function (x) { add(x, "local"); });
+    ntRuntime.forEach(function (x) { add(x, "runtime"); });
+    return out;
+  }
+  function ntFind(id) { return ntMerged().filter(function (x) { return x.id === id; })[0] || null; }
+  function ntExpired(n) { const t = Date.parse(n.expiresAt || ""); return !!(t && t <= Date.now()); }
+  function ntVisible(n) {
+    if (!n || n.active === false || ntExpired(n)) return false;
+    try { if (n.to && !noticeToMe(n)) return false; } catch (e) { /* ignore */ }
+    if (n.lifetime === "forced") return true;
+    if (n.interaction === "confirm" && ntStore.acked[n.id]) return false;
+    if (n.interaction === "reply" && ntStore.replied[n.id]) return false;
+    if (n.lifetime === "persistent") return !ntSessionDismissed[n.id];
+    return !ntStore.seenOnce[n.id];
+  }
+  function ntPriority(n) { return n.urgency === "urgent" ? 3 : (n.urgency === "important" ? 2 : 1); }
+  function ntCardHtml(n, compact) {
+    const canClose = n.lifetime !== "forced";
+    const acked = !!ntStore.acked[n.id];
+    const replied = ntStore.replied[n.id];
+    const cls = "fa-nt-card fa-nt-" + n.urgency + " fa-nt-" + n.lifetime + (compact ? " fa-nt-compact" : "");
+    let h = '<div class="' + cls + '" data-nt-id="' + esc(n.id) + '">'
+      + '<div class="fa-nt-top"><span class="fa-nt-tag">' + esc(ntUrgencyLabel(n.urgency)) + '</span><span class="fa-nt-kind">' + esc(ntLifetimeLabel(n.lifetime)) + '</span>'
+      + (canClose ? '<button type="button" class="fa-nt-x" data-nt-act="close" aria-label="关闭">✕</button>' : '')
+      + '</div>'
+      + '<div class="fa-nt-title">' + esc(n.title || "通知") + '</div>'
+      + (n.body ? '<div class="fa-nt-body">' + esc(n.body) + '</div>' : '');
+    if (n.interaction === "confirm") {
+      h += acked ? '<div class="fa-nt-done">已确认</div>'
+        : '<div class="fa-nt-acts"><button type="button" class="fa-nt-btn pri" data-nt-act="ack">' + esc(n.confirmLabel || "知道了") + '</button></div>';
+    } else if (n.interaction === "reply") {
+      h += replied ? '<div class="fa-nt-done">已回复</div>'
+        : '<div class="fa-nt-acts fa-nt-replybox"><textarea class="fa-nt-reply" data-nt-reply="1" placeholder="' + esc(n.replyHint || "请填写回复") + '" rows="2"></textarea><button type="button" class="fa-nt-btn pri" data-nt-act="reply">发送回复</button></div>';
+    }
+    h += '<div class="fa-nt-src">' + esc(n.sourceName || ntSourceLabel(n.source)) + '</div></div>';
+    return h;
+  }
+  function ntShowCard(n) {
+    clearTimeout(ntTimer);
+    ntCurrent = n;
+    if (n.lifetime === "danmu" || n.lifetime === "once" || n.lifetime === "temporary") {
+      ntStore.seenOnce[n.id] = Date.now();
+      ntSave();
+    }
+    let layer = document.getElementById("faNotifyLayer");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.id = "faNotifyLayer";
+      document.body.appendChild(layer);
+      layer.addEventListener("click", function (e) {
+        if (e.target === layer && ntCurrent && ntCurrent.lifetime !== "forced") ntCloseCurrent({ user: true });
+      });
+    }
+    layer.className = "fa-nt-layer" + (n.urgency === "urgent" ? " fa-nt-layer-urgent" : "");
+    layer.innerHTML = '<div class="fa-nt-wrap">' + ntCardHtml(n, false) + '</div>';
+    if (n.lifetime === "danmu") {
+      ntTimer = window.setTimeout(function () { if (ntCurrent === n) ntCloseCurrent({ auto: true }); }, n.urgency === "important" ? 4200 : 3200);
+    }
+  }
+  function ntCloseCurrent(opt) {
+    const n = ntCurrent;
+    if (!n) return;
+    clearTimeout(ntTimer);
+    if (opt && opt.user && n.lifetime === "persistent") ntSessionDismissed[n.id] = true;
+    if (n._origin === "runtime" && n.lifetime === "danmu") ntRuntime = ntRuntime.filter(function (x) { return x.id !== n.id; });
+    ntCurrent = null;
+    const layer = document.getElementById("faNotifyLayer");
+    if (layer) { layer.className = "fa-nt-layer"; layer.innerHTML = ""; }
+    ntEval();
+  }
+  function ntEval() {
+    try { if (!privacyConsentOk()) return; } catch (e) { /* ignore */ }
+    ntPaintPinned();
+    ntPaintInline();
+    if (ntCurrent) return;
+    const list = ntMerged().filter(function (n) { return ntVisible(n) && n.lifetime !== "forced"; });
+    list.sort(function (a, b) { const d = ntPriority(b) - ntPriority(a); if (d) return d; return String(a.createdAt || "").localeCompare(String(b.createdAt || "")); });
+    if (list.length) ntShowCard(list[0]);
+  }
+  function ntCardSig(items) { return items.map(function (n) { return [n.id, n.urgency, n.interaction, !!ntStore.acked[n.id], ntStore.replied[n.id] ? "r" : ""].join(":"); }).join("|"); }
+  function ntPaintPinned() {
+    const list = ntMerged().filter(function (n) { return n.lifetime === "forced" && ntVisible(n) && n.placement !== "exam-top"; });
+    let host = document.getElementById("faNotifyPinned");
+    if (!list.length) { if (host) host.remove(); return; }
+    if (!host) { host = document.createElement("div"); host.id = "faNotifyPinned"; host.className = "fa-nt-pinned"; document.body.appendChild(host); }
+    const sig = ntCardSig(list);
+    if (host.dataset.sig === sig) return;
+    host.dataset.sig = sig;
+    host.innerHTML = list.map(function (n) { return ntCardHtml(n, true); }).join("");
+  }
+  function ntPaintInline() {
+    let items = [];
+    try {
+      if (privacyConsentOk() && mainTab === "learn" && area === "exam") {
+        items = ntMerged().filter(function (n) { return n.lifetime === "forced" && n.placement === "exam-top" && ntVisible(n); });
+      }
+    } catch (e) { items = []; }
+    let slot = document.getElementById("faNotifyExamSlot");
+    if (!items.length) { if (slot && slot.parentNode) slot.parentNode.removeChild(slot); return; }
+    const stage = document.getElementById("stage");
+    if (!stage) return;
+    if (!slot) { slot = document.createElement("div"); slot.id = "faNotifyExamSlot"; slot.className = "fa-nt-slot"; stage.insertBefore(slot, stage.firstChild); }
+    const sig = ntCardSig(items);
+    if (slot.dataset.sig === sig) return;
+    slot.dataset.sig = sig;
+    slot.innerHTML = items.map(function (n) { return ntCardHtml(n, true); }).join("");
+  }
+  function ntRefreshAll() { ntPaintPinned(); ntPaintInline(); if (ntCurrent) { const still = ntFind(ntCurrent.id); if (!still || !ntVisible(still)) ntCloseCurrent({ auto: true }); } }
+  function ntReceipt(id, kind, text) {
+    try { pushNoticeAck(id, kind + (text ? "：" + String(text).slice(0, 600) : "")); } catch (e) { /* ignore */ }
+  }
+  function ntSyncFeedbackReplies() {
+    const unread = (typeof fbUnreadReplies === "function") ? fbUnreadReplies() : [];
+    const kept = (ntStore.local || []).filter(function (x) { return x && !x.fbKey; });
+    unread.forEach(function (r) {
+      const key = fbReplyReadKey(r);
+      kept.push({ id: "FBR-" + key, fbKey: key, title: "后台回复了你的反馈", body: String(r.reply || ""), urgency: "important", lifetime: "persistent", interaction: "confirm", confirmLabel: "知道了", placement: "global", source: "manual", sourceName: "后台", createdAt: r.at || new Date().toISOString() });
+    });
+    ntStore.local = kept;
+    ntSave();
+    if (ntCurrent && ntCurrent.fbKey && !kept.some(function (x) { return x.id === ntCurrent.id; })) { ntCloseCurrent({ auto: true }); return; }
+    ntEval();
+  }
+  function ntAck(id) {
+    const n = ntFind(id);
+    if (!n) return;
+    if (n.fbKey) {
+      ntStore.acked[id] = Date.now(); ntSave();
+      if (ntCurrent && ntCurrent.id === id) ntCloseCurrent({ auto: true }); else ntEval();
+      try { fbAckReplyByKey(n.fbKey); } catch (e) { /* ignore */ }
+      return;
+    }
+    ntStore.acked[id] = Date.now(); ntSave();
+    ntReceipt(id, "已读", "");
+    if (n.lifetime !== "forced") {
+      if (ntCurrent && ntCurrent.id === id) ntCloseCurrent({ auto: true }); else ntEval();
+    } else ntRefreshAll();
+  }
+  function ntReply(id, text) {
+    const n = ntFind(id);
+    const t = String(text || "").trim();
+    if (!n) return false;
+    if (!t) { try { toast("请填写回复"); } catch (e) { /* ignore */ } return false; }
+    ntStore.replied[id] = { at: Date.now(), text: t }; ntSave();
+    ntReceipt(id, "回复", t);
+    if (n.lifetime !== "forced") {
+      if (ntCurrent && ntCurrent.id === id) ntCloseCurrent({ auto: true }); else ntEval();
+    } else ntRefreshAll();
+    return true;
+  }
+  function ntInject(input) {
+    const file = Array.isArray(input) ? { updated: new Date().toISOString(), items: input } : (input || {});
+    if (!Array.isArray(file.items)) return;
+    ntStore.remote = { updated: String(file.updated || ""), items: file.items };
+    ntSave();
+    if (ntCurrent && ntCurrent._origin === "remote" && !file.items.some(function (x) { return x && x.id === ntCurrent.id; })) ntCloseCurrent({ auto: true });
+    else ntEval();
+  }
+  function ntFetchJson(url) {
+    return new Promise(function (resolve) {
+      try {
+        const x = new XMLHttpRequest();
+        x.open("GET", url, true); x.timeout = 9000;
+        x.onload = function () { if (x.status < 200 || x.status >= 300) { resolve(null); return; } try { resolve(JSON.parse(x.responseText)); } catch (e) { resolve(null); } };
+        x.onerror = function () { resolve(null); };
+        x.ontimeout = function () { resolve(null); };
+        x.send();
+      } catch (e) { resolve(null); }
+    });
+  }
+  function ntSync() {
+    try { if (!privacyConsentOk() || typeof XMLHttpRequest === "undefined") return; } catch (e) { return; }
+    const bases = [];
+    try { const b = updBase(); if (b) bases.push(b); } catch (e) { /* ignore */ }
+    bases.push(UPD_MAIN, ASSET_DEFAULT, UPD_RAW);
+    const urls = [];
+    bases.forEach(function (b) { const u = String(b || "").replace(/\/+$/, "") + "/notify.json?_=" + Date.now(); if (urls.indexOf(u) < 0) urls.push(u); });
+    Promise.all(urls.map(function (u) { return ntFetchJson(u); })).then(function (files) {
+      let best = null, bestAt = -1;
+      files.forEach(function (f) {
+        if (!f || !Array.isArray(f.items)) return;
+        const at = Date.parse(f.updated || "") || 0;
+        if (!best || at > bestAt) { best = f; bestAt = at; }
+      });
+      if (!best) return;
+      ntStore.remote = { updated: String(best.updated || ""), items: best.items };
+      ntSave();
+      if (ntCurrent && ntCurrent._origin === "remote" && !best.items.some(function (x) { return x && x.id === ntCurrent.id; })) ntCloseCurrent({ auto: true });
+      else ntEval();
+    }).catch(function () { /* ignore */ });
+  }
+  function ntSend(item) {
+    if (!item || !item.title) return "";
+    const n = ntNorm(item);
+    if (!n.id) n.id = "LN-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+    n.source = n.source || "auto";
+    n.sourceName = n.sourceName || ntSourceLabel(n.source);
+    n.createdAt = n.createdAt || new Date().toISOString();
+    n._origin = "local";
+    if (n.lifetime === "danmu") ntRuntime.push(n);
+    else { ntStore.local = [n].concat((ntStore.local || []).filter(function (x) { return x.id !== n.id; })).slice(0, 80); ntSave(); }
+    ntEval();
+    return n.id;
+  }
+  function ntRemove(id) {
+    const keepLocal = (ntStore.local || []).filter(function (x) { return x.id !== id; });
+    ntRuntime = ntRuntime.filter(function (x) { return x.id !== id; });
+    if (keepLocal.length !== (ntStore.local || []).length) { ntStore.local = keepLocal; ntSave(); }
+    if (ntCurrent && ntCurrent.id === id) ntCloseCurrent({ auto: true }); else ntEval();
+  }
+  if (!window.__faNotifyClickBound) {
+    window.__faNotifyClickBound = true;
+    document.addEventListener("click", function (e) {
+      const b = e.target && e.target.closest ? e.target.closest("[data-nt-act]") : null;
+      if (!b) return;
+      const card = b.closest(".fa-nt-card"); if (!card) return;
+      const id = card.getAttribute("data-nt-id"); if (!id) return;
+      const act = b.getAttribute("data-nt-act");
+      if (act === "close") {
+        const n = ntFind(id);
+        if (!n || n.lifetime === "forced") return;
+        if (ntCurrent && ntCurrent.id === id) ntCloseCurrent({ user: true });
+        else if (n.lifetime === "persistent") { ntSessionDismissed[id] = true; ntEval(); }
+        return;
+      }
+      if (act === "ack") { ntAck(id); return; }
+      if (act === "reply") {
+        const ta = card.querySelector(".fa-nt-reply");
+        ntReply(id, ta ? ta.value : "");
+      }
+    });
+  }
+  const Notify = {
+    send: ntSend,
+    sync: ntSync,
+    inject: ntInject,
+    ack: ntAck,
+    reply: ntReply,
+    remove: ntRemove,
+    list: function () { return ntMerged(); },
+    state: function () { return { seenOnce: ntStore.seenOnce, acked: ntStore.acked, replied: ntStore.replied, local: ntStore.local, remote: ntStore.remote }; }
+  };
+  window.Notify = Notify;
+
   window.__noticePerm = function (ok) {
     toast(ok ? "好，有更新会弹通知" : "系统里没给通知权限，有更新就不会弹了");
   };
@@ -27515,7 +27875,23 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     };
     step(0);
   }
-  function fbMarkRepliesRead() {
+  function fbAckReplyByKey(k) {
+  const r = (st.fbReplies || []).filter(function (x) { return fbReplyReadKey(x) === k; })[0];
+  if (!r) return false;
+  st.fbReplyRead = st.fbReplyRead || {};
+  st.fbReceiptQueue = st.fbReceiptQueue || [];
+  st.fbReceiptSent = st.fbReceiptSent || {};
+  st.fbReplyRead[k] = 1;
+  if (!st.fbReceiptSent[k] && !st.fbReceiptQueue.some(function (x) { return x && x.key === k; })) {
+    st.fbReceiptQueue.push({ key: k, replyId: fbReplyKey(r), device: ensureDevId(), at: String(r.at || "") });
+  }
+  save();
+  paintFbReplies();
+  fbFlushReceipts();
+  try { ntSyncFeedbackReplies(); } catch (e) { /* ignore */ }
+  return true;
+}
+function fbMarkRepliesRead() {
     if (!fbFeedbackVisible()) return;
     const unread = fbUnreadReplies();
     if (!unread.length) { showReplyBanner(); return; }
@@ -27535,33 +27911,14 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       }
     });
     save();
+    try { ntSyncFeedbackReplies(); } catch (e) { /* ignore */ }
     showReplyBanner();
     paintFbReplies();
     fbFlushReceipts();
   }
   let fbBannerShowing = false;
-  function showReplyBanner() {
-    const el = document.getElementById("banner");
-    if (!el) return;
-    const unread = fbUnreadReplies();
-    if (!unread.length) {
-      if (fbBannerShowing || el.dataset.bn === "reply") {
-      faBannerClose(el);
-        el.dataset.bn = "";
-        fbBannerShowing = false;
-      }
-      return;
-    }
-    el.innerHTML = '<span class="bn-ico" aria-hidden="true">✎</span><span class="bn-txt"><span class="bn-title">后台回复了你的反馈 <b>' + unread.length + ' 条</b></span>'
-      + '<span class="bn-sub">点右侧查看回复</span></span>'
-      + '<button class="bn-go" id="bnGo">查看</button>';
-    faBannerShow(el);
-    el.dataset.bn = "reply";
-    fbBannerShowing = true;
-    const go = document.getElementById("bnGo");
-    if (go) go.addEventListener("click", function () { fbOpenFeedback(); });
-  }
-  function fbOpenFeedback() {
+  function showReplyBanner() { try { ntSyncFeedbackReplies(); } catch (e) { /* ignore */ } }
+function fbOpenFeedback() {
     try {
       const btn = document.getElementById("openSet");
       if (btn) btn.click();
@@ -35990,6 +36347,7 @@ function render() {
       if (faLastSwitchKey && faLastSwitchKey !== _faKey) faAnimateSwitch();
       faLastSwitchKey = _faKey;
     } catch (e) { /* ignore */ }
+    try { ntPaintInline(); } catch (e) { /* ignore */ }
     $("#foot").innerHTML = WORDS.length + " 个词 · 进度存在本机"
       + ' · <span class="ver">v' + APP_VERSION + (LJ_CH_NAME ? " · " + LJ_CH_NAME : "") + "</span>"
       + (hotUpdated() ? '<span class="hot">热更</span>' : "");
@@ -41354,6 +41712,8 @@ armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会�
       }
     } catch (e) { /* ignore */ }
     setTimeout(checkNotice, 3200);
+    setTimeout(function () { try { ntSync(); } catch (e) { /* ignore */ } }, 1100);
+    try { setInterval(function () { try { if (!document.hidden) ntSync(); } catch (e) { /* ignore */ } }, 30000); } catch (e) { /* ignore */ }
   /* 6.0.60：开着 App 时每 60 秒也查一次公告（只查 ntfy 增量，不反复拉 notice.json） */
   window.setInterval(function () {
     try { if (document.visibilityState === "hidden") return; } catch (e) { /* ignore */ }
@@ -41652,7 +42012,8 @@ armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会�
       forget: function () { st.whatsNew = ""; save(); }
     },
     /* 壳 4.13.0：设备信息 · 上报的测试口子 */
-    device: {
+notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntReply, remove: ntRemove, list: Notify.list, state: Notify.state },
+      device: {
       id: ensureDevId,
       /* v5.4.3：编号合不合法的判断（小米空白名片会回一串 0） */
       badId: badDevId,
