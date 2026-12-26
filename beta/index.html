@@ -8550,6 +8550,191 @@ html body .fa-nc-readall:active{
   html body .fa-nc.show .fa-nc-panel{animation:none !important}
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.68 · 全局圆角 / 关闭按钮 / 设置标题行 / 开屏品牌风格
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --fa-r-xs: 8px;
+  --fa-r-sm: 12px;
+  --fa-r-md: 16px;
+  --fa-r-lg: 22px;
+  --fa-r-nav: 24px;
+  --fa-r-sheet: 28px;
+}
+/* 1) 圆角尺度：按角色统一，不动圆点/胶囊/进度/圆形图标 */
+html body .hd, html body .areas-main{border-radius:var(--fa-r-nav)!important}
+html body .main-tabs{border-radius:28px!important}
+html body .panel,
+html body .fa-voice-card,
+html body .fa-tool-tile,
+html body .rd-talk-card,
+html body .rd-ai-tool,
+html body .rd-ai-recent,
+html body .rd-daily,
+html body .fa-profile,
+html body .fa-list,
+html body .unit-sheet .us-panel,
+html body .rd-talk-view .talk-item,
+html body .rd-exam-page .ex-item,
+html body .rd-read-page .mt-item,
+html body .rd-hear-page .ls-item.rd-hear-card,
+html body .face,
+html body .fa-nc-item .fa-nc-ico{border-radius:var(--fa-r-lg)!important}
+html body .sheet{border-radius:var(--fa-r-sheet) var(--fa-r-sheet) 0 0!important}
+html body .mask.search-mask .search-sheet,
+html body .fa-nc-panel{border-radius:var(--fa-r-sheet)!important}
+html body #wordSettingsMask .ws-pop,
+html body #wordPop .wp-sheet{border-radius:var(--fa-r-sheet)!important}
+html body .set-sheet .set-card,
+html body .ws-group,
+html body .fa-nc-item .fa-nc-ico,
+html body .s-res,
+html body .s-typo,
+html body .fa-nc-tab,
+html body .fa-nc-back{border-radius:var(--fa-r-md)!important}
+html body .s-res,
+html body .s-typo{border-radius:16px!important}
+html body .ws-mode-slot #tabs{border-radius:var(--fa-r-sm)!important}
+html body .ws-mode-slot #tabs .tab{border-radius:var(--fa-r-xs)!important}
+html body .mini,
+html body .btn,
+html body .icon-btn,
+html body .qa-in,
+html body .s-bar,
+html body .set-card .step-ctl input,
+html body #wordPop .wp-btns .mini,
+html body #wordPop .wp-close,
+html body #wordSettingsMask .ws-head .x{border-radius:var(--fa-r-sm)!important}
+html body .app input[type="text"],
+html body .app input[type="search"],
+html body .app input[type="number"],
+html body .app textarea,
+html body .sheet input[type="text"],
+html body .sheet input[type="search"],
+html body .sheet input[type="number"],
+html body .sheet textarea{border-radius:var(--fa-r-sm)!important}
+@supports (corner-shape: squircle){
+  html body .hd, html body .areas-main, html body .main-tabs,
+  html body .panel, html body .fa-voice-card, html body .fa-tool-tile,
+  html body .rd-talk-card, html body .rd-ai-tool, html body .rd-ai-recent,
+  html body .rd-daily, html body .fa-profile, html body .fa-list,
+  html body .sheet, html body .mask.search-mask .search-sheet,
+  html body #wordSettingsMask .ws-pop, html body #wordPop .wp-sheet,
+  html body .set-sheet .set-card, html body .ws-group, html body .s-res,
+  html body .s-typo, html body .face, html body .sp-info-card,
+  html body .sp-cell, html body .sp-last, html body .sp-dock,
+  html body .sp-actions .btn, html body .mini, html body .btn,
+  html body .qa-in, html body .s-bar{corner-shape:squircle}
+}
+
+/* 2) 统一关闭按钮：36px 视觉、圆形玻璃、无白底 */
+html body .sheet .x,
+html body .sheet h3 .x,
+html body .set-head .x,
+html body #searchClose,
+html body .wp-close,
+html body .ws-head .x,
+html body .us-x,
+html body .wn-x,
+html body .sp-x,
+html body .fa-nt-x,
+html body .bn-x,
+html body #betaClose,
+html body #rdGoalClose,
+html body #aiClose,
+html body #appShareClose,
+html body #mineClose,
+html body #closeSet,
+html body #spClose,
+html body .sheet .ipa-head > .mini[data-act="ipa-close"],
+html body .sheet .ipa-head > .mini[data-act="pron-close"],
+html body .sheet .row > .mini[data-as="close"],
+html body .sheet .row > .mini[data-act="apk-ready-later"]{
+  width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  border-radius:50%!important;border:1px solid var(--glass-btn-line,var(--line))!important;
+  background:var(--glass-btn)!important;color:var(--dim)!important;
+  font-size:16px!important;line-height:1!important;text-align:center!important;
+  box-shadow:inset 0 1px 0 var(--lgx-rim),0 4px 14px rgba(0,8,18,.10)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(135%);backdrop-filter:blur(14px) saturate(135%);
+  transition:transform .14s linear,background-color .2s linear,border-color .2s linear,color .2s linear!important;
+}
+html body .sheet .x:active,
+html body .sheet h3 .x:active,
+html body .set-head .x:active,
+html body #searchClose:active,
+html body .wp-close:active,
+html body .ws-head .x:active,
+html body .us-x:active,
+html body .wn-x:active,
+html body .sp-x:active,
+html body .fa-nt-x:active,
+html body .bn-x:active,
+html body #betaClose:active,
+html body #rdGoalClose:active,
+html body #aiClose:active,
+html body #appShareClose:active,
+html body #mineClose:active,
+html body #closeSet:active,
+html body #spClose:active{transform:scale(.94)!important}
+html body .sheet .x:focus-visible,
+html body .wp-close:focus-visible,
+html body #searchClose:focus-visible{outline:2px solid rgba(var(--acc-rgb),.75);outline-offset:2px}
+/* 横幅内保留轻量叉号，避免把横幅撑高 */
+html body .bn-x{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+
+/* 3) 设置标题行：取消吸顶底带、渐变和阴影 */
+html body .set-sheet .set-head{
+  position:static!important;top:auto!important;z-index:auto!important;
+  margin:0 0 10px!important;padding:8px 0 10px!important;
+  background:transparent!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-bottom:1px solid var(--glass-line-soft,var(--line2))!important;
+}
+html body .set-sheet .set-head .x{flex:0 0 auto}
+html body .set-sheet .set-head .set-head-sub{color:var(--dim2)!important;opacity:.9}
+
+/* 4) 开屏页统一品牌液态玻璃 */
+html body .splash{
+  --sp-ring1:rgba(var(--acc-rgb),.22);--sp-ring2:rgba(var(--acc-rgb),.10);
+  --sp-card-bg:var(--glass-bg-soft);--sp-card-line:var(--glass-line-soft);
+  --sp-card-shadow:none;--sp-dock-bg:var(--glass-bg-soft);--sp-dock-line:var(--glass-line-soft);
+  --sp-btn-p-bg:linear-gradient(150deg,rgba(var(--acc-rgb),.26),rgba(var(--acc-rgb),.14));
+  --sp-btn-p-line:rgba(var(--acc-rgb),.65);--sp-btn-g-bg:var(--glass-btn);
+  background:
+    radial-gradient(110% 58% at 10% -8%,rgba(var(--acc-rgb),.14) 0%,transparent 60%),
+    radial-gradient(95% 55% at 96% 8%,rgba(var(--acc-rgb),.08) 0%,transparent 62%),
+    radial-gradient(85% 48% at 50% 108%,rgba(var(--acc-rgb),.08) 0%,transparent 65%),
+    var(--bg)!important;
+}
+html[data-theme="light"] body .splash{background:
+    radial-gradient(110% 58% at 10% -8%,rgba(var(--acc-rgb),.12) 0%,transparent 60%),
+    radial-gradient(95% 55% at 96% 8%,rgba(var(--acc-rgb),.07) 0%,transparent 62%),
+    radial-gradient(85% 48% at 50% 108%,rgba(var(--acc-rgb),.06) 0%,transparent 65%),
+    var(--bg)!important}
+html body .splash .sp-brand{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 4px;color:var(--txt);font-size:17px;letter-spacing:-.01em}
+html body .splash .sp-brand-dot{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(var(--acc-rgb),.14);display:inline-block}
+html body .splash .sp-brand b{font-weight:700}
+html body .splash .sp-brand small{font-size:10px;color:var(--dim2);font-weight:500;margin-left:2px}
+html body .splash .sp-info-card{width:100%;margin-top:12px;padding:12px;border-radius:24px;background:var(--glass-bg-strong);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow),var(--glass-hi);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);text-align:left}
+html body .splash .sp-info-card .sp-quote{margin:0!important;padding:0 2px 6px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html body .splash .sp-info-card .sp-sub{margin-top:9px!important;padding-top:9px!important;border-top:1px solid var(--glass-line-soft);font-size:11.5px;color:var(--dim2)}
+html body .splash .sp-info-card .sp-grid{margin-top:9px!important;gap:7px!important}
+html body .splash .sp-info-card .sp-cell{background:var(--glass-btn)!important;border-color:var(--glass-btn-line)!important;box-shadow:inset 0 1px 0 var(--lgx-rim)!important;border-radius:16px!important;padding:9px 3px 8px!important}
+html body .splash .sp-info-card .sp-cell b{font-size:20px!important}
+html body .splash .sp-last{border-radius:20px!important;background:var(--glass-bg-soft)!important;border-color:var(--glass-line-soft)!important}
+html body .splash .sp-actions .btn{border-radius:16px!important}
+html body .splash .sp-actions .btn.primary{background:var(--glass-btn)!important;border-color:rgba(var(--acc-rgb),.62)!important;color:var(--acc)!important;box-shadow:inset 0 1px 0 var(--lgx-rim)!important}
+html body .splash .sp-actions .btn:not(.primary){background:var(--glass-btn)!important;border-color:var(--glass-btn-line)!important}
+html body .splash .sp-dock{border-radius:20px!important;background:var(--glass-bg-soft)!important;border-color:var(--glass-line-soft)!important}
+html body .splash .sp-x{background:var(--glass-btn)!important;border-color:var(--glass-btn-line)!important;color:var(--dim)!important}
+html body .splash .sp-hint{color:var(--dim2)!important}
+@media (max-width:360px){
+  html body .ws-group{border-radius:16px!important}
+  html body .splash .sp-info-card{padding:10px!important;border-radius:22px!important}
+  html body .splash .sp-info-card .sp-cell{padding:8px 2px 7px!important}
+}
+
   </style>
 </head>
 <body>
@@ -17400,8 +17585,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.67";         /* 外显版本 */
-  const APP_BUILD = "6.0.67";           /* 内部构建号 */
+  const APP_VERSION = "6.0.68";         /* 外显版本 */
+  const APP_BUILD = "6.0.68";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -25897,7 +26082,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   function showSplash() {
     if (document.getElementById("splash")) return;
     if (startChooserEl) closeStartChooser();   // 回到开屏时先收掉启动选择，别两层叠着
-    const xmas = xmasNow();
+    /* 6.0.68：开屏统一为品牌液态玻璃风格，节日元素不再默认参与 */
+    const xmas = false;
     const heading = splashHeading();
     const b = splashNums();
     const all = splashAllNums();
@@ -25972,6 +26158,24 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       + "</svg></button>"
       + '<div class="sp-copy">v' + esc(APP_VERSION) + (LJ_CH_NAME ? " · " + esc(LJ_CH_NAME) : "") + " · © 2026 Full Ahead</div>"
       + "</div>";
+    try {
+      const spBox = el.querySelector(".sp-box");
+      if (spBox) {
+        const brand = document.createElement("div");
+        brand.className = "sp-brand";
+        brand.innerHTML = '<span class="sp-brand-dot" aria-hidden="true"></span><b>Full Ahead</b><small>轮机英语学习</small>';
+        spBox.insertBefore(brand, spBox.firstChild);
+        const info = document.createElement("div");
+        info.className = "sp-info-card";
+        [".sp-quote", ".sp-sub", ".sp-grid"].forEach(function (sel) {
+          const node = el.querySelector(sel);
+          if (node) info.appendChild(node);
+        });
+        const anchor = el.querySelector(".sp-last") || el.querySelector(".sp-actions");
+        if (anchor && anchor.parentNode === spBox) spBox.insertBefore(info, anchor);
+        else spBox.appendChild(info);
+      }
+    } catch (e) { /* ignore */ }
     document.body.appendChild(el);
     splashEl = el;
     hideBootScreen();
@@ -37305,6 +37509,13 @@ function render() {
     renderAreas();
     renderUpdReadyBar();
     placeWordTools();
+  try {
+    const statsOnly = mainTab === "learn" && area === "word";
+    const statsEl = document.getElementById("stats");
+    if (statsEl) statsEl.style.display = statsOnly ? "" : "none";
+    const filtersEl = document.getElementById("filters");
+    if (filtersEl) filtersEl.style.display = statsOnly ? "" : "none";
+  } catch (e) { /* ignore */ }
   renderStats(); renderScopes(); renderChips(); renderOrderBar(); renderOrderUnits(); renderTabs(); renderStage();
   renderMainViews();
   /* 6.0.39：拼读页作为工具子页出现时，也把学习页的辅助栏收起来 */
