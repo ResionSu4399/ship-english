@@ -7565,6 +7565,147 @@ button.ai-quick-tile,
 
 .ai-hub .ai-chips { flex-wrap: wrap !important; overflow-x: visible !important; }
 
+/* 6.0.45：AI 首页输入区语音输入 */
+.ai-send-group { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+.ai-mic-btn {
+  width: 38px; height: 38px; padding: 0 !important; border-radius: 50% !important;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--glass-btn-line, var(--line)) !important;
+  background: var(--glass-btn, var(--panel)) !important;
+  color: var(--acc) !important; cursor: pointer;
+  transition: transform .15s, border-color .15s, background .15s;
+}
+.ai-mic-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ai-mic-btn:hover { border-color: rgba(var(--acc-rgb), .55) !important; background: rgba(var(--acc-rgb), .10) !important; }
+.ai-mic-btn:active { transform: scale(.95); }
+
+/* ══════════ 6.0.45：AI 科技感、AI 去阴影、背单词卡片去阴影、语音工作态 ══════════ */
+/* 背单词：去掉卡片外阴影与按钮区渐变遮罩，让卡片和判定按钮之间保持干净背景 */
+.stage > .card-wrap .face,
+.stage > .card-wrap .face.front,
+.stage > .card-wrap .face.back { box-shadow: var(--glass-hi) !important; }
+.stage > .actions { background: transparent !important; }
+
+/* AI 页统一去掉外阴影，保留细边和内高光 */
+#aiView .panel,
+#aiView .ai-compose,
+#aiView .ai-recent-line,
+#aiView .ai-page-warn,
+#aiView .ai-quick-tile,
+#aiView .ai-line .ai-bubble { box-shadow: var(--glass-hi) !important; }
+#aiView .ai-compose,
+#aiView .ai-recent-line,
+#aiView .ai-hub-compose { border: 1px solid var(--glass-line, var(--line)) !important; }
+.ai-chat-page .ai-line .ai-bubble { box-shadow: var(--glass-hi) !important; }
+
+/* AI 页背景：淡网格 + 紫色星云，给独立 AI 页一点控制台感 */
+#aiView {
+  background-image:
+    radial-gradient(circle at 92% 3%, rgba(101, 88, 217, .15), transparent 40%),
+    linear-gradient(rgba(101, 88, 217, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(101, 88, 217, .045) 1px, transparent 1px);
+  background-size: auto, 26px 26px, 26px 26px;
+  background-position: top right, center top, center top;
+}
+html[data-theme="dark"] #aiView {
+  background-image:
+    radial-gradient(circle at 92% 3%, rgba(169, 156, 242, .18), transparent 42%),
+    linear-gradient(rgba(169, 156, 242, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(169, 156, 242, .055) 1px, transparent 1px);
+}
+
+/* AI 核心标题 */
+.ai-hub-head { display: flex !important; align-items: center !important; gap: 10px !important; margin: 0 2px 10px !important; }
+.ai-hub-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.ai-hub-title b { font-size: 19px; color: var(--txt); letter-spacing: .01em; line-height: 1.15; }
+.ai-hub-title span { font-size: 11px; color: var(--dim2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ai-core {
+  position: relative; width: 36px; height: 36px; flex: 0 0 auto; border-radius: 50%;
+  display: grid; place-items: center; overflow: hidden;
+  border: 1px solid rgba(var(--acc-rgb), .38);
+  background: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, .55), transparent 42%), rgba(var(--acc-rgb), .10);
+}
+.ai-core::before {
+  content: ""; position: absolute; inset: 4px; border-radius: 50%;
+  border: 1px dashed rgba(var(--acc-rgb), .72);
+  animation: aiCoreSpin 12s linear infinite;
+}
+.ai-core::after {
+  content: ""; position: absolute; inset: 9px; border-radius: 50%;
+  border: 1px solid rgba(var(--acc-rgb), .22);
+}
+.ai-core i {
+  position: relative; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 10px rgba(var(--acc-rgb), .85);
+  animation: aiCoreBreath 2.6s ease-in-out infinite;
+}
+.ai-hub-state {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+  margin-left: auto; padding: 4px 8px; border-radius: 999px;
+  border: 1px solid var(--glass-line, var(--line));
+  background: var(--glass-btn, var(--panel));
+  color: var(--dim2); font-size: 10px; line-height: 1;
+}
+.ai-hub-state i { width: 5px; height: 5px; border-radius: 50%; background: var(--acc); }
+.ai-hub-state.off i { background: var(--dim2); }
+
+/* AI 输入区：顶部发光细线 + 聚焦内光圈，不用外阴影 */
+.ai-hub-compose, .ai-chat-page .ai-compose { position: relative; }
+.ai-hub-compose::before, .ai-chat-page .ai-compose::before {
+  content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--acc-rgb), .82), transparent);
+  pointer-events: none;
+}
+.ai-hub-compose:focus-within,
+.ai-chat-page .ai-compose:focus-within {
+  border-color: rgba(var(--acc-rgb), .62) !important;
+  box-shadow: var(--glass-hi), inset 0 0 0 1px rgba(var(--acc-rgb), .16) !important;
+}
+.ai-hub-compose .ai-send-btn {
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #9284ff 0%, #6659dd 62%, #4d44bd 100%) !important;
+  color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .30), inset 0 -7px 12px rgba(0, 0, 0, .14) !important;
+}
+.ai-mic-btn { position: relative; overflow: visible; }
+.asr-on .ai-mic-btn { border-color: rgba(var(--acc-rgb), .75) !important; background: rgba(var(--acc-rgb), .16) !important; animation: aiMicPulse 1.15s ease-in-out infinite; }
+
+/* 快捷入口：图标做成光块，按一下有扫光/回弹 */
+.ai-quick-tile { position: relative; overflow: hidden; min-height: 84px !important; }
+.ai-quick-tile .aq-ico {
+  width: 30px; height: 30px; display: grid; place-items: center; border-radius: 10px;
+  background: rgba(var(--acc-rgb), .10); border: 1px solid rgba(var(--acc-rgb), .20);
+  color: var(--acc); font-size: 16px !important; line-height: 1;
+}
+.ai-quick-tile::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, .30) 50%, transparent 64%);
+  transform: translateX(-130%); transition: transform .55s ease;
+}
+.ai-quick-tile:hover::after { transform: translateX(130%); }
+.ai-quick-tile:active { transform: scale(.97); }
+.ai-quick-tile:hover { border-color: rgba(var(--acc-rgb), .55) !important; }
+
+/* AI 页切换轻微入场动效 */
+.ai-page { animation: aiPageIn .22s ease-out; }
+@keyframes aiPageIn { from { opacity: .35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes aiCoreSpin { to { transform: rotate(360deg); } }
+@keyframes aiCoreBreath { 0%, 100% { opacity: .6; transform: scale(.86); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes aiMicPulse {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), .25); }
+  50% { box-shadow: inset 0 0 0 2px rgba(var(--acc-rgb), .78); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-page, .ai-core::before, .ai-core i, .asr-on .ai-mic-btn, .ai-quick-tile::after { animation: none !important; transition: none !important; }
+}
+
+/* 6.0.45 补丁：盖过旧的 html[data-ui-area] .stage > .card-wrap .face 外阴影 */
+html[data-ui-area] .stage > .card-wrap .face,
+html[data-theme="light"][data-ui-area] .stage > .card-wrap .face {
+  box-shadow: var(--glass-hi) !important;
+}
+
   </style>
 </head>
 <body>
@@ -16339,8 +16480,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.44";         /* 外显版本 */
-  const APP_BUILD = "6.0.44";           /* 内部构建号 */
+  const APP_VERSION = "6.0.45";         /* 外显版本 */
+  const APP_BUILD = "6.0.45";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -28767,6 +28908,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   function closeAsrPanel() {
     if (asrPanelEl && asrPanelEl.parentNode) asrPanelEl.parentNode.removeChild(asrPanelEl);
     asrPanelEl = null;
+    try { document.documentElement.classList.remove("asr-on"); } catch (e) { /* ignore */ }
   }
   function asrSet(cls, text) {
     if (!asrPanelEl) return;
@@ -28778,6 +28920,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const el = document.createElement("div");
     el.className = "mask asr-mask";
     el.id = "asrPanel";
+    try { document.documentElement.classList.add("asr-on"); } catch (e) { /* ignore */ }
     /* v4.10.0：从「占半屏的弹层」收成贴底的一条细条 —— 面板抬起时后面的题还看得见 */
     el.innerHTML = '<div class="asr-card">'
       + '<div class="asr-head">'
@@ -32421,7 +32564,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const w = cur();
     const inCard = area === "word" && mode === "card";
     /* 只属于「背单词」这一摊：朗读 / 听力 / 对话里别冒出来一个回单词卡的按钮 */
-    const sameArea = area === "word" || area === "bank";
+    const sameArea = area === "word";
     const show = !!w && !finished && sameArea && !inCard;
     if (!show) { if (el) el.remove(); return; }
     if (!el) {
@@ -34674,12 +34817,18 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const recentRow = recent ? '<div class="ai-recent-line panel"><button class="rd-recent-row" data-act="aihub-open-chat"><span class="rd-recent-ico">' + TALK_ICO.chat + '</span>'
       + '<span class="rd-recent-txt"><b>' + esc(recent) + '</b><small>最近对话 · 接着上次的聊</small></span><span class="rd-recent-go">→</span></button></div>' : "";
     return '<div class="ai-page ai-hub">'
-      + '<div class="ai-hub-head"><b>AI 助教</b><span>自由对话 · 讲词 · 批改 · 讲讲</span></div>'
+      + '<div class="ai-hub-head">'
+      + '<span class="ai-core" aria-hidden="true"><i></i></span>'
+      + '<div class="ai-hub-title"><b>AI 助教</b><span>自由对话 · 讲词 · 批改 · 讲讲</span></div>'
+      + '<span class="ai-hub-state' + (aiOff ? ' off' : '') + '"><i></i>' + (aiOff ? '未连接' : '在线') + '</span>'
+      + '</div>'
       + warn + recentRow
       + '<div class="ai-compose panel ai-hub-compose">'
-      + '<textarea id="aiPageIn" rows="2" placeholder="问点什么……按 → 进入对话（可发图、联网）&#10;比如：帮我区分 main engine 和 auxiliary engine"></textarea>'
+      + '<textarea id="aiPageIn" rows="2" placeholder="问点什么……打字，或点 🎤 直接说（可发图、联网）&#10;比如：帮我区分 main engine 和 auxiliary engine"></textarea>'
       + '<div class="ai-hub-foot"><div class="ai-chips">' + chips + '</div>'
-      + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send" title="进入对话">→</button></div></div>'
+      + '<div class="ai-send-group">'
+      + '<button class="ai-mic-btn" data-act="aichat-voice" type="button" title="语音输入" aria-label="语音输入"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>'
+      + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send" title="进入对话">→</button></div></div></div>'
       + quick
       + '</div>';
   }
@@ -37277,14 +37426,21 @@ function render() {
       if (a === "aichat-again") { aiQuickFromSrc(Number(act.dataset.i), "again"); return; }
       if (a === "aihub-saved") { aiOpenSavedPanel(); return; }
       if (a === "aichat-voice") {
+        if (aiFreeBusy) { toast("AI 还在回，等它说完再语音"); return; }
         askSpeech(function (txt) {
           const s = String(txt || "").trim();
           if (!s) return;
           const ta = document.getElementById("aiPageIn");
-          if (!ta) return;
-          ta.value = (String(ta.value || "").trim() ? String(ta.value).trim() + " " : "") + s;
-          try { ta.focus(); } catch (e) { /* ignore */ }
-          toast("听到了，核对后再发送");
+          const draft = ta ? String(ta.value || "").trim() : "";
+          const say = draft ? draft + " " + s : s;
+          if (!aiChatOpen) {
+            aiChatOpen = true;
+            aiPendingTool = null;
+            render();
+          }
+          const ta2 = document.getElementById("aiPageIn");
+          if (ta2) ta2.value = say;
+          aiFreeSend();
         });
         return;
       }
