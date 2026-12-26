@@ -1,7 +1,25 @@
 {
   "v": 1,
-  "updated": "2026-12-26T08:42:49.882Z",
+  "updated": "2026-12-26T08:42:56.394Z",
   "items": [
+    {
+      "source": "assistant",
+      "title": "测试5·重要强制题目上方",
+      "body": "重要 + 强制型 + 推送性 + 题目上方。进入题库查看，无关闭按钮。",
+      "urgency": "important",
+      "lifetime": "forced",
+      "interaction": "push",
+      "placement": "exam-top",
+      "confirmLabel": "",
+      "replyHint": "",
+      "sourceName": "助手",
+      "to": [
+        "d82d4e3f895aa3ad@beta"
+      ],
+      "id": "NT-20261226-164256",
+      "createdAt": "2026-12-26T08:42:56.394Z",
+      "active": true
+    },
     {
       "source": "assistant",
       "title": "测试4·紧急常驻回复",
