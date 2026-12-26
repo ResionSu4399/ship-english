@@ -16912,8 +16912,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.54";         /* 外显版本 */
-  const APP_BUILD = "6.0.54";           /* 内部构建号 */
+  const APP_VERSION = "6.0.55";         /* 外显版本 */
+  const APP_BUILD = "6.0.55";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -23171,7 +23171,11 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     try { if (document.hidden) return; } catch (e) { /* ignore */ }
     ntPaintPinned();
     ntPaintInline();
-    if (ntCurrent) return;
+    if (ntCurrent) {
+    const still = ntFind(ntCurrent.id);
+    if (!still || !ntVisible(still)) { ntCloseCurrent({ auto: true }); return; }
+    return;
+  }
     const list = ntMerged().filter(function (n) { return ntVisible(n) && n.lifetime !== "forced"; });
     list.sort(function (a, b) { const d = ntPriority(b) - ntPriority(a); if (d) return d; return String(a.createdAt || "").localeCompare(String(b.createdAt || "")); });
     if (list.length) ntShowCard(list[0]);
