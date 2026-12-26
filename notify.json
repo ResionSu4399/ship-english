@@ -1,21 +1,5 @@
 {
   "v": 1,
-  "updated": "2026-12-26T05:36:50.259Z",
-  "items": [
-    {
-      "source": "assistant",
-      "title": "通知通道测试2",
-      "body": "临时测试，验证自动推送与 App 同步。",
-      "urgency": "important",
-      "lifetime": "temporary",
-      "interaction": "push",
-      "placement": "global",
-      "confirmLabel": "",
-      "replyHint": "",
-      "sourceName": "助手",
-      "id": "NT-20261226-133623",
-      "createdAt": "2026-12-26T05:36:23.944Z",
-      "active": true
-    }
-  ]
+  "updated": "2026-12-26T05:36:54.521Z",
+  "items": []
 }
