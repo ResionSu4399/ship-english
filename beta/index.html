@@ -17633,8 +17633,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.69";         /* 外显版本 */
-  const APP_BUILD = "6.0.69";           /* 内部构建号 */
+  const APP_VERSION = "6.0.70";         /* 外显版本 */
+  const APP_BUILD = "6.0.70";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -40368,6 +40368,38 @@ function openSharePanel() {
   let refreshTts = function () {};
   let refreshNotify = function () {};
 
+  function screenAdaptDiagText() {
+    const root = document.documentElement;
+    const cs = root ? getComputedStyle(root) : null;
+    const vv = window.visualViewport;
+    let corners = "—", insets = "—";
+    try {
+      if (window.AndroidBars) {
+        if (typeof window.AndroidBars.corners === "function") corners = window.AndroidBars.corners();
+        if (typeof window.AndroidBars.insets === "function") insets = window.AndroidBars.insets();
+      }
+    } catch (e) { /* ignore */ }
+    const rect = function (el) {
+      if (!el) return "—";
+      const r = el.getBoundingClientRect();
+      return Math.round(r.x) + "," + Math.round(r.y) + " " + Math.round(r.width) + "×" + Math.round(r.height);
+    };
+    const hd = document.querySelector(".hd");
+    const mt = document.getElementById("mainTabs");
+    const mtc = mt ? getComputedStyle(mt) : null;
+    return [
+      "窗口 " + window.innerWidth + "×" + window.innerHeight + " · dpr " + window.devicePixelRatio,
+      "visual " + (vv ? Math.round(vv.width) + "×" + Math.round(vv.height) : "—"),
+      "原生圆角 " + corners,
+      "原生安全区 " + insets,
+      "CSS圆角 " + (cs ? cs.getPropertyValue("--screen-corner-top").trim() + " / " + cs.getPropertyValue("--screen-corner-bottom").trim() : "—"),
+      "corner-safe " + (cs ? cs.getPropertyValue("--corner-safe").trim() : "—"),
+      "顶栏 " + rect(hd),
+      "底栏 " + rect(mt),
+      "底栏边距 " + (mtc ? mtc.marginLeft + " / " + mtc.marginBottom : "—")
+    ].join("\n");
+  }
+
   function initSettings() {
     const mask = document.createElement("div");
     mask.className = "mask";
@@ -40375,6 +40407,7 @@ function openSharePanel() {
     mask.innerHTML =
       '<div class="sheet set-sheet">'
       + '<h3 class="set-head"><span>设置</span><span class="set-head-sub">常用在前 · 高级收起</span><button class="x" id="closeSet">✕</button></h3>'
+      + (LJ_BETA ? '<div class="set-card adapt-diag"><div class="set-row" style="display:block"><div class="lab">屏幕适配诊断<small>仅测试版 · 点刷新后截图发回</small></div><pre class="dev-box" id="adaptDiagText">—</pre><div class="mini-btns"><button class="mini" id="adaptDiagRefresh">刷新</button><button class="mini" id="adaptDiagCopy">复制</button></div></div></div>' : '')
       + webNoticeCardHtml()
       + channelCardHtml()
       + syncCardHtml()
@@ -40576,6 +40609,15 @@ function openSharePanel() {
       + "</details>"
       + "</div>";
     document.body.appendChild(mask);
+    try {
+      const diagBox = mask.querySelector("#adaptDiagText");
+      const diagRefresh = mask.querySelector("#adaptDiagRefresh");
+      const diagCopy = mask.querySelector("#adaptDiagCopy");
+      const paintDiag = function () { if (diagBox) diagBox.textContent = screenAdaptDiagText(); };
+      paintDiag();
+      if (diagRefresh) diagRefresh.addEventListener("click", paintDiag);
+      if (diagCopy) diagCopy.addEventListener("click", function () { copyPlain(screenAdaptDiagText(), "诊断信息复制好了"); });
+    } catch (e) { /* 诊断卡只给测试排查用 */ }
 
     const pd = mask.querySelector("#setPerDay");
     const sd = mask.querySelector("#setSound");
