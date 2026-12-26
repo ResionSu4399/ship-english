@@ -8246,6 +8246,20 @@ body.wide .fa-nt-pinned { display: none; }
 #wordSettingsMask.show .ws-pop{animation:faWsOpen .26s cubic-bezier(.2,.9,.25,1.12) both}
 #wordSettingsMask.ws-closing .ws-pop{animation:faWsClose .14s cubic-bezier(.4,0,1,1) both}
 
+/* ══════════ 6.0.63 设置面板内平铺模式，不再嵌套弹出；折叠横幅改通知铃铛+红点 ══════════ */
+.ws-mode-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.ws-mini-lab{flex:0 0 auto;font-size:11px;color:var(--dim2)}
+.ws-mode-slot{flex:1;min-width:0}
+.ws-mode-slot #tabs{display:flex!important;gap:2px;margin:0;padding:2px;width:100%;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);box-sizing:border-box}
+.ws-mode-slot #tabs .tab{flex:1 1 0;min-width:0;padding:7px 2px;border:0;border-radius:8px;background:transparent;box-shadow:none;color:var(--dim);font-size:12px;line-height:1.2;text-align:center;white-space:nowrap}
+.ws-mode-slot #tabs .tab.on{color:var(--acc);background:var(--acc-soft);font-weight:650}
+.ws-slot #stModeSlot,.ws-slot #modeBtn,.ws-slot .mode-pop{display:none!important}
+.ws-slot .study-tools .st-sep{display:none}
+/* 折叠通知：下箭头改为通知铃铛+红点 */
+html body .app #banner.min .bn-ico{position:relative;width:40px;height:40px;border-radius:50%;background:var(--acc-soft);font-size:0;color:transparent;display:grid;place-items:center}
+html body .app #banner.min .bn-ico::before{content:"";display:block;width:22px;height:22px;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8.5a6 6 0 0 0-12 0c0 7-2.5 7-2.5 8.5h17C20.5 15.5 18 15.5 18 8.5z'/%3E%3Cpath d='M10 20.2a2.2 2.2 0 0 0 4 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8.5a6 6 0 0 0-12 0c0 7-2.5 7-2.5 8.5h17C20.5 15.5 18 15.5 18 8.5z'/%3E%3Cpath d='M10 20.2a2.2 2.2 0 0 0 4 0'/%3E%3C/svg%3E") center/contain no-repeat}
+html body .app #banner.min .bn-ico::after{content:"";position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:#ff4d57;border:1.5px solid var(--panel);box-sizing:border-box}
+
   </style>
 </head>
 <body>
@@ -8476,7 +8490,7 @@ body.wide .fa-nt-pinned { display: none; }
       <div class="ws-head"><b id="wsTitle">背词设置</b><button class="x" id="wordSettingsClose" type="button" title="关闭">✕</button></div>
       <div class="ws-body">
         <div class="ws-group"><div class="ws-cap">背词顺序</div><div class="ws-slot" id="wsOrderSlot"></div></div>
-        <div class="ws-group"><div class="ws-cap">背法与模式</div><div class="ws-slot" id="wsDirSlot"></div><div class="ws-slot" id="wsStudySlot"></div></div>
+        <div class="ws-group"><div class="ws-cap">模式与背法</div><div class="ws-mode-row"><span class="ws-mini-lab">模式</span><div class="ws-mode-slot" id="wsModeSlot"></div></div><div class="ws-slot" id="wsDirSlot"></div><div class="ws-slot" id="wsStudySlot"></div></div>
       </div>
     </div>
   </div>
@@ -17041,6 +17055,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       if (!el.classList.contains("show")) return;
       if (el.contains(document.activeElement)) { faBannerArm(el); return; }
       el.classList.add("min");
+      try { el.title = "通知：点开查看"; } catch (e) { /* ignore */ }
     }, 5200);
   }
   function faBannerShow(el) {
@@ -17095,8 +17110,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.62";         /* 外显版本 */
-  const APP_BUILD = "6.0.62";           /* 内部构建号 */
+  const APP_VERSION = "6.0.63";         /* 外显版本 */
+  const APP_BUILD = "6.0.63";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -33748,6 +33763,9 @@ function fbOpenFeedback() {
     const orderSlot = document.getElementById("wsOrderSlot");
     const dirSlot = document.getElementById("wsDirSlot");
     const studySlot = document.getElementById("wsStudySlot");
+    const modeSlotInline = document.getElementById("wsModeSlot");
+    const tabsEl = document.getElementById("tabs");
+    if (modeSlotInline && tabsEl && tabsEl.parentNode !== modeSlotInline) modeSlotInline.appendChild(tabsEl);
     /* 这些低频设置永远放进设置面板，不再占页面主菜单 */
     if (orderSlot) {
       if (orderbar && orderbar.parentNode !== orderSlot) orderSlot.appendChild(orderbar);
