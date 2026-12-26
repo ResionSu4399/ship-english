@@ -7706,6 +7706,74 @@ html[data-theme="light"][data-ui-area] .stage > .card-wrap .face {
   box-shadow: var(--glass-hi) !important;
 }
 
+/* ══════════ 6.0.46：阴影总闸 / 横幅卡片 / AI 防横滑 / 我的页底部 ══════════ */
+/* 根除阴影：所有 token 的外投影归零；全站 box-shadow 先禁用，只允许少量内高光 */
+:root,
+html[data-theme="light"],
+html[data-theme="dark"] {
+  --glass-shadow: 0 0 0 0 transparent !important;
+  --shadowdeep: transparent !important;
+  --shadowed: transparent !important;
+}
+html body *,
+html body *::before,
+html body *::after { box-shadow: none !important; }
+html body button { -webkit-appearance: none; appearance: none; }
+/* 唯一允许的阴影：内侧高光/聚焦内圈 */
+html body .app .hd,
+html body .app .main-tabs,
+html body .app #banner.show,
+html body .app .panel,
+html body .app .face,
+html body .app .fa-profile,
+html body .app .fa-list,
+html body .app .ai-line .ai-bubble,
+html body .app .ai-compose,
+html body .app .ai-hub-compose { box-shadow: var(--glass-hi) !important; }
+html body .app .ai-hub-compose:focus-within,
+html body .app .ai-chat-page .ai-compose:focus-within {
+  box-shadow: var(--glass-hi), inset 0 0 0 1px rgba(var(--acc-rgb), .16) !important;
+}
+html.asr-on body .app .ai-mic-btn { box-shadow: inset 0 0 0 2px rgba(var(--acc-rgb), .62) !important; }
+
+/* 横幅出现时，卡片不按 40dvh 锁最小高度，避免压到判定按钮 */
+.stage:has(> .card-wrap) .card { min-height: 0 !important; height: 100% !important; }
+.stage > .card-wrap { min-height: 0 !important; }
+.stage > .card-wrap .face { min-height: 0 !important; }
+
+/* AI 页装饰圆环不撑宽页面，禁止横向滑动 */
+#aiView { overflow-x: hidden !important; overscroll-behavior-x: contain; }
+#aiView .ai-page.ai-hub { overflow-x: clip; }
+
+/* “我的”页底部：版权声明 + 支持作者，填充底部留白 */
+#mineView .fa-page { min-height: 100%; display: flex; flex-direction: column; padding-bottom: 8px; }
+#mineView .fa-footer { margin-top: auto; padding: 10px 2px 0; }
+.fa-footer-head { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.fa-footer-mark {
+  width: 30px; height: 30px; flex: 0 0 auto; display: grid; place-items: center;
+  border-radius: 10px; border: 1px solid rgba(var(--acc-rgb), .24);
+  background: rgba(var(--acc-rgb), .08); color: var(--acc); font-size: 14px;
+}
+.fa-footer-head > div { min-width: 0; flex: 1; }
+.fa-footer-head b { display: block; font-size: 12.5px; color: var(--txt); line-height: 1.2; }
+.fa-footer-head small { display: block; margin-top: 2px; font-size: 10px; color: var(--dim2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fa-footer-ver { flex: 0 0 auto; font-size: 10px; color: var(--dim2); }
+.fa-footer-note { margin: 7px 0 8px; font-size: 10px; line-height: 1.45; color: var(--dim2); }
+.fa-footer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.fa-footer-btn {
+  flex: 1 1 120px; padding: 8px 10px; border: 1px solid var(--glass-line, var(--line));
+  border-radius: 12px; background: var(--glass-btn, var(--panel)); color: var(--txt);
+  font: inherit; font-size: 11.5px; line-height: 1.2; cursor: pointer;
+}
+.fa-footer-btn:active { transform: scale(.98); }
+.fa-footer-btn[data-act="mine-donate"] { color: var(--acc); border-color: rgba(var(--acc-rgb), .28); background: rgba(var(--acc-rgb), .07); }
+
+/* 版权声明弹层 */
+.copyright-sheet { padding: 16px 18px calc(20px + var(--safe-bottom, 0px)); }
+.copyright-body { color: var(--dim); font-size: 12.5px; line-height: 1.75; }
+.copyright-body p { margin: 9px 0; }
+.copyright-body b { color: var(--txt); }
+
   </style>
 </head>
 <body>
@@ -16480,8 +16548,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.45";         /* 外显版本 */
-  const APP_BUILD = "6.0.45";           /* 内部构建号 */
+  const APP_VERSION = "6.0.46";         /* 外显版本 */
+  const APP_BUILD = "6.0.46";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -35397,7 +35465,14 @@ function renderMineView() {
     + '<button class="fa-list-row" data-act="mine-feedback"><span class="li">✎</span><span class="tx"><b>反馈与建议</b><small>问题反馈 · 后台回复</small></span><span class="rt">›</span></button>'
     + '<button class="fa-list-row" data-act="mine-share"><span class="li">↗</span><span class="tx"><b>分享给好友</b><small>把 Full Ahead 发给朋友</small></span><span class="rt">›</span></button>'
     + '<button class="fa-list-row" data-act="mine-theme"><span class="li">☾</span><span class="tx"><b>白天 / 夜间</b><small>跟着系统或手动</small></span><span class="rt">›</span></button>'
-    + '</div></div>';
+    + '</div>'
+    + '<div class="fa-footer">'
+    + '<div class="fa-footer-head"><span class="fa-footer-mark">◈</span><div><b>Full Ahead</b><small>轮机英语 · 本地学习工具</small></div><span class="fa-footer-ver">v' + esc(APP_VERSION) + '</span></div>'
+    + '<p class="fa-footer-note">© 2026 Full Ahead. 教材、题库和音频素材版权归原权利人所有，本应用仅供个人学习交流使用。</p>'
+    + '<div class="fa-footer-actions">'
+    + '<button class="fa-footer-btn" data-act="mine-donate">☕ 支持作者</button>'
+    + '<button class="fa-footer-btn" data-act="mine-copyright">版权声明</button>'
+    + '</div></div></div>';
 }
 function renderMainViews() {
   const app = document.querySelector(".app");
@@ -35447,7 +35522,7 @@ function setMainTab(tab) {
   try {
     window.scrollTo(0, 0);
     const av = document.getElementById("aiView"), tv = document.getElementById("toolsView"), mv = document.getElementById("mineView");
-    if (av) av.scrollTop = 0;
+    if (av) { av.scrollTop = 0; av.scrollLeft = 0; }
     if (tv) tv.scrollTop = 0;
     if (mv) mv.scrollTop = 0;
   } catch (e) { /* ignore */ }
@@ -35851,7 +35926,33 @@ function render() {
     });
   }
 
-  function openSharePanel() {
+  function closeCopyrightPanel() {
+  const el = document.getElementById("copyrightMask");
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+}
+function openCopyrightPanel() {
+  closeCopyrightPanel();
+  const el = document.createElement("div");
+  el.className = "mask";
+  el.id = "copyrightMask";
+  el.innerHTML = '<div class="sheet wm-sheet copyright-sheet" role="dialog" aria-modal="true" aria-labelledby="copyrightTitle">'
+    + '<h3 id="copyrightTitle">版权声明 <button class="x" id="copyrightClose" aria-label="关闭">✕</button></h3>'
+    + '<div class="copyright-body">'
+    + '<p><b>Full Ahead</b> 是轮机英语本地学习工具，当前版本 v' + esc(APP_VERSION) + '。</p>'
+    + '<p>词库、题库、听力与朗读材料的版权归原作者及原权利人所有；本应用仅供个人学习、交流使用，请勿用于商业传播。</p>'
+    + '<p>学习记录和语音评分仅用于本机学习反馈，不替代正式考试或专业培训。</p>'
+    + '<p>如果版权方认为内容有不妥，可通过「反馈与建议」联系作者处理。</p>'
+    + '</div>'
+    + '</div>';
+  document.body.appendChild(el);
+  window.setTimeout(function () { el.classList.add("show"); }, 10);
+  el.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (e.target === el || (e.target.closest && e.target.closest("#copyrightClose"))) closeCopyrightPanel();
+  });
+}
+
+function openSharePanel() {
     closeSharePanel();
     const ownN = (st.custom || []).filter(function (w) { return w && w.en; }).length;
     const catN = {};
@@ -37126,6 +37227,8 @@ function render() {
     if (a === "mine-feedback") { fbOpenFeedback(); return; }
     if (a === "mine-share") { openAppSharePanel(); return; }
     if (a === "mine-theme") { toggleTheme(); return; }
+    if (a === "mine-donate") { openDonatePanel(); buzz("tap"); return; }
+    if (a === "mine-copyright") { openCopyrightPanel(); return; }
     if (a === "phonics-exit") {
       if (mainTab === "tools") {
         toolsSub = "home"; stopIpaAudio(); render();
