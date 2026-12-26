@@ -8161,6 +8161,48 @@ body.wide .fa-nt-pinned { display: none; }
 .top-badge{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#f05a58;color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;box-sizing:border-box;font-variant-numeric:tabular-nums}
 .top-badge[hidden]{display:none!important}
 
+/* ══════════ 6.0.59 背词页菜单重做：压平统计/筛选，低频收进设置面板 ══════════ */
+#stats.stats{display:flex;align-items:center;gap:15px;background:transparent;border:0;border-radius:0;padding:1px 3px 0;overflow:visible;min-height:26px}
+#stats .stat{flex:0 0 auto;min-width:0;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:5px;padding:2px 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#stats .stat:hover,#stats .stat:active{transform:none;border-color:transparent}
+#stats .stat + .stat::before{display:none}
+#stats .stat .k{font-size:11px;color:var(--dim2);letter-spacing:0;text-transform:none}
+#stats .stat .v{font-size:13.5px;margin:0;font-weight:650}
+#stats .stat .v small{font-size:10px;margin-left:1px}
+#stats .word-set-btn{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--dim);font:inherit;font-size:11.5px;padding:4px 2px;cursor:pointer}
+#stats .word-set-btn span{font-size:13px;color:var(--acc);line-height:1}
+#stats .word-set-btn b{font-weight:500}
+#filters{margin-top:2px}
+#filters .filters-row{gap:2px;align-items:center}
+#filters .scopes{flex:0 1 auto;min-width:0;gap:0;margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+#filters .scopes button{flex:0 1 auto;padding:7px 10px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none;font-size:12.5px;gap:5px;white-space:nowrap}
+#filters .scopes button.on{color:var(--acc);border-bottom-color:var(--acc);background:transparent;box-shadow:none}
+#filters .scopes .n{font-size:10.5px}
+#filters .filter-btn,#filters .cat-btn{border:1px solid transparent;background:transparent;box-shadow:none;padding:6px 6px;border-radius:8px;color:var(--dim);font-size:12.5px;white-space:nowrap}
+#filters .filter-btn b{font-weight:500}
+#filters .filter-btn .n{font-size:10.5px;color:var(--dim2)}
+#wordSettingsMask{z-index:90}
+#wordSettingsMask .ws-sheet{max-width:520px;padding:16px 14px calc(20px + var(--safe-bottom,0px));border-radius:22px 22px 0 0}
+.ws-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ws-head b{font-size:16px}
+.ws-head .x{margin-left:auto;width:34px;height:34px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--dim);font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.ws-body{display:flex;flex-direction:column;gap:14px}
+.ws-group{padding:10px 11px;border:1px solid var(--line2);border-radius:14px;background:var(--panel)}
+.ws-cap{font-size:11px;color:var(--dim2);letter-spacing:.06em;margin-bottom:7px}
+.ws-slot{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ws-slot .orderbar{margin:0}
+.ws-slot .order-units{margin:0}
+.ws-slot .study-tools{margin:0;background:var(--panel2);border-color:var(--line)}
+.ws-slot .dirbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ws-slot .dirbar .dirbar-lab{font-size:11px;color:var(--dim2);margin-right:2px}
+.ws-slot .study-tools .st-lab{font-size:11px}
+
+/* 6.0.59 修正：主页面统计不再保留第二层胶囊 */
+#stats .stat{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important}
+#stats .stat + .stat::before{display:none!important}
+.ws-slot .orderbar .ord-lab{display:none}
+.ws-slot #studyTools .st-lab:first-child{display:none}
+
   </style>
 </head>
 <body>
@@ -8355,6 +8397,7 @@ body.wide .fa-nt-pinned { display: none; }
     </button>
     <span id="statToday" hidden></span>
     <span id="statStreak" hidden></span>
+    <button type="button" class="word-set-btn" id="wordSetBtn" title="背词设置：顺序、模式、背法、朗读"><span aria-hidden="true">⚙</span><b>背词设置</b></button>
   </section>
 
   <!-- v5.6.52：背词母选项（乱序 / 按单元顺序）和教材单元快捷条 -->
@@ -8383,6 +8426,16 @@ body.wide .fa-nt-pinned { display: none; }
     <span class="st-lab st-sub">朗读</span>
     <span class="st-slot-say" id="stSaySlot"></span>
     <span class="st-slot-rate" id="stRateSlot"></span>
+  </div>
+
+  <div class="mask" id="wordSettingsMask">
+    <div class="sheet ws-sheet" role="dialog" aria-modal="true" aria-labelledby="wsTitle">
+      <div class="ws-head"><b id="wsTitle">背词设置</b><button class="x" id="wordSettingsClose" type="button" title="关闭">✕</button></div>
+      <div class="ws-body">
+        <div class="ws-group"><div class="ws-cap">背词顺序</div><div class="ws-slot" id="wsOrderSlot"></div></div>
+        <div class="ws-group"><div class="ws-cap">背法与模式</div><div class="ws-slot" id="wsDirSlot"></div><div class="ws-slot" id="wsStudySlot"></div></div>
+      </div>
+    </div>
   </div>
 
   <nav class="tabs" id="tabs">
@@ -16999,8 +17052,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.58";         /* 外显版本 */
-  const APP_BUILD = "6.0.58";           /* 内部构建号 */
+  const APP_VERSION = "6.0.59";         /* 外显版本 */
+  const APP_BUILD = "6.0.59";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -33598,11 +33651,32 @@ function fbOpenFeedback() {
   }
 
 
-  /* 背词页顶栏三个控件迁到学习设置条；离开背词页时归还顶栏，其他页面原本的语速/朗读入口不变 */
+  /* 背词设置：排序、背法、模式、朗读都收进设置面板；主界面只留高频的范围/筛选 */
+  function openWordSettings() {
+    const m = document.getElementById("wordSettingsMask"); if (!m) return;
+    m.classList.add("show");
+  }
+  function closeWordSettings() {
+    const m = document.getElementById("wordSettingsMask"); if (m) m.classList.remove("show");
+  }
   function placeWordTools() {
-    const bar = document.getElementById("studyTools");
     const hd = document.querySelector(".hd");
-    if (!bar || !hd) return;
+    if (!hd) return;
+    const sheet = document.getElementById("wordSettingsMask");
+    const orderbar = document.getElementById("orderbar");
+    const orderUnits = document.getElementById("orderUnits");
+    const dirbar = document.getElementById("dirbar");
+    const study = document.getElementById("studyTools");
+    const orderSlot = document.getElementById("wsOrderSlot");
+    const dirSlot = document.getElementById("wsDirSlot");
+    const studySlot = document.getElementById("wsStudySlot");
+    /* 这些低频设置永远放进设置面板，不再占页面主菜单 */
+    if (orderSlot) {
+      if (orderbar && orderbar.parentNode !== orderSlot) orderSlot.appendChild(orderbar);
+      if (orderUnits && orderUnits.parentNode !== orderSlot) orderSlot.appendChild(orderUnits);
+    }
+    if (dirSlot && dirbar && dirbar.parentNode !== dirSlot) dirSlot.appendChild(dirbar);
+    if (studySlot && study && study.parentNode !== studySlot) studySlot.appendChild(study);
     const mode = document.getElementById("modeBtn");
     const say = document.getElementById("sayBtn");
     const rate = document.getElementById("rateBtn");
@@ -33615,13 +33689,13 @@ function fbOpenFeedback() {
       if (modeSlot && mode && mode.parentNode !== modeSlot) modeSlot.appendChild(mode);
       if (saySlot && say && say.parentNode !== saySlot) saySlot.appendChild(say);
       if (rateSlot && rate && rate.parentNode !== rateSlot) rateSlot.appendChild(rate);
-      if (pop && pop.parentNode !== bar) bar.appendChild(pop);
+      if (pop && study && pop.parentNode !== study) study.appendChild(pop);
     } else {
+      if (sheet) sheet.classList.remove("show");
       const before = (more && more.parentNode === hd) ? more : null;
       [mode, rate, say, pop].forEach(function (el) { if (el) hd.insertBefore(el, before); });
     }
   }
-
   function renderStage() {
     const el = $("#stage");
     if (!el) return;
@@ -38800,6 +38874,9 @@ function openSharePanel() {
     }
 
     if (t.closest("#topNotify")) { openNotifyCenter(); return; }
+  if (t.closest("#wordSetBtn")) { openWordSettings(); return; }
+  if (t.closest("#wordSettingsClose")) { closeWordSettings(); return; }
+  if (t.id === "wordSettingsMask") { closeWordSettings(); return; }
   if (t.closest("#topSearch")) { openSearch(""); return; }
   if (t.closest("#searchTop")) { openSearch(""); return; }
     if (t.closest("#foldTopBtn")) { toggleTopFold(); return; }
@@ -41792,7 +41869,11 @@ function openSharePanel() {
       const el = document.getElementById(id);
       return !!(el && el.classList.contains("show"));
     };
-    if (shown("wnMask")) { closeWhatsNew(); return 1; }
+    try { if (ncOpen) { if (ncDetail) { ncDetail = ""; ncRender(); } else closeNotifyCenter(); return 1; } } catch (e) { /* ignore */ }
+  const searchMask = document.getElementById("searchMask");
+  if (searchMask && searchMask.classList.contains("show")) { const sc = document.getElementById("searchClose"); if (sc) sc.click(); else searchMask.classList.remove("show"); return 1; }
+  if (shown("wordSettingsMask")) { closeWordSettings(); return 1; }
+  if (shown("wnMask")) { closeWhatsNew(); return 1; }
     if (shown("feedbackPanel")) { closeFeedback(); return 1; }
     if (shown("leaguePanel")) { closeLeague(); return 1; }
     if (shown("statPanel")) { closeStat(); return 1; }
@@ -41822,7 +41903,12 @@ function openSharePanel() {
     if (unitSheetOpen()) { closeUnitSheet(); return 1; }
     if (startChooserEl) return 1;       // 先选从哪儿开始，返回键别把选择页跳掉
     if (splashEl) { closeSplash(); showStartChooser(); return 1; }
-    if (area !== "word") { area = "word"; render(); return 1; }
+    const smallBacks = ["bank-back", "phonics-exit", "aihub-home", "mt-home", "talk-home", "tools-back"];
+  for (let bi = 0; bi < smallBacks.length; bi++) {
+    const bb = document.querySelector('[data-act="' + smallBacks[bi] + '"]');
+    if (bb && (bb.offsetWidth || bb.offsetHeight || bb.getClientRects().length)) { bb.click(); return 1; }
+  }
+  if (area !== "word") { area = "word"; render(); return 1; }
     if (filter !== "all") { filter = "all"; buildQueue(); render(); return 1; }
     return 0;
   }
