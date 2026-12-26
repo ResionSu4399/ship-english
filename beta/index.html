@@ -8220,6 +8220,19 @@ body.wide .fa-nt-pinned { display: none; }
 /* 隐藏状态不参与设置面板滚动高度，消除上滑空白 */
 #wordSettingsMask .mode-pop:not(.show){display:none!important}
 
+/* ══════════ 6.0.61 下级小菜单统一贴着父级浮出，并从父级边缘展开 ══════════ */
+.ws-layer{position:fixed;inset:0;z-index:95;display:none;background:transparent}
+.ws-layer.show{display:block}
+#wordSettingsMask .ws-pop{position:fixed;z-index:96;box-sizing:border-box;max-height:min(70vh,560px);overflow-y:auto;border:1px solid var(--line);border-radius:16px;padding:14px 12px;background:var(--sheet-bg);color:var(--txt);animation:faAnchorIn .18s cubic-bezier(.2,.8,.2,1);transform-origin:var(--ws-origin,top right)}
+@keyframes faAnchorIn{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:none}}
+.more-pop.show,.mode-pop.show,.chips.cats.show,.rate-pop,.hd-menu.show{animation:faAnchorIn .16s cubic-bezier(.2,.8,.2,1);transform-origin:top right}
+.chips.cats.show{transform-origin:top center}
+.rate-pop{transform-origin:top center}
+@media (prefers-reduced-motion:reduce){.ws-pop,.more-pop.show,.mode-pop.show,.chips.cats.show,.rate-pop,.hd-menu.show{animation:none}}
+
+/* 浮层背景提高可读性，仍保留玻璃质感 */
+#wordSettingsMask .ws-pop{background:var(--panel);-webkit-backdrop-filter:blur(18px) saturate(1.12);backdrop-filter:blur(18px) saturate(1.12);border-color:rgba(var(--acc-rgb),.28)}
+
   </style>
 </head>
 <body>
@@ -8445,8 +8458,8 @@ body.wide .fa-nt-pinned { display: none; }
     <span class="st-slot-rate" id="stRateSlot"></span>
   </div>
 
-  <div class="mask" id="wordSettingsMask">
-    <div class="sheet ws-sheet" role="dialog" aria-modal="true" aria-labelledby="wsTitle">
+  <div class="ws-layer" id="wordSettingsMask">
+    <div class="ws-pop ws-sheet" role="dialog" aria-modal="true" aria-labelledby="wsTitle">
       <div class="ws-head"><b id="wsTitle">背词设置</b><button class="x" id="wordSettingsClose" type="button" title="关闭">✕</button></div>
       <div class="ws-body">
         <div class="ws-group"><div class="ws-cap">背词顺序</div><div class="ws-slot" id="wsOrderSlot"></div></div>
@@ -17069,8 +17082,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.60";         /* 外显版本 */
-  const APP_BUILD = "6.0.60";           /* 内部构建号 */
+  const APP_VERSION = "6.0.61";         /* 外显版本 */
+  const APP_BUILD = "6.0.61";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -33672,7 +33685,33 @@ function fbOpenFeedback() {
   function openWordSettings() {
     const m = document.getElementById("wordSettingsMask"); if (!m) return;
     m.classList.add("show");
+    positionWordSettings();
   }
+  function positionWordSettings() {
+    const m = document.getElementById("wordSettingsMask");
+    if (!m || !m.classList.contains("show")) return;
+    const pop = m.querySelector(".ws-pop");
+    const btn = document.getElementById("wordSetBtn");
+    if (!pop || !btn) return;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const r = btn.getBoundingClientRect();
+    const gap = 8, edge = 8;
+    const width = Math.min(360, vw - edge * 2);
+    pop.style.width = width + "px";
+    let left = r.right - width;
+    left = Math.max(edge, Math.min(left, vw - width - edge));
+    let top = r.bottom + gap;
+    const ph = pop.offsetHeight || 0;
+    let up = false;
+    if (top + ph > vh - edge && r.top - gap - ph >= edge) { top = r.top - gap - ph; up = true; }
+    if (top + ph > vh - edge) top = Math.max(edge, vh - edge - ph);
+    pop.style.left = Math.round(left) + "px";
+    pop.style.top = Math.round(top) + "px";
+    pop.classList.toggle("up", up);
+    pop.style.setProperty("--ws-origin", up ? "bottom right" : "top right");
+  }
+  window.addEventListener("resize", function () { try { positionWordSettings(); } catch (e) { /* ignore */ } });
   function closeWordSettings() {
     const m = document.getElementById("wordSettingsMask"); if (m) m.classList.remove("show");
   }
