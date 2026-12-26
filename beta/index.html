@@ -8203,6 +8203,23 @@ body.wide .fa-nt-pinned { display: none; }
 .ws-slot .orderbar .ord-lab{display:none}
 .ws-slot #studyTools .st-lab:first-child{display:none}
 
+/* 6.0.60 背词设置面板：取消内部 flex 压缩，内容多高面板就多高，不再有可上滑的空白 */
+#wordSettingsMask .ws-sheet{height:auto!important;max-height:88vh!important;overflow-y:auto}
+#wordSettingsMask .ws-body{display:block!important}
+#wordSettingsMask .ws-body>.ws-group+.ws-group{margin-top:14px}
+#wordSettingsMask .ws-group{display:block!important;flex:0 0 auto!important}
+#wordSettingsMask .ws-slot{display:block!important;flex:0 0 auto!important}
+#wordSettingsMask .ws-slot>*+*{margin-top:6px}
+#wordSettingsMask .ws-slot .study-tools{margin:0}
+/* 入口放大：明显的可点按钮，不再是一行小字 */
+#stats .word-set-btn{min-height:36px;padding:0 12px;gap:6px;border:1px solid rgba(var(--acc-rgb),.34);border-radius:12px;background:var(--acc-soft);color:var(--txt);font-size:13px;font-weight:600}
+#stats .word-set-btn span{font-size:16px;color:var(--acc)}
+#stats .word-set-btn b{font-weight:600}
+#stats .word-set-btn:active{transform:scale(.98)}
+
+/* 隐藏状态不参与设置面板滚动高度，消除上滑空白 */
+#wordSettingsMask .mode-pop:not(.show){display:none!important}
+
   </style>
 </head>
 <body>
@@ -17052,8 +17069,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.59";         /* 外显版本 */
-  const APP_BUILD = "6.0.59";           /* 内部构建号 */
+  const APP_VERSION = "6.0.60";         /* 外显版本 */
+  const APP_BUILD = "6.0.60";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
