@@ -7838,6 +7838,187 @@ html[data-theme="dark"] .quota-hint.quota-zero { color: #ff9a9a; }
 .pron-ai-text { margin-top: 8px; color: var(--txt); font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pron-ai-err { margin-top: 7px; color: var(--bad); font-size: 11.5px; line-height: 1.5; }
 
+/* ══════════ 6.0.50：悬浮横幅 / 全局动画 / 卡片留白修复 ══════════ */
+@keyframes faBannerIn { from { opacity: 0; transform: translate(-50%, -18px) scale(.98); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes faMaskIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes faSheetIn { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes faPopIn { from { opacity: 0; transform: translateY(-7px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes faViewIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes faGhostOut { to { opacity: 0; } }
+@keyframes faBarIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* 1) 横幅：脱离布局、悬浮、加高、自动收成小胶囊 */
+html body .app #banner {
+  position: fixed !important;
+  left: 50%;
+  top: calc(var(--safe-top, 0px) + 70px);
+  right: auto;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: min(calc(100vw - 28px), 820px);
+  max-width: calc(100vw - 28px);
+  min-height: 78px;
+  max-height: 160px;
+  margin: 0;
+  padding: 13px 14px;
+  border: 1px solid rgba(var(--acc-rgb), .42) !important;
+  border-radius: 18px;
+  background: linear-gradient(150deg, rgba(var(--acc-rgb), .17) 0%, var(--panel) 48%, var(--panel2) 100%) !important;
+  box-shadow: var(--glass-hi) !important;
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -16px) scale(.985);
+  transition: opacity .22s linear, transform .26s linear, visibility 0s linear .26s, max-height .25s linear, min-height .25s linear, padding .25s linear, border-radius .25s linear;
+  overflow: hidden;
+  z-index: 48;
+}
+html body .app #banner.show {
+  opacity: 1; visibility: visible; pointer-events: none;
+  transform: translate(-50%, 0) scale(1);
+  transition: opacity .22s linear, transform .26s linear, visibility 0s linear 0s, max-height .25s linear, min-height .25s linear, padding .25s linear, border-radius .25s linear;
+  animation: faBannerIn .3s linear;
+}
+html body .app #banner.min {
+  left: auto;
+  right: max(14px, calc((100vw - 860px) / 2 + 14px));
+  top: calc(var(--safe-top, 0px) + 10px);
+  width: 44px;
+  max-width: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  border-radius: 50%;
+  transform: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+html body .app #banner .bn-ico {
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 13px;
+  display: grid; place-items: center; font-size: 18px; font-weight: 700;
+  color: var(--acc); background: var(--acc-soft);
+}
+html body .app #banner .bn-txt {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;
+  white-space: normal; overflow: visible; text-overflow: clip;
+}
+html body .app #banner .bn-title {
+  display: block; color: var(--txt); font-size: 13.5px; line-height: 1.45; font-weight: 650;
+}
+html body .app #banner .bn-title b { color: var(--acc); font-weight: 700; }
+html body .app #banner .bn-sub {
+  display: block; color: var(--dim); font-size: 11px; line-height: 1.45; white-space: normal;
+}
+html body .app #banner .bn-sub b { color: var(--dim); font-weight: 650; }
+html body .app #banner.show .bn-go,
+html body .app #banner.show .bn-x { pointer-events: auto; }
+html body .app #banner .bn-go {
+  flex: 0 0 auto; min-height: 40px; padding: 9px 14px; border-radius: 12px;
+  border: 0; background: var(--acc); color: #0e2b22; font-size: 12.5px; font-weight: 700;
+}
+html body .app #banner .bn-x {
+  flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border: 0; background: transparent;
+  color: var(--dim2); font-size: 16px; line-height: 1;
+}
+html body .app #banner.min .bn-ico { width: 40px; height: 40px; border-radius: 50%; font-size: 16px; }
+html body .app #banner.min .bn-txt { display: none !important; }
+html body #banner.min .bn-sub,
+html body .app #banner.min .bn-go,
+html body .app #banner.min .bn-x { display: none !important; }
+body.wide #banner { display: none !important; }
+
+/* 2) 弹层：遮罩淡入、面板上滑；关闭后反向收起 */
+html body .mask {
+  display: flex;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .2s linear, visibility 0s linear .2s;
+  animation: none;
+}
+html body .mask.show {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity .22s linear, visibility 0s linear 0s;
+  animation: faMaskIn .22s linear;
+}
+html body .mask .sheet {
+  animation: none;
+  transform: translateY(26px); opacity: 0;
+  transition: transform .28s linear, opacity .28s linear;
+}
+html body .mask.show .sheet { animation: faSheetIn .28s linear; transform: none; opacity: 1; }
+html body .mask.add .add-sheet,
+html body .mask.add .read-sheet { transition: transform .28s linear, opacity .28s linear; }
+html body .mask.show .add-sheet,
+html body .mask.show .read-sheet { animation: faSheetIn .28s linear; }
+
+/* 3) 菜单 / 下拉：可进可退，统一线性 */
+html body .app .mode-pop,
+html body .app .hd-menu,
+html body .app .chips.cats {
+  display: flex;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(-7px) scale(.985); transform-origin: top right;
+  transition: opacity .18s linear, transform .18s linear, visibility 0s linear .18s;
+}
+html body .app .more-pop {
+  display: block;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(-7px) scale(.985); transform-origin: top right;
+  transition: opacity .18s linear, transform .18s linear, visibility 0s linear .18s;
+}
+html body .app .mode-pop.show,
+html body .app .hd-menu.show,
+html body .app .more-pop.show,
+html body .app .chips.cats.show {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: none;
+  transition: opacity .18s linear, transform .18s linear, visibility 0s linear 0s;
+  animation: faPopIn .18s linear;
+}
+html body .word-pop { transition: transform .22s linear, opacity .18s linear !important; }
+html body .viewer {
+  display: flex; opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .2s linear, visibility 0s linear .2s;
+}
+html body .viewer.show {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity .2s linear, visibility 0s linear 0s;
+  animation: faMaskIn .2s linear;
+}
+
+/* 4) 页面 / 模块 / 模式切换 */
+.fa-switch-in { animation: faViewIn .22s linear !important; }
+.main-tabs button.on::before { animation: faBarIn .18s linear; }
+button, .chip, .tab, .area, .fa-list-row, .fa-voice-card, .fa-tool-tile, .rd-talk-card, .tool-btn, .act-btn, .ai-chip, .sent-play, .btn, .mini { transition-timing-function: linear !important; }
+button:not(:disabled):active, .fa-list-row:active, .fa-voice-card:active, .fa-tool-tile:active, .rd-talk-card:active { transform: scale(.97); }
+.card { transition-timing-function: linear !important; }
+.card-wrap { transition-timing-function: linear !important; }
+
+/* 5) 动态弹层退场幽灵 */
+html body .fa-ghost { opacity: 1; visibility: visible; pointer-events: none !important; z-index: 100 !important; animation: none !important; transition: none !important; }
+html body .fa-ghost * { animation: none !important; transition: none !important; }
+html body .fa-ghost .sheet,
+html body .fa-ghost .add-sheet,
+html body .fa-ghost .read-sheet { transform: none !important; opacity: 1 !important; }
+html body .fa-ghost.fa-ghost-out { animation: faGhostOut .2s linear forwards !important; }
+
+/* 6) 卡片留白修复：隐藏的录音面板不再固定扣 98px */
+body:not(.wide) .app .stage > .card-wrap .face { padding-bottom: 26px !important; }
+body:not(.wide) .app .stage > .card-wrap { min-height: clamp(260px, 36dvh, 400px) !important; }
+body:not(.wide) .app .stage:has(> .card-wrap) .card { min-height: clamp(260px, 36dvh, 400px) !important; height: 100% !important; }
+@media (max-height: 700px) {
+  body:not(.wide) .app .stage:has(> .card-wrap) { justify-content: flex-start !important; padding-top: 2px; }
+  body:not(.wide) .app .stage > .actions { position: static !important; margin-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
   </style>
 </head>
 <body>
@@ -16572,6 +16753,84 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
 (function () {
   "use strict";
 
+  /* ══════════ 6.0.50：统一交互动画辅助（横幅 / 弹层退场 / 切换） ══════════ */
+  var faBannerTimer = 0;
+  var faLastSwitchKey = "";
+  function faReduceMotion() {
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
+  }
+  function faGhostOut(el) {
+    if (!el || !el.classList || !el.classList.contains("show")) return;
+    try {
+      const r = el.getBoundingClientRect();
+      if (!r || !r.width || !r.height) return;
+      const g = el.cloneNode(true);
+      g.removeAttribute("id");
+      try { g.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); }); } catch (e2) { /* ignore */ }
+      g.classList.add("fa-ghost");
+      g.style.position = "fixed";
+      g.style.left = r.left + "px"; g.style.top = r.top + "px";
+      g.style.width = r.width + "px"; g.style.height = r.height + "px";
+      g.style.right = "auto"; g.style.bottom = "auto"; g.style.margin = "0";
+      g.style.zIndex = "90"; g.style.pointerEvents = "none";
+      document.body.appendChild(g);
+      void g.offsetWidth;
+      g.classList.add("fa-ghost-out");
+      window.setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 230);
+    } catch (e) { /* ignore */ }
+  }
+  function faBannerArm(el) {
+    if (!el) return;
+    clearTimeout(faBannerTimer);
+    faBannerTimer = window.setTimeout(function () {
+      if (!el.classList.contains("show")) return;
+      if (el.contains(document.activeElement)) { faBannerArm(el); return; }
+      el.classList.add("min");
+    }, 5200);
+  }
+  function faBannerShow(el) {
+    if (!el) return;
+    if (!el._faMiniBound) {
+      el._faMiniBound = true;
+      el.addEventListener("click", function (e) {
+        if (!el.classList.contains("min")) return;
+        try { e.preventDefault(); e.stopPropagation(); } catch (e2) { /* ignore */ }
+        faBannerExpand(el);
+      }, true);
+    }
+    el.classList.remove("min");
+    el.classList.add("show");
+    faBannerArm(el);
+  }
+  function faBannerExpand(el) {
+    if (!el) return;
+    el.classList.remove("min");
+    faBannerArm(el);
+  }
+  function faBannerClose(el) {
+    clearTimeout(faBannerTimer);
+    if (!el) return;
+    el.classList.remove("show");
+    el.classList.remove("min");
+  }
+  function faAnimateSwitch() {
+    if (faReduceMotion()) return;
+    let el = null;
+    try {
+      if (mainTab === "learn") el = document.getElementById("stage");
+      else if (mainTab === "tools") el = document.getElementById("toolsView");
+      else if (mainTab === "ai") el = document.getElementById("aiView");
+      else if (mainTab === "mine") el = document.getElementById("mineView");
+    } catch (e) { el = null; }
+    if (!el) return;
+    el.classList.remove("fa-switch-in");
+    void el.offsetWidth;
+    el.classList.add("fa-switch-in");
+    clearTimeout(el._faSwitchTimer);
+    el._faSwitchTimer = window.setTimeout(function () { el.classList.remove("fa-switch-in"); }, 270);
+  }
+
+
   /* ══════════ 版本与更新日志 ══════════ */
   /* 设置页只展示重大更新；完整逐版日志保留在 CHANGELOG，供后台「版本日志」查看。 */
   const LOG_MAJOR = ["6.0.30", "6.0.26", "6.0.12", "6.0.05", "6.0.02", "5.6.35", "5.6.24", "5.6.15"];
@@ -16581,8 +16840,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.49";         /* 外显版本 */
-  const APP_BUILD = "6.0.49";           /* 内部构建号 */
+  const APP_VERSION = "6.0.50";         /* 外显版本 */
+  const APP_BUILD = "6.0.50";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -23860,22 +24119,22 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const el = document.getElementById("banner");
     if (!el) return;
     const left = Math.max(0, total - have);
-    el.innerHTML = '<span class="bn-txt">离线语音还差 <b>' + left + "</b> / " + total + " 条"
+    el.innerHTML = '<span class="bn-ico" aria-hidden="true">↓</span><span class="bn-txt"><span class="bn-title">离线语音还差 <b>' + left + "</b> / " + total + "</span>"
       + '<span class="bn-sub">断网时这些会退回手机自带朗读</span></span>'
       + '<button class="bn-go" id="bnGo">去下载</button>'
       + '<button class="bn-x" id="bnClose" title="先不提醒">✕</button>';
-    el.classList.add("show");
+    faBannerShow(el);
     el.dataset.bn = "pack";
     const go = document.getElementById("bnGo");
     const x = document.getElementById("bnClose");
     if (go) {
       go.addEventListener("click", function () {
+        faBannerClose(el);
         startPackDownload();
-        el.classList.remove("show");
         toast("后台在下，进度去 ⚙ → 离线语音包看");
       });
     }
-    if (x) x.addEventListener("click", function () { el.classList.remove("show"); });
+    if (x) x.addEventListener("click", function () { faBannerClose(el); });
   }
 
   let packChecked = false;
@@ -23910,15 +24169,16 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   function showNotifyBanner() {
     const el = document.getElementById("banner");
     if (!el || el.classList.contains("show")) return;
-    el.innerHTML = '<span class="bn-txt">系统里把通知关了，<b>收不到新版提醒</b></span>'
+    el.innerHTML = '<span class="bn-ico" aria-hidden="true">!</span><span class="bn-txt"><span class="bn-title">系统里把通知关了</span>'
+      + '<span class="bn-sub"><b>收不到新版提醒</b>，点右侧去打开</span></span>'
       + '<button class="bn-go" id="bnOpenNotify">去打开</button>'
       + '<button class="bn-x" id="bnClose" title="知道了">✕</button>';
-    el.classList.add("show");
+    faBannerShow(el);
     el.dataset.bn = "notify";
     const go = document.getElementById("bnOpenNotify");
-    if (go) go.addEventListener("click", function () { el.classList.remove("show"); openNotifySettings(); });
+    if (go) go.addEventListener("click", function () { faBannerClose(el); openNotifySettings(); });
     const x = document.getElementById("bnClose");
-    if (x) x.addEventListener("click", function () { el.classList.remove("show"); });
+    if (x) x.addEventListener("click", function () { faBannerClose(el); });
   }
 
   /* ══════════ 开屏页（今日简报） ══════════
@@ -27286,15 +27546,16 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const unread = fbUnreadReplies();
     if (!unread.length) {
       if (fbBannerShowing || el.dataset.bn === "reply") {
-        el.classList.remove("show");
+      faBannerClose(el);
         el.dataset.bn = "";
         fbBannerShowing = false;
       }
       return;
     }
-    el.innerHTML = '<span class="bn-txt">后台回复了你的反馈 <b>' + unread.length + '</b> 条</span>'
+    el.innerHTML = '<span class="bn-ico" aria-hidden="true">✎</span><span class="bn-txt"><span class="bn-title">后台回复了你的反馈 <b>' + unread.length + ' 条</b></span>'
+      + '<span class="bn-sub">点右侧查看回复</span></span>'
       + '<button class="bn-go" id="bnGo">查看</button>';
-    el.classList.add("show");
+    faBannerShow(el);
     el.dataset.bn = "reply";
     fbBannerShowing = true;
     const go = document.getElementById("bnGo");
@@ -32011,9 +32272,9 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     d.addEventListener("click", function (e) {
       const vb = e.target.closest ? e.target.closest('[data-act="ipa-voice"]') : null;
       if (vb) { setIpaVoice(vb.dataset.v); try { e.stopPropagation(); } catch (e2) { /* ignore */ } return; }
-      if (e.target === d) { stopIpaAudio(); d.remove(); }
+      if (e.target === d) { stopIpaAudio(); faGhostOut(d); d.remove(); }
       const c = e.target.closest ? e.target.closest('[data-act="ipa-close"]') : null;
-      if (c) { stopIpaAudio(); d.remove(); }
+      if (c) { stopIpaAudio(); faGhostOut(d); d.remove(); }
     });
   }
   /* ── 6.0.67 讯飞真发音评测 + 听写 + 错音本 ── */
@@ -32425,7 +32686,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     clearTimeout(pronAuto);
     pronState.busy = false; pronState.closed = true; pronState.phase = "";
     const d = document.getElementById("pronMask");
-    if (d) d.remove();
+    if (d) { faGhostOut(d); d.remove(); }
   }
   window.__pronLevel = function (lv) {
     if (!pronState || pronState.closed) return;
@@ -35724,6 +35985,11 @@ function render() {
     applyFontScale();
     refreshRateLabels();
     updateSayBtn();          // v2.44.0：顶栏那个「自动 / 手动 / ⏸ 暂停」跟着状态走
+    try {
+      const _faKey = [mainTab, area, mode, scope, filter, st.dir, toolsSub, aiChatOpen ? "chat" : "hub", talkTab, talkLanding ? "land" : "item", phonicsOpen ? "ph" : "", hearPane].join("|");
+      if (faLastSwitchKey && faLastSwitchKey !== _faKey) faAnimateSwitch();
+      faLastSwitchKey = _faKey;
+    } catch (e) { /* ignore */ }
     $("#foot").innerHTML = WORDS.length + " 个词 · 进度存在本机"
       + ' · <span class="ver">v' + APP_VERSION + (LJ_CH_NAME ? " · " + LJ_CH_NAME : "") + "</span>"
       + (hotUpdated() ? '<span class="hot">热更</span>' : "");
@@ -35780,6 +36046,7 @@ function render() {
     return (st.custom || []).filter(function (w) { return w && String(w.en).toLowerCase() === k; })[0] || null;
   }
   function closeWordMenu() {
+    if (wordMenuEl) faGhostOut(wordMenuEl);
     if (wordMenuEl && wordMenuEl.parentNode) wordMenuEl.parentNode.removeChild(wordMenuEl);
     wordMenuEl = null;
   }
