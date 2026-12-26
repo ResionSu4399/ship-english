@@ -35,6 +35,11 @@
          "https://raw.githubusercontent.com/ResionSu4399/ship-english/main"];
     var out = { at: Date.now(), list: [], done: false };
     window.__updPre = out;
+    /* 6.0.47：首次隐私同意前不预取更新清单 */
+    try {
+      var __pc = JSON.parse(localStorage.getItem("ship-english-privacy-v1") || "null");
+      if (!__pc || __pc.ok !== true || __pc.version !== "1.0") { out.done = true; return; }
+    } catch (e) { out.done = true; return; }
     var idx = 0;
     function next() {
       if (idx >= list.length) { out.done = true; return; }
@@ -7773,6 +7778,54 @@ html.asr-on body .app .ai-mic-btn { box-shadow: inset 0 0 0 2px rgba(var(--acc-r
 .copyright-body { color: var(--dim); font-size: 12.5px; line-height: 1.75; }
 .copyright-body p { margin: 9px 0; }
 .copyright-body b { color: var(--txt); }
+
+/* ══════════ 6.0.47：隐私与数据说明 / 首次确认 ══════════ */
+.privacy-gate {
+  position: fixed; inset: 0; z-index: 100000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 22px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto; background: rgba(8, 22, 38, .46);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.privacy-card {
+  width: 100%; max-width: 420px; max-height: calc(100dvh - 40px); overflow-y: auto;
+  padding: 22px 20px 18px; border-radius: 24px;
+  border: 1px solid var(--glass-line, var(--line));
+  background: var(--glass-bg-strong, var(--panel)); color: var(--txt);
+  box-sizing: border-box;
+}
+.privacy-mark {
+  display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 10px;
+  border-radius: 12px; border: 1px solid rgba(var(--acc-rgb), .28);
+  background: rgba(var(--acc-rgb), .10); color: var(--acc); font-size: 17px;
+}
+.privacy-card h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.25; }
+.privacy-lead { margin: 0 0 12px; font-size: 12.5px; line-height: 1.65; color: var(--dim); }
+.privacy-points { margin: 0 0 14px; padding-left: 18px; color: var(--dim); font-size: 12px; line-height: 1.75; }
+.privacy-points li + li { margin-top: 3px; }
+.privacy-gate-note { margin: 0 0 14px; font-size: 10.5px; line-height: 1.6; color: var(--dim2); }
+.privacy-agree { width: 100%; padding: 13px 16px; border-radius: 14px; }
+.privacy-link {
+  display: block; width: 100%; margin-top: 10px; padding: 8px 6px;
+  border: 0; background: none; color: var(--acc); font: inherit; font-size: 12px;
+  text-align: center; cursor: pointer;
+}
+.privacy-link:active { opacity: .7; }
+.mask.privacy-mask { z-index: 100002; align-items: flex-end; }
+.privacy-sheet {
+  width: 100%; max-width: 560px; max-height: 88dvh; overflow-y: auto;
+  padding: 16px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+}
+.privacy-sheet h3 { margin: 0 0 8px; font-size: 17px; }
+.privacy-body { color: var(--dim); }
+.privacy-meta { margin: 0 0 10px; font-size: 10px; color: var(--dim2); }
+.privacy-body h4 { margin: 14px 0 4px; font-size: 12.5px; color: var(--txt); }
+.privacy-body p { margin: 0 0 8px; font-size: 12px; line-height: 1.72; }
+.privacy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; }
+.privacy-actions .btn { flex: 1 1 150px; padding: 12px 14px; border-radius: 14px; }
+.privacy-actions .privacy-link { width: auto; flex: 1 1 110px; margin: 0; padding: 9px 4px; }
+.fa-footer-btn { flex-basis: 96px !important; }
 
   </style>
 </head>
@@ -16548,8 +16601,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.46";         /* 外显版本 */
-  const APP_BUILD = "6.0.46";           /* 内部构建号 */
+  const APP_VERSION = "6.0.47";         /* 外显版本 */
+  const APP_BUILD = "6.0.47";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -19996,6 +20049,22 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
   const IS_WEB_VIEW = !(window.AndroidInfo || window.AndroidUpdate || window.AndroidNet || window.AndroidAudio);
   const WEB_NOTICE_KEY = "ship-english-web-notice-v2";
   const KEY = LJ_BETA ? "ship-english-beta-v1" : "ship-english-v1";
+const PRIVACY_CONSENT_KEY = "ship-english-privacy-v1";
+const PRIVACY_VERSION = "1.0";
+function privacyConsentOk() {
+  try {
+    const o = JSON.parse(localStorage.getItem(PRIVACY_CONSENT_KEY) || "null");
+    return !!(o && o.ok === true && o.version === PRIVACY_VERSION);
+  } catch (e) { return false; }
+}
+function savePrivacyConsent() {
+  try {
+    localStorage.setItem(PRIVACY_CONSENT_KEY, JSON.stringify({ ok: true, version: PRIVACY_VERSION, at: new Date().toISOString() }));
+  } catch (e) { /* ignore */ }
+}
+function clearPrivacyConsent() {
+  try { localStorage.removeItem(PRIVACY_CONSENT_KEY); } catch (e) { /* ignore */ }
+}
   /* 在线更新：清单 / 页面 / 安装包固定先走国内 Gitee 直链，不再跟着更新清单的来源或实测速度挑。
      音轨、分享页、离线音标包仍从 GitHub Pages 拉（Gitee 仓库不放这些大文件）。
      预览 / 测试各有自己的通道目录（publish/preview、publish/beta），GitHub Pages 那份是备用。 */
@@ -20331,6 +20400,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     return h.toString(36) + ":" + s.length;
   }
   function usageFlush(force) {
+  if (!privacyConsentOk()) return;
     try {
       st.usage = st.usage || {};
       if (!st.usage.sent || typeof st.usage.sent !== "object" || Array.isArray(st.usage.sent)) st.usage.sent = {};
@@ -21023,6 +21093,7 @@ let toolsReturnArea = "word";
   /* 词库外的词也预生成了音轨（v2.21.0）：点开查词条里的「念这个」不会再退回手机自带 TTS。
      清单单独一个 json，拉到了就并进「离线语音包」的单词那一组。 */
   function loadExtraWords() {
+    if (!privacyConsentOk()) return;
     try {
       const x = new XMLHttpRequest();
       x.open("GET", auBase() + "w-extra.json?v=" + AUDIO_VER, true);
@@ -22584,6 +22655,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     } catch (e) { /* ignore */ }
   }
   function noticeFromNtfy(done) {
+  if (!privacyConsentOk()) { if (typeof done === "function") done(null); return; }
     let answered = false;
     const finish = function (o) { if (answered) return; answered = true; done(o); };
     const parse = function (text) {
@@ -22629,6 +22701,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   }
 
   function checkWebNotice() {
+  if (!privacyConsentOk()) return;
     if (!IS_WEB_VIEW) return;
     const urls = [
       UPD_MAIN + "/web-notice.json?_=" + now(),
@@ -22649,6 +22722,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     }).catch(function () {});
   }
   function checkNotice() {
+  if (!privacyConsentOk()) return;
     noticeFromNtfy(function (fresh) {
       if (fresh && showNotice(fresh)) return;
       const base = updBase();
@@ -22873,6 +22947,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   };
 
   function autoUpdCheck(force) {
+  if (!privacyConsentOk()) return;
     if (!updHasApp()) return;
     if (document.hidden) return;
     const gap = force ? 60 * 1000 : UPD_MIN_GAP;     // 回前台只挡 60 秒，别让人干等 15 分钟
@@ -26792,6 +26867,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   const PING_PUBLIC = "https://ship-leaderboard-d3ed9mjbee84def-1326713578.ap-shanghai.app.tcloudbase.com/api/leaderboard?action=ntfy_write&topic=app";
   const WEB_REPORT_URL = "https://ship-leaderboard-d3ed9mjbee84def-1326713578.ap-shanghai.app.tcloudbase.com/api/leaderboard";
   function webReport(kind, text, extra, cb) {
+  if (!privacyConsentOk()) { if (cb) cb(false); return; }
     if (!IS_WEB_VIEW || typeof fetch !== "function") { if (cb) cb(false); return; }
     const payload = Object.assign({ action: "web_report", kind: kind, title: "Full Ahead 网页 " + kind, text: String(text || "") }, extra || {});
     fetch(WEB_REPORT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
@@ -26861,6 +26937,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     });
   }
   function refreshPubIp(force) {
+  if (!privacyConsentOk()) return Promise.resolve(readPubIpCache());
     const c = readPubIpCache();
     if (!force && c.ip && Date.now() - (Number(c.at) || 0) < PUBIP_TTL) return Promise.resolve(c);
     if (pubIpBusy) return Promise.resolve(c);
@@ -26946,6 +27023,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   }
 
   function pushPublic(silent) {
+  if (!privacyConsentOk()) return false;
     if (!window.__noPing) { try { refreshPubIp(); } catch (e) { /* ignore */ } }
     const id = ensureDevId();
     const url = PING_PUBLIC
@@ -27112,6 +27190,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   let fbReplyBusy = false;
   let fbReplyLast = 0;
   function fbCheckReplies(force) {
+  if (!privacyConsentOk()) return;
     if (fbReplyBusy) return;
     if (!force && fbReplyLast && now() - fbReplyLast < 30000) return;
     if (typeof fetch !== "function") return;
@@ -27194,6 +27273,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   }
   let fbReceiptBusy = false;
   function fbFlushReceipts() {
+  if (!privacyConsentOk()) return;
     if (fbReceiptBusy) return;
     const q = (st.fbReceiptQueue || []).slice();
     if (!q.length) return;
@@ -27376,6 +27456,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     done(sent);
   }
   function fbFlush(cb) {
+  if (!privacyConsentOk()) { if (cb) cb(0); return; }
     const q = (st.fbQueue || []).slice();
     if (!q.length) { if (cb) cb(0); return; }
     let i = 0;
@@ -27549,6 +27630,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
      两条路一起走 —— 公网（不管 4G 还是 Wi-Fi 都发得出去）+ 局域网（能找着电脑就再给它一份）。
      20 分钟内不重复发，防热更重开连发几条。 */
   function autoPingOnBoot() {
+  if (!privacyConsentOk()) return false;
     if (window.__noPing) return false;
     const last = Math.max(Number(st.pingAt || 0), Number(st.publicAt || 0));
     if (last && now() - last < 20 * 60 * 1000) return false;
@@ -27567,6 +27649,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
      现在页面活着就每 10 分钟补一条（只在可见、没关上报时发），次数和最后时间都跟得上。 */
   const PING_HEART_MS = 10 * 60 * 1000;
   function pingHeartbeat() {
+  if (!privacyConsentOk()) return false;
     if (window.__noPing) return false;
     if (typeof document !== "undefined" && document.hidden) return false;
     if (publicWaiting) return false;
@@ -35471,6 +35554,7 @@ function renderMineView() {
     + '<p class="fa-footer-note">© 2026 Full Ahead. 教材、题库和音频素材版权归原权利人所有，本应用仅供个人学习交流使用。</p>'
     + '<div class="fa-footer-actions">'
     + '<button class="fa-footer-btn" data-act="mine-donate">☕ 支持作者</button>'
+    + '<button class="fa-footer-btn" data-act="mine-privacy">隐私与数据</button>'
     + '<button class="fa-footer-btn" data-act="mine-copyright">版权声明</button>'
     + '</div></div></div>';
 }
@@ -35950,6 +36034,113 @@ function openCopyrightPanel() {
     e.stopPropagation();
     if (e.target === el || (e.target.closest && e.target.closest("#copyrightClose"))) closeCopyrightPanel();
   });
+}
+
+function closePrivacyPanel() {
+  const el = document.getElementById("privacyMask");
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+}
+function closePrivacyGate() {
+  const el = document.getElementById("privacyGate");
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+}
+function privacyPolicyHtml() {
+  return '<p class="privacy-meta">说明版本 1.0 · 更新日期 2026-12-26</p>'
+    + '<h4>1. 本机数据</h4>'
+    + '<p>学习进度、学习记录、收藏、错音本、设置和备考数据默认保存在这台设备上。无需登录即可使用基础学习功能。卸载应用、清空应用数据或在设置中清空进度会删除对应的本机数据。</p>'
+    + '<h4>2. 设备与使用统计</h4>'
+    + '<p>为了改进应用和排查问题，应用可能上报设备编号、机型、系统版本、页面与功能使用计数、异常信息、网络类型以及公网 IP / 归属地。这些信息用于统计和故障排查，不用于广告或出售。</p>'
+    + '<h4>3. 语音与图片</h4>'
+    + '<p>使用语音输入或讯飞发音评测时，麦克风录到的音频会发送到讯飞开放平台进行识别或评分。拍照加词的文字识别在本机处理；使用 AI 识图 / 拍照提问时，选中的图片会发送到 AI 服务。麦克风和相机只在用户主动操作时使用，不会后台录音或自动读取相册。</p>'
+    + '<h4>4. AI 与联网搜索</h4>'
+    + '<p>AI 对话、讲词、批改、识图时，输入的文字和图片会发送给智谱 AI 以生成回复；开启联网搜索时，搜索问题会发送给 Bing 或 DuckDuckGo。班级 / 好友榜会同步你的昵称（如填写）和学习统计，用于展示排行。</p>'
+    + '<h4>5. 反馈与第三方服务</h4>'
+    + '<p>提交反馈时，反馈文字、可选截图、设备信息和联系方式（如填写）会发送给作者用于处理问题。应用使用的第三方服务包括：讯飞开放平台（语音识别、发音评测）、智谱 AI（AI 对话与识图）、Bing / DuckDuckGo（联网搜索）、有道（部分在线发音）、GitHub / Gitee（更新与素材下载）、ntfy（公告和部分反馈同步）。各服务按其自身规则处理数据。</p>'
+    + '<h4>6. 权限说明</h4>'
+    + '<p>麦克风：语音输入、跟读和发音评测；相机 / 相册：拍照加词和 AI 识图；通知：新版与反馈提醒（可选）；网络：更新、同步、AI、语音服务和资源下载。应用不读取通讯录、短信、定位或无关文件。</p>'
+    + '<h4>7. 你的选择和权利</h4>'
+    + '<p>你可以在「设置 → 数据与备份 → 清空进度」删除本机学习进度；可以通过「我的 → 反馈与建议」申请查询、更正或删除已上报的反馈 / 设备统计，或撤回相关授权。撤回隐私同意后，自动上报会立即停止；再次使用联网功能前需要重新同意。已发送给第三方的数据按其规则处理。</p>'
+    + '<h4>8. 其他</h4>'
+    + '<p>应用不接入广告 SDK，不出售个人信息，也不需要注册账号。未成年人请在监护人指导下使用。本说明更新时会随版本发布，重大变化会再次提示。</p>';
+}
+function openPrivacyPanel() {
+  closePrivacyPanel();
+  const consented = privacyConsentOk();
+  const el = document.createElement("div");
+  el.className = "mask privacy-mask";
+  el.id = "privacyMask";
+  el.innerHTML = '<div class="sheet privacy-sheet" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">'
+    + '<h3 id="privacyTitle">隐私与数据 <button class="x" id="privacyClose" aria-label="关闭">✕</button></h3>'
+    + '<div class="privacy-body">' + privacyPolicyHtml() + '</div>'
+    + '<div class="privacy-actions">'
+    + (consented ? '' : '<button class="btn primary" id="privacyPanelAgree">同意并继续</button>')
+    + (consented ? '<button class="privacy-link" id="privacyFeedback">反馈与删除申请</button>' : '')
+    + (consented ? '<button class="privacy-link" id="privacyRevoke">撤回同意</button>' : '')
+    + '</div></div>';
+  document.body.appendChild(el);
+  window.setTimeout(function () { el.classList.add("show"); }, 10);
+  el.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (e.target === el || (e.target.closest && e.target.closest("#privacyClose"))) closePrivacyPanel();
+  });
+  const ab = el.querySelector("#privacyPanelAgree");
+  if (ab) ab.addEventListener("click", agreePrivacy);
+  const fb = el.querySelector("#privacyFeedback");
+  if (fb) fb.addEventListener("click", function () { closePrivacyPanel(); try { fbOpenFeedback(); } catch (e) { /* ignore */ } });
+  const rv = el.querySelector("#privacyRevoke");
+  if (rv) rv.addEventListener("click", revokePrivacy);
+}
+function afterPrivacyAgree() {
+  try { if (!window.__noPing) refreshPubIp(); } catch (e) { /* ignore */ }
+  try { autoPingOnBoot(); } catch (e) { /* ignore */ }
+  try { loadExtraWords(); } catch (e) { /* ignore */ }
+  try { checkNotice(); } catch (e) { /* ignore */ }
+  if (!updHasApp()) {
+    try { checkWebNotice(); } catch (e) { /* ignore */ }
+    try { fbCheckReplies(true); } catch (e) { /* ignore */ }
+  }
+}
+function agreePrivacy() {
+  savePrivacyConsent();
+  closePrivacyPanel();
+  closePrivacyGate();
+  toast("已同意，可继续使用");
+  afterPrivacyAgree();
+}
+function revokePrivacy() {
+  clearPrivacyConsent();
+  closePrivacyPanel();
+  openPrivacyGate();
+  toast("已撤回同意，自动上报已停止");
+}
+function openPrivacyGate() {
+  if (window.__noPrivacyGate || privacyConsentOk()) return;
+  closePrivacyGate();
+  const el = document.createElement("div");
+  el.className = "privacy-gate";
+  el.id = "privacyGate";
+  el.innerHTML = '<div class="privacy-card" role="dialog" aria-modal="true" aria-labelledby="privacyGateTitle">'
+    + '<span class="privacy-mark" aria-hidden="true">◈</span>'
+    + '<h2 id="privacyGateTitle">欢迎使用 Full Ahead</h2>'
+    + '<p class="privacy-lead">开始前，请了解本应用如何处理你的信息。</p>'
+    + '<ul class="privacy-points">'
+    + '<li>学习进度和设置默认保存在这台设备。</li>'
+    + '<li>设备信息与使用统计仅用于改进应用和故障排查。</li>'
+    + '<li>语音、AI、联网搜索和反馈会使用对应的第三方服务。</li>'
+    + '<li>麦克风和相机只在你主动使用时请求，不会后台录音或读取相册。</li>'
+    + '</ul>'
+    + '<p class="privacy-gate-note">点击「同意并继续」即表示你已阅读并同意本应用的隐私与数据说明。</p>'
+    + '<button class="btn primary privacy-agree" id="privacyAgree">同意并继续</button>'
+    + '<button class="privacy-link" id="privacyRead">查看隐私与数据说明</button>'
+    + '</div>';
+  document.body.appendChild(el);
+  const ag = el.querySelector("#privacyAgree");
+  if (ag) ag.addEventListener("click", agreePrivacy);
+  const rd = el.querySelector("#privacyRead");
+  if (rd) rd.addEventListener("click", openPrivacyPanel);
+}
+function showPrivacyGateIfNeeded() {
+  if (!privacyConsentOk()) openPrivacyGate();
 }
 
 function openSharePanel() {
@@ -37228,6 +37419,7 @@ function openSharePanel() {
     if (a === "mine-share") { openAppSharePanel(); return; }
     if (a === "mine-theme") { toggleTheme(); return; }
     if (a === "mine-donate") { openDonatePanel(); buzz("tap"); return; }
+    if (a === "mine-privacy") { openPrivacyPanel(); return; }
     if (a === "mine-copyright") { openCopyrightPanel(); return; }
     if (a === "phonics-exit") {
       if (mainTab === "tools") {
@@ -40758,6 +40950,7 @@ function openSharePanel() {
   }
   /* 主界面 / 开屏已经接管画面，移除静态启动页 */
   hideBootScreen();
+  try { showPrivacyGateIfNeeded(); } catch (e) { /* ignore */ }
   /* v5.0.2：大版本第一次打开，弹一张「这次改了什么」（开屏页在的时候它自己会等，
      见 closeSplash / maybeWhatsNew；热更静默重开没有开屏页，这条兜住） */
   setTimeout(function () { try { maybeWhatsNew(); } catch (e) { /* 弹不出来不影响用 */ } }, 1500);
