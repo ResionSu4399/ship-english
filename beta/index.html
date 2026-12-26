@@ -8325,6 +8325,47 @@ body.wp-on{overflow:hidden}
 .s-res.s-fuzzy{border-color:rgba(var(--acc-rgb),.34)}
 .s-res.s-fuzzy b .s-typo-fix{padding:0 1px}
 
+/* ══════════ 6.0.66 词条页精修：上移浮动、双主按钮、弱化标签与展开 ══════════ */
+#wordPop{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;padding:0 8px!important}
+#wordPop .wp-sheet{min-height:min(34vh,340px);max-height:min(80vh,760px);border:1px solid var(--line2)!important;border-radius:22px!important;padding-bottom:0!important;box-shadow:0 16px 46px rgba(0,0,0,.34)!important}
+#wordPop.zh .wp-sheet{min-height:0}
+#wordPop .wp-foot{padding:8px 12px 8px!important;background:var(--bg)!important}
+#wordPop .wp-body{flex:1 1 auto!important;max-height:26vh!important;overflow:hidden!important;padding:5px 16px 6px!important;transition:max-height .22s cubic-bezier(.22,.8,.22,1)}
+#wordPop.expanded .wp-body{max-height:52vh!important;overflow-y:auto!important}
+#wordPop .wp-head{padding:8px 16px 4px!important}
+#wordPop .wp-main b{font-size:23px!important;letter-spacing:-.01em}
+#wordPop .wp-met{margin-top:4px!important;gap:4px 9px!important}
+#wordPop .wp-ipa{font-size:12px!important;color:var(--dim2)!important}
+#wordPop .wp-hom{font-size:10.5px!important;color:var(--dim3)!important;opacity:.9}
+#wordPop .wp-place{display:flex!important;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px!important}
+#wordPop .wp-src{display:inline-flex;align-items:center;padding:1px 7px;border:1px solid var(--line2);border-radius:999px;background:var(--panel2);color:var(--acc);font-size:10px;line-height:1.55;white-space:nowrap}
+#wordPop .wp-where{color:var(--dim2);font-size:10.5px;line-height:1.5}
+#wordPop .wp-body .wp-zh{font-size:14px!important;line-height:1.65!important;color:var(--txt)!important}
+#wordPop .wp-body .wp-note{font-size:11.5px!important;color:var(--dim2)!important;line-height:1.6!important}
+#wordPop .wp-body .wp-ph{font-size:11px!important;color:var(--dim3)!important;line-height:1.55!important}
+#wordPop .wp-links{margin-top:6px}
+#wordPop .wp-textbtn{border:0;background:transparent;padding:0;color:var(--acc);font:inherit;font-size:11px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;opacity:.86}
+#wordPop .wp-expand{display:flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;width:100%;min-height:26px;margin:0;padding:2px 0 3px;border:0;background:transparent;color:var(--acc);font:inherit;font-size:11px;cursor:pointer;opacity:.86}
+#wordPop .wp-expand[hidden]{display:none!important}
+#wordPop .wp-expand::after{content:"▾";font-size:10px}
+#wordPop.expanded .wp-expand::after{content:"▴"}
+#wordPop .wp-btns{display:flex;gap:8px;margin:0!important}
+#wordPop .wp-btns .mini{flex:1 1 0;min-height:38px;padding:8px 10px!important;font-size:12.5px!important;border-radius:12px!important}
+#wordPop .wp-btns .mini.primary{flex:1.15 1 0;background:var(--acc)!important;border-color:transparent!important;color:#0e2b22!important;font-weight:700}
+#wordPop .wp-btns .mini:not(.primary){background:var(--panel2);border-color:var(--line)!important;color:var(--dim)!important}
+#wordPop .wp-close{width:36px!important;height:36px!important;border-radius:13px!important}
+@media (max-width:360px){
+  #wordPop .wp-sheet{min-height:min(32vh,300px)}
+  #wordPop .wp-head{padding-left:13px!important;padding-right:13px!important}
+  #wordPop .wp-body{padding-left:13px!important;padding-right:13px!important;max-height:24vh!important}
+  #wordPop.expanded .wp-body{max-height:50vh!important}
+  #wordPop .wp-foot{padding-left:8px!important;padding-right:8px!important}
+}
+
+/* 重心上移但不留内部空白：词条页改为下浮卡片，高度跟内容走 */
+#wordPop{bottom:calc(12vh + env(safe-area-inset-bottom,0px))!important}
+#wordPop .wp-sheet{min-height:0!important}
+
   </style>
 </head>
 <body>
@@ -17175,8 +17216,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.65";         /* 外显版本 */
-  const APP_BUILD = "6.0.65";           /* 内部构建号 */
+  const APP_VERSION = "6.0.66";         /* 外显版本 */
+  const APP_BUILD = "6.0.66";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -27584,6 +27625,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
 
   function paintZhPop(term) {
     const hits = zhLookup(term);
+    wordPopEl.classList.add("zh");
     const expanded = wordPopEl.classList.contains("expanded");
     let body = '';
     if (!hits.length) {
@@ -27597,11 +27639,11 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     wordPopEl.innerHTML = '<div class="wp-sheet">'
       + '<div class="wp-grab" aria-hidden="true"></div>'
       + '<div class="wp-head"><div class="wp-head-main"><div class="wp-main"><b>' + esc(term) + '</b><small class="wp-tag">中文</small></div>'
-      + '<div class="wp-place"><span class="wp-loc">中文反查</span></div></div>'
+      + '<div class="wp-place"><span class="wp-src">中文反查</span></div></div>'
       + '<button type="button" class="wp-close" data-wp="close" aria-label="关闭">✕</button></div>'
       + '<div class="wp-body">' + body + '</div>'
-      + '<div class="wp-foot"><div class="wp-btns"><button class="mini" data-wp="expand">' + (expanded ? "收起" : "展开") + '</button>'
-      + '<button class="mini" data-wp="close">关掉</button></div></div></div>';
+      + '<button type="button" class="wp-expand" data-wp="expand" hidden>展开全部</button></div>';
+    window.requestAnimationFrame(refreshWordPopExpand);
   }
 
   /* 查词：先原样找，再退一步去复数 / 时态后缀 */
@@ -27684,12 +27726,22 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     return ABBR_ZH[raw.toLowerCase()] || "";
   }
 
+  function refreshWordPopExpand() {
+    if (!wordPopEl) return;
+    const body = wordPopEl.querySelector(".wp-body");
+    const btn = wordPopEl.querySelector(".wp-expand");
+    if (!body || !btn) return;
+    const expanded = wordPopEl.classList.contains("expanded");
+    const over = body.scrollHeight > body.clientHeight + 2;
+    btn.hidden = !(expanded || over);
+    btn.textContent = expanded ? "收起" : "展开全部";
+  }
+
   function toggleWordPopExpand(force) {
     if (!wordPopEl) return;
     const on = typeof force === "boolean" ? force : !wordPopEl.classList.contains("expanded");
     wordPopEl.classList.toggle("expanded", on);
-    const b = wordPopEl.querySelector('[data-wp="expand"]');
-    if (b) b.textContent = on ? "收起" : "展开";
+    window.requestAnimationFrame(refreshWordPopExpand);
   }
 
   function closeWordPop() {
@@ -29137,6 +29189,29 @@ function fbOpenFeedback() {
     return fillIpa((st.custom || []).filter(function (w) { return w && w.en && !w.ipa; }), done);
   }
 
+  function wordPlaceInfo(hit, local, pending) {
+    if (!hit) {
+      if (pending) return { tag: "查询中", where: "" };
+      return { tag: local ? "常用缩写" : "在线词典", where: "未进词库" };
+    }
+    const src = srcOf(hit);
+    let tag = src === "self" ? "自加单词" : src === "book" ? "教材" : "拓展单词";
+    let where = "";
+    const m = /^u(\d+)l(\d+)$/.exec(lessonOf(hit) || "");
+    if (m) {
+      let unit = null, lesson = null;
+      try {
+        unit = BOOK_TOC.filter(function (x) { return x.u === Number(m[1]); })[0] || null;
+        lesson = unit && unit.lessons.filter(function (x) { return x[0] === Number(m[2]); })[0];
+      } catch (e) { /* ignore */ }
+      where = "Unit " + m[1] + (unit && unit.zh ? " " + unit.zh : "")
+        + " · L" + m[2] + (lesson && lesson[1] ? " " + lesson[1] : "");
+    } else if (src === "book") {
+      tag = "教材单词";
+    }
+    return { tag: tag, where: where };
+  }
+
   function wordPlaceHtml(hit, local, pending) {
     if (!hit) {
       if (pending) return '<span class="wp-loc">正在查询…</span>';
@@ -29161,6 +29236,7 @@ function fbOpenFeedback() {
 
   function paintWordPop(raw, exp, pending, local) {
     const hit = lookupWord(raw);
+    wordPopEl.classList.remove("zh");
     popIpaSeq++;
     const show = function (s) { return esc(s); };
     const enNow = hit ? hit.en : String(raw || "");
@@ -29180,22 +29256,25 @@ function fbOpenFeedback() {
       body += '<div class="wp-zh dim">词库里没有，词典也没查到（可能没网）</div>';
     }
     const canAdd = !!hit || !!exp;
+    const resetLink = (hit && isLearned(hit) && !wordOrderUnit())
+      ? '<div class="wp-links"><button type="button" class="wp-textbtn" data-wp="reset">↺ 放回学新词</button></div>' : "";
+    const place = wordPlaceInfo(hit, local, pending);
     wordPopEl.innerHTML = '<div class="wp-sheet">'
       + '<div class="wp-grab" aria-hidden="true"></div>'
       + '<div class="wp-head"><div class="wp-head-main">'
       + '<div class="wp-main"><b>' + show(enNow) + '</b></div>'
       + '<div class="wp-met"><span class="wp-ipa"' + (ipa0 ? "" : " hidden") + '>' + show(ipa0) + '</span>'
       + '<span class="wp-hom"' + (hom0 ? "" : " hidden") + '>' + (hom0 ? "谐音 " + show(hom0) : "") + '</span></div>'
-      + '<div class="wp-place">' + wordPlaceHtml(hit, local, pending) + '</div></div>'
+      + '<div class="wp-place">' + (place.tag ? '<span class="wp-src">' + show(place.tag) + "</span>" : "") + (place.where ? '<span class="wp-where">' + show(place.where) + "</span>" : "") + '</div></div>'
       + '<button type="button" class="wp-close" data-wp="close" aria-label="关闭">✕</button></div>'
-      + '<div class="wp-body">' + body + '</div>'
+      + '<div class="wp-body">' + body + resetLink + '</div>'
+      + '<button type="button" class="wp-expand" data-wp="expand" hidden>展开全部</button>'
       + '<div class="wp-foot"><div class="wp-btns">'
       + '<button class="mini primary" data-wp="say">🔊 念这个</button>'
       + (canAdd ? '<button class="mini" data-wp="add">＋ 加入单词表</button>' : "")
-      + (hit && isLearned(hit) && !wordOrderUnit() ? '<button class="mini" data-wp="reset">↺ 放回学新词</button>' : "")
-      + '<button class="mini" data-wp="expand">' + (expanded ? "收起" : "展开") + '</button>'
-      + '<button class="mini" data-wp="close">关掉</button></div></div></div>';
+      + '</div></div></div>';
     if (!ipa0) fillPopIpa(enNow, hit ? hit.en : raw, !pending);
+    window.requestAnimationFrame(refreshWordPopExpand);
   }
 
   function ensureWordPop() {
