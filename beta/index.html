@@ -8309,6 +8309,22 @@ body.wp-on{overflow:hidden}
 #wordPop.expanded .wp-body{max-height:48vh!important;overflow-y:auto!important}
 @media (max-width:360px){#wordPop .wp-body{max-height:5.2em!important}#wordPop.expanded .wp-body{max-height:44vh!important}}
 
+/* ══════════ 6.0.65 搜索词条位置 + 拼写提示/差异高亮 ══════════ */
+.s-res .s-place{display:block;margin-top:4px;font-size:10.5px;line-height:1.45;color:var(--acc);opacity:.92}
+.s-typo{margin:7px 0 2px;padding:10px 11px;border:1px solid rgba(255,138,88,.38);border-radius:12px;background:rgba(255,138,88,.09)}
+.s-typo-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.s-typo-head b{font-size:12px;color:#ffb184}
+.s-typo-head span{font-size:10px;color:var(--dim2)}
+.s-typo-line{font-size:11.5px;line-height:1.65;color:var(--dim)}
+.s-typo-line + .s-typo-line{margin-top:2px}
+.s-typo small{display:block;margin-top:5px;font-size:10px;line-height:1.5;color:var(--dim2)}
+.s-typo-wrong,.s-typo-right{font-weight:650;letter-spacing:.02em}
+.s-typo-bad{font-style:normal;display:inline-block;min-width:0;padding:0 2px;border-radius:4px;background:rgba(255,77,87,.18);color:#ff8d8d;text-decoration:underline wavy rgba(255,141,141,.8);text-underline-offset:2px}
+.s-typo-fix{font-style:normal;display:inline-block;min-width:0;padding:0 2px;border-radius:4px;background:rgba(47,200,155,.17);color:var(--acc);text-decoration:underline rgba(47,200,155,.7);text-underline-offset:2px}
+.s-typo-gap{display:inline-block;min-width:6px;color:var(--dim3);text-align:center}
+.s-res.s-fuzzy{border-color:rgba(var(--acc-rgb),.34)}
+.s-res.s-fuzzy b .s-typo-fix{padding:0 1px}
+
   </style>
 </head>
 <body>
@@ -17159,8 +17175,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.64";         /* 外显版本 */
-  const APP_BUILD = "6.0.64";           /* 内部构建号 */
+  const APP_VERSION = "6.0.65";         /* 外显版本 */
+  const APP_BUILD = "6.0.65";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -34975,6 +34991,91 @@ function fbOpenFeedback() {
   }
 
   /* ══════════ 6.0.02：全局搜索 + AI 搜索问答 ══════════ */
+  function searchEditDistance(a, b) {
+    const A = String(a || "").toLowerCase(), B = String(b || "").toLowerCase();
+    const m = A.length, n = B.length;
+    const dp = [];
+    for (let i = 0; i <= m; i++) {
+      dp[i] = [i];
+      for (let j = 1; j <= n; j++) dp[i][j] = 0;
+    }
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        let cost = A[i - 1] === B[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        if (i > 1 && j > 1 && A[i - 1] === B[j - 2] && A[i - 2] === B[j - 1]) {
+          dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+        }
+      }
+    }
+    return dp[m][n];
+  }
+
+  function typoDiffHtml(a, b) {
+    const A = String(a || "").toLowerCase(), B = String(b || "").toLowerCase();
+    const m = A.length, n = B.length;
+    const dp = [];
+    for (let i = 0; i <= m; i++) { dp[i] = [i]; for (let j = 1; j <= n; j++) dp[i][j] = 0; }
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1));
+      }
+    }
+    const ops = [];
+    let i = m, j = n;
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && A[i - 1] === B[j - 1] && dp[i][j] === dp[i - 1][j - 1]) {
+        ops.push(["same", A[i - 1], B[j - 1]]); i--; j--;
+      } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
+        ops.push(["sub", A[i - 1], B[j - 1]]); i--; j--;
+      } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
+        ops.push(["del", A[i - 1], ""]); i--;
+      } else if (j > 0 && dp[i][j] === dp[i][j - 1] + 1) {
+        ops.push(["ins", "", B[j - 1]]); j--;
+      } else {
+        ops.push(["same", A[i - 1] || "", B[j - 1] || ""]); i--; j--;
+      }
+    }
+    ops.reverse();
+    let wrong = "", right = "";
+    ops.forEach(function (op) {
+      const kind = op[0], x = op[1], y = op[2];
+      if (kind === "same") { wrong += esc(x); right += esc(y); }
+      else if (kind === "sub") {
+        wrong += '<em class="s-typo-bad">' + esc(x) + "</em>";
+        right += '<em class="s-typo-fix">' + esc(y) + "</em>";
+      } else if (kind === "del") {
+        wrong += '<em class="s-typo-bad">' + esc(x) + "</em>";
+        right += '<span class="s-typo-gap">·</span>';
+      } else {
+        wrong += '<span class="s-typo-gap">·</span>';
+        right += '<em class="s-typo-fix">' + esc(y) + "</em>";
+      }
+    });
+    return { wrongHtml: wrong, correctHtml: right };
+  }
+
+  function wordPlaceText(hit) {
+    if (!hit) return "";
+    const src = srcOf(hit);
+    let chips = [src === "self" ? "自加单词" : src === "book" ? "教材" : "拓展单词"];
+    const m = /^u(\d+)l(\d+)$/.exec(lessonOf(hit) || "");
+    if (m) {
+      let unit = null, lesson = null;
+      try {
+        unit = BOOK_TOC.filter(function (x) { return x.u === Number(m[1]); })[0] || null;
+        lesson = unit && unit.lessons.filter(function (x) { return x[0] === Number(m[2]); })[0];
+      } catch (e) { /* ignore */ }
+      chips.push("Unit " + m[1] + (unit && unit.zh ? " " + unit.zh : ""));
+      chips.push("L" + m[2] + (lesson && lesson[1] ? " " + lesson[1] : ""));
+    } else if (src === "book") {
+      chips = ["教材单词"];
+    }
+    return chips.join(" · ");
+  }
+
   let SEARCH_HITS = [];
   let searchOpenEl = null;
 
@@ -34988,13 +35089,15 @@ function fbOpenFeedback() {
     };
     const short = function (s, n) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n || 90); };
     const out = [];
-    const add = function (type, label, title, sub, jump) {
-      out.push({ type: type, label: label, title: title, sub: sub, jump: jump });
+    const add = function (type, label, title, sub, jump, place) {
+      out.push({ type: type, label: label, title: title, sub: sub, jump: jump, place: place || "" });
     };
+    let wordExact = 0;
     (typeof WORDS !== "undefined" ? WORDS : []).forEach(function (w) {
       if (!w || !w.en) return;
       if (!hit(w.en, w.zh, w.phrase, w.note, w.cat)) return;
-      add("word", "单词", w.en, [w.ipa, w.zh, w.phrase].filter(Boolean).join(" · "), { type: "word", en: w.en });
+      wordExact++;
+      add("word", "单词", w.en, [w.ipa, w.zh, w.phrase].filter(Boolean).join(" · "), { type: "word", en: w.en }, wordPlaceText(w));
     });
     const E = (typeof examData === "function" ? examData() : null);
     if (E) {
@@ -35033,12 +35136,43 @@ function fbOpenFeedback() {
         });
       } catch (e) { /* ignore */ }
     });
-    /* 每组最多 20 条，避免一次塞出几百条 */
-    const counts = {};
-    return out.filter(function (x) {
-      counts[x.type] = (counts[x.type] || 0) + 1;
-      return counts[x.type] <= 20;
+    /* 拼写模糊匹配：只有英文单词且精确/包含匹配没有命中单词时才补充 */
+  let fuzzyInfo = null;
+  if (wordExact === 0 && /^[a-z][a-z'\-]{1,}$/i.test(raw)) {
+    const maxDist = raw.length <= 4 ? 1 : raw.length <= 7 ? 2 : 3;
+    const seen = {};
+    const cands = [];
+    (typeof WORDS !== "undefined" ? WORDS : []).forEach(function (w) {
+      if (!w || !w.en) return;
+      const en = String(w.en).toLowerCase().replace(/\s+/g, " ").trim();
+      if (!/^[a-z][a-z'\- ]+$/.test(en) || seen[en]) return;
+      const d = searchEditDistance(raw, en);
+      if (d < 1 || d > maxDist) return;
+      seen[en] = 1;
+      cands.push({ w: w, en: en, d: d });
     });
+    cands.sort(function (a, b) { return a.d - b.d || a.en.length - b.en.length || a.en.localeCompare(b.en); });
+    const top = cands.slice(0, 8);
+    if (top.length) {
+      fuzzyInfo = { query: raw, candidates: top.map(function (c) { return { correct: c.w.en, distance: c.d }; }) };
+      top.slice().reverse().forEach(function (c) {
+        out.unshift({
+          type: "word", label: "单词", title: c.w.en,
+          sub: [c.w.ipa, c.w.zh, c.w.phrase].filter(Boolean).join(" · "),
+          jump: { type: "word", en: c.w.en }, place: wordPlaceText(c.w),
+          fuzzy: true, query: raw, correct: c.w.en, distance: c.d
+        });
+      });
+    }
+  }
+  /* 每组最多 20 条，避免一次塞出几百条 */
+  const counts = {};
+  const filtered = out.filter(function (x) {
+    counts[x.type] = (counts[x.type] || 0) + 1;
+    return counts[x.type] <= 20;
+  });
+  if (fuzzyInfo) filtered._fuzzy = fuzzyInfo;
+  return filtered;
   }
 
   function searchJump(h) {
@@ -35089,15 +35223,26 @@ function fbOpenFeedback() {
       if (hint) hint.textContent = "共 0 条";
       return;
     }
-    let last = ""; let html = "";
+    const fuzzy = SEARCH_HITS._fuzzy;
+    let last = "";
+    let html = "";
+    if (fuzzy && fuzzy.candidates && fuzzy.candidates.length) {
+      const topDiff = typoDiffHtml(fuzzy.query, fuzzy.candidates[0].correct);
+      html += '<div class="s-typo" role="alert"><div class="s-typo-head"><b>拼写可能写错</b><span>已按最接近的拼写搜索</span></div>'
+        + '<div class="s-typo-line">你输入了 <span class="s-typo-wrong">' + topDiff.wrongHtml + '</span></div>'
+        + '<div class="s-typo-line">可能是 <span class="s-typo-right">' + topDiff.correctHtml + '</span></div>'
+        + '<small>高亮处为拼写差异，请确认正确拼写后再记。</small></div>';
+    }
     SEARCH_HITS.forEach(function (h, i) {
       if (h.type !== last) { if (last) html += "</div>"; html += '<div class="s-group"><div class="s-ghead">' + esc(h.label) + "</div>"; last = h.type; }
-      html += '<button class="s-res" data-si="' + i + '"><b>' + esc(fbOneLine(h.title || "").slice(0, 120)) + "</b>"
-        + (h.sub ? '<small>' + esc(fbOneLine(h.sub).slice(0, 120)) + "</small>" : "") + "</button>";
+      const titleHtml = h.fuzzy ? typoDiffHtml(fuzzy && fuzzy.query ? fuzzy.query : raw, h.title).correctHtml : esc(fbOneLine(h.title || "").slice(0, 120));
+      html += '<button class="s-res' + (h.fuzzy ? " s-fuzzy" : "") + '" data-si="' + i + '"><b>' + titleHtml + "</b>"
+        + (h.place ? '<span class="s-place">' + esc(fbOneLine(h.place).slice(0, 160)) + "</span>" : "")
+        + (h.sub ? "<small>" + esc(fbOneLine(h.sub).slice(0, 120)) + "</small>" : "") + "</button>";
     });
     if (last) html += "</div>";
     res.innerHTML = html;
-    if (hint) hint.textContent = "共 " + SEARCH_HITS.length + " 条";
+    if (hint) hint.textContent = (fuzzy ? "拼写模糊匹配 · 共 " : "共 ") + SEARCH_HITS.length + " 条";
   }
 
   function searchAskAi() {
@@ -35106,7 +35251,7 @@ function fbOpenFeedback() {
     if (!q) { toast("先输入要问的内容"); return; }
     const hits = globalSearch(q).slice(0, 10);
     const ctx = hits.length ? hits.map(function (h, i) {
-      return "[" + (i + 1) + "] " + h.label + "：" + fbOneLine(h.title) + (h.sub ? "（" + fbOneLine(h.sub) + "）" : "");
+      return "[" + (i + 1) + "] " + h.label + "：" + fbOneLine(h.title) + (h.place ? "（" + fbOneLine(h.place) + "）" : "") + (h.sub ? "（" + fbOneLine(h.sub) + "）" : "");
     }).join("\n") : "（本机搜索没有找到直接匹配的内容）";
     aiBeginTask({
       head: "AI 搜索问答", word: q,
