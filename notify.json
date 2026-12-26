@@ -1,7 +1,25 @@
 {
   "v": 1,
-  "updated": "2026-12-26T08:42:41.437Z",
+  "updated": "2026-12-26T08:42:45.184Z",
   "items": [
+    {
+      "source": "assistant",
+      "title": "测试3·重要常驻确认",
+      "body": "重要 + 常驻型 + 需要确认 + 全局。点",
+      "urgency": "important",
+      "lifetime": "persistent",
+      "interaction": "confirm",
+      "placement": "global",
+      "confirmLabel": "知道了",
+      "replyHint": "",
+      "sourceName": "助手",
+      "to": [
+        "d82d4e3f895aa3ad@beta"
+      ],
+      "id": "NT-20261226-164245",
+      "createdAt": "2026-12-26T08:42:45.183Z",
+      "active": true
+    },
     {
       "source": "assistant",
       "title": "测试2·重要暂时推送",
