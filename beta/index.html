@@ -9143,6 +9143,67 @@ html[data-theme="light"] body{
   #mineView .fa-footer{ padding-top: 6px !important; }
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.75 · 每页专属背景元素：让玻璃后面有内容可透
+   只用低对比线稿 + 柔光；不挡正文，不拦点击。
+   ══════════════════════════════════════════════════════════════════ */
+.bg-art .page-art{
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  color: var(--acc);
+  transition: opacity .38s linear;
+  pointer-events: none;
+}
+.bg-art .page-art svg{
+  opacity: .82;
+}
+.bg-art[data-page="word"] .page-art[data-art="word"],
+.bg-art[data-page="audio"] .page-art[data-art="audio"],
+.bg-art[data-page="talk"] .page-art[data-art="talk"],
+.bg-art[data-page="exam"] .page-art[data-art="exam"],
+.bg-art[data-page="tools"] .page-art[data-art="tools"],
+.bg-art[data-page="ai"] .page-art[data-art="ai"],
+.bg-art[data-page="mine"] .page-art[data-art="mine"]{
+  opacity: 1;
+}
+.bg-art .page-art .art-orb{
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--acc-rgb), .22) 0%, rgba(var(--acc-rgb), .10) 32%, transparent 70%);
+  filter: blur(3px);
+}
+.bg-art .page-art .orb-word{ left: -110px; top: 320px; width: 310px; height: 310px; }
+.bg-art .page-art .orb-audio{ left: 205px; top: 410px; width: 270px; height: 270px; }
+.bg-art .page-art .orb-talk{ left: -95px; top: 470px; width: 290px; height: 290px; }
+.bg-art .page-art .orb-exam{ left: 185px; top: 430px; width: 290px; height: 290px; }
+.bg-art .page-art .orb-tools{ left: -90px; top: 410px; width: 270px; height: 270px; }
+.bg-art .page-art .orb-ai{ left: 155px; top: 350px; width: 310px; height: 310px; }
+.bg-art .page-art .orb-mine{ left: -85px; top: 420px; width: 280px; height: 280px; }
+.bg-art .page-art .art-glyph{
+  position: absolute;
+  color: currentColor;
+  opacity: .07;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  pointer-events: none;
+  user-select: none;
+}
+.bg-art .page-art .art-glyph-word{
+  left: -14px;
+  bottom: 84px;
+  font-size: clamp(150px, 44vw, 195px);
+  line-height: .78;
+  letter-spacing: -.08em;
+  transform: rotate(-8deg);
+}
+html[data-theme="light"] .bg-art .page-art .art-orb{ opacity: .62; }
+html[data-theme="light"] .bg-art .page-art svg{ opacity: .72; }
+html[data-theme="light"] .bg-art .page-art .art-glyph{ opacity: .055; }
+@media (prefers-reduced-motion: reduce){
+  .bg-art .page-art{ transition: none; }
+}
+
   </style>
 </head>
 <body>
@@ -9265,6 +9326,122 @@ html[data-theme="light"] body{
     </g>
     <path d="M0 834 C 80 822 160 838 240 830 C 300 824 350 824 390 830 L390 844 L0 844Z" fill="#0b2438" opacity=".85"/>
   </svg>
+  <!-- 6.0.75：每页专属背景元素，放在玻璃卡片后面；只用线稿和柔光，不抢正文 -->
+  <div class="page-art" data-art="word">
+    <span class="art-orb orb-word"></span>
+    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.2">
+        <circle cx="336" cy="150" r="88" opacity=".16"/>
+        <circle cx="336" cy="150" r="62" opacity=".13" stroke-dasharray="2 7"/>
+        <path d="M336 58v32M336 210v32M244 150h32M396 150h32" opacity=".16"/>
+        <path d="M-20 648 C 70 610 108 700 194 654 S 310 590 410 636" opacity=".22" stroke-dasharray="2 9"/>
+      </g>
+      <g fill="currentColor" opacity=".34">
+        <circle cx="98" cy="646" r="2.6"/><circle cx="194" cy="654" r="2.6"/><circle cx="292" cy="614" r="2.6"/>
+        <path d="M302 552l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" opacity=".55"/>
+      </g>
+    </svg>
+    <span class="art-glyph art-glyph-word">Aa</span>
+  </div>
+  <div class="page-art" data-art="audio">
+    <span class="art-orb orb-audio"></span>
+    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor">
+        <circle cx="48" cy="248" r="64" opacity=".18"/>
+        <circle cx="48" cy="248" r="104" opacity=".13" stroke-dasharray="2 8"/>
+        <circle cx="48" cy="248" r="144" opacity=".09"/>
+        <path d="M48 104v-26M48 392v26M-96 248h26M192 248h26" opacity=".14"/>
+        <path d="M-20 742 C 80 712 132 760 220 724 S 338 702 410 730" opacity=".18"/>
+      </g>
+      <g fill="currentColor" opacity=".24">
+        <rect x="24" y="654" width="5" height="34" rx="2.5"/><rect x="37" y="642" width="5" height="58" rx="2.5"/>
+        <rect x="50" y="650" width="5" height="42" rx="2.5"/><rect x="63" y="630" width="5" height="82" rx="2.5"/>
+        <rect x="76" y="646" width="5" height="50" rx="2.5"/><rect x="89" y="638" width="5" height="66" rx="2.5"/>
+        <rect x="102" y="652" width="5" height="38" rx="2.5"/><rect x="115" y="632" width="5" height="78" rx="2.5"/>
+        <rect x="128" y="644" width="5" height="54" rx="2.5"/><rect x="141" y="650" width="5" height="42" rx="2.5"/>
+        <rect x="154" y="638" width="5" height="66" rx="2.5"/><rect x="167" y="646" width="5" height="50" rx="2.5"/>
+        <rect x="180" y="652" width="5" height="38" rx="2.5"/>
+      </g>
+    </svg>
+  </div>
+  <div class="page-art" data-art="talk">
+    <span class="art-orb orb-talk"></span>
+    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.4" opacity=".17">
+        <path d="M240 116h110a20 20 0 0 1 20 20v52a20 20 0 0 1-20 20h-48l-18 18v-18h-44a20 20 0 0 1-20-20v-52a20 20 0 0 1 20-20Z"/>
+        <path d="M34 330h110a20 20 0 0 1 20 20v46a20 20 0 0 1-20 20H90l-20 18v-18H34a20 20 0 0 1-20-20v-46a20 20 0 0 1 20-20Z"/>
+      </g>
+      <g fill="none" stroke="currentColor" opacity=".13">
+        <circle cx="286" cy="624" r="78" stroke-dasharray="3 8"/>
+        <circle cx="286" cy="624" r="116"/>
+      </g>
+      <g fill="currentColor" opacity=".35">
+        <circle cx="272" cy="162" r="3"/><circle cx="292" cy="162" r="3"/><circle cx="312" cy="162" r="3"/>
+        <circle cx="68" cy="373" r="3"/><circle cx="88" cy="373" r="3"/><circle cx="108" cy="373" r="3"/>
+      </g>
+    </svg>
+  </div>
+  <div class="page-art" data-art="exam">
+    <span class="art-orb orb-exam"></span>
+    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g transform="rotate(-7 110 540)" fill="none" stroke="currentColor" opacity=".16">
+        <rect x="20" y="430" width="180" height="240" rx="20"/>
+        <path d="M44 468h116M44 496h88M44 524h100" stroke-linecap="round" opacity=".7"/>
+        <circle cx="56" cy="572" r="12"/><path d="M51 572l4 4 8-10"/>
+        <path d="M88 572h70M88 600h52" stroke-linecap="round" opacity=".7"/>
+        <circle cx="56" cy="620" r="12"/>
+        <path d="M88 620h80" stroke-linecap="round" opacity=".7"/>
+      </g>
+      <g fill="none" stroke="currentColor" opacity=".14">
+        <circle cx="330" cy="620" r="76"/><circle cx="330" cy="620" r="54" stroke-dasharray="2 7"/>
+        <path d="M330 544v30M330 666v30M254 620h30M376 620h30"/>
+      </g>
+      <path d="M240 740 C 280 660 330 690 410 640" fill="none" stroke="currentColor" stroke-dasharray="2 8" opacity=".18"/>
+    </svg>
+  </div>
+  <div class="page-art" data-art="tools">
+    <span class="art-orb orb-tools"></span>
+    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g transform="translate(72 620)" fill="none" stroke="currentColor" opacity=".18">
+        <circle r="78"/><circle r="56" stroke-dasharray="3 8"/><circle r="20"/>
+        <path d="M0 -96V-70M0 96V70M-96 0H-70M96 0H70M-68 -68L-50 -50M68 68L50 50M68 -68L50 -50M-68 68L-50 50"/>
+      </g>
+      <g fill="none" stroke="currentColor" opacity=".15">
+        <path d="M326 150v520" stroke-width="1.3"/>
+        <path d="M306 170h20M306 204h12M306 238h20M306 272h12M306 306h20M306 340h12M306 374h20M306 408h12M306 442h20M306 476h12M306 510h20M306 544h12M306 578h20M306 612h12M306 646h20"/>
+        <path d="M18 762A220 220 0 0 1 238 542" stroke-width="1.2"/>
+      </g>
+    </svg>
+  </div>
+  <div class="page-art" data-art="ai">
+    <span class="art-orb orb-ai"></span>
+    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor" opacity=".22">
+        <path d="M20 640L82 580L134 624L198 540L258 590L316 506L382 556"/>
+        <path d="M82 580L120 500L198 540M258 590L286 666L358 710M134 624L178 700L286 666"/>
+      </g>
+      <g fill="none" stroke="currentColor" opacity=".13">
+        <ellipse cx="70" cy="620" rx="220" ry="72" transform="rotate(-28 70 620)"/>
+        <ellipse cx="70" cy="620" rx="170" ry="100" transform="rotate(32 70 620)"/>
+      </g>
+      <g fill="currentColor" opacity=".5">
+        <circle cx="20" cy="640" r="3"/><circle cx="82" cy="580" r="4"/><circle cx="134" cy="624" r="3"/><circle cx="198" cy="540" r="4"/>
+        <circle cx="258" cy="590" r="3"/><circle cx="316" cy="506" r="4"/><circle cx="382" cy="556" r="3"/>
+        <circle cx="120" cy="500" r="3"/><circle cx="286" cy="666" r="3"/><circle cx="358" cy="710" r="4"/>
+      </g>
+    </svg>
+  </div>
+  <div class="page-art" data-art="mine">
+    <span class="art-orb orb-mine"></span>
+    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g transform="translate(74 612)" fill="none" stroke="currentColor" opacity=".19">
+        <circle r="88"/><circle r="58"/><circle r="20"/>
+        <path d="M0 -104V-66M0 104V66M-104 0H-66M104 0H66M-74 -74L-48 -48M74 74L48 48M74 -74L48 -48M-74 74L-48 48"/>
+      </g>
+      <path d="M-20 756 C 80 716 120 758 200 700 S 312 638 410 688" fill="none" stroke="currentColor" stroke-dasharray="2 9" opacity=".2"/>
+      <g fill="currentColor" opacity=".38"><circle cx="201" cy="699" r="3"/><circle cx="292" cy="652" r="3"/></g>
+    </svg>
+  </div>
 </div>
 <!-- v4.15.0：横屏沉浸条（竖屏里 display:none；横屏只留这一条 24px 的控制带：
      左「☰ 现在在哪个模块」点开就是原来那三排（顶栏 / 五个入口 / 筛选），右「朗读方式」和「⋯」。
@@ -18017,8 +18194,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.74";         /* 外显版本 */
-  const APP_BUILD = "6.0.74";           /* 内部构建号 */
+  const APP_VERSION = "6.0.75";         /* 外显版本 */
+  const APP_BUILD = "6.0.75";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -37883,6 +38060,14 @@ function renderMainViews() {
   const app = document.querySelector(".app");
   if (!app) return;
   app.dataset.main = mainTab;
+  try {
+    const bgArt = document.querySelector(".bg-art");
+    if (bgArt) {
+      let page = mainTab;
+      if (mainTab === "learn") page = area === "read" ? "talk" : (area === "bank" ? "tools" : area);
+      bgArt.setAttribute("data-page", page || "word");
+    }
+  } catch (e) { /* ignore */ }
   const av = document.getElementById("aiView"), tv = document.getElementById("toolsView"), mv = document.getElementById("mineView");
   if (av) av.hidden = mainTab !== "ai";
   if (tv) tv.hidden = mainTab !== "tools";
