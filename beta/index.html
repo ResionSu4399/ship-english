@@ -8233,6 +8233,19 @@ body.wide .fa-nt-pinned { display: none; }
 /* 浮层背景提高可读性，仍保留玻璃质感 */
 #wordSettingsMask .ws-pop{background:var(--panel);-webkit-backdrop-filter:blur(18px) saturate(1.12);backdrop-filter:blur(18px) saturate(1.12);border-color:rgba(var(--acc-rgb),.28)}
 
+/* ══════════ 6.0.62 全局统一顶栏：品牌/版本 + 通知 + 搜索 ══════════ */
+.app > .hd{height:44px!important;min-height:44px!important;padding:4px 9px!important;box-sizing:border-box!important;display:flex;align-items:center;gap:8px!important}
+.app > .hd .brand{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.app > .hd .brand h1{font-size:17px!important;line-height:1.2!important}
+.app > .hd #topNotify,.app > .hd #topSearch{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;flex:0 0 auto;align-items:center;justify-content:center}
+.app > .hd #modeBtn,.app > .hd #rateBtn,.app > .hd #sayBtn,.app > .hd #hdMore{display:none!important}
+
+/* 6.0.62 小范围线性动画演示：背词设置从父级边缘弹出/收回，带轻微弹性并允许打断 */
+@keyframes faWsOpen{0%{opacity:0;transform:translateY(-7px) scale(.94)}70%{opacity:1;transform:translateY(1px) scale(1.01)}100%{opacity:1;transform:none}}
+@keyframes faWsClose{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px) scale(.96)}}
+#wordSettingsMask.show .ws-pop{animation:faWsOpen .26s cubic-bezier(.2,.9,.25,1.12) both}
+#wordSettingsMask.ws-closing .ws-pop{animation:faWsClose .14s cubic-bezier(.4,0,1,1) both}
+
   </style>
 </head>
 <body>
@@ -17082,8 +17095,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.61";         /* 外显版本 */
-  const APP_BUILD = "6.0.61";           /* 内部构建号 */
+  const APP_VERSION = "6.0.62";         /* 外显版本 */
+  const APP_BUILD = "6.0.62";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -33682,8 +33695,13 @@ function fbOpenFeedback() {
 
 
   /* 背词设置：排序、背法、模式、朗读都收进设置面板；主界面只留高频的范围/筛选 */
+  let wsCloseTimer = 0;
   function openWordSettings() {
     const m = document.getElementById("wordSettingsMask"); if (!m) return;
+    clearTimeout(wsCloseTimer);
+    const wasClosing = m.classList.contains("ws-closing");
+    m.classList.remove("ws-closing");
+    if (wasClosing) { m.classList.remove("show"); void m.offsetWidth; }
     m.classList.add("show");
     positionWordSettings();
   }
@@ -33713,7 +33731,11 @@ function fbOpenFeedback() {
   }
   window.addEventListener("resize", function () { try { positionWordSettings(); } catch (e) { /* ignore */ } });
   function closeWordSettings() {
-    const m = document.getElementById("wordSettingsMask"); if (m) m.classList.remove("show");
+    const m = document.getElementById("wordSettingsMask");
+    if (!m || !m.classList.contains("show") || m.classList.contains("ws-closing")) return;
+    m.classList.add("ws-closing");
+    clearTimeout(wsCloseTimer);
+    wsCloseTimer = setTimeout(function () { m.classList.remove("show", "ws-closing"); }, 150);
   }
   function placeWordTools() {
     const hd = document.querySelector(".hd");
@@ -33747,7 +33769,7 @@ function fbOpenFeedback() {
       if (rateSlot && rate && rate.parentNode !== rateSlot) rateSlot.appendChild(rate);
       if (pop && study && pop.parentNode !== study) study.appendChild(pop);
     } else {
-      if (sheet) sheet.classList.remove("show");
+      if (sheet) sheet.classList.remove("show", "ws-closing");
       const before = (more && more.parentNode === hd) ? more : null;
       [mode, rate, say, pop].forEach(function (el) { if (el) hd.insertBefore(el, before); });
     }
