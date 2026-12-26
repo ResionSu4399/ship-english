@@ -16912,8 +16912,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.52";         /* 外显版本 */
-  const APP_BUILD = "6.0.52";           /* 内部构建号 */
+  const APP_VERSION = "6.0.53";         /* 外显版本 */
+  const APP_BUILD = "6.0.53";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -23168,6 +23168,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   }
   function ntEval() {
     try { if (!privacyConsentOk()) return; } catch (e) { /* ignore */ }
+    try { if (document.hidden) return; } catch (e) { /* ignore */ }
     ntPaintPinned();
     ntPaintInline();
     if (ntCurrent) return;
@@ -23254,9 +23255,18 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     if (ntCurrent && ntCurrent._origin === "remote" && !file.items.some(function (x) { return x && x.id === ntCurrent.id; })) ntCloseCurrent({ auto: true });
     else ntEval();
   }
+  var ntNativeWait = {};
   function ntFetchJson(url) {
     return new Promise(function (resolve) {
       try {
+        if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
+          var done = false;
+          var finish = function (v) { if (done) return; done = true; try { delete ntNativeWait[url]; } catch (e) { /* ignore */ } resolve(v); };
+          ntNativeWait[url] = finish;
+          setTimeout(function () { if (!done) finish(null); }, 9500);
+          window.AndroidNet.get(url);
+          return;
+        }
         const x = new XMLHttpRequest();
         x.open("GET", url, true); x.timeout = 9000;
         x.onload = function () { if (x.status < 200 || x.status >= 300) { resolve(null); return; } try { resolve(JSON.parse(x.responseText)); } catch (e) { resolve(null); } };
@@ -23305,6 +23315,12 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     ntRuntime = ntRuntime.filter(function (x) { return x.id !== id; });
     if (keepLocal.length !== (ntStore.local || []).length) { ntStore.local = keepLocal; ntSave(); }
     if (ntCurrent && ntCurrent.id === id) ntCloseCurrent({ auto: true }); else ntEval();
+  }
+  if (!window.__faNotifyVisBound) {
+    window.__faNotifyVisBound = true;
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) { try { ntSync(); ntEval(); } catch (e) { /* ignore */ } }
+    });
   }
   if (!window.__faNotifyClickBound) {
     window.__faNotifyClickBound = true;
@@ -28295,6 +28311,7 @@ function fbOpenFeedback() {
   }
 
   window.__netOk = function (url, text) {
+  if (ntNativeWait && ntNativeWait[u]) { var ntW = ntNativeWait[u]; var ntV = null; try { ntV = JSON.parse(text); } catch (e) { ntV = null; } ntW(ntV); return; }
     const u = String(url || "");
     /* 5.0.8：公网上报（ntfy）的回包 —— 只有设备心跳自己的回包才算；
        统计 / 回执 / 反馈也走同一个 ntfy，不能拿它们的回包刷心跳时间。 */
@@ -28336,6 +28353,8 @@ function fbOpenFeedback() {
     w.cb(exp);
   };
   window.__netErr = function (url) {
+  const nu = String(url || "");
+  if (ntNativeWait && ntNativeWait[nu]) { var ntE = ntNativeWait[nu]; ntE(null); return; }
     /* 上报那两条排在最前：壳的 NetGet 一次只等一条（坑 40），这时候等的多半就是它；
        先认 URL，别让统计 / 回执 / 反馈的失败误杀正在等的心跳 */
     const u = String(url || "");
