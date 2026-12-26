@@ -9204,6 +9204,126 @@ html[data-theme="light"] .bg-art .page-art .art-glyph{ opacity: .055; }
   .bg-art .page-art{ transition: none; }
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.76 · 液态玻璃增强：低不透明度 + 高饱和背景 + 玻璃边缘/高光
+   目标：从“磨砂塑料板”往“会透色、有边缘折射感”的方向推。
+   ══════════════════════════════════════════════════════════════════ */
+/* 1) 背景：每页加两条斜向彩光带 + 双色柔光团，让玻璃后面真正有颜色变化 */
+.bg-art .page-art[data-art="word"]{ --art-2-rgb: 230, 192, 123; }
+.bg-art .page-art[data-art="audio"]{ --art-2-rgb: 120, 206, 255; }
+.bg-art .page-art[data-art="talk"]{ --art-2-rgb: 214, 164, 224; }
+.bg-art .page-art[data-art="exam"]{ --art-2-rgb: 110, 200, 220; }
+.bg-art .page-art[data-art="tools"]{ --art-2-rgb: 240, 190, 110; }
+.bg-art .page-art[data-art="ai"]{ --art-2-rgb: 92, 210, 255; }
+.bg-art .page-art[data-art="mine"]{ --art-2-rgb: 230, 190, 110; }
+.bg-art .page-art::before,
+.bg-art .page-art::after{
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  filter: blur(30px);
+  opacity: .9;
+}
+.bg-art .page-art::before{
+  width: 150%;
+  height: 190px;
+  left: -25%;
+  top: 40%;
+  background: linear-gradient(90deg, transparent 0%, rgba(var(--acc-rgb), .28) 22%, rgba(255, 255, 255, .12) 48%, rgba(var(--art-2-rgb), .24) 73%, transparent 100%);
+  transform: rotate(-22deg);
+}
+.bg-art .page-art::after{
+  width: 140%;
+  height: 150px;
+  left: -20%;
+  top: 60%;
+  background: linear-gradient(90deg, transparent 0%, rgba(var(--art-2-rgb), .20) 27%, rgba(var(--acc-rgb), .22) 63%, transparent 100%);
+  transform: rotate(18deg);
+}
+.bg-art .page-art .art-orb{
+  background:
+    radial-gradient(circle at 37% 36%, rgba(var(--acc-rgb), .38) 0%, rgba(var(--acc-rgb), .16) 34%, transparent 68%),
+    radial-gradient(circle at 66% 64%, rgba(var(--art-2-rgb), .28) 0%, transparent 64%);
+  filter: blur(4px);
+}
+.bg-art .page-art svg{ opacity: .95; }
+html[data-theme="light"] .bg-art .page-art svg{ opacity: .86; }
+html[data-theme="light"] .bg-art .page-art .art-orb{ opacity: .8; }
+html[data-theme="light"] .bg-art .page-art .art-glyph{ opacity: .07; }
+
+/* 2) 玻璃填充整体变薄：顶栏、dock、卡片、按钮都更能透出背景 */
+html body{
+  --glass-bg: linear-gradient(145deg, rgba(20, 52, 78, .34) 0%, rgba(9, 26, 44, .22) 55%, rgba(6, 18, 32, .16) 100%) !important;
+  --glass-bg-soft: linear-gradient(145deg, rgba(24, 58, 84, .25), rgba(8, 24, 40, .14)) !important;
+  --glass-bg-strong: linear-gradient(160deg, rgba(20, 50, 74, .46), rgba(5, 18, 32, .34)) !important;
+  --glass-line: rgba(206, 236, 255, .38) !important;
+  --glass-line-soft: rgba(206, 236, 255, .19) !important;
+  --glass-hi: inset 0 1.2px 0 rgba(255, 255, 255, .46), inset 0 -1px 0 rgba(var(--acc-rgb), .26), inset 0 0 24px rgba(var(--acc-rgb), .10) !important;
+  --glass-shadow: 0 16px 40px rgba(0, 5, 14, .22), 0 2px 10px rgba(0, 5, 14, .12) !important;
+}
+html[data-theme="light"] body{
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .18) 55%, rgba(240, 250, 255, .12) 100%) !important;
+  --glass-bg-soft: linear-gradient(145deg, rgba(255, 255, 255, .28), rgba(236, 248, 255, .12)) !important;
+  --glass-bg-strong: linear-gradient(160deg, rgba(255, 255, 255, .52), rgba(228, 244, 255, .30)) !important;
+  --glass-line: rgba(255, 255, 255, .88) !important;
+  --glass-line-soft: rgba(255, 255, 255, .54) !important;
+  --glass-hi: inset 0 1.2px 0 rgba(255, 255, 255, .96), inset 0 -1px 0 rgba(var(--acc-rgb), .18), inset 0 0 24px rgba(var(--acc-rgb), .08) !important;
+  --glass-shadow: 0 16px 36px rgba(20, 60, 100, .12), 0 2px 8px rgba(20, 60, 100, .06) !important;
+}
+
+/* 3) 按钮和卡片：高饱和 + 轻提亮，让背景颜色透上来 */
+html body .app .my-tile,
+html body .app .fa-tool-tile,
+html body .app .fa-voice-card,
+html body .app .rd-talk-card,
+html body .app .rd-ai-tool,
+html body .app .ai-hub-compose,
+html body .app .rd-ai-recent,
+html body .app .fa-list,
+html body .app .fa-profile,
+html body .app .panel,
+html body .app .card .face,
+html body .app .rd-hear-page .ls-item.rd-hear-card,
+html body .app .rd-exam-page .ex-item,
+html body .app .rd-talk-view .talk-item{
+  -webkit-backdrop-filter: blur(16px) saturate(185%) brightness(1.05) !important;
+  backdrop-filter: blur(16px) saturate(185%) brightness(1.05) !important;
+  border-color: var(--glass-line) !important;
+  box-shadow: var(--glass-shadow), var(--glass-hi) !important;
+}
+
+/* 4) 按钮高光帽：磁贴/语音卡/工具卡顶部一道柔和反光，强化玻璃边缘 */
+html body .app .my-tile,
+html body .app .fa-tool-tile,
+html body .app .fa-voice-card,
+html body .app .rd-ai-tool{
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+html body .app .my-tile::before,
+html body .app .fa-tool-tile::before,
+html body .app .fa-voice-card::before,
+html body .app .rd-ai-tool::before{
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 6%;
+  right: 6%;
+  top: 2px;
+  height: 48%;
+  border-radius: 999px;
+  background: radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, .10) 34%, transparent 72%);
+  opacity: .34;
+  pointer-events: none;
+}
+html[data-theme="light"] .app .my-tile::before,
+html[data-theme="light"] .app .fa-tool-tile::before,
+html[data-theme="light"] .app .fa-voice-card::before,
+html[data-theme="light"] .app .rd-ai-tool::before{
+  opacity: .58;
+}
+
   </style>
 </head>
 <body>
@@ -18194,8 +18314,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.75";         /* 外显版本 */
-  const APP_BUILD = "6.0.75";           /* 内部构建号 */
+  const APP_VERSION = "6.0.76";         /* 外显版本 */
+  const APP_BUILD = "6.0.76";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
