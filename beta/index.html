@@ -16912,8 +16912,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.51";         /* 外显版本 */
-  const APP_BUILD = "6.0.51";           /* 内部构建号 */
+  const APP_VERSION = "6.0.52";         /* 外显版本 */
+  const APP_BUILD = "6.0.52";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -23270,7 +23270,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     try { if (!privacyConsentOk() || typeof XMLHttpRequest === "undefined") return; } catch (e) { return; }
     const bases = [];
     try { const b = updBase(); if (b) bases.push(b); } catch (e) { /* ignore */ }
-    bases.push(UPD_MAIN, ASSET_DEFAULT, UPD_RAW);
+    bases.push("https://fullahead.asia", UPD_MAIN, ASSET_DEFAULT, UPD_RAW);
     const urls = [];
     bases.forEach(function (b) { const u = String(b || "").replace(/\/+$/, "") + "/notify.json?_=" + Date.now(); if (urls.indexOf(u) < 0) urls.push(u); });
     Promise.all(urls.map(function (u) { return ntFetchJson(u); })).then(function (files) {
