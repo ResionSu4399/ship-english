@@ -1,7 +1,25 @@
 {
   "v": 1,
-  "updated": "2026-12-26T08:42:37.211Z",
+  "updated": "2026-12-26T08:42:41.437Z",
   "items": [
+    {
+      "source": "assistant",
+      "title": "测试2·重要暂时推送",
+      "body": "重要 + 暂时型 + 推送性 + 全局。只展示一次，可关闭，不需要已读。",
+      "urgency": "important",
+      "lifetime": "temporary",
+      "interaction": "push",
+      "placement": "global",
+      "confirmLabel": "",
+      "replyHint": "",
+      "sourceName": "助手",
+      "to": [
+        "d82d4e3f895aa3ad@beta"
+      ],
+      "id": "NT-20261226-164241",
+      "createdAt": "2026-12-26T08:42:41.437Z",
+      "active": true
+    },
     {
       "source": "assistant",
       "title": "测试1·一般弹幕推送",
