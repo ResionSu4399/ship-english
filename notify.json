@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-26T11:40:54.482Z",
+  "updated": "2026-12-26T11:40:56.214Z",
   "items": [
     {
       "to": [
@@ -75,7 +75,8 @@
       ],
       "id": "NT-20261226-164245",
       "createdAt": "2026-12-26T08:42:45.183Z",
-      "active": true
+      "active": false,
+      "withdrawnAt": "2026-12-26T11:40:52.830Z"
     },
     {
       "source": "assistant",
@@ -93,8 +94,7 @@
       ],
       "id": "NT-20261226-164241",
       "createdAt": "2026-12-26T08:42:41.437Z",
-      "active": false,
-      "withdrawnAt": "2026-12-26T11:40:54.481Z"
+      "active": true
     },
     {
       "source": "assistant",
@@ -112,7 +112,8 @@
       ],
       "id": "NT-20261226-164237",
       "createdAt": "2026-12-26T08:42:37.210Z",
-      "active": true
+      "active": false,
+      "withdrawnAt": "2026-12-26T11:40:56.214Z"
     }
   ]
 }
