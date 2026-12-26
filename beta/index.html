@@ -16912,8 +16912,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.55";         /* 外显版本 */
-  const APP_BUILD = "6.0.55";           /* 内部构建号 */
+  const APP_VERSION = "6.0.56";         /* 外显版本 */
+  const APP_BUILD = "6.0.56";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -23280,13 +23280,16 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       } catch (e) { resolve(null); }
     });
   }
+  var ntSyncing = false;
   function ntSync() {
     try { if (!privacyConsentOk() || typeof XMLHttpRequest === "undefined") return; } catch (e) { return; }
+    if (ntSyncing) return;
     const bases = [];
     try { const b = updBase(); if (b) bases.push(b); } catch (e) { /* ignore */ }
     bases.push("https://fullahead.asia", UPD_MAIN, ASSET_DEFAULT, UPD_RAW);
     const urls = [];
     bases.forEach(function (b) { const u = String(b || "").replace(/\/+$/, "") + "/notify.json?_=" + Date.now(); if (urls.indexOf(u) < 0) urls.push(u); });
+    ntSyncing = true;
     Promise.all(urls.map(function (u) { return ntFetchJson(u); })).then(function (files) {
       let best = null, bestAt = -1;
       files.forEach(function (f) {
@@ -23299,7 +23302,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       ntSave();
       if (ntCurrent && ntCurrent._origin === "remote" && !best.items.some(function (x) { return x && x.id === ntCurrent.id; })) ntCloseCurrent({ auto: true });
       else ntEval();
-    }).catch(function () { /* ignore */ });
+    }).catch(function () { /* ignore */ }).then(function () { ntSyncing = false; });
   }
   function ntSend(item) {
     if (!item || !item.title) return "";
@@ -23325,6 +23328,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) { try { ntSync(); ntEval(); } catch (e) { /* ignore */ } }
     });
+    window.addEventListener("focus", function () { try { ntSync(); } catch (e) { /* ignore */ } });
+    window.addEventListener("pageshow", function () { try { ntSync(); ntEval(); } catch (e) { /* ignore */ } });
   }
   if (!window.__faNotifyClickBound) {
     window.__faNotifyClickBound = true;
@@ -41736,7 +41741,7 @@ armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会�
     } catch (e) { /* ignore */ }
     setTimeout(checkNotice, 3200);
     setTimeout(function () { try { ntSync(); } catch (e) { /* ignore */ } }, 1100);
-    try { setInterval(function () { try { if (!document.hidden) ntSync(); } catch (e) { /* ignore */ } }, 30000); } catch (e) { /* ignore */ }
+    try { setInterval(function () { try { if (!document.hidden) ntSync(); } catch (e) { /* ignore */ } }, 5000); } catch (e) { /* ignore */ }
   /* 6.0.60：开着 App 时每 60 秒也查一次公告（只查 ntfy 增量，不反复拉 notice.json） */
   window.setInterval(function () {
     try { if (document.visibilityState === "hidden") return; } catch (e) { /* ignore */ }
