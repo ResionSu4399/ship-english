@@ -8783,6 +8783,31 @@ html body .main-tabs button{
   html body .main-tabs, html body .main-tabs button{transition: none !important;}
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.71：按真机数据（屏幕圆角 48 CSS px、safe-top 47、safe-bottom 0）修正
+   - 顶栏恢复悬浮玻璃卡；safe-top 已经把它放到屏幕圆角下方，不需要通栏
+   - 底部 dock 保留悬浮同心方向，但不再用 R-r 把边距推到 20px；
+     用 16px 安全内缩，宽度/离底更接近原来的观感
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 719px) {
+  html body .app > .hd{
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 4px 9px !important;
+    border: 1px solid var(--glass-line) !important;
+    border-radius: 24px !important;
+    background: var(--glass-bg) !important;
+    box-shadow: var(--glass-shadow), var(--glass-hi) !important;
+  }
+}
+html body .main-tabs{
+  --fa-dock-inset: max(16px, var(--corner-safe, 0px)) !important;
+  --fa-dock-safe: max(4px, calc(var(--fa-dock-inset) - var(--safe-bottom, 0px) - 2px));
+  margin-left: max(2px, calc(var(--fa-dock-inset) - 10px - var(--safe-left, 0px))) !important;
+  margin-right: max(2px, calc(var(--fa-dock-inset) - 10px - var(--safe-right, 0px))) !important;
+  margin-bottom: var(--fa-dock-safe) !important;
+}
+
   </style>
 </head>
 <body>
@@ -17633,8 +17658,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.70";         /* 外显版本 */
-  const APP_BUILD = "6.0.70";           /* 内部构建号 */
+  const APP_VERSION = "6.0.71";         /* 外显版本 */
+  const APP_BUILD = "6.0.71";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -40372,11 +40397,12 @@ function openSharePanel() {
     const root = document.documentElement;
     const cs = root ? getComputedStyle(root) : null;
     const vv = window.visualViewport;
-    let corners = "—", insets = "—";
+    let corners = "—", insets = "—", metrics = "—";
     try {
       if (window.AndroidBars) {
         if (typeof window.AndroidBars.corners === "function") corners = window.AndroidBars.corners();
         if (typeof window.AndroidBars.insets === "function") insets = window.AndroidBars.insets();
+        if (typeof window.AndroidBars.metrics === "function") metrics = window.AndroidBars.metrics();
       }
     } catch (e) { /* ignore */ }
     const rect = function (el) {
@@ -40394,9 +40420,20 @@ function openSharePanel() {
       "原生安全区 " + insets,
       "CSS圆角 " + (cs ? cs.getPropertyValue("--screen-corner-top").trim() + " / " + cs.getPropertyValue("--screen-corner-bottom").trim() : "—"),
       "corner-safe " + (cs ? cs.getPropertyValue("--corner-safe").trim() : "—"),
+      "screen " + screen.width + "×" + screen.height + " · avail " + screen.availWidth + "×" + screen.availHeight,
+      "orientation " + (screen.orientation ? screen.orientation.type : (window.orientation !== undefined ? window.orientation : "—")),
+      "matchMedia≤719 " + (window.matchMedia ? window.matchMedia("(max-width:719px)").matches : "—"),
+      "body class " + (document.body ? document.body.className : ""),
+      "html zoom " + (root ? getComputedStyle(root).zoom : "—"),
+      "body padding " + (document.body ? getComputedStyle(document.body).padding : "—"),
+      "CSS 变量 safe " + (cs ? cs.getPropertyValue("--safe-top").trim() + "/" + cs.getPropertyValue("--safe-bottom").trim() + "/" + cs.getPropertyValue("--safe-left").trim() + "/" + cs.getPropertyValue("--safe-right").trim() : "—"),
+      "CSS 变量 dock " + (cs ? cs.getPropertyValue("--fa-dock-r").trim() + " / " + cs.getPropertyValue("--fa-dock-inset").trim() : "—"),
+      "hd padding/radius " + (hd ? getComputedStyle(hd).padding + " / " + getComputedStyle(hd).borderRadius : "—"),
+      "dock margin/radius " + (mtc ? mtc.marginLeft + " / " + mtc.marginBottom + " / " + mtc.borderRadius : "—"),
+      "supports squircle " + (window.CSS && CSS.supports ? CSS.supports("corner-shape", "squircle") : "—"),
       "顶栏 " + rect(hd),
       "底栏 " + rect(mt),
-      "底栏边距 " + (mtc ? mtc.marginLeft + " / " + mtc.marginBottom : "—")
+      "原生指标 " + metrics
     ].join("\n");
   }
 
