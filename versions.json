@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "at": 1798305378211,
+  "at": 1798306177237,
   "list": [
     {
       "version": "6.0.79",
@@ -100,6 +100,17 @@
       "built": "2026-12-25 08:57:01",
       "note": "",
       "at": 1798189021640
+    },
+    {
+      "version": "6.0.71",
+      "channel": "beta",
+      "html": "versions/6.0.71/beta/index.html",
+      "apk": "versions/6.0.71/beta/lunji-words-beta.apk",
+      "apkVersion": "6.0.71",
+      "size": 3015025,
+      "built": "2026-12-26 17:29:36",
+      "note": "",
+      "at": 1798306177237
     },
     {
       "version": "6.0.70",
