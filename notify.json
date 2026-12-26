@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-26T08:42:19.515Z",
+  "updated": "2026-12-26T08:42:22.923Z",
   "items": [
     {
       "to": [
@@ -18,24 +18,6 @@
       "id": "NT-20261226-163347",
       "sourceName": "我",
       "createdAt": "2026-12-26T08:33:47.672Z",
-      "active": true
-    },
-    {
-      "to": [
-        "d82d4e3f895aa3ad@beta"
-      ],
-      "source": "manual",
-      "title": "重要通知测试",
-      "body": "重要通知正文测试",
-      "urgency": "important",
-      "lifetime": "temporary",
-      "interaction": "push",
-      "placement": "global",
-      "confirmLabel": "",
-      "replyHint": "",
-      "id": "NT-20261226-161809",
-      "sourceName": "我",
-      "createdAt": "2026-12-26T08:18:09.644Z",
       "active": true
     }
   ]
