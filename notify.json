@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-26T11:21:45.140Z",
+  "updated": "2026-12-26T11:22:07.167Z",
   "items": [
     {
       "to": [
@@ -56,7 +56,8 @@
       ],
       "id": "NT-20261226-164249",
       "createdAt": "2026-12-26T08:42:49.882Z",
-      "active": true
+      "active": false,
+      "withdrawnAt": "2026-12-26T11:22:07.167Z"
     },
     {
       "source": "assistant",
