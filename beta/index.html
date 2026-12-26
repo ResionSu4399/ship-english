@@ -8136,6 +8136,31 @@ body.wide .fa-nt-pinned { display: none; }
 .fa-nc-done{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--panel2);color:var(--dim);font-size:13px;line-height:1.5;word-break:break-word}
 .fa-mine-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--acc);color:#07120f;font-size:11px;font-weight:700}
 
+/* ══════════ 6.0.58 背词学习设置条 + 顶栏通知/搜索 ══════════ */
+.study-tools{position:relative;display:flex;align-items:center;gap:6px;padding:4px 7px;margin:2px 0 4px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);min-height:38px;box-sizing:border-box}
+.study-tools .st-lab{flex:0 0 auto;font-size:10.5px;letter-spacing:.04em;color:var(--dim2)}
+.study-tools .st-sub{color:var(--dim)}
+.study-tools .st-sep{width:1px;height:18px;background:var(--line2);margin:0 2px;flex:0 0 auto}
+.study-tools .st-slot-mode,.study-tools .st-slot-say,.study-tools .st-slot-rate{display:flex;align-items:center;min-width:0}
+.study-tools .st-slot-mode{flex:1 1 auto}
+.study-tools .st-slot-say,.study-tools .st-slot-rate{flex:0 0 auto}
+.study-tools #modeBtn{display:inline-flex;align-items:center;gap:4px;width:auto;min-width:0;height:30px;padding:0 10px;border-radius:9px;border:1px solid rgba(var(--acc-rgb),.32);background:var(--acc-soft);color:var(--txt);font-size:12.5px;font-weight:600}
+.study-tools #modeBtn:hover{border-color:var(--acc);color:var(--acc)}
+.study-tools #modeBtn b{font-weight:600}
+.study-tools #modeBtn i{font-style:normal;font-size:9px;color:var(--dim2)}
+.study-tools #sayBtn{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:50px;height:30px;padding:0 8px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:11px;line-height:1;white-space:nowrap}
+.study-tools #sayBtn.on{color:var(--acc);background:var(--acc-soft);border-color:rgba(var(--acc-rgb),.38)}
+.study-tools #sayBtn.pausing{color:var(--txt);background:var(--card);border-color:var(--acc)}
+.study-tools #rateBtn{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:44px;height:30px;padding:0 8px;border-radius:9px;border:1px solid rgba(var(--acc-rgb),.32);background:var(--acc-soft);color:var(--acc);font-size:11px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.study-tools .mode-pop{right:6px;top:calc(100% + 6px)}
+.app.solo #studyTools,.app:not([data-main="learn"]) #studyTools{display:none!important}
+.app.solo #topNotify,.app.solo #topSearch,.app:not([data-main="learn"]) #topNotify,.app:not([data-main="learn"]) #topSearch{display:none!important}
+.app:not([data-main="learn"]) .hd .icon-btn{display:none!important}
+.top-notify-btn,.top-search-btn{position:relative;color:var(--dim)}
+.hd .top-notify-btn,.hd .top-search-btn{background:transparent;border-color:transparent}
+.top-badge{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#f05a58;color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.top-badge[hidden]{display:none!important}
+
   </style>
 </head>
 <body>
@@ -8276,7 +8301,15 @@ body.wide .fa-nt-pinned { display: none; }
     <div class="brand">
       <h1><span class="dot"></span>Full Ahead<span class="ver-chip" id="headVer">v3</span></h1>
     </div>
-    <!-- v2.31：模式（卡片 / 选择 / 拼写 / 听音 / 列表）从一整行收进这里 -->
+    
+<button class="icon-btn top-notify-btn" id="topNotify" type="button" title="通知中心" aria-label="通知中心">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8.5a6 6 0 0 0-12 0c0 7-2.5 7-2.5 8.5h17C20.5 15.5 18 15.5 18 8.5z"/><path d="M10 20.2a2.2 2.2 0 0 0 4 0"/></svg>
+<span class="top-badge" id="topNotifyBadge" hidden></span>
+</button>
+<button class="icon-btn top-search-btn" id="topSearch" type="button" title="全局搜索" aria-label="全局搜索">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 21 21"/></svg>
+</button>
+<!-- v2.31：模式（卡片 / 选择 / 拼写 / 听音 / 列表）从一整行收进这里 -->
     <button class="icon-btn mode-btn" id="modeBtn" title="换模式">
       <b id="modeName">卡片</b><i>▾</i>
     </button>
@@ -8341,6 +8374,15 @@ body.wide .fa-nt-pinned { display: none; }
     <div class="dirbar" id="dirbar"></div>
     <div class="chips cats" id="chips"></div>
     <div class="chips cats" id="cats"></div>
+  </div>
+
+  <div class="study-tools" id="studyTools" aria-label="背词学习设置">
+    <span class="st-lab">学习设置</span>
+    <span class="st-slot-mode" id="stModeSlot"></span>
+    <span class="st-sep" aria-hidden="true"></span>
+    <span class="st-lab st-sub">朗读</span>
+    <span class="st-slot-say" id="stSaySlot"></span>
+    <span class="st-slot-rate" id="stRateSlot"></span>
   </div>
 
   <nav class="tabs" id="tabs">
@@ -16957,8 +16999,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.57";         /* 外显版本 */
-  const APP_BUILD = "6.0.57";           /* 内部构建号 */
+  const APP_VERSION = "6.0.58";         /* 外显版本 */
+  const APP_BUILD = "6.0.58";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -23349,7 +23391,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       ntSave();
       if (ntCurrent && ntCurrent._origin === "remote" && !best.items.some(function (x) { return x && x.id === ntCurrent.id; })) ntCloseCurrent({ auto: true });
       else ntEval();
-    }).catch(function () { /* ignore */ }).then(function () { ntSyncing = false; });
+    }).catch(function () { /* ignore */ }).then(function () { ntSyncing = false; try { ntTopBadgeUpdate(); } catch (e) { /* ignore */ } });
   }
   function ntSend(item) {
     if (!item || !item.title) return "";
@@ -23418,6 +23460,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     if (!ntStore.read) ntStore.read = {};
     if (ntStore.read[id]) return;
     ntStore.read[id] = Date.now(); ntSave();
+    try { ntTopBadgeUpdate(); } catch (e) { /* ignore */ }
   }
   function ntIsRead(n) {
     if (!n || !n.id) return true;
@@ -23428,6 +23471,12 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   }
   function ntUnreadCount() {
     return ntCenterItems().filter(function (n) { return !ntIsRead(n); }).length;
+  }
+  function ntTopBadgeUpdate() {
+    const b = document.getElementById("topNotifyBadge"); if (!b) return;
+    const n = ntUnreadCount();
+    if (n > 0) { b.textContent = n > 99 ? "99+" : String(n); b.hidden = false; }
+    else { b.textContent = ""; b.hidden = true; }
   }
   function ncTime(iso) {
     const t = Date.parse(iso || ""); if (!t) return "";
@@ -23533,6 +23582,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     if (item) { const id = item.getAttribute("data-nc-id") || ""; ntMarkRead(id); ncDetail = id; ncRender(); }
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ncOpen) { if (ncDetail) { ncDetail = ""; ncRender(); } else closeNotifyCenter(); } });
+  try { setTimeout(ntTopBadgeUpdate, 0); } catch (e) { /* ignore */ }
 
 
   window.__noticePerm = function (ok) {
@@ -33547,6 +33597,31 @@ function fbOpenFeedback() {
       + '<div class="rd-talk-cards">' + cards + '</div></div>';
   }
 
+
+  /* 背词页顶栏三个控件迁到学习设置条；离开背词页时归还顶栏，其他页面原本的语速/朗读入口不变 */
+  function placeWordTools() {
+    const bar = document.getElementById("studyTools");
+    const hd = document.querySelector(".hd");
+    if (!bar || !hd) return;
+    const mode = document.getElementById("modeBtn");
+    const say = document.getElementById("sayBtn");
+    const rate = document.getElementById("rateBtn");
+    const pop = document.getElementById("modePop");
+    const more = document.getElementById("hdMore");
+    const modeSlot = document.getElementById("stModeSlot");
+    const saySlot = document.getElementById("stSaySlot");
+    const rateSlot = document.getElementById("stRateSlot");
+    if (mainTab === "learn" && area === "word") {
+      if (modeSlot && mode && mode.parentNode !== modeSlot) modeSlot.appendChild(mode);
+      if (saySlot && say && say.parentNode !== saySlot) saySlot.appendChild(say);
+      if (rateSlot && rate && rate.parentNode !== rateSlot) rateSlot.appendChild(rate);
+      if (pop && pop.parentNode !== bar) bar.appendChild(pop);
+    } else {
+      const before = (more && more.parentNode === hd) ? more : null;
+      [mode, rate, say, pop].forEach(function (el) { if (el) hd.insertBefore(el, before); });
+    }
+  }
+
   function renderStage() {
     const el = $("#stage");
     if (!el) return;
@@ -36521,7 +36596,8 @@ function render() {
     landSig = sig;
     renderAreas();
     renderUpdReadyBar();
-    renderStats(); renderScopes(); renderChips(); renderOrderBar(); renderOrderUnits(); renderTabs(); renderStage();
+    placeWordTools();
+  renderStats(); renderScopes(); renderChips(); renderOrderBar(); renderOrderUnits(); renderTabs(); renderStage();
   renderMainViews();
   /* 6.0.39：拼读页作为工具子页出现时，也把学习页的辅助栏收起来 */
   try {
@@ -38723,7 +38799,9 @@ function openSharePanel() {
       if (a === "area-word") { area = "word"; render(); return; }
     }
 
-    if (t.closest("#searchTop")) { openSearch(""); return; }
+    if (t.closest("#topNotify")) { openNotifyCenter(); return; }
+  if (t.closest("#topSearch")) { openSearch(""); return; }
+  if (t.closest("#searchTop")) { openSearch(""); return; }
     if (t.closest("#foldTopBtn")) { toggleTopFold(); return; }
     if (t.closest("#fbQuick")) {
       const os = document.getElementById("openSet");
