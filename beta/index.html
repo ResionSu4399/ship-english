@@ -6882,6 +6882,446 @@ html.phonics-on .read-wrap { padding-bottom: 24px; }
 .areas .areas-main { flex: 1; padding: 4px; border-radius: 15px; background: var(--panel); }
 .areas .area { min-height: 34px; padding: 7px 2px; border-radius: 11px; font-size: 12px; }
 
+/* ══════════════════════════════════════════════════════════════
+   6.0.42 · 液态玻璃全局材质（冷色去黄）
+   统一底色、玻璃折射高光、模糊与边缘高光；保留各模块原有的结构和交互。
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #060f1a;
+  --bg2: #091827;
+  --panel: rgba(14, 34, 52, .56);
+  --panel2: rgba(21, 43, 62, .52);
+  --line: rgba(190, 226, 247, .22);
+  --line2: rgba(190, 226, 247, .12);
+  --txt: #eef6fc;
+  --dim: #a9bdcb;
+  --dim2: #7b94a7;
+  --dim3: #5d7689;
+  --acc: #4fd8e8;
+  --acc2: #a5edf5;
+  --acc-soft: rgba(79, 216, 232, .14);
+  --acc-rgb: 79, 216, 232;
+  --glow1: #0a2a3e;
+  --glow2: #0c2745;
+  --input-bg: rgba(8, 20, 33, .42);
+  --sheet-bg: rgba(9, 23, 37, .70);
+  --card1: rgba(27, 53, 74, .62);
+  --card2: rgba(9, 25, 40, .56);
+  --cardB1: rgba(26, 50, 71, .62);
+  --cardB2: rgba(9, 24, 39, .56);
+  --stat2: rgba(15, 35, 51, .46);
+  --tabon1: rgba(53, 119, 139, .30);
+  --tabon2: rgba(18, 42, 60, .48);
+  --barbg: rgba(125, 185, 207, .14);
+  --lvbg: rgba(130, 184, 208, .18);
+  --upd1: rgba(16, 38, 57, .68);
+  --upd2: rgba(9, 24, 38, .56);
+  --maskbg: rgba(2, 8, 15, .62);
+  --seg-bg: rgba(5, 16, 27, .36);
+  --toolbg: rgba(255, 255, 255, .05);
+  --idxbg: rgba(160, 225, 255, .06);
+  --shadowed: rgba(0, 6, 14, .42);
+  --shadowdeep: rgba(0, 5, 12, .64);
+  --switchbg: rgba(149, 197, 220, .18);
+  --switchknob: #b8d1e0;
+  --splash1: #0d2337;
+  --splash2: #06111c;
+  --inset: rgba(255, 255, 255, .07);
+  --toastbg: rgba(13, 34, 51, .74);
+  --toastline: rgba(183, 224, 246, .24);
+
+  --glass-bg: linear-gradient(145deg, rgba(38, 74, 101, .62) 0%, rgba(13, 31, 50, .54) 55%, rgba(7, 21, 36, .58) 100%);
+  --glass-bg-soft: linear-gradient(145deg, rgba(42, 78, 106, .44), rgba(11, 27, 43, .36));
+  --glass-bg-strong: linear-gradient(160deg, rgba(27, 58, 83, .78), rgba(7, 20, 34, .72));
+  --glass-sheet: linear-gradient(160deg, rgba(19, 44, 66, .86), rgba(6, 19, 33, .86));
+  --glass-line: rgba(196, 231, 255, .24);
+  --glass-line-soft: rgba(196, 231, 255, .12);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(90, 170, 230, .10);
+  --glass-shadow: 0 18px 44px rgba(0, 5, 14, .30), 0 2px 10px rgba(0, 5, 14, .18);
+  --glass-blur: 18px;
+  --glass-btn: rgba(255, 255, 255, .065);
+  --glass-btn-line: rgba(198, 233, 255, .20);
+}
+[data-theme="light"] {
+  --bg: #e9f2f9;
+  --bg2: #e2eef7;
+  --panel: rgba(255, 255, 255, .58);
+  --panel2: rgba(255, 255, 255, .46);
+  --line: rgba(255, 255, 255, .72);
+  --line2: rgba(110, 152, 184, .18);
+  --txt: #14273a;
+  --dim: #536b80;
+  --dim2: #7e94a7;
+  --dim3: #9fb1c1;
+  --acc: #128ea7;
+  --acc2: #0b6f87;
+  --acc-soft: rgba(18, 142, 167, .10);
+  --acc-rgb: 18, 142, 167;
+  --glow1: #d8eaf8;
+  --glow2: #cfe5f5;
+  --input-bg: rgba(255, 255, 255, .50);
+  --sheet-bg: rgba(241, 248, 253, .78);
+  --card1: rgba(255, 255, 255, .64);
+  --card2: rgba(234, 245, 252, .50);
+  --cardB1: rgba(255, 255, 255, .58);
+  --cardB2: rgba(230, 242, 251, .44);
+  --stat2: rgba(235, 245, 252, .42);
+  --tabon1: rgba(183, 224, 238, .44);
+  --tabon2: rgba(255, 255, 255, .48);
+  --barbg: rgba(125, 173, 199, .20);
+  --lvbg: rgba(125, 173, 199, .20);
+  --upd1: rgba(255, 255, 255, .68);
+  --upd2: rgba(235, 245, 252, .52);
+  --maskbg: rgba(15, 35, 55, .28);
+  --seg-bg: rgba(235, 245, 252, .40);
+  --toolbg: rgba(255, 255, 255, .44);
+  --idxbg: rgba(20, 70, 95, .06);
+  --shadowed: rgba(32, 67, 96, .14);
+  --shadowdeep: rgba(30, 62, 92, .22);
+  --switchbg: rgba(147, 187, 209, .22);
+  --switchknob: #6e8ea4;
+  --splash1: #f3f9fe;
+  --splash2: #e8f2fa;
+  --inset: #ffffff;
+  --toastbg: rgba(247, 252, 255, .78);
+  --toastline: rgba(255, 255, 255, .86);
+
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, .70) 0%, rgba(244, 250, 255, .48) 55%, rgba(224, 239, 251, .44) 100%);
+  --glass-bg-soft: linear-gradient(145deg, rgba(255, 255, 255, .58), rgba(229, 242, 252, .34));
+  --glass-bg-strong: linear-gradient(160deg, rgba(255, 255, 255, .80), rgba(224, 239, 251, .58));
+  --glass-sheet: linear-gradient(160deg, rgba(250, 253, 255, .90), rgba(226, 240, 251, .82));
+  --glass-line: rgba(255, 255, 255, .78);
+  --glass-line-soft: rgba(84, 133, 169, .16);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .98), inset 0 -1px 0 rgba(80, 145, 185, .10);
+  --glass-shadow: 0 18px 40px rgba(26, 66, 104, .16), 0 2px 8px rgba(26, 66, 104, .08);
+  --glass-btn: rgba(255, 255, 255, .56);
+  --glass-btn-line: rgba(105, 148, 178, .20);
+}
+html { background: var(--bg) !important; }
+body {
+  background:
+    radial-gradient(900px 620px at 10% -10%, rgba(84, 205, 228, .16) 0%, transparent 62%),
+    radial-gradient(900px 600px at 96% 6%, rgba(87, 151, 255, .14) 0%, transparent 60%),
+    radial-gradient(760px 520px at 50% 105%, rgba(80, 200, 220, .10) 0%, transparent 65%),
+    var(--bg) !important;
+}
+[data-theme="light"] body {
+  background:
+    radial-gradient(900px 620px at 10% -10%, rgba(124, 213, 239, .34) 0%, transparent 62%),
+    radial-gradient(900px 600px at 96% 6%, rgba(137, 187, 255, .28) 0%, transparent 60%),
+    radial-gradient(760px 520px at 50% 105%, rgba(127, 216, 235, .20) 0%, transparent 65%),
+    var(--bg) !important;
+}
+
+/* 环境光改成冷色：去掉原来的暖黄光晕 */
+.bg-glow-a,
+html[data-xmas="1"] .bg-glow-a {
+  background: radial-gradient(circle, rgba(84, 208, 235, .18) 0%, transparent 68%) !important;
+}
+.bg-glow-b,
+html[data-tint] .bg-glow-b,
+html[data-xmas="1"] .bg-glow-b {
+  background: radial-gradient(circle, rgba(96, 158, 255, .15) 0%, transparent 68%) !important;
+}
+html[data-xmas="1"] .bg-wave { color: #8bdcf1 !important; opacity: .16 !important; }
+html[data-xmas="1"] .progress::before {
+  background: radial-gradient(circle, rgba(140, 225, 245, .9) 0 1.4px, transparent 2px) 0 50% / 14px 5px repeat-x !important;
+  filter: drop-shadow(0 0 3px rgba(120, 215, 245, .5)) !important;
+}
+
+/* 顶栏 / 导航 / 面板 / 弹层：玻璃模糊与顶部高光 */
+.hd {
+  position: relative;
+  padding: 7px 9px;
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  background: var(--glass-bg) !important;
+  box-shadow: var(--glass-shadow), var(--glass-hi);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+}
+.hd .icon-btn {
+  background: var(--glass-bg-soft) !important;
+  border-color: var(--glass-line-soft) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+.areas-main {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-line) !important;
+  box-shadow: var(--glass-shadow), var(--glass-hi) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+.main-tabs {
+  background: var(--glass-bg-strong) !important;
+  border: 1px solid var(--glass-line) !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 -12px 34px rgba(0, 8, 18, .22), var(--glass-hi) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+  backdrop-filter: blur(26px) saturate(180%) !important;
+}
+.banner.show,
+#updReadyBar,
+#updStrip {
+  background: var(--glass-bg) !important;
+  border-color: var(--glass-line) !important;
+  box-shadow: var(--glass-shadow), var(--glass-hi) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+/* 统一主要玻璃卡片 */
+.panel,
+.rd-talk-card,
+.rd-ai-tool,
+.rd-ai-recent,
+.fa-voice-card,
+.fa-tool-tile,
+.fa-profile,
+.fa-list,
+.rd-daily,
+.ai-hub-compose,
+.ai-chat-page .ai-compose,
+.set-sheet .set-card,
+.start-chooser .sc-box,
+.unit-sheet .us-panel,
+.rd-talk-view .talk-item,
+.rd-exam-page .ex-item,
+.rd-read-page .mt-item,
+.rd-hear-page .ls-item.rd-hear-card {
+  background: var(--glass-bg) !important;
+  border-color: var(--glass-line) !important;
+  box-shadow: var(--glass-shadow), var(--glass-hi) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(155%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(155%);
+}
+.ai-hub-compose {
+  background:
+    linear-gradient(150deg, rgba(var(--macc-rgb), .13) 0%, rgba(var(--macc-rgb), .03) 42%, transparent 72%),
+    var(--glass-bg) !important;
+}
+html[data-ui-area] .stage > .card-wrap .face,
+html[data-theme="light"][data-ui-area] .stage > .card-wrap .face {
+  background: var(--glass-bg-strong) !important;
+  border-color: var(--glass-line) !important;
+  box-shadow: var(--glass-shadow), var(--glass-hi) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* 弹层、菜单与遮罩 */
+.mask {
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  backdrop-filter: blur(10px) saturate(130%);
+}
+.sheet,
+.hd-menu,
+.mode-pop {
+  background: var(--glass-sheet) !important;
+  border-color: var(--glass-line) !important;
+  box-shadow: 0 18px 60px rgba(0, 5, 14, .34), var(--glass-hi) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(175%) !important;
+  backdrop-filter: blur(28px) saturate(175%) !important;
+}
+
+/* 统计、列表和输入：轻玻璃底，不把每一行都做成重型模糊 */
+.stats .stat {
+  background: var(--glass-bg-soft) !important;
+  border: 1px solid var(--glass-line-soft) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  backdrop-filter: blur(12px) saturate(145%);
+}
+.orderbar .ord-switch,
+.order-units .ord-pick,
+.unit-sheet .us-panel,
+.unit-sheet .us-lesson,
+.unit-sheet .us-tab {
+  background: var(--glass-bg-soft) !important;
+  border-color: var(--glass-line-soft) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  backdrop-filter: blur(12px) saturate(145%);
+}
+.bank-item,
+.lib-row,
+.litem,
+.lday,
+.rd-log-row,
+.word-pop,
+.ls-item,
+.talk-item,
+.rd-hear-page .qa-in,
+.fa-list-row .li {
+  background: var(--glass-bg-soft) !important;
+  border-color: var(--glass-line-soft) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+.ai-line .ai-bubble {
+  background: var(--glass-bg-soft) !important;
+  border-color: var(--glass-line-soft) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+}
+.ai-line.me .ai-bubble {
+  background: linear-gradient(145deg, rgba(var(--acc-rgb), .20), rgba(var(--acc-rgb), .08)) !important;
+  border-color: rgba(var(--acc-rgb), .28) !important;
+}
+.app input[type="text"],
+.app input[type="search"],
+.app input[type="number"],
+.app textarea,
+.sheet input[type="text"],
+.sheet input[type="search"],
+.sheet textarea {
+  background: var(--input-bg) !important;
+  border-color: var(--glass-line-soft) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+.ai-hub-compose textarea,
+.ai-compose textarea {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 6.0.42 最终校准：普通主题块与旧预览玻璃规则优先级更高，这里用 !important 锁定冷色底 */
+:root {
+  --bg: #060f1a !important;
+  --bg2: #091827 !important;
+  --panel: rgba(14, 34, 52, .56) !important;
+  --panel2: rgba(21, 43, 62, .52) !important;
+  --line: rgba(190, 226, 247, .22) !important;
+  --line2: rgba(190, 226, 247, .12) !important;
+  --txt: #eef6fc !important;
+  --dim: #a9bdcb !important;
+  --dim2: #7b94a7 !important;
+  --dim3: #5d7689 !important;
+  --glow1: #0a2a3e !important;
+  --glow2: #0c2745 !important;
+  --input-bg: rgba(8, 20, 33, .42) !important;
+  --sheet-bg: rgba(9, 23, 37, .70) !important;
+  --card1: rgba(27, 53, 74, .62) !important;
+  --card2: rgba(9, 25, 40, .56) !important;
+  --cardB1: rgba(26, 50, 71, .62) !important;
+  --cardB2: rgba(9, 24, 39, .56) !important;
+  --stat2: rgba(15, 35, 51, .46) !important;
+  --tabon1: rgba(53, 119, 139, .30) !important;
+  --tabon2: rgba(18, 42, 60, .48) !important;
+  --barbg: rgba(125, 185, 207, .14) !important;
+  --lvbg: rgba(130, 184, 208, .18) !important;
+  --upd1: rgba(16, 38, 57, .68) !important;
+  --upd2: rgba(9, 24, 38, .56) !important;
+  --maskbg: rgba(2, 8, 15, .62) !important;
+  --seg-bg: rgba(5, 16, 27, .36) !important;
+  --toolbg: rgba(255, 255, 255, .05) !important;
+  --idxbg: rgba(160, 225, 255, .06) !important;
+  --shadowed: rgba(0, 6, 14, .42) !important;
+  --shadowdeep: rgba(0, 5, 12, .64) !important;
+  --switchbg: rgba(149, 197, 220, .18) !important;
+  --switchknob: #b8d1e0 !important;
+  --splash1: #0d2337 !important;
+  --splash2: #06111c !important;
+  --glass-btn: rgba(255, 255, 255, .065) !important;
+  --glass-btn-line: rgba(198, 233, 255, .20) !important;
+  --glass-bg: linear-gradient(145deg, rgba(38, 74, 101, .62) 0%, rgba(13, 31, 50, .54) 55%, rgba(7, 21, 36, .58) 100%) !important;
+  --glass-bg-soft: linear-gradient(145deg, rgba(42, 78, 106, .44), rgba(11, 27, 43, .36)) !important;
+  --glass-bg-strong: linear-gradient(160deg, rgba(27, 58, 83, .78), rgba(7, 20, 34, .72)) !important;
+  --glass-sheet: linear-gradient(160deg, rgba(19, 44, 66, .86), rgba(6, 19, 33, .86)) !important;
+  --glass-line: rgba(196, 231, 255, .24) !important;
+  --glass-line-soft: rgba(196, 231, 255, .12) !important;
+}
+[data-theme="light"] {
+  --bg: #e9f2f9 !important;
+  --bg2: #e2eef7 !important;
+  --panel: rgba(255, 255, 255, .58) !important;
+  --panel2: rgba(255, 255, 255, .46) !important;
+  --line: rgba(255, 255, 255, .72) !important;
+  --line2: rgba(110, 152, 184, .18) !important;
+  --txt: #14273a !important;
+  --dim: #536b80 !important;
+  --dim2: #7e94a7 !important;
+  --dim3: #9fb1c1 !important;
+  --glow1: #d8eaf8 !important;
+  --glow2: #cfe5f5 !important;
+  --input-bg: rgba(255, 255, 255, .50) !important;
+  --sheet-bg: rgba(241, 248, 253, .78) !important;
+  --card1: rgba(255, 255, 255, .64) !important;
+  --card2: rgba(234, 245, 252, .50) !important;
+  --cardB1: rgba(255, 255, 255, .58) !important;
+  --cardB2: rgba(230, 242, 251, .44) !important;
+  --stat2: rgba(235, 245, 252, .42) !important;
+  --tabon1: rgba(183, 224, 238, .44) !important;
+  --tabon2: rgba(255, 255, 255, .48) !important;
+  --barbg: rgba(125, 173, 199, .20) !important;
+  --lvbg: rgba(125, 173, 199, .20) !important;
+  --upd1: rgba(255, 255, 255, .68) !important;
+  --upd2: rgba(235, 245, 252, .52) !important;
+  --maskbg: rgba(15, 35, 55, .28) !important;
+  --seg-bg: rgba(235, 245, 252, .40) !important;
+  --toolbg: rgba(255, 255, 255, .44) !important;
+  --idxbg: rgba(20, 70, 95, .06) !important;
+  --shadowed: rgba(32, 67, 96, .14) !important;
+  --shadowdeep: rgba(30, 62, 92, .22) !important;
+  --switchbg: rgba(147, 187, 209, .22) !important;
+  --switchknob: #6e8ea4 !important;
+  --splash1: #f3f9fe !important;
+  --splash2: #e8f2fa !important;
+  --glass-btn: rgba(255, 255, 255, .56) !important;
+  --glass-btn-line: rgba(105, 148, 178, .20) !important;
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, .70) 0%, rgba(244, 250, 255, .48) 55%, rgba(224, 239, 251, .44) 100%) !important;
+  --glass-bg-soft: linear-gradient(145deg, rgba(255, 255, 255, .58), rgba(229, 242, 252, .34)) !important;
+  --glass-bg-strong: linear-gradient(160deg, rgba(255, 255, 255, .80), rgba(224, 239, 251, .58)) !important;
+  --glass-sheet: linear-gradient(160deg, rgba(250, 253, 255, .90), rgba(226, 240, 251, .82)) !important;
+  --glass-line: rgba(255, 255, 255, .78) !important;
+  --glass-line-soft: rgba(84, 133, 169, .16) !important;
+}
+
+/* 把原来发黄/暖橙的模块强调色收进冷色液态玻璃色系 */
+html[data-ui-area="word"] {
+  --acc: #4fd8e8; --acc-rgb: 79, 216, 232; --acc2: #a5edf5; --acc-soft: rgba(79, 216, 232, .14);
+  --macc: #4fd8e8; --macc-rgb: 79, 216, 232; --macc-soft: rgba(79, 216, 232, .13); --macc-line: rgba(79, 216, 232, .30); --card-glow: rgba(79, 216, 232, .13);
+  --word-ink: #eef6fc;
+}
+html[data-ui-area="word"][data-theme="light"] {
+  --acc: #138ea7; --acc-rgb: 19, 142, 167; --acc2: #3f8199; --acc-soft: rgba(19, 142, 167, .10);
+  --macc: #138ea7; --macc-rgb: 19, 142, 167; --macc-soft: rgba(19, 142, 167, .10); --macc-line: rgba(19, 142, 167, .28); --card-glow: rgba(19, 142, 167, .08);
+  --word-ink: #14273a;
+}
+html[data-ui-area="talk"] {
+  --acc: #4fd7c4; --acc-rgb: 79, 215, 196; --acc2: #a9efe5; --acc-soft: rgba(79, 215, 196, .14);
+  --macc: #4fd7c4; --macc-rgb: 79, 215, 196; --macc-soft: rgba(79, 215, 196, .13); --macc-line: rgba(79, 215, 196, .30); --card-glow: rgba(79, 215, 196, .13);
+}
+html[data-ui-area="talk"][data-theme="light"] {
+  --acc: #148b7d; --acc-rgb: 20, 139, 125; --acc2: #548e86; --acc-soft: rgba(20, 139, 125, .10);
+  --macc: #148b7d; --macc-rgb: 20, 139, 125; --macc-soft: rgba(20, 139, 125, .10); --macc-line: rgba(20, 139, 125, .26); --card-glow: rgba(20, 139, 125, .08);
+}
+html[data-ui-area="exam"] {
+  --acc: #8eaaff; --acc-rgb: 142, 170, 255; --acc2: #d4e1ff; --acc-soft: rgba(142, 170, 255, .14);
+  --macc: #8eaaff; --macc-rgb: 142, 170, 255; --macc-soft: rgba(142, 170, 255, .13); --macc-line: rgba(142, 170, 255, .30); --card-glow: rgba(142, 170, 255, .13);
+}
+html[data-ui-area="exam"][data-theme="light"] {
+  --acc: #3f61ad; --acc-rgb: 63, 97, 173; --acc2: #7187b8; --acc-soft: rgba(63, 97, 173, .10);
+  --macc: #3f61ad; --macc-rgb: 63, 97, 173; --macc-soft: rgba(63, 97, 173, .10); --macc-line: rgba(63, 97, 173, .26); --card-glow: rgba(63, 97, 173, .08);
+}
+
+/* 我的页列表行去掉浏览器默认按钮外观，只保留玻璃分隔线 */
+.fa-list-row {
+  -webkit-appearance: none; appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--txt);
+  font: inherit;
+  cursor: pointer;
+}
+.fa-list-row + .fa-list-row { border-top: 1px solid var(--glass-line-soft) !important; }
+
   </style>
 </head>
 <body>
@@ -6957,26 +7397,26 @@ html.phonics-on .read-wrap { padding-bottom: 24px; }
     </g>
   </svg>
 </div>
-<!-- v5.6.25 双主题背景：白天淡绿水彩晕 + 叶影 + 水波；夜间星点 + 罗盘弧线 + 细水线 -->
+<!-- v5.6.25 双主题背景（6.0.42 冷色版）：白天冰蓝/冷白水彩晕 + 叶影 + 水波；夜间深海蓝星点 + 罗盘弧线 + 细水线 -->
 <div class="bg-art" aria-hidden="true">
   <svg class="art-light" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
     <defs>
       <radialGradient id="baLg1" cx="0.18" cy="0.04" r="0.72">
-        <stop offset="0" stop-color="#c9decb" stop-opacity=".78"/><stop offset="1" stop-color="#c9decb" stop-opacity="0"/>
+        <stop offset="0" stop-color="#b9dff2" stop-opacity=".78"/><stop offset="1" stop-color="#b9dff2" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="baLg2" cx="0.98" cy="0.15" r="0.6">
-        <stop offset="0" stop-color="#dce9d6" stop-opacity=".85"/><stop offset="1" stop-color="#dce9d6" stop-opacity="0"/>
+        <stop offset="0" stop-color="#c7dcfb" stop-opacity=".85"/><stop offset="1" stop-color="#c7dcfb" stop-opacity="0"/>
       </radialGradient>
       <linearGradient id="baLw" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#d8e7da" stop-opacity=".9"/><stop offset="1" stop-color="#f3f4ef" stop-opacity="0"/>
+        <stop offset="0" stop-color="#cbe4f7" stop-opacity=".9"/><stop offset="1" stop-color="#e9f2f9" stop-opacity="0"/>
       </linearGradient>
     </defs>
-    <rect width="390" height="844" fill="#f3f4ef"/>
+    <rect width="390" height="844" fill="#e9f2f9"/>
     <rect width="390" height="844" fill="url(#baLg1)"/>
     <rect width="390" height="844" fill="url(#baLg2)"/>
     <path d="M0 748 C 70 706 140 760 215 738 C 290 716 336 702 390 726 L390 844 L0 844Z" fill="url(#baLw)"/>
-    <path d="M0 802 C 90 766 170 818 260 794 C 320 778 356 770 390 782 L390 844 L0 844Z" fill="#e1ede2" opacity=".65"/>
-    <g fill="#c6dcc8" opacity=".5">
+    <path d="M0 802 C 90 766 170 818 260 794 C 320 778 356 770 390 782 L390 844 L0 844Z" fill="#d3e7f7" opacity=".65"/>
+    <g fill="#a9d0eb" opacity=".5">
       <path d="M340 92 C 322 80 310 62 306 40 C 327 49 341 66 347 86Z"/>
       <path d="M347 86 C 349 62 358 45 374 32 C 377 56 366 75 347 86Z"/>
       <path d="M320 108 C 300 100 288 88 280 70 C 301 73 316 86 324 104Z"/>
@@ -6985,24 +7425,24 @@ html.phonics-on .read-wrap { padding-bottom: 24px; }
   <svg class="art-dark" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
     <defs>
       <radialGradient id="baDg1" cx="0.85" cy="0.04" r="0.62">
-        <stop offset="0" stop-color="#1e3d50" stop-opacity=".9"/><stop offset="1" stop-color="#1e3d50" stop-opacity="0"/>
+        <stop offset="0" stop-color="#0e334b" stop-opacity=".9"/><stop offset="1" stop-color="#0e334b" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="baDg2" cx="0.05" cy="0.98" r="0.5">
-        <stop offset="0" stop-color="#19303f" stop-opacity=".8"/><stop offset="1" stop-color="#19303f" stop-opacity="0"/>
+        <stop offset="0" stop-color="#0b2a44" stop-opacity=".8"/><stop offset="1" stop-color="#0b2a44" stop-opacity="0"/>
       </radialGradient>
     </defs>
-    <rect width="390" height="844" fill="#151e2b"/>
+    <rect width="390" height="844" fill="#060f1a"/>
     <rect width="390" height="844" fill="url(#baDg1)"/>
     <rect width="390" height="844" fill="url(#baDg2)"/>
-    <g fill="#9fc7be" opacity=".55">
+    <g fill="#b6dfff" opacity=".55">
       <circle cx="38" cy="118" r="1"/><circle cx="74" cy="66" r="0.8"/><circle cx="300" cy="168" r="1"/><circle cx="364" cy="96" r="0.9"/>
       <circle cx="248" cy="52" r="0.8"/><circle cx="150" cy="92" r="0.8"/><circle cx="34" cy="300" r="0.9"/><circle cx="372" cy="330" r="0.8"/>
     </g>
-    <g fill="none" stroke="#25405a" stroke-width="1" opacity=".8">
+    <g fill="none" stroke="#1b4666" stroke-width="1" opacity=".8">
       <circle cx="334" cy="112" r="92"/><circle cx="334" cy="112" r="64"/><circle cx="334" cy="112" r="36"/>
-      <path d="M334 14 V210 M242 112 H426" stroke="#213a50"/>
+      <path d="M334 14 V210 M242 112 H426" stroke="#163c5a"/>
     </g>
-    <path d="M0 834 C 80 822 160 838 240 830 C 300 824 350 824 390 830 L390 844 L0 844Z" fill="#1c3045" opacity=".85"/>
+    <path d="M0 834 C 80 822 160 838 240 830 C 300 824 350 824 390 830 L390 844 L0 844Z" fill="#0b2438" opacity=".85"/>
   </svg>
 </div>
 <!-- v4.15.0：横屏沉浸条（竖屏里 display:none；横屏只留这一条 24px 的控制带：
@@ -15651,8 +16091,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.41";         /* 外显版本 */
-  const APP_BUILD = "6.0.41";           /* 内部构建号 */
+  const APP_VERSION = "6.0.42";         /* 外显版本 */
+  const APP_BUILD = "6.0.42";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -19093,8 +19533,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
   const LJ_PRE = LJ_CH === "preview";
   const LJ_BETA = LJ_CH === "beta";
   const LJ_CH_NAME = LJ_PRE ? "预览版" : (LJ_BETA ? "测试版" : "");
-  /* 正式 / 测试 / 预览统一启用液态玻璃；测试版先验收，再决定正式发布。 */
-  try { document.documentElement.classList.add("liquid-preview"); } catch (e) { /* ignore */ }
+  /* 6.0.42：液态玻璃改用 style.css 末尾的冷色全局材质；旧的 liquid-preview 覆盖停用，避免两套玻璃规则叠加。 */
+  try { document.documentElement.classList.remove("liquid-preview"); } catch (e) { /* ignore */ }
   const LJ_CH_SHORT = LJ_PRE ? "预览" : (LJ_BETA ? "测试" : "");
   const IS_WEB_VIEW = !(window.AndroidInfo || window.AndroidUpdate || window.AndroidNet || window.AndroidAudio);
   const WEB_NOTICE_KEY = "ship-english-web-notice-v2";
