@@ -1,7 +1,25 @@
 {
   "v": 1,
-  "updated": "2026-12-26T08:42:45.184Z",
+  "updated": "2026-12-26T08:42:49.882Z",
   "items": [
+    {
+      "source": "assistant",
+      "title": "测试4·紧急常驻回复",
+      "body": "紧急 + 常驻型 + 需要回复 + 全局。输入任意文字后发送。",
+      "urgency": "urgent",
+      "lifetime": "persistent",
+      "interaction": "reply",
+      "placement": "global",
+      "confirmLabel": "",
+      "replyHint": "请填写测试回复",
+      "sourceName": "助手",
+      "to": [
+        "d82d4e3f895aa3ad@beta"
+      ],
+      "id": "NT-20261226-164249",
+      "createdAt": "2026-12-26T08:42:49.882Z",
+      "active": true
+    },
     {
       "source": "assistant",
       "title": "测试3·重要常驻确认",
