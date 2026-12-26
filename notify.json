@@ -1,7 +1,25 @@
 {
   "v": 1,
-  "updated": "2026-12-26T08:18:10.868Z",
+  "updated": "2026-12-26T08:33:48.791Z",
   "items": [
+    {
+      "to": [
+        "d82d4e3f895aa3ad@beta"
+      ],
+      "source": "manual",
+      "title": "一般通知测试",
+      "body": "正文",
+      "urgency": "normal",
+      "lifetime": "danmu",
+      "interaction": "push",
+      "placement": "global",
+      "confirmLabel": "",
+      "replyHint": "",
+      "id": "NT-20261226-163347",
+      "sourceName": "我",
+      "createdAt": "2026-12-26T08:33:47.672Z",
+      "active": true
+    },
     {
       "to": [
         "d82d4e3f895aa3ad@beta"
