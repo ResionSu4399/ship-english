@@ -1,6 +1,110 @@
 (function () {
   "use strict";
 
+  /* ══════════ 6.0.50：统一交互动画辅助（横幅 / 弹层退场 / 切换） ══════════ */
+  var faBannerTimer = 0;
+  var faLastSwitchKey = "";
+  function faReduceMotion() {
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
+  }
+  function faGhostOut(el) {
+    if (!el || !el.classList || !el.classList.contains("show")) return;
+    try {
+      const r = el.getBoundingClientRect();
+      if (!r || !r.width || !r.height) return;
+      const g = el.cloneNode(true);
+      g.removeAttribute("id");
+      try { g.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); }); } catch (e2) { /* ignore */ }
+      g.classList.add("fa-ghost");
+      g.style.position = "fixed";
+      g.style.left = r.left + "px"; g.style.top = r.top + "px";
+      g.style.width = r.width + "px"; g.style.height = r.height + "px";
+      g.style.right = "auto"; g.style.bottom = "auto"; g.style.margin = "0";
+      g.style.zIndex = "90"; g.style.pointerEvents = "none";
+      document.body.appendChild(g);
+      void g.offsetWidth;
+      g.classList.add("fa-ghost-out");
+      window.setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 230);
+    } catch (e) { /* ignore */ }
+  }
+  function faBannerMiniSet(el, on) {
+    try {
+      const n = document.getElementById("topNotify");
+      if (on) {
+        el.style.setProperty("height", "32px", "important");
+        el.style.setProperty("min-height", "32px", "important");
+        el.style.setProperty("max-height", "32px", "important");
+        el.style.setProperty("width", "32px", "important");
+        el.style.setProperty("max-width", "32px", "important");
+        if (n) n.style.setProperty("visibility", "hidden", "important");
+      } else {
+        ["height", "min-height", "max-height", "width", "max-width"].forEach(function (k) { el.style.removeProperty(k); });
+        if (n) n.style.removeProperty("visibility");
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function faBannerArm(el) {
+    if (!el) return;
+    clearTimeout(faBannerTimer);
+    faBannerTimer = window.setTimeout(function () {
+      if (!el.classList.contains("show")) return;
+      if (el.contains(document.activeElement)) { faBannerArm(el); return; }
+      el.classList.add("min");
+      faBannerMiniSet(el, true);
+      try { document.body.classList.add("fa-banner-min"); } catch (e) { /* ignore */ }
+      try { el.title = "通知：点开查看"; } catch (e) { /* ignore */ }
+    }, 5200);
+  }
+  function faBannerShow(el) {
+    if (!el) return;
+    if (!el._faMiniBound) {
+      el._faMiniBound = true;
+      el.addEventListener("click", function (e) {
+        if (!el.classList.contains("min")) return;
+        try { e.preventDefault(); e.stopPropagation(); } catch (e2) { /* ignore */ }
+        faBannerExpand(el);
+      }, true);
+    }
+    el.classList.remove("min");
+    faBannerMiniSet(el, false);
+    try { document.body.classList.remove("fa-banner-min"); } catch (e) { /* ignore */ }
+    el.classList.add("show");
+    faBannerArm(el);
+  }
+  function faBannerExpand(el) {
+    if (!el) return;
+    el.classList.remove("min");
+    faBannerMiniSet(el, false);
+    try { document.body.classList.remove("fa-banner-min"); } catch (e) { /* ignore */ }
+    faBannerArm(el);
+  }
+  function faBannerClose(el) {
+    clearTimeout(faBannerTimer);
+    if (!el) return;
+    el.classList.remove("show");
+    el.classList.remove("min");
+    faBannerMiniSet(el, false);
+    try { document.body.classList.remove("fa-banner-min"); } catch (e) { /* ignore */ }
+  }
+  function faAnimateSwitch() {
+    return; /* 6.0.84：主视图切换不再淡入，避免底部导航切换时发虚 */
+    if (faReduceMotion()) return;
+    let el = null;
+    try {
+      if (mainTab === "learn") el = document.getElementById("stage");
+      else if (mainTab === "tools") el = document.getElementById("toolsView");
+      else if (mainTab === "ai") el = document.getElementById("aiView");
+      else if (mainTab === "mine") el = document.getElementById("mineView");
+    } catch (e) { el = null; }
+    if (!el) return;
+    el.classList.remove("fa-switch-in");
+    void el.offsetWidth;
+    el.classList.add("fa-switch-in");
+    clearTimeout(el._faSwitchTimer);
+    el._faSwitchTimer = window.setTimeout(function () { el.classList.remove("fa-switch-in"); }, 270);
+  }
+
+
   /* ══════════ 版本与更新日志 ══════════ */
   /* 设置页只展示重大更新；完整逐版日志保留在 CHANGELOG，供后台「版本日志」查看。 */
   const LOG_MAJOR = ["6.0.30", "6.0.26", "6.0.12", "6.0.05", "6.0.02", "5.6.35", "5.6.24", "5.6.15"];
@@ -10,10 +114,172 @@
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.50";         /* 外显版本 */
-  const APP_BUILD = "6.0.50";           /* 内部构建号 */
-  const APP_DATE = "2026-12-23";
+  const APP_VERSION = "6.1.0";         /* 外显版本 */
+  const APP_BUILD = "6.1.0";           /* 内部构建号 */
+  const APP_DATE = "2026-12-28";
   const CHANGELOG = [
+  {
+    "v": "6.1.0",
+    "d": "2026-12-28",
+    "brief": "AI 升级、音标与自然拼读、写作上线、搜索重构，首页收口为背单词 + 会话·问答双核心"
+  },
+  {
+    "v": "6.0.79",
+    "d": "2026-12-25",
+    "brief": "测试亮点：本版亮点文案现在只在新版本安装确认弹窗内显示，可在覆盖安装前查看更新内容。",
+    "add": [
+      "更新清单可携带本版亮点，旧页面热更后也能显示新版本亮点"
+    ]
+  },
+  {
+    "v": "6.0.78",
+    "d": "2026-12-25",
+    "fix": [
+      "本版亮点文案从开屏更新提示移除，改为只在新版本已准备就绪确认弹窗内显示"
+    ]
+  },
+  {
+    "v": "6.0.77",
+    "d": "2026-12-25",
+    "fix": [
+      "安装包缓存被部分清理时不再误显示“已就绪”：原生同时校验 update.apk 存在且不小于 20KB",
+      "安装包校验失败时自动关闭确认框、清掉失效状态并重新预下载" 
+    ]
+  },
+  {
+    "v": "6.0.76",
+    "d": "2026-12-25",
+    "add": [
+      "安装包下载完成后弹出「新版本已准备就绪」确认框，提供「立即安装 / 暂不安装」，不再下载完直接拉起安装器",
+      "全局新增新版本就绪提示条，并在“更多”按钮上加红点；APK 就绪后发送本地通知，点击通知进入 App 弹确认框",
+      "安装前预检「安装未知应用」权限，未授权时跳系统授权页，返回后继续安装流程"
+    ]
+  },
+  {
+    "v": "6.0.75",
+    "d": "2026-12-25",
+    "fix": [
+      "发音评测右上角 ✕ 关闭修复：弹层标题行被词行念词分支提前拦截，导致 close 按钮点击没反应；现在只有带 data-en 的词行才念词，评测弹层的关闭按钮直连关闭逻辑"
+    ]
+  },
+  {
+    "v": "6.0.74",
+    "d": "2026-12-25",
+    "fix": [
+      "发音评测结果新增「哪里不准 / 怎么读」：逐音节、逐音素标出最弱音，给出音标、口型舌位说明和例词，并带标准音标",
+      "评测结果每个薄弱音可点「听标准读音」，不再只提示读错词"
+    ]
+  },
+  {
+    "v": "6.0.73",
+    "d": "2026-12-25",
+    "fix": [
+      "讯飞发音评测改为百分制：补上 ise_unite=1 与 extra_ability 参数，不再把 5 分制总分 3~5 当百分制显示（同一段语音实测 4.78 → 95.54）",
+      "AI 输入框修复：聊天页高度按可视视口减顶部计算，不再依赖被内容撑高的 #stage；手机端输入区固定在屏内"
+    ]
+  },
+  {
+    "v": "6.0.72",
+    "d": "2026-12-25",
+    "fix": [
+      "音标表新增男声 / 女声两套 44 个内置音素，整段单音、不拼接；音标页右上角直接切换",
+      "自然拼读页不再被压缩：课题标签完整显示，页面由外层正常滚动，层级不再错乱",
+      "AI 聊天页按实际可视高度锁定，回答区内部滚动，底部输入框稳定显示",
+      "讯飞发音评测结果解析加兜底：容忍 BOM、杂字符、多段拼接和 base64，修复「评测结果里没有分数」"
+    ]
+  },
+  {
+    "v": "6.0.71",
+    "d": "2026-12-25",
+    "fix": [
+      "重新打包发布：包含 6.0.70 的全部修复（音标组合音/辅音、拼读层级、卡片入口、上滑线性折叠、听力题型目录、AI 遮挡与关联搜索、讯飞评测与跟读整合），并确保页面与 APK 同步"
+    ]
+  },
+  {
+    "v": "6.0.70",
+    "d": "2026-12-25",
+    "fix": [
+      "讯飞发音评测 48195 真正修复：en_vip 不支持 read_word，单词也按 read_sentence 送评（本地脚本实测 read_sentence 单词/句子都能正常返回分数）",
+      "音标表：双元音 eɪ/aɪ/ɔɪ/aʊ/oʊ 和美音 r 化 ɜːr 改为整段自然连读单音，不再两个音拼接",
+      "音标表：辅音改为干净单音，去掉录音里带的「啊」尾音",
+      "自然拼读页从卡片进入时收紧页面层级：隐藏背单词上面的统计/顺序/范围/背法/分类栏，拼读标题和题型标签不再被压住",
+      "背单词首页补上「卡片」入口，可直接进背词卡片页",
+      "背单词首页上滑折叠改成 0.24 秒线性高度动画，不再瞬间收起"
+    ]
+  },
+  {
+    "v": "6.0.69",
+    "d": "2026-12-25",
+    "fix": [
+      "音标表辅音、双元音、美音 r 化音频只保留第一遍发音，去掉后面重复的多余声音",
+      "背单词卡片页补上自然拼读入口：音标旁的「拼读」按钮直接进拼读卡",
+      "发音评测页点叉号真正关闭：关闭后迟到的评测结果不再把弹层弹回来（新壳按次号丢弃旧回调）",
+      "听力入口页按评估规范分题型：单句题、对话题（现有短对话 6 章 130 段）、短文题、情景问答；未录材料标待录",
+      "AI 聊天页改成一屏内布局：回答在中间自己滚，底部输入框固定可见，回答尾部不再被遮挡",
+      "AI 联网搜索只按主题词提取并过滤无关结果；考我/背单词/查词/翻译/拼读/题库课次一律不搜网页，不再出现「考」这类无关关联搜索"
+    ]
+  },
+  {
+    "v": "6.0.68",
+    "d": "2026-12-25",
+    "fix": [
+      "修复讯飞发音评测报 48195 / iSEInputAppend error：音频第一帧的 status 改为协议要求的 1，分片改为 1280 字节（40ms）",
+      "背单词卡片把「评发音」并入「跟读」：装了新版预览壳后点跟读直接走讯飞评测，卡片上不再单独显示评发音按钮；没有评测壳时仍用原来的音量/节奏跟读"
+    ]
+  },
+  {
+    "v": "6.0.67",
+    "d": "2026-12-25",
+    "add": [
+      "教材单词：Unit 1 第 11 课补上漏掉的 vibration；新增 Unit 2 第 12–15 课 101 个单词（按书页顺序），词库 948 词、教材词 371 词",
+      "自然拼读二期：接入讯飞语音评测，读单词 / 句子给总分、准确度、流利度、完整度和逐词颜色；读错的词自动记进错音本",
+      "自然拼读新增听写练习，错音本可点读、可移除；背单词卡音标旁新增「评发音」"
+    ]
+  },
+  {
+    "v": "6.0.66",
+    "d": "2026-12-25",
+    "add": [
+      "新增美式音标表：44 个音素点读，音素用真人录音；背单词卡片的音标可点单个音素或音节听发音，播放时高亮",
+      "背单词入口页新增「自然拼读」一期：字母音 26 个、短元音 CVC 16 词、常见字母组合 15 词；字块点读、拼一拼、整词读音、语音跟读检查、听音选词小测与进度记录"
+    ]
+  },
+  {
+    "v": "6.0.65",
+    "d": "2026-12-25",
+    "fix": [
+      "问答题第二章第 59 题英文答案改为 To remove water and impurities from the fuel oil so as to ensure the safe operation of the machinery."
+    ]
+  },
+  {
+    "v": "6.0.64",
+    "d": "2026-12-25",
+    "brief": "板块入口页统一：单击回上次位置，双击/三击回首页，常驻首页键；AI 能查软件内题库和词库，多会话、收藏、语音、识图校对上线",
+    "add": [
+      "6.0.63 的入口页 / 首页手势 / 常驻首页键、AI 软件内检索与多会话等功能在本版预览首次带开屏亮点"
+    ],
+    "fix": [
+      "问答题答案里 29 处括号排版问题（多余右括号 / 2-59 缺右括号 / 2-61 与 2-74 括号位置不对）已清理，4-2 的断句和 3-17 句首大小写一并修正",
+      "听力入口页章节卡片标明「共 N 段」；AI 入口页按钮措辞改为「回到刚才使用的位置」",
+      "修 AI 回答完后底部来源 / 操作按钮被输入区遮住（对话区与页面两个滚动条都会滚到底）"
+    ]
+  },
+  {
+    "v": "6.0.63",
+    "d": "2026-12-25",
+    "add": [
+      "每个板块新增入口页（首页）：背单词 / 听力 / 题库 / 会话入口结构统一；各入口页都有「回到刚才学到的位置」",
+      "顶部板块标签单击回上次位置，双击 / 三击回入口页；标签栏常驻「首页」按钮",
+      "会话与 AI 切走再切回保留上次状态（不再强制回入口 / 工具中心）",
+      "AI 支持软件内检索：问答题、口述、朗读、听力、练习题、词库的指定词条和关键词；回答带「来自软件」可跳转出处",
+      "AI 多会话：可新建 / 切换 / 改名 / 删除；新增收藏夹、回答朗读、停止、重答、重试与逐字显示",
+      "AI 支持最多 3 张图片并可先校对识别文字；新增语音输入与口语点评",
+      "软件内已找到的题不再联网搜索；AI 每日 80 次上限，超额时用软件内资料直接回答"
+    ],
+    "fix": [
+      "问答题 第二章第 35 题英文答案改为 To neutralize the acidic products of combustion."
+    ]
+  },
   {
     "v": "6.0.61",
     "d": "2026-12-24",
@@ -3295,12 +3561,28 @@
   const LJ_PRE = LJ_CH === "preview";
   const LJ_BETA = LJ_CH === "beta";
   const LJ_CH_NAME = LJ_PRE ? "预览版" : (LJ_BETA ? "测试版" : "");
-  /* 正式 / 测试 / 预览统一启用液态玻璃；测试版先验收，再决定正式发布。 */
-  try { document.documentElement.classList.add("liquid-preview"); } catch (e) { /* ignore */ }
+  /* 6.0.42：液态玻璃改用 style.css 末尾的冷色全局材质；旧的 liquid-preview 覆盖停用，避免两套玻璃规则叠加。 */
+  try { document.documentElement.classList.remove("liquid-preview"); } catch (e) { /* ignore */ }
   const LJ_CH_SHORT = LJ_PRE ? "预览" : (LJ_BETA ? "测试" : "");
   const IS_WEB_VIEW = !(window.AndroidInfo || window.AndroidUpdate || window.AndroidNet || window.AndroidAudio);
   const WEB_NOTICE_KEY = "ship-english-web-notice-v2";
   const KEY = LJ_BETA ? "ship-english-beta-v1" : "ship-english-v1";
+const PRIVACY_CONSENT_KEY = "ship-english-privacy-v1";
+const PRIVACY_VERSION = "1.0";
+function privacyConsentOk() {
+  try {
+    const o = JSON.parse(localStorage.getItem(PRIVACY_CONSENT_KEY) || "null");
+    return !!(o && o.ok === true && o.version === PRIVACY_VERSION);
+  } catch (e) { return false; }
+}
+function savePrivacyConsent() {
+  try {
+    localStorage.setItem(PRIVACY_CONSENT_KEY, JSON.stringify({ ok: true, version: PRIVACY_VERSION, at: new Date().toISOString() }));
+  } catch (e) { /* ignore */ }
+}
+function clearPrivacyConsent() {
+  try { localStorage.removeItem(PRIVACY_CONSENT_KEY); } catch (e) { /* ignore */ }
+}
   /* 在线更新：清单 / 页面 / 安装包固定先走国内 Gitee 直链，不再跟着更新清单的来源或实测速度挑。
      音轨、分享页、离线音标包仍从 GitHub Pages 拉（Gitee 仓库不放这些大文件）。
      预览 / 测试各有自己的通道目录（publish/preview、publish/beta），GitHub Pages 那份是备用。 */
@@ -3342,6 +3624,14 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const norm = (s) => String(s || "").toLowerCase().replace(/[()（）]/g, " ").replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
+  /* 搜索宽松匹配：原文带空格时，输入省略空格也能命中（300 tons / 300tons）。 */
+  function looseHas(text, q) {
+    const needle = String(q || "").toLowerCase().trim();
+    if (!needle) return true;
+    const hay = String(text || "").toLowerCase();
+    if (hay.indexOf(needle) >= 0) return true;
+    return hay.replace(/\s+/g, "").indexOf(needle.replace(/\s+/g, "")) >= 0;
+  }
 
   /* ══════════ 数据 ══════════ */
   const BASE = (window.WORDS || []).slice();
@@ -3370,6 +3660,8 @@
     mod: { read: {}, audio: {}, talk: {}, exam: {} },
     /* 练习题（v3.3.0）：pick = { "节id#题号": 选中的字母 }，答过就有，关掉再开还在 */
     exam: { pick: {} },
+    /* Unit 6 写作句型：收藏 / 已读 / 对照方式。独立于背词数据，但一起备份。 */
+    write: { fav: {}, done: {}, view: "both", last: "" },
     lastAutoUpd: "",          // 上一次自动热更换到的版本（防止清单和页面版本对不上时来回重开）
     noticeSeen: "",
     fbLog: [],
@@ -3421,7 +3713,6 @@
     st.publicAt = 0;
   }
   if (!st.words) st.words = {};
-  if (!st.aiMne || typeof st.aiMne !== "object" || Array.isArray(st.aiMne)) st.aiMne = {};
   if (!Array.isArray(st.custom)) st.custom = [];
   if (!Array.isArray(st.banks)) st.banks = [];
   st.banks = st.banks.filter(function (b) { return b && b.id && Array.isArray(b.words); });
@@ -3619,6 +3910,13 @@
       const m = md[mod] || {};
       ef[mod] = { play: Number(m.play) || 0, act: Number(m.act) || 0 };
     });
+    /* 写作补齐统计：已读 / 收藏 / 总条目数。写作库没有按日记录，先按当前累计口径回传。 */
+    let wr = null;
+    try { wr = wrEnsure(); } catch (e) { wr = null; }
+    const writeDone = wr ? Object.keys(wr.done || {}).filter(function (k) { return !!wr.done[k]; }).length : 0;
+    const writeFav = wr ? Object.keys(wr.fav || {}).filter(function (k) { return !!wr.fav[k]; }).length : 0;
+    let writeTotal = 0;
+    try { writeTotal = wrAll().length; } catch (e) { writeTotal = 0; }
     return {
       d: day,
       vw: usageTopArr(u.views, 5, 24),
@@ -3627,6 +3925,7 @@
         nw: Number(s.nw) || 0, od: Number(s.od) || 0, cats: usageTopArr(cats, 4, 20) },
       md: md,
       ef: ef,
+      write: { n: writeDone, fav: writeFav, total: writeTotal },
       se: se
     };
   }
@@ -3636,6 +3935,7 @@
     return h.toString(36) + ":" + s.length;
   }
   function usageFlush(force) {
+  if (!privacyConsentOk()) return;
     try {
       st.usage = st.usage || {};
       if (!st.usage.sent || typeof st.usage.sent !== "object" || Array.isArray(st.usage.sent)) st.usage.sent = {};
@@ -3653,7 +3953,8 @@
         const sig = usageHash(json);
         if (!force && st.usage.sent[day] === sig) return;
         if (!payload.vw.length && !payload.ac.length && !Object.keys(payload.md || {}).length
-          && !payload.sd.n && !payload.sd.nw && !payload.sd.od && !Object.keys(payload.se || {}).length) return;
+          && !payload.sd.n && !payload.sd.nw && !payload.sd.od && !Object.keys(payload.se || {}).length
+          && !(payload.write && (payload.write.n || payload.write.fav))) return;
         const text = "编号 " + id + " | 统计 " + json;
         if (text.length > 3200) return;
         const url = PING_PUBLIC
@@ -3940,8 +4241,26 @@
     root.style.setProperty("--safe-bottom", num(b) + "px");
     root.style.setProperty("--safe-left", num(l) + "px");
     root.style.setProperty("--safe-right", num(r) + "px");
+    try {
+      const br = window.AndroidBars;
+      if (br && typeof br.corners === "function") applyScreenCorners(JSON.parse(br.corners() || "{}"));
+    } catch (e) { /* 没有圆角桥就沿用 CSS 回退 */ }
   }
   window.__safeInsets = applySafeInsets;
+  function applyScreenCorners(info) {
+    const root = document.documentElement;
+    if (!root) return;
+    const num = function (v) { v = Number(v); return isFinite(v) && v > 0 ? v : 0; };
+    const top = num(info && info.top), bottom = num(info && info.bottom);
+    root.style.setProperty("--screen-corner-top", top + "px");
+    root.style.setProperty("--screen-corner-bottom", bottom + "px");
+    const r = Math.max(top, bottom);
+    if (r > 0) {
+      root.style.setProperty("--corner-safe", Math.max(12, r * 0.2929 + 2).toFixed(1) + "px");
+      root.setAttribute("data-screen-corners", "native");
+    }
+  }
+  window.__screenCorners = applyScreenCorners;
   function pullSafeInsets() {
     try {
       const br = window.AndroidBars;
@@ -3949,8 +4268,14 @@
         const v = JSON.parse(br.insets() || "{}");
         applySafeInsets(v.top, v.bottom, v.left, v.right);
       }
+      if (br && typeof br.corners === "function") {
+        const c = JSON.parse(br.corners() || "{}");
+        applyScreenCorners(c);
+      }
     } catch (e) { /* 没有这个桥就沿用 env() 或 0 */ }
   }
+  window.addEventListener("resize", function () { try { pullSafeInsets(); } catch (e) { /* ignore */ } });
+  window.addEventListener("orientationchange", function () { try { setTimeout(pullSafeInsets, 120); } catch (e) { /* ignore */ } });
 
   function applyTheme() {
     const t = themeNow();
@@ -4006,7 +4331,9 @@
       const root = document.documentElement;
       root.style.setProperty("--fs-global", String(fsClamp(st.fsGlobal)));
       root.style.setProperty("--fs-study", String(fsClamp(st.fsStudy)));
+      root.style.setProperty("--fa-fit-inv", String(1 / fsClamp(st.fsGlobal)));
     } catch (e) { /* ignore */ }
+    try { if (window.__faRefreshChrome) window.__faRefreshChrome(); } catch (e) { /* ignore */ }
   }
   function refreshFsSegs(mask) {
     const g = mask.querySelector("#setFsGlobal");
@@ -4158,6 +4485,32 @@
 
   /* ══════════ 状态 ══════════ */
   let area = "word";           // word | read | audio | talk（后三个是给以后留的入口）
+  /* 6.0.62：每个板块的入口页（首页）标记。默认 false = 进去就是上次/主页面；
+     双击/三击板块键、或点常驻「首页」按钮 -> 把对应标记置 true 显示入口页。
+     入口页上「回到刚才学到的位置」把标记置回 false（学习位置原样保留）。 */
+  let wordLanding = false;
+  let hearLanding = false;
+  let hearType = "types";
+  let examLanding = false;
+  /* 6.0.66：音标表 + 自然拼读一期（数据在 ipa.js） */
+  let phonicsOpen = false;
+/* 6.0.39：底部主导航（学习 / 工具 / 我的）+ 工具子页 */
+let mainTab = "learn";
+let toolsSub = "home";
+let aiReturnArea = "word";
+let toolsReturnArea = "word";
+  let phLevel = 0;
+  let phIdx = 0;
+  let phMode = "cards";
+  let phQuiz = null;
+  let phDone = {};
+  let phBest = {};
+  let phWrong = {};
+  let phDict = null;
+  try {
+    const pho = JSON.parse(localStorage.getItem("ship-english-phonics-v1") || "{}");
+    phDone = (pho && pho.done) || {}; phBest = (pho && pho.best) || {}; phWrong = (pho && pho.wrong) || {};
+  } catch (e) { phDone = {}; phBest = {}; phWrong = {}; }
   let mode = "card";           // card | quiz | spell | listen | list
   const MODE_LABEL = { card: "卡片", quiz: "选择", spell: "拼写", listen: "听音", list: "列表" };
   let filter = "all";          // all | 错词 | 收藏 | 分类名（外加临时 @lib / @due）
@@ -4165,7 +4518,7 @@
      scope = new 只看没学过的（学新词）／old 只看学过的（复习）。
      它跟下面是两层：复习 + 错词 = 学过的词里错的那些。 */
   let scope = "new";
-  const SCOPE_LABEL = { new: "学新词", old: "复习", mne: "巧记" };
+const SCOPE_LABEL = { new: "学新词", old: "复习" };
   /* 「随机 N」：从没学过的词里抽一批（v2.13.0）。
      v2.16.0 起这一批是「活着」的：
        · 点「随机」不会再重抽（原来点一下就换一批，人被踹回第 1 个）；
@@ -4302,6 +4655,7 @@
   /* 词库外的词也预生成了音轨（v2.21.0）：点开查词条里的「念这个」不会再退回手机自带 TTS。
      清单单独一个 json，拉到了就并进「离线语音包」的单词那一组。 */
   function loadExtraWords() {
+    if (!privacyConsentOk()) return;
     try {
       const x = new XMLHttpRequest();
       x.open("GET", auBase() + "w-extra.json?v=" + AUDIO_VER, true);
@@ -5162,6 +5516,7 @@
 
   /* 放一条做好的音；放不出来（老壳 / 网页预览 / 文件还没生成）就退回 TTS，一路兜到底 */
   function sayAudio(file, fallback, anchor) {
+    stopIpaAudio();
     /* v4.13.0：整段音轨也分口音了。这一档没生成 / 放不出来，先把地址退回美式那一条
        （音轨再怎么说也比系统朗读强），美式也没有才落到 fallback() */
     const fb = function () {
@@ -5578,6 +5933,107 @@
     setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 320); }, 1500);
   }
 
+  /* ══════════ 6.0.92 · 全站线性滑动 ══════════
+     所有列表 / 面板 / 横滑条的“程序化滚动”都走这里：线性插值，不加 ease。
+     已经设定过一次的目标位置会被新的目标打断，避免连点越滚越远。 */
+  const faScrollAnims = new WeakMap();
+  function faScrollInstant(el, top, left) {
+    if (!el) return;
+    const t = top == null ? null : Math.max(0, Number(top) || 0);
+    const l = left == null ? null : Math.max(0, Number(left) || 0);
+    try {
+      if (typeof el.scrollTo === "function" && !/jsdom/i.test(String(navigator.userAgent || ""))) {
+        const opt = { behavior: "instant" };
+        if (t != null) opt.top = t;
+        if (l != null) opt.left = l;
+        el.scrollTo(opt);
+        return;
+      }
+    } catch (e) { /* 旧内核退回直接赋值 */ }
+    if (t != null) el.scrollTop = t;
+    if (l != null) el.scrollLeft = l;
+  }
+  function faLinearScroll(el, top, left, ms) {
+    if (!el) return;
+    const maxT = Math.max(0, (el.scrollHeight || 0) - (el.clientHeight || 0));
+    const maxL = Math.max(0, (el.scrollWidth || 0) - (el.clientWidth || 0));
+    const sT = el.scrollTop || 0, sL = el.scrollLeft || 0;
+    const tT = top == null ? sT : Math.max(0, Math.min(maxT, Number(top) || 0));
+    const tL = left == null ? sL : Math.max(0, Math.min(maxL, Number(left) || 0));
+    const dist = Math.max(Math.abs(tT - sT), Math.abs(tL - sL));
+    let reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { /* ignore */ }
+    if (reduce || dist < 1 || (maxT <= 0 && maxL <= 0) || ms === 0) {
+      faScrollInstant(el, tT, tL);
+      return;
+    }
+    const old = faScrollAnims.get(el);
+    if (old && old.raf) { try { cancelAnimationFrame(old.raf); } catch (e) { /* ignore */ } }
+    const dur = Math.max(120, Number(ms) || Math.min(360, Math.max(160, dist * 0.32)));
+    const start = (window.performance && performance.now) ? performance.now() : Date.now();
+    const anim = { raf: 0 };
+    const step = function (now) {
+      const p = Math.min(1, Math.max(0, (now - start) / dur));
+      faScrollInstant(el, sT + (tT - sT) * p, sL + (tL - sL) * p);
+      if (p < 1) anim.raf = requestAnimationFrame(step);
+      else faScrollAnims.delete(el);
+    };
+    faScrollAnims.set(el, anim);
+    const raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(function () { fn(Date.now()); }, 16); };
+    anim.raf = raf(step);
+  }
+  function faWindowScrollInstant(top, left) {
+    const y = Math.max(0, Number(top) || 0);
+    const x = Math.max(0, Number(left) || 0);
+    try {
+      if (!x && !y && !window.scrollX && !window.scrollY) return;
+      if (/jsdom/i.test(String(navigator.userAgent || ""))) return;
+      window.scrollTo({ top: y, left: x, behavior: "instant" });
+    } catch (e) {
+      try { window.scrollTo(x, y); } catch (e2) { /* ignore */ }
+    }
+  }
+  function faWindowScrollLinear(top, left, ms) {
+    const target = Math.max(0, Number(top) || 0);
+    const targetX = Math.max(0, Number(left) || 0);
+    const sY = window.scrollY || 0, sX = window.scrollX || 0;
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (!maxY && !targetX) { faWindowScrollInstant(0, 0); return; }
+    const dist = Math.max(Math.abs(target - sY), Math.abs(targetX - sX));
+    if (dist < 1) { faWindowScrollInstant(target, targetX); return; }
+    const dur = Math.max(120, Number(ms) || Math.min(360, Math.max(160, dist * 0.32)));
+    const start = (window.performance && performance.now) ? performance.now() : Date.now();
+    const step = function (now) {
+      const p = Math.min(1, Math.max(0, (now - start) / dur));
+      faWindowScrollInstant(sY + (target - sY) * p, sX + (targetX - sX) * p);
+      if (p < 1) (window.requestAnimationFrame || function (fn) { return window.setTimeout(function () { fn(Date.now()); }, 16); })(step);
+    };
+    step(start);
+  }
+  function faScrollIntoViewLinear(el) {
+    if (!el) return;
+    let box = null, p = el.parentElement;
+    while (p && p !== document.body && p !== document.documentElement) {
+      try {
+        const cs = getComputedStyle(p);
+        if (/(auto|scroll|overlay)/.test(cs.overflowY) || /(auto|scroll|overlay)/.test(cs.overflowX)) { box = p; break; }
+      } catch (e) { /* ignore */ }
+      p = p.parentElement;
+    }
+    if (box) {
+      const er = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      const br = box.getBoundingClientRect ? box.getBoundingClientRect() : null;
+      if (er && br) {
+        const top = (box.scrollTop || 0) + (er.top - br.top) - (box.clientHeight - er.height) / 2;
+        const left = (box.scrollLeft || 0) + (er.left - br.left) - (box.clientWidth - er.width) / 2;
+        faLinearScroll(box, top, left);
+        return;
+      }
+    }
+    try { el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) { /* ignore */ } }
+  }
+  window.__faLinearScroll = faLinearScroll;
+
   /* 兜底：任何按钮 / chip / 开关点一下都给一个很轻的「按到了」（6ms，几乎只是一下手感）。
      原则是**别吵**：输入框、文本、滚动不震；具体动作自己震过的（判定/收藏/翻面/删词…）这里跳过，
      免得一次点击震两下。 */
@@ -5613,6 +6069,8 @@
   let tgFetching = false, tgWaiters = [];
   let updLaunch = "";
   let apkInstallPending = false;   // 安装包已交给系统安装器，等用户回来后再允许重试
+let apkPermPending = "";          // 去系统设置开「安装未知应用」权限的版本
+let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队列
   function tgNorm(o) {
     if (!o || typeof o !== "object" || !o.version) return null;
     const v = String(o.version);
@@ -5860,6 +6318,7 @@
     } catch (e) { /* ignore */ }
   }
   function noticeFromNtfy(done) {
+  if (!privacyConsentOk()) { if (typeof done === "function") done(null); return; }
     let answered = false;
     const finish = function (o) { if (answered) return; answered = true; done(o); };
     const parse = function (text) {
@@ -5905,6 +6364,7 @@
   }
 
   function checkWebNotice() {
+  if (!privacyConsentOk()) return;
     if (!IS_WEB_VIEW) return;
     const urls = [
       UPD_MAIN + "/web-notice.json?_=" + now(),
@@ -5925,6 +6385,7 @@
     }).catch(function () {});
   }
   function checkNotice() {
+  if (!privacyConsentOk()) return;
     noticeFromNtfy(function (fresh) {
       if (fresh && showNotice(fresh)) return;
       const base = updBase();
@@ -5944,6 +6405,452 @@
       } catch (e) { /* 没网就不查 */ }
     });
   }
+
+  /* ══════════ 6.0.51 统一通知通道 ══════════ */
+  const NT_STORE_KEY = "ship-english-notify-v1";
+  let ntStore = { seenOnce: {}, acked: {}, replied: {}, read: {}, local: [], remote: { updated: "", items: [] } };
+  try {
+    const raw = localStorage.getItem(NT_STORE_KEY);
+    if (raw) {
+      const j = JSON.parse(raw) || {};
+      if (j.seenOnce && typeof j.seenOnce === "object") ntStore.seenOnce = j.seenOnce;
+      if (j.acked && typeof j.acked === "object") ntStore.acked = j.acked;
+      if (j.replied && typeof j.replied === "object") ntStore.replied = j.replied;
+    if (j.read && typeof j.read === "object") ntStore.read = j.read;
+      if (Array.isArray(j.local)) ntStore.local = j.local;
+      if (j.remote && Array.isArray(j.remote.items)) ntStore.remote = { updated: String(j.remote.updated || ""), items: j.remote.items };
+    }
+  } catch (e) { /* ignore */ }
+  let ntSessionDismissed = {};
+  let ntRuntime = [];
+  let ntCurrent = null;
+  let ntTimer = 0;
+  function ntSave() { try { localStorage.setItem(NT_STORE_KEY, JSON.stringify(ntStore)); } catch (e) { /* ignore */ } }
+  function ntSourceLabel(s) { return s === "assistant" ? "助手" : (s === "auto" ? "软件" : (s === "manual" ? "我" : (String(s || "") || "软件"))); }
+  function ntUrgencyLabel(s) { return s === "urgent" ? "紧急" : (s === "important" ? "重要" : "一般"); }
+  function ntLifetimeLabel(s) { return s === "forced" ? "强制型" : (s === "persistent" ? "常驻型" : (s === "temporary" ? "暂时型" : "弹幕型")); }
+  function ntNorm(o) {
+    const n = Object.assign({}, o || {});
+    n.urgency = ["normal", "important", "urgent"].indexOf(n.urgency) >= 0 ? n.urgency : "normal";
+    n.lifetime = ["danmu", "temporary", "persistent", "forced"].indexOf(n.lifetime) >= 0 ? n.lifetime : "temporary";
+    n.interaction = ["push", "confirm", "reply"].indexOf(n.interaction) >= 0 ? n.interaction : "push";
+    if (n.interaction !== "push" && (n.lifetime === "danmu" || n.lifetime === "temporary")) n.lifetime = "persistent";
+    if (n.urgency === "urgent" && (n.lifetime === "danmu" || n.lifetime === "temporary")) n.lifetime = "persistent";
+    n.placement = n.placement === "exam-top" ? "exam-top" : "global";
+    n.source = n.source || "auto";
+    n.sourceName = n.sourceName || ntSourceLabel(n.source);
+    return n;
+  }
+  function ntMerged() {
+    const out = [], seen = {};
+    function add(x, origin) {
+      if (!x || !x.id) return;
+      if (seen[x.id]) return;
+      const n = ntNorm(x); n._origin = origin;
+      seen[x.id] = 1; out.push(n);
+    }
+    (ntStore.remote.items || []).forEach(function (x) { add(x, "remote"); });
+    (ntStore.local || []).forEach(function (x) { add(x, "local"); });
+    ntRuntime.forEach(function (x) { add(x, "runtime"); });
+    return out;
+  }
+  function ntFind(id) { return ntMerged().filter(function (x) { return x.id === id; })[0] || null; }
+  function ntExpired(n) { const t = Date.parse(n.expiresAt || ""); return !!(t && t <= Date.now()); }
+  function ntVisible(n) {
+    if (!n || n.active === false || ntExpired(n)) return false;
+    try { if (n.to && !noticeToMe(n)) return false; } catch (e) { /* ignore */ }
+    if (n.lifetime === "forced") return true;
+    if (n.interaction === "confirm" && ntStore.acked[n.id]) return false;
+    if (n.interaction === "reply" && ntStore.replied[n.id]) return false;
+    if (n.lifetime === "persistent") return !ntSessionDismissed[n.id];
+    return !ntStore.seenOnce[n.id];
+  }
+  function ntPriority(n) { return n.urgency === "urgent" ? 3 : (n.urgency === "important" ? 2 : 1); }
+  function ntCardHtml(n, compact) {
+    const canClose = n.lifetime !== "forced";
+    const acked = !!ntStore.acked[n.id];
+    const replied = ntStore.replied[n.id];
+    const cls = "fa-nt-card fa-nt-" + n.urgency + " fa-nt-" + n.lifetime + (compact ? " fa-nt-compact" : "");
+    let h = '<div class="' + cls + '" data-nt-id="' + esc(n.id) + '">'
+      + '<div class="fa-nt-top"><span class="fa-nt-tag">' + esc(ntUrgencyLabel(n.urgency)) + '</span><span class="fa-nt-kind">' + esc(ntLifetimeLabel(n.lifetime)) + '</span>'
+      + (canClose ? '<button type="button" class="fa-nt-x" data-nt-act="close" aria-label="关闭">✕</button>' : '')
+      + '</div>'
+      + '<div class="fa-nt-title">' + esc(n.title || "通知") + '</div>'
+      + (n.body ? '<div class="fa-nt-body">' + esc(n.body) + '</div>' : '');
+    if (n.interaction === "confirm") {
+      h += acked ? '<div class="fa-nt-done">已确认</div>'
+        : '<div class="fa-nt-acts"><button type="button" class="fa-nt-btn pri" data-nt-act="ack">' + esc(n.confirmLabel || "知道了") + '</button></div>';
+    } else if (n.interaction === "reply") {
+      h += replied ? '<div class="fa-nt-done">已回复</div>'
+        : '<div class="fa-nt-acts fa-nt-replybox"><textarea class="fa-nt-reply" data-nt-reply="1" placeholder="' + esc(n.replyHint || "请填写回复") + '" rows="2"></textarea><button type="button" class="fa-nt-btn pri" data-nt-act="reply">发送回复</button></div>';
+    }
+    h += '<div class="fa-nt-src">' + esc(n.sourceName || ntSourceLabel(n.source)) + '</div></div>';
+    return h;
+  }
+  function ntShowCard(n) {
+    clearTimeout(ntTimer);
+    ntCurrent = n;
+    ntMarkRead(n.id);
+    if (n.lifetime === "danmu" || n.lifetime === "once" || n.lifetime === "temporary") {
+      ntStore.seenOnce[n.id] = Date.now();
+      ntSave();
+    }
+    let layer = document.getElementById("faNotifyLayer");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.id = "faNotifyLayer";
+      document.body.appendChild(layer);
+      layer.addEventListener("click", function (e) {
+        if (e.target === layer && ntCurrent && ntCurrent.lifetime !== "forced") ntCloseCurrent({ user: true });
+      });
+    }
+    layer.className = "fa-nt-layer" + (n.urgency === "urgent" ? " fa-nt-layer-urgent" : "");
+    layer.innerHTML = '<div class="fa-nt-wrap">' + ntCardHtml(n, false) + '</div>';
+    if (n.lifetime === "danmu") {
+      ntTimer = window.setTimeout(function () { if (ntCurrent === n) ntCloseCurrent({ auto: true }); }, n.urgency === "important" ? 4200 : 3200);
+    }
+  }
+  function ntCloseCurrent(opt) {
+    const n = ntCurrent;
+    if (!n) return;
+    clearTimeout(ntTimer);
+    if (opt && opt.user && n.lifetime === "persistent") ntSessionDismissed[n.id] = true;
+    if (n._origin === "runtime" && n.lifetime === "danmu") ntRuntime = ntRuntime.filter(function (x) { return x.id !== n.id; });
+    ntCurrent = null;
+    const layer = document.getElementById("faNotifyLayer");
+    if (layer) { layer.className = "fa-nt-layer"; layer.innerHTML = ""; }
+    ntEval();
+  }
+  function ntEval() {
+    try { if (!privacyConsentOk()) return; } catch (e) { /* ignore */ }
+    try { if (document.hidden) return; } catch (e) { /* ignore */ }
+    ntPaintPinned();
+    ntPaintInline();
+    if (ntCurrent) {
+    const still = ntFind(ntCurrent.id);
+    if (!still || !ntVisible(still)) { ntCloseCurrent({ auto: true }); return; }
+    return;
+  }
+    const list = ntMerged().filter(function (n) { return ntVisible(n) && n.lifetime !== "forced"; });
+    list.sort(function (a, b) { const d = ntPriority(b) - ntPriority(a); if (d) return d; return String(a.createdAt || "").localeCompare(String(b.createdAt || "")); });
+    if (list.length) ntShowCard(list[0]);
+  }
+  function ntCardSig(items) { return items.map(function (n) { return [n.id, n.urgency, n.interaction, !!ntStore.acked[n.id], ntStore.replied[n.id] ? "r" : ""].join(":"); }).join("|"); }
+  function ntPaintPinned() {
+    const list = ntMerged().filter(function (n) { return n.lifetime === "forced" && ntVisible(n) && n.placement !== "exam-top"; });
+    let host = document.getElementById("faNotifyPinned");
+    if (!list.length) { if (host) host.remove(); return; }
+    if (!host) { host = document.createElement("div"); host.id = "faNotifyPinned"; host.className = "fa-nt-pinned"; document.body.appendChild(host); }
+    const sig = ntCardSig(list);
+    if (host.dataset.sig === sig) return;
+    host.dataset.sig = sig;
+    host.innerHTML = list.map(function (n) { return ntCardHtml(n, true); }).join("");
+  }
+  function ntPaintInline() {
+    let items = [];
+    try {
+      if (privacyConsentOk() && mainTab === "learn" && area === "exam") {
+        items = ntMerged().filter(function (n) { return n.lifetime === "forced" && n.placement === "exam-top" && ntVisible(n); });
+      }
+    } catch (e) { items = []; }
+    let slot = document.getElementById("faNotifyExamSlot");
+    if (!items.length) { if (slot && slot.parentNode) slot.parentNode.removeChild(slot); return; }
+    const stage = document.getElementById("stage");
+    if (!stage) return;
+    if (!slot) { slot = document.createElement("div"); slot.id = "faNotifyExamSlot"; slot.className = "fa-nt-slot"; stage.insertBefore(slot, stage.firstChild); }
+    const sig = ntCardSig(items);
+    if (slot.dataset.sig === sig) return;
+    slot.dataset.sig = sig;
+    slot.innerHTML = items.map(function (n) { return ntCardHtml(n, true); }).join("");
+  }
+  function ntRefreshAll() { ntPaintPinned(); ntPaintInline(); if (ntCurrent) { const still = ntFind(ntCurrent.id); if (!still || !ntVisible(still)) ntCloseCurrent({ auto: true }); } }
+  function ntReceipt(id, kind, text) {
+    try { pushNoticeAck(id, kind + (text ? "：" + String(text).slice(0, 600) : "")); } catch (e) { /* ignore */ }
+  }
+  function ntSyncFeedbackReplies() {
+    const unread = (typeof fbUnreadReplies === "function") ? fbUnreadReplies() : [];
+    const kept = (ntStore.local || []).filter(function (x) { return x && !x.fbKey; });
+    unread.forEach(function (r) {
+      const key = fbReplyReadKey(r);
+      kept.push({ id: "FBR-" + key, fbKey: key, title: "后台回复了你的反馈", body: String(r.reply || ""), urgency: "important", lifetime: "persistent", interaction: "confirm", confirmLabel: "知道了", placement: "global", source: "manual", sourceName: "后台", createdAt: r.at || new Date().toISOString() });
+    });
+    ntStore.local = kept;
+    ntSave();
+    if (ntCurrent && ntCurrent.fbKey && !kept.some(function (x) { return x.id === ntCurrent.id; })) { ntCloseCurrent({ auto: true }); return; }
+    ntEval();
+  }
+  function ntAck(id) {
+    const n = ntFind(id);
+    if (!n) return;
+    if (n.fbKey) {
+      ntStore.acked[id] = Date.now(); ntSave();
+      if (ntCurrent && ntCurrent.id === id) ntCloseCurrent({ auto: true }); else ntEval();
+      try { fbAckReplyByKey(n.fbKey); } catch (e) { /* ignore */ }
+      return;
+    }
+    ntStore.acked[id] = Date.now(); ntSave();
+    ntReceipt(id, "已读", "");
+    if (n.lifetime !== "forced") {
+      if (ntCurrent && ntCurrent.id === id) ntCloseCurrent({ auto: true }); else ntEval();
+    } else ntRefreshAll();
+  }
+  function ntReply(id, text) {
+    const n = ntFind(id);
+    const t = String(text || "").trim();
+    if (!n) return false;
+    if (!t) { try { toast("请填写回复"); } catch (e) { /* ignore */ } return false; }
+    ntStore.replied[id] = { at: Date.now(), text: t }; ntSave();
+    ntReceipt(id, "回复", t);
+    if (n.lifetime !== "forced") {
+      if (ntCurrent && ntCurrent.id === id) ntCloseCurrent({ auto: true }); else ntEval();
+    } else ntRefreshAll();
+    return true;
+  }
+  function ntInject(input) {
+    const file = Array.isArray(input) ? { updated: new Date().toISOString(), items: input } : (input || {});
+    if (!Array.isArray(file.items)) return;
+    ntStore.remote = { updated: String(file.updated || ""), items: file.items };
+    ntSave();
+    if (ntCurrent && ntCurrent._origin === "remote" && !file.items.some(function (x) { return x && x.id === ntCurrent.id; })) ntCloseCurrent({ auto: true });
+    else ntEval();
+  }
+  var ntNativeWait = {};
+  function ntFetchJson(url) {
+    return new Promise(function (resolve) {
+      try {
+        if (window.AndroidNet && typeof window.AndroidNet.get === "function") {
+          var done = false;
+          var finish = function (v) { if (done) return; done = true; try { delete ntNativeWait[url]; } catch (e) { /* ignore */ } resolve(v); };
+          ntNativeWait[url] = finish;
+          setTimeout(function () { if (!done) finish(null); }, 9500);
+          window.AndroidNet.get(url);
+          return;
+        }
+        const x = new XMLHttpRequest();
+        x.open("GET", url, true); x.timeout = 9000;
+        x.onload = function () { if (x.status < 200 || x.status >= 300) { resolve(null); return; } try { resolve(JSON.parse(x.responseText)); } catch (e) { resolve(null); } };
+        x.onerror = function () { resolve(null); };
+        x.ontimeout = function () { resolve(null); };
+        x.send();
+      } catch (e) { resolve(null); }
+    });
+  }
+  var ntSyncing = false;
+  function ntSync() {
+    try { if (!privacyConsentOk() || typeof XMLHttpRequest === "undefined") return; } catch (e) { return; }
+    if (ntSyncing) return;
+    const bases = [];
+    try { const b = updBase(); if (b) bases.push(b); } catch (e) { /* ignore */ }
+    bases.push("https://fullahead.asia", UPD_MAIN, ASSET_DEFAULT, UPD_RAW);
+    const urls = [];
+    bases.forEach(function (b) { const u = String(b || "").replace(/\/+$/, "") + "/notify.json?_=" + Date.now(); if (urls.indexOf(u) < 0) urls.push(u); });
+    ntSyncing = true;
+    Promise.all(urls.map(function (u) { return ntFetchJson(u); })).then(function (files) {
+      let best = null, bestAt = -1;
+      files.forEach(function (f) {
+        if (!f || !Array.isArray(f.items)) return;
+        const at = Date.parse(f.updated || "") || 0;
+        if (!best || at > bestAt) { best = f; bestAt = at; }
+      });
+      if (!best) return;
+      ntStore.remote = { updated: String(best.updated || ""), items: best.items };
+      ntSave();
+      if (ntCurrent && ntCurrent._origin === "remote" && !best.items.some(function (x) { return x && x.id === ntCurrent.id; })) ntCloseCurrent({ auto: true });
+      else ntEval();
+    }).catch(function () { /* ignore */ }).then(function () { ntSyncing = false; try { ntTopBadgeUpdate(); } catch (e) { /* ignore */ } });
+  }
+  function ntSend(item) {
+    if (!item || !item.title) return "";
+    const n = ntNorm(item);
+    if (!n.id) n.id = "LN-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+    n.source = n.source || "auto";
+    n.sourceName = n.sourceName || ntSourceLabel(n.source);
+    n.createdAt = n.createdAt || new Date().toISOString();
+    n._origin = "local";
+    if (n.lifetime === "danmu") ntRuntime.push(n);
+    else { ntStore.local = [n].concat((ntStore.local || []).filter(function (x) { return x.id !== n.id; })).slice(0, 80); ntSave(); }
+    ntEval();
+    return n.id;
+  }
+  function ntRemove(id) {
+    const keepLocal = (ntStore.local || []).filter(function (x) { return x.id !== id; });
+    ntRuntime = ntRuntime.filter(function (x) { return x.id !== id; });
+    if (keepLocal.length !== (ntStore.local || []).length) { ntStore.local = keepLocal; ntSave(); }
+    if (ntCurrent && ntCurrent.id === id) ntCloseCurrent({ auto: true }); else ntEval();
+  }
+  if (!window.__faNotifyVisBound) {
+    window.__faNotifyVisBound = true;
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) { try { ntSync(); ntEval(); } catch (e) { /* ignore */ } }
+    });
+    window.addEventListener("focus", function () { try { ntSync(); } catch (e) { /* ignore */ } });
+    window.addEventListener("pageshow", function () { try { ntSync(); ntEval(); } catch (e) { /* ignore */ } });
+  }
+  if (!window.__faNotifyClickBound) {
+    window.__faNotifyClickBound = true;
+    document.addEventListener("click", function (e) {
+      const b = e.target && e.target.closest ? e.target.closest("[data-nt-act]") : null;
+      if (!b) return;
+      const card = b.closest(".fa-nt-card"); if (!card) return;
+      const id = card.getAttribute("data-nt-id"); if (!id) return;
+      const act = b.getAttribute("data-nt-act");
+      if (act === "close") {
+        const n = ntFind(id);
+        if (!n || n.lifetime === "forced") return;
+        if (ntCurrent && ntCurrent.id === id) ntCloseCurrent({ user: true });
+        else if (n.lifetime === "persistent") { ntSessionDismissed[id] = true; ntEval(); }
+        return;
+      }
+      if (act === "ack") { ntAck(id); return; }
+      if (act === "reply") {
+        const ta = card.querySelector(".fa-nt-reply");
+        ntReply(id, ta ? ta.value : "");
+      }
+    });
+  }
+  const Notify = {
+    send: ntSend,
+    sync: ntSync,
+    inject: ntInject,
+    ack: ntAck,
+    reply: ntReply,
+    remove: ntRemove,
+    list: function () { return ntMerged(); },
+    state: function () { return { seenOnce: ntStore.seenOnce, acked: ntStore.acked, replied: ntStore.replied, read: ntStore.read, local: ntStore.local, remote: ntStore.remote }; }
+  };
+  window.Notify = Notify;
+  /* ══════════ 通知中心 ══════════ */
+  let ncOpen = false, ncTab = "all", ncDetail = "";
+  function ntMarkRead(id) {
+    if (!id) return;
+    if (!ntStore.read) ntStore.read = {};
+    if (ntStore.read[id]) return;
+    ntStore.read[id] = Date.now(); ntSave();
+    try { ntTopBadgeUpdate(); } catch (e) { /* ignore */ }
+  }
+  function ntIsRead(n) {
+    if (!n || !n.id) return true;
+    return !!(ntStore.read[n.id] || ntStore.seenOnce[n.id] || (n.interaction === "confirm" && ntStore.acked[n.id]) || (n.interaction === "reply" && ntStore.replied[n.id]));
+  }
+  function ntCenterItems() {
+    return ntMerged().filter(function (n) { return n && n.active !== false && !ntExpired(n); });
+  }
+  function ntUnreadCount() {
+    return ntCenterItems().filter(function (n) { return !ntIsRead(n); }).length;
+  }
+  function ntTopBadgeUpdate() {
+    const b = document.getElementById("topNotifyBadge"); if (!b) return;
+    const n = ntUnreadCount();
+    if (n > 0) { b.textContent = n > 99 ? "99+" : String(n); b.hidden = false; }
+    else { b.textContent = ""; b.hidden = true; }
+  }
+  function ncTime(iso) {
+    const t = Date.parse(iso || ""); if (!t) return "";
+    const d = new Date(t), n = new Date();
+    const hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    if (d.toDateString() === n.toDateString()) return "今天 " + hm;
+    return (d.getMonth() + 1) + "-" + String(d.getDate()).padStart(2, "0") + " " + hm;
+  }
+  function ncStatus(n) {
+    if (n.interaction === "confirm") return ntStore.acked[n.id] ? "已确认" : "待确认";
+    if (n.interaction === "reply") return ntStore.replied[n.id] ? "已回复" : "待回复";
+    return "推送";
+  }
+  function ncItemHtml(n) {
+    const unread = !ntIsRead(n);
+    const ico = n.urgency === "urgent" ? "!" : (n.urgency === "important" ? "▲" : "•");
+    const cls = "fa-nc-item" + (unread ? " unread" : "");
+    return '<button type="button" class="' + cls + '" data-nc-id="' + esc(n.id) + '">'
+      + '<span class="fa-nc-ico fa-nc-ico-' + esc(n.urgency) + '">' + ico + '</span>'
+      + '<span class="fa-nc-main"><span class="fa-nc-title-row"><b class="fa-nc-title">' + esc(n.title || "通知") + '</b><time class="fa-nc-time">' + esc(ncTime(n.createdAt)) + '</time></span>'
+      + '<span class="fa-nc-snip">' + esc(String(n.body || "").replace(/\s+/g, " ").slice(0, 80)) + '</span>'
+      + '<span class="fa-nc-meta">' + esc(n.sourceName || ntSourceLabel(n.source)) + ' · ' + esc(ntLifetimeLabel(n.lifetime)) + ' · ' + esc(ncStatus(n)) + '</span></span>'
+      + (unread ? '<span class="fa-nc-dot" aria-label="未读"></span>' : '') + '</button>';
+  }
+  function ncDetailHtml(n) {
+    let acts = "";
+    if (n.interaction === "confirm") {
+      acts = ntStore.acked[n.id] ? '<div class="fa-nc-done">已确认</div>'
+        : '<div class="fa-nt-acts"><button type="button" class="fa-nt-btn pri" data-nc-act="ack" data-nc-id="' + esc(n.id) + '">' + esc(n.confirmLabel || "知道了") + '</button></div>';
+    } else if (n.interaction === "reply") {
+      acts = ntStore.replied[n.id] ? '<div class="fa-nc-done">已回复：' + esc((ntStore.replied[n.id] && typeof ntStore.replied[n.id] === "object") ? (ntStore.replied[n.id].text || "") : ntStore.replied[n.id]) + '</div>'
+        : '<div class="fa-nt-acts fa-nt-replybox"><textarea class="fa-nt-reply" data-nc-reply="1" placeholder="' + esc(n.replyHint || "请填写回复") + '" rows="3"></textarea><button type="button" class="fa-nt-btn pri" data-nc-act="reply" data-nc-id="' + esc(n.id) + '">发送回复</button></div>';
+    } else {
+      acts = '<div class="fa-nc-done">推送型通知，不需要确认或回复</div>';
+    }
+    return '<div class="fa-nc-detail">'
+      + '<div class="fa-nc-detail-tags"><span class="fa-nc-tag ' + esc(n.urgency) + '">' + esc(ntUrgencyLabel(n.urgency)) + '</span><span class="fa-nc-tag">' + esc(ntLifetimeLabel(n.lifetime)) + '</span><span class="fa-nc-tag">' + esc(n.sourceName || ntSourceLabel(n.source)) + '</span></div>'
+      + '<h3 class="fa-nc-detail-title">' + esc(n.title || "通知") + '</h3>'
+      + '<div class="fa-nc-detail-time">' + esc(ncTime(n.createdAt)) + (n.placement === "exam-top" ? " · 题目上方" : " · 全局") + '</div>'
+      + '<div class="fa-nc-detail-body">' + esc(n.body || "") + '</div>'
+      + '<div class="fa-nc-detail-state">当前状态：' + esc(ncStatus(n)) + '</div>' + acts + '</div>';
+  }
+  function ncRender() {
+    const root = document.getElementById("faNotifyCenter"); if (!root) return;
+    const all = ntCenterItems();
+    if (ncDetail) {
+      const one = all.filter(function (n) { return n.id === ncDetail; })[0];
+      if (!one) ncDetail = "";
+      else {
+        root.innerHTML = '<div class="fa-nc-panel"><div class="fa-nc-head"><button type="button" class="fa-nc-back" data-nc-back="1" aria-label="返回">‹</button><b class="fa-nc-head-title">通知详情</b><button type="button" class="fa-nc-readall" data-nc-readall="1">全部已读</button></div><div class="fa-nc-list">' + ncDetailHtml(one) + '</div></div>';
+        return;
+      }
+    }
+    const unread = all.filter(function (n) { return !ntIsRead(n); }).length;
+    const important = all.filter(function (n) { return n.urgency === "important" || n.urgency === "urgent"; }).length;
+    const tabDefs = [["all", "全部", all.length], ["unread", "未读", unread], ["important", "重要", important], ["read", "已读", all.length - unread]];
+    const list = all.filter(function (n) {
+      if (ncTab === "unread") return !ntIsRead(n);
+      if (ncTab === "important") return n.urgency === "important" || n.urgency === "urgent";
+      if (ncTab === "read") return ntIsRead(n);
+      return true;
+    }).sort(function (a, b) { return String(b.createdAt || "").localeCompare(String(a.createdAt || "")); });
+    const tabs = '<div class="fa-nc-tabs">' + tabDefs.map(function (t) {
+      return '<button type="button" class="fa-nc-tab' + (ncTab === t[0] ? " on" : "") + '" data-nc-tab="' + t[0] + '">' + t[1] + ' <span>' + t[2] + '</span></button>';
+    }).join("") + '</div>';
+    const body = list.length ? list.map(ncItemHtml).join("") : '<div class="fa-nc-empty"><div class="fa-nc-empty-ico">✉</div><b>暂时没有通知</b><span>后台和软件发来的通知会出现在这里</span></div>';
+    root.innerHTML = '<div class="fa-nc-panel"><div class="fa-nc-head"><button type="button" class="fa-nc-back" data-nc-back="1" aria-label="返回">‹</button><b class="fa-nc-head-title">通知中心</b><span class="fa-nc-unread">' + (unread ? unread + " 条未读" : "全部已读") + '</span><button type="button" class="fa-nc-readall" data-nc-readall="1">全部已读</button></div>' + tabs + '<div class="fa-nc-list">' + body + '</div></div>';
+  }
+  function closeNotifyCenter() {
+    const root = document.getElementById("faNotifyCenter"); if (root) root.classList.remove("show");
+    ncOpen = false; ncDetail = "";
+    try { if (mainTab === "mine") renderMineView(); } catch (e) { /* ignore */ }
+  }
+  function openNotifyCenter() {
+    let root = document.getElementById("faNotifyCenter");
+    if (!root) {
+      root = document.createElement("div"); root.id = "faNotifyCenter"; root.className = "fa-nc"; document.body.appendChild(root);
+      root.addEventListener("click", ncClick);
+    }
+    ncOpen = true; ncTab = "all"; ncDetail = ""; root.classList.add("show"); ncRender();
+  }
+  function ncClick(e) {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const back = t.closest("[data-nc-back]");
+    if (back) { if (ncDetail) { ncDetail = ""; ncRender(); } else closeNotifyCenter(); return; }
+    const tab = t.closest("[data-nc-tab]");
+    if (tab) { ncTab = tab.getAttribute("data-nc-tab") || "all"; ncDetail = ""; ncRender(); return; }
+    const act = t.closest("[data-nc-act]");
+    if (act) {
+      const id = act.getAttribute("data-nc-id") || "";
+      ntMarkRead(id);
+      if (act.getAttribute("data-nc-act") === "ack") { try { ntAck(id); } catch (err) { /* ignore */ } ncRender(); return; }
+      if (act.getAttribute("data-nc-act") === "reply") {
+        const ta = act.parentNode && act.parentNode.querySelector ? act.parentNode.querySelector("[data-nc-reply]") : null;
+        try { ntReply(id, ta ? ta.value : ""); } catch (err) { /* ignore */ }
+        ncRender(); return;
+      }
+    }
+    const readall = t.closest("[data-nc-readall]");
+    if (readall) { ntCenterItems().forEach(function (n) { ntMarkRead(n.id); }); ncRender(); return; }
+    const item = t.closest("[data-nc-id]");
+    if (item) { const id = item.getAttribute("data-nc-id") || ""; ntMarkRead(id); ncDetail = id; ncRender(); }
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ncOpen) { if (ncDetail) { ncDetail = ""; ncRender(); } else closeNotifyCenter(); } });
+  try { setTimeout(ntTopBadgeUpdate, 0); } catch (e) { /* ignore */ }
+
+
   window.__noticePerm = function (ok) {
     toast(ok ? "好，有更新会弹通知" : "系统里没给通知权限，有更新就不会弹了");
   };
@@ -6048,6 +6955,7 @@
     if (best.__src) updSrc = String(best.__src).replace(/\/+$/, "");
     try { st.updCache = best; save(); } catch (e) { /* ignore */ }
     refreshUpdLabels();
+    renderUpdReadyBar();
     /* 开屏页还开着：清单一回来就立刻把更新按钮和自动更新挂上去；
        本地缓存只负责先把提示挂出来，自动下载等这次新清单回来再开始，
        免得旧缓存里的慢线先跑起来。 */
@@ -6142,10 +7050,13 @@
       splashAutoVer = "";
       updLastAt = now();
     }
+    maybeResumeApkInstall();
+    renderUpdReadyBar();
     autoUpdCheck(true);
   };
 
   function autoUpdCheck(force) {
+  if (!privacyConsentOk()) return;
     if (!updHasApp()) return;
     if (document.hidden) return;
     const gap = force ? 60 * 1000 : UPD_MIN_GAP;     // 回前台只挡 60 秒，别让人干等 15 分钟
@@ -6214,12 +7125,224 @@
     if (stagedApkVersion() === pd.apkV) return true;
     if (apkStageBusy === pd.apkV) return false;
     const urls = apkCandidates();
-    const url = urls && urls.length ? urls[0] : "";
-    if (!url) return false;
-    apkStageBusy = pd.apkV;
-    try { window.AndroidUpdate.prefetchApk(url, pd.apkV); }
-    catch (e) { apkStageBusy = ""; return false; }
+    if (!urls || !urls.length) return false;
+    apkStageBusy = pd.apkV; apkStageVer = pd.apkV; apkStageQueue = urls.slice(1);
+    try { window.AndroidUpdate.prefetchApk(urls[0], pd.apkV); }
+    catch (e) { apkStageBusy = ""; apkStageVer = ""; apkStageQueue = []; return false; }
     return true;
+  }
+  function startNextApkStage() {
+    const v = apkStageVer || apkStageBusy;
+    if (!v || !apkStageQueue.length) {
+      apkStageBusy = ""; apkStageVer = ""; apkStageQueue = [];
+      return false;
+    }
+    const url = apkStageQueue.shift();
+    apkStageBusy = v;
+    try { window.AndroidUpdate.prefetchApk(url, v); return true; }
+    catch (e) { return startNextApkStage(); }
+  }
+  function apkReadyInfo() {
+    try {
+      if (!updHasApp() || !apkCanStage()) return null;
+      const pd = pendingUpdate();
+      if (!pd || !pd.apk) return null;
+      const v = stagedApkVersion();
+      if (!v || v !== pd.apkV) return null;
+      return { v: pd.v, apkV: pd.apkV };
+    } catch (e) { return null; }
+  }
+  function apkInstallAllowed() {
+    try {
+      if (window.AndroidUpdate && typeof window.AndroidUpdate.canInstallApk === "function") {
+        return !!window.AndroidUpdate.canInstallApk();
+      }
+    } catch (e) { /* ignore */ }
+    return true;
+  }
+  function closeApkReadyDialog() {
+    const d = document.getElementById("apkReadyMask");
+    if (d) d.remove();
+  }
+  function launchStagedApk(v) {
+    const info = apkReadyInfo();
+    const ver = String(v || (info && info.apkV) || "");
+    if (!ver || stagedApkVersion() !== ver) {
+      /* 弹窗显示后安装包被清掉：直接当作失效处理，清提示并重新下载 */
+      retryBrokenApkStage();
+      return;
+    }
+    if (!apkInstallAllowed()) {
+      apkPermPending = ver;
+      try {
+        if (window.AndroidUpdate && typeof window.AndroidUpdate.openInstallSettings === "function") {
+          window.AndroidUpdate.openInstallSettings();
+          toast("请在系统设置中允许本应用安装未知应用，返回后自动继续");
+          return;
+        }
+      } catch (e) { /* ignore */ }
+      toast("请在系统设置中允许安装未知应用");
+      return;
+    }
+    if (tryInstallStagedApk(ver)) {
+      apkInstallPending = true;
+      closeApkReadyDialog();
+      toast("正在打开系统安装器…");
+    } else {
+      retryBrokenApkStage();
+    }
+  }
+  function retryBrokenApkStage() {
+    closeApkReadyDialog();
+    apkStageBusy = ""; apkStageVer = ""; apkStageQueue = [];
+    renderUpdReadyBar();
+    const pd = pendingUpdate();
+    if (!pd || !pd.apk || !apkCanStage()) {
+      toast("安装包校验失败，请重新下载");
+      return;
+    }
+    if (stageApkFor(activeUpd(), pd)) {
+      showUpdStrip("安装包已失效，正在重新下载 v" + pd.apkV + "…", true);
+      toast("安装包已失效，正在重新下载…");
+    } else if (apkStageBusy === pd.apkV) {
+      toast("安装包正在重新下载中…");
+    } else {
+      toast("安装包校验失败，请重新下载");
+    }
+  }
+  function maybeResumeApkInstall() {
+    if (!apkPermPending) return;
+    const v = apkPermPending;
+    apkPermPending = "";
+    if (!apkInstallAllowed()) {
+      toast("尚未开启安装未知应用权限，本次暂不安装");
+      return;
+    }
+    window.setTimeout(function () { launchStagedApk(v); }, 260);
+  }
+  function notifyApkReady(ver) {
+    try {
+      const v = String(ver || "");
+      if (!v || st.apkReadyNotify === v) return;
+      if (window.AndroidNotify && typeof window.AndroidNotify.apkReady === "function") {
+        window.AndroidNotify.apkReady(v);
+        st.apkReadyNotify = v;
+        try { save(); } catch (e) { /* ignore */ }
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function apkReadyBrief(info) {
+    try {
+      const o = activeUpd();
+      if (o && o.brief) return String(o.brief);
+      if (LJ_BETA) return "";
+      const c = CHANGELOG.filter(function (x) { return x && info && (x.v === info.v || x.v === info.apkV); })[0];
+      return c && c.brief ? String(c.brief) : "";
+    } catch (e) { return ""; }
+  }
+  function showApkReadyDialog() {
+    const info = apkReadyInfo();
+    if (!info) return;
+    const brief = apkReadyBrief(info);
+    let d = document.getElementById("apkReadyMask");
+    if (!d) {
+      d = document.createElement("div");
+      d.className = "mask show"; d.id = "apkReadyMask";
+      document.body.appendChild(d);
+      d.addEventListener("click", function (e) {
+        const b = e.target.closest ? e.target.closest("[data-act]") : null;
+        if (b) {
+          try { e.stopPropagation(); } catch (e2) { /* ignore */ }
+          if (b.dataset.act === "apk-ready-install") launchStagedApk();
+          else if (b.dataset.act === "apk-ready-later") closeApkReadyDialog();
+          return;
+        }
+        if (e.target === d) closeApkReadyDialog();
+      });
+    }
+    d.innerHTML = '<div class="sheet apk-ready-sheet">'
+      + '<div class="row ipa-head"><b>新版本已准备就绪</b><button class="mini" data-act="apk-ready-later">✕</button></div>'
+      + '<div class="apk-ready-body">新版本 <b>v' + esc(info.apkV) + "</b> 已下载完成，是否立即覆盖安装当前版本？</div>"
+      + (brief ? '<div class="apk-ready-brief"><b>本版亮点</b><span>' + esc(brief) + "</span></div>" : "")
+      + '<div class="apk-ready-note">安装不会影响您的学习进度。</div>'
+      + '<div class="apk-ready-acts"><button class="btn" data-act="apk-ready-later">暂不安装</button>'
+      + '<button class="btn primary" data-act="apk-ready-install">立即安装</button></div>'
+      + "</div>";
+  }
+
+  /* 6.0.93：内容热更下载并验签完成后，不再只能等下次打开。
+     给用户「现在重开页面」和「下次再说」两个选择；选后者时新版已经落盘，下次冷启动照常生效。 */
+  let contentReadyVer = "";
+  function closeContentReadyDialog() {
+    const d = document.getElementById("contentReadyMask");
+    if (d) d.remove();
+    contentReadyVer = "";
+  }
+  function contentReadyLater() {
+    const v = contentReadyVer;
+    closeContentReadyDialog();
+    if (v) showUpdStrip("已下载 v" + v + "，下次打开时自动生效", false);
+  }
+  function showContentReadyDialog(ver) {
+    const v = String(ver || st.afterUpdate || "");
+    if (!v) return;
+    contentReadyVer = v;
+    let d = document.getElementById("contentReadyMask");
+    if (!d) {
+      d = document.createElement("div");
+      d.className = "mask show";
+      d.id = "contentReadyMask";
+      d.setAttribute("role", "dialog");
+      d.setAttribute("aria-modal", "true");
+      document.body.appendChild(d);
+      d.addEventListener("click", function (e) {
+        const b = e.target.closest ? e.target.closest("[data-act]") : null;
+        if (b) {
+          try { e.stopPropagation(); } catch (e2) { /* ignore */ }
+          if (b.dataset.act === "content-ready-now") {
+            closeContentReadyDialog();
+            try { snapshotStudy(); save(); } catch (e2) { /* ignore */ }
+            toast("正在重开页面…");
+            relaunch();
+          } else if (b.dataset.act === "content-ready-later") {
+            contentReadyLater();
+          }
+          return;
+        }
+        if (e.target === d) contentReadyLater();
+      });
+    } else {
+      d.classList.add("show");
+    }
+    d.innerHTML = '<div class="sheet apk-ready-sheet content-ready-sheet" aria-label="新版本已准备好">'
+      + '<div class="row ipa-head"><b>新版本已准备好</b><button class="mini" type="button" data-act="content-ready-later" aria-label="关闭">✕</button></div>'
+      + '<div class="apk-ready-body">新版本 <b>v' + esc(v) + "</b> 已下载并校验完成，现在重开页面立即生效，或者下次打开时自动生效。</div>"
+      + '<div class="apk-ready-note">重开页面不会丢失当前学习进度。</div>'
+      + '<div class="apk-ready-acts"><button class="btn" type="button" data-act="content-ready-later">下次再说</button>'
+      + '<button class="btn primary" type="button" data-act="content-ready-now">现在重开页面</button></div>'
+      + "</div>";
+  }
+  function renderUpdReadyBar() {
+    try {
+      const info = apkReadyInfo();
+      const app = document.querySelector(".app");
+      const areas = document.getElementById("areas");
+      let bar = document.getElementById("updReadyBar");
+      const dot = function (id) { const b = document.getElementById(id); if (b) b.classList.toggle("upd-has-dot", !!info); };
+      dot("hdMore"); dot("landMore");
+      if (!info || !app || !areas) { if (bar) bar.remove(); return; }
+      if (!bar) {
+        bar = document.createElement("button");
+        bar.type = "button"; bar.id = "updReadyBar"; bar.className = "upd-ready-bar";
+        bar.setAttribute("data-act", "apk-ready-open");
+        if (areas.nextSibling) app.insertBefore(bar, areas.nextSibling); else app.appendChild(bar);
+      }
+      if (bar.dataset.v !== info.apkV) {
+        bar.dataset.v = info.apkV;
+        bar.innerHTML = '<i class="upd-ready-dot"></i><span>新版本 v' + esc(info.apkV) + " 已准备就绪</span><b>立即安装</b>";
+      }
+      if (area === "ai") window.setTimeout(fitAiChatPage, 0);
+    } catch (e) { /* ignore */ }
   }
   function tryInstallStagedApk(v) {
     try {
@@ -6329,12 +7452,20 @@
     updLaunch = p.v + (p.apk ? "a" : "h");
     apkInstallPending = false;
     if (p.apk) {
-      if (stagedApkVersion() === p.apkV && tryInstallStagedApk(p.apkV)) {
-        apkInstallPending = true;
-        toast("正在打开系统安装器…");
+      /* 6.0.76：先预下载到缓存，下完弹确认框；不再下载完直接拉安装器 */
+      if (stagedApkVersion() === p.apkV) { showApkReadyDialog(); return; }
+      if (apkCanStage()) {
+        if (stageApkFor(o, p)) {
+          showUpdStrip("正在下载新版本 v" + p.apkV + "…", true);
+          toast("正在下载新版本…");
+        } else if (apkStageBusy === p.apkV) {
+          toast("新版本正在下载中…");
+        } else {
+          toast("新版本下载启动失败，请稍后再试");
+        }
         return;
       }
-      // 壳新：装壳最稳 —— 装完自带新内容，而且不用再点一次
+      // 旧壳没有预下载接口：只能下载后直接安装
       toast("这次要装一次新版本 v" + p.apkV + "，正在下…");
       buzz("tap");
       apkQueue = [];
@@ -6373,7 +7504,7 @@
     }
     toast("正在下 v" + o.version + "…");
     const mb = o.size ? (Math.round((Number(o.size) / 1048576) * 10) / 10) + " MB" : "约 1.5 MB";
-    updStripBusy(function () { return "正在下 v" + o.version + "（" + mb + "，下好后下次打开生效）"; });
+    updStripBusy(function () { return "正在下 v" + o.version + "（" + mb + "，下好后会提示你重开）"; });
     try {
       if (!window.AndroidUpdate || typeof window.AndroidUpdate.applyContent !== "function") throw new Error("当前外壳不支持内容热更");
       window.AndroidUpdate.applyContent(url, o.version);
@@ -6390,9 +7521,17 @@
   function installApkOnline() {
     if (!updHasApp()) { toast("网页版不用装包，刷新就是最新的"); return; }
     const pd = pendingUpdate();
-    if (pd && pd.apk && stagedApkVersion() === pd.apkV && tryInstallStagedApk(pd.apkV)) {
-      apkInstallPending = true;
-      toast("正在打开系统安装器…");
+    if (pd && pd.apk && apkCanStage()) {
+      if (stagedApkVersion() === pd.apkV) { showApkReadyDialog(); return; }
+      if (stageApkFor(activeUpd(), pd)) {
+        showUpdStrip("正在下载新版本 v" + pd.apkV + "…", true);
+        toast("正在下载新版本…");
+      } else if (apkStageBusy === pd.apkV) {
+        toast("新版本正在下载中…");
+      } else {
+        toast("新版本下载启动失败，请稍后再试");
+      }
+      refreshUpdLabels();
       return;
     }
     toast("正在下安装包…");
@@ -6416,6 +7555,7 @@
     }
     updPending = o;
     refreshUpdLabels();
+    renderUpdReadyBar();
     const pd = pendingUpdate();
     if (pd) splashSayUpdate(pd, updAuto);   // 开屏页还开着就直接写在它上面
     if (updAuto) {
@@ -6482,16 +7622,13 @@
     buzz("done");
     updStripStop();
     hideUpdStrip();
-    /* 内容更新：后台已落盘并验签，当前会话不打断；下次冷启动自动加载新版。 */
+    /* 内容更新：后台已落盘并验签，给用户「现在重开页面 / 下次再说」。 */
     const uv = ((activeUpd() || {}).version) || "";
     st.afterUpdate = uv;
     st.lastAutoUpd = uv;
     try { snapshotStudy(); save(); } catch (e) { /* ignore */ }
     splashUpdDone(uv);
-    if (!updAuto) {
-      showUpdStrip("已下载 v" + uv + "，下次打开自动生效", true);
-      window.setTimeout(hideUpdStrip, 2600);
-    }
+    showContentReadyDialog(uv);
     updLaunch = "";
     splashAutoVer = "";
     return;
@@ -6527,18 +7664,43 @@
   };
 
   window.__updApkStaged = function (ok, msg) {
-    apkStageBusy = "";
     const pd = pendingUpdate();
     if (!ok) {
+      apkStageBusy = "";
+      if (apkStageQueue.length) {
+        toast("这条线不成，换一条再试…");
+        const v = apkStageVer || "";
+        if (startNextApkStage()) {
+          updStripBusy(function () { return "正在下载新版本 v" + v + "…"; });
+          return;
+        }
+      }
+      apkStageBusy = ""; apkStageVer = ""; apkStageQueue = [];
+      updStripStop(); hideUpdStrip();
       if (splashEl) {
         const hint = splashEl.querySelector("#spHint");
         if (hint) hint.textContent = "新版本准备失败，稍后再试";
         const go = splashEl.querySelector(".sp-go");
         if (go) { go.disabled = false; go.textContent = "重试更新"; }
-      }
+      } else toast("新版本下载失败，请稍后再试");
       return;
     }
+    apkStageBusy = ""; apkStageVer = ""; apkStageQueue = [];
+    updStripStop(); hideUpdStrip();
+    renderUpdReadyBar();
+    const info = apkReadyInfo();
+    if (info) {
+      notifyApkReady(info.apkV);
+      if (pd && pd.apk) showApkReadyDialog();
+    }
     if (splashEl && pd && pd.apk) splashSayUpdate(pd, false);
+  };
+  window.__apkReadyNotify = function () {
+    /* 点“新版本已准备就绪”通知进来：弹确认框，不直接拉安装器 */
+    window.setTimeout(function () {
+      if (apkReadyInfo()) showApkReadyDialog();
+      else if (updHasApp()) autoUpdCheck(true);
+    }, 500);
   };
 
   /* 从本地文件导入（不走网络）*/
@@ -6878,22 +8040,22 @@
     const el = document.getElementById("banner");
     if (!el) return;
     const left = Math.max(0, total - have);
-    el.innerHTML = '<span class="bn-txt">离线语音还差 <b>' + left + "</b> / " + total + " 条"
+    el.innerHTML = '<span class="bn-ico" aria-hidden="true">↓</span><span class="bn-txt"><span class="bn-title">离线语音还差 <b>' + left + "</b> / " + total + "</span>"
       + '<span class="bn-sub">断网时这些会退回手机自带朗读</span></span>'
       + '<button class="bn-go" id="bnGo">去下载</button>'
       + '<button class="bn-x" id="bnClose" title="先不提醒">✕</button>';
-    el.classList.add("show");
+    faBannerShow(el);
     el.dataset.bn = "pack";
     const go = document.getElementById("bnGo");
     const x = document.getElementById("bnClose");
     if (go) {
       go.addEventListener("click", function () {
+        faBannerClose(el);
         startPackDownload();
-        el.classList.remove("show");
         toast("后台在下，进度去 ⚙ → 离线语音包看");
       });
     }
-    if (x) x.addEventListener("click", function () { el.classList.remove("show"); });
+    if (x) x.addEventListener("click", function () { faBannerClose(el); });
   }
 
   let packChecked = false;
@@ -6928,15 +8090,16 @@
   function showNotifyBanner() {
     const el = document.getElementById("banner");
     if (!el || el.classList.contains("show")) return;
-    el.innerHTML = '<span class="bn-txt">系统里把通知关了，<b>收不到新版提醒</b></span>'
+    el.innerHTML = '<span class="bn-ico" aria-hidden="true">!</span><span class="bn-txt"><span class="bn-title">系统里把通知关了</span>'
+      + '<span class="bn-sub"><b>收不到新版提醒</b>，点右侧去打开</span></span>'
       + '<button class="bn-go" id="bnOpenNotify">去打开</button>'
       + '<button class="bn-x" id="bnClose" title="知道了">✕</button>';
-    el.classList.add("show");
+    faBannerShow(el);
     el.dataset.bn = "notify";
     const go = document.getElementById("bnOpenNotify");
-    if (go) go.addEventListener("click", function () { el.classList.remove("show"); openNotifySettings(); });
+    if (go) go.addEventListener("click", function () { faBannerClose(el); openNotifySettings(); });
     const x = document.getElementById("bnClose");
-    if (x) x.addEventListener("click", function () { el.classList.remove("show"); });
+    if (x) x.addEventListener("click", function () { faBannerClose(el); });
   }
 
   /* ══════════ 开屏页（今日简报） ══════════
@@ -7177,6 +8340,26 @@
     if (b.due > 0) { filter = "@due"; posByFilter[scope + "|@due"] = 0; }
     buildQueue(); render();
     if (mode === "card") autoSpeakCurrent();
+  }
+
+  /* 开屏双核心入口：背单词、会话·问答 */
+  function splashOpenWord() {
+    const L = splashLastLearn();
+    if (L && L.mod === "word") { splashResumeWord(L.en || L.key || ""); return; }
+    const b = splashNums();
+    area = "word"; mode = "card";
+    if (b.due > 0) { filter = "@due"; posByFilter[scope + "|@due"] = 0; }
+    buildQueue(); render();
+    if (mode === "card") autoSpeakCurrent();
+  }
+  function splashOpenQA() {
+    area = "talk"; talkTab = "qa"; talkLanding = false;
+    const p = (talkPos && talkPos.qa) || { ch: 0, idx: 0 };
+    const books = talkBooks();
+    talkCh = Math.max(0, Math.min(books.length - 1, p.ch || 0));
+    talkIdx = p.idx || 0;
+    render();
+    try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
   }
 
   /* 点四个模块格：有记录就跳到最近那一条，没记录就进模块第一页 */
@@ -7607,12 +8790,16 @@
       ticks += '<line class="' + (major ? "tk-m" : "tk-n") + '" x1="' + x1 + '" y1="' + y1
         + '" x2="' + x2 + '" y2="' + y2 + '"/>';
     }
+    const hdN = ((hd % 360) + 360) % 360;
+    const hr = hdN * Math.PI / 180;
+    const bx = (110 + Math.sin(hr) * 88).toFixed(1);
+    const by = (110 - Math.cos(hr) * 88).toFixed(1);
+    const bearing = '<path class="bearing" d="M110 22 A88 88 0 ' + (hdN > 180 ? 1 : 0) + ' 1 ' + bx + ' ' + by + '"/><circle class="bearing-dot" cx="' + bx + '" cy="' + by + '" r="2.4"/>';
     return '<svg class="sp-compass" viewBox="0 0 220 220" aria-hidden="true" data-heading="' + hd
       + '" style="--sp-heading:' + hd + 'deg">'
       + '<circle class="c-ring" cx="110" cy="110" r="88" stroke-width="1.1"/>'
-      + '<circle class="c-ring2" cx="110" cy="110" r="67" stroke-width="1" stroke-dasharray="1 4"/>'
-      + '<circle class="c-ring2" cx="110" cy="110" r="58" stroke-width="1"/>'
-      + "<g>" + ticks + "</g>"
+      + bearing
+      + + "<g>" + ticks + "</g>"
       + '<text class="sp-card" x="110" y="15" text-anchor="middle">N</text>'
       + '<text class="sp-card" x="208" y="114" text-anchor="middle">E</text>'
       + '<text class="sp-card" x="110" y="211" text-anchor="middle">S</text>'
@@ -7649,22 +8836,30 @@
   function showSplash() {
     if (document.getElementById("splash")) return;
     if (startChooserEl) closeStartChooser();   // 回到开屏时先收掉启动选择，别两层叠着
-    const xmas = xmasNow();
+    /* 6.0.68：开屏统一为品牌液态玻璃风格，节日元素不再默认参与 */
+    const xmas = false;
     const heading = splashHeading();
+    const headingDeg = ((Math.round(Number(heading.deg) || 0) % 360) + 360) % 360;
+    const headingDegTxt = String(headingDeg).padStart(3, "0") + "°";
     const b = splashNums();
     const all = splashAllNums();
     const mods = splashModTotals();
     const last = splashLastLearn();
+    const qaToday = (function () { try { return qaDoneCount(); } catch (e) { return 0; } })();
+    const wordDue = Number(b.due) || 0;
+    const wordToday = Number(b.todayN) || 0;
+    const wordBig = wordDue > 0 ? wordDue : wordToday;
+    const wordMeta = wordDue > 0 ? "待复习" : (wordToday > 0 ? "今日已学" : "开始背词");
     const bits = [];
     if (all.streak >= 1) bits.push("连续学习 " + all.streak + " 天");
-    bits.push("累计 " + all.total + " 项");
-    const mainLabel = "选择从哪里开始";
+    bits.push("累计完成 " + all.total + " 项");
+    const mainLabel = "选择今日起点";
     const quote = pickQuote();
     const goalN = Number(b.goal) || 0;
     const progPct = Math.max(0, Math.min(100, Math.round(all.todayN / Math.max(1, goalN) * 100)));
     const overGoal = goalN > 0 && all.todayN > goalN;
     const progLabel = (goalN > 0 && all.todayN > goalN)
-      ? "今日 " + all.todayN + " 项 · 已超额"
+      ? "今日 " + all.todayN + " 项 · 超额完成"
       : (goalN > 0 ? "今日 " + all.todayN + " / " + goalN + " 项" : "今日 " + all.todayN + " 项");
 
     const el = document.createElement("div");
@@ -7672,17 +8867,20 @@
     el.id = "splash";
     el.innerHTML =
       '<div class="sp-ripple" aria-hidden="true"></div>'
-      + '<div class="sp-rings" aria-hidden="true"><svg viewBox="0 0 520 520" fill="none">'
-      + '<circle class="r1" cx="260" cy="260" r="170" stroke-width="1"/>'
-      + '<circle class="r2" cx="260" cy="260" r="215" stroke-width="1"/>'
-      + '<circle class="r3" cx="260" cy="260" r="255" stroke-width="1"/>'
-      + '<path class="ax" d="M260 20 V44 M260 476 V500 M20 260 H44 M476 260 H500" stroke-width="1"/></svg></div>'
       + '<div class="sp-stars" aria-hidden="true">' + splashStarsHtml() + "</div>"
       + (xmas ? '<div class="sp-snow" aria-hidden="true">' + xmasSnowHtml() + "</div>" : "")
       + '<button class="sp-x" id="spClose" title="关掉">✕</button>'
       + '<div class="sp-pill" id="spUpdPill" aria-live="polite"></div>'
       + '<div class="sp-box">'
-      + '<div class="sp-hero">' + splashCompassSvg(heading.deg) + '<div class="sp-xm"><span>今日航向 · ' + esc(heading.name) + "</span></div></div>"
+      + '<div class="sp-hero">'
+      + '<div class="sp-route" aria-hidden="true"><svg viewBox="0 0 340 210" fill="none">'
+      + '<path class="rt-path" d="M18 176 C82 152 70 96 146 96 C226 96 242 44 322 34"/>'
+      + '<path class="rt-arrow" d="M310 28 l14 6 -14 6"/>'
+      + '<circle class="rt-node" cx="18" cy="176" r="3.2"/>'
+      + '<circle class="rt-node" cx="322" cy="34" r="3.2"/>'
+      + '</svg></div>'
+      + splashCompassSvg(heading.deg)
+      + '<div class="sp-xm"><span>今日航向 · ' + esc(heading.name) + ' · ' + headingDegTxt + "</span></div></div>"
       + (xmas ? '<div class="sp-xmas-greet">圣诞快乐，愿你的航程一路顺风</div>' : "")
       + (quote
         ? '<div class="sp-quote" id="spQuote" title="点一下念这句">'
@@ -7692,15 +8890,26 @@
           + "</div>"
         : "")
       + '<div class="sp-sub" id="spSub">' + esc(bits.join(" · ")) + "</div>"
-      + '<div class="sp-grid">'
-      + '<button class="sp-cell" data-spmod="read"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.read + "<small>段</small></b><span>朗读题</span></button>"
-      + '<button class="sp-cell" data-spmod="audio"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.audio + "<small>段</small></b><span>听力</span></button>"
-      + '<button class="sp-cell" data-spmod="talk"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.talk + "<small>段</small></b><span>会话</span></button>"
-      + '<button class="sp-cell" data-spmod="exam"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.exam + "<small>题</small></b><span>题库</span></button>"
-      + "</div>"
+      + '<div class="sp-grid sp-focus">'
+      + '<button type="button" class="sp-core" data-spcore="word">'
+      + '<span class="sp-core-k">背单词</span>'
+      + '<b>' + wordBig + "<small>词</small></b>"
+      + '<span class="sp-core-s">' + wordMeta + ' · 继续上次的词</span>'
+      + "</button>"
+      + '<button type="button" class="sp-core" data-spcore="qa">'
+      + '<span class="sp-core-k">会话 · 问答</span>'
+      + '<b>' + qaToday + "<small>题</small></b>"
+      + '<span class="sp-core-s">今日作答 · 语音 / 参考答案</span>'
+      + "</button>"
+      + '<div class="sp-minor">'
+      + '<button type="button" class="sp-mini" data-spquick="audio">听力 <em>' + mods.audio + "</em></button>"
+      + '<button type="button" class="sp-mini" data-spquick="read">朗读 <em>' + mods.read + "</em></button>"
+      + '<button type="button" class="sp-mini" data-spquick="exam">题库 <em>' + mods.exam + "</em></button>"
+      + '<button type="button" class="sp-mini" data-spquick="write">写作</button>'
+      + "</div></div>"
       + (last ? '<div class="sp-last" id="spLast">'
         + '<span class="sp-last-l">'
-        + '<span class="sp-last-k">上次学到</span>'
+        + '<span class="sp-last-k">上次停在这里</span>'
         + '<span class="sp-last-main"><em class="sp-last-tag">' + esc(last.label) + "</em>"
         + "<b>" + esc(last.title) + "</b>"
         + '<span class="sp-last-zh">' + esc(last.sub || "") + "</span></span>"
@@ -7715,7 +8924,7 @@
       + '<div class="sp-xload"><div class="sp-xbar' + (overGoal ? " over" : "") + '"><i style="width:' + progPct + '%"></i></div>'
       + '<div class="sp-xlt" id="spProg">' + esc(progLabel) + "</div></div>"
       + "</div>"
-      + '<div class="sp-hint" id="spHint">双击空白或 ✕ 关掉</div>'
+      + '<div class="sp-hint" id="spHint">双击空白处或 ✕ 关闭</div>'
       + '<button type="button" class="sp-boat" id="spBoat" aria-label="小纸船">'
       + '<svg viewBox="0 0 56 40" aria-hidden="true">'
       + '<path class="sp-boat-hull" d="M5 23h46l-8 10H14z" stroke-width="1.5" stroke-linejoin="round"/>'
@@ -7724,6 +8933,24 @@
       + "</svg></button>"
       + '<div class="sp-copy">v' + esc(APP_VERSION) + (LJ_CH_NAME ? " · " + esc(LJ_CH_NAME) : "") + " · © 2026 Full Ahead</div>"
       + "</div>";
+    try {
+      const spBox = el.querySelector(".sp-box");
+      if (spBox) {
+        const brand = document.createElement("div");
+        brand.className = "sp-brand";
+        brand.innerHTML = '<span class="sp-brand-dot" aria-hidden="true"></span><b>Full Ahead</b><small>轮机英语学习</small>';
+        spBox.insertBefore(brand, spBox.firstChild);
+        const info = document.createElement("div");
+        info.className = "sp-info-card";
+        [".sp-quote", ".sp-sub", ".sp-grid"].forEach(function (sel) {
+          const node = el.querySelector(sel);
+          if (node) info.appendChild(node);
+        });
+        const anchor = el.querySelector(".sp-last") || el.querySelector(".sp-actions");
+        if (anchor && anchor.parentNode === spBox) spBox.insertBefore(info, anchor);
+        else spBox.appendChild(info);
+      }
+    } catch (e) { /* ignore */ }
     document.body.appendChild(el);
     splashEl = el;
     hideBootScreen();
@@ -7908,7 +9135,7 @@
       const stopDrag = function () {
         if (!dragging) return;
         dragging = false;
-        needle.style.transition = "transform .55s cubic-bezier(.2,.9,.3,1)";
+        needle.style.transition = "transform .55s linear";
         needle.style.transform = "rotate(" + base + "deg)";
         window.setTimeout(function () {
           needle.style.transition = "";
@@ -7955,12 +9182,23 @@
       openLog(L && MOD_KEYS.indexOf(L.mod) >= 0 ? L.mod : "word");
       buzz("tap");
     });
-    /* 四格：朗读 / 听力 / 对话 / 练习题，点一下直接进对应模块 */
-    Array.prototype.forEach.call(el.querySelectorAll("[data-spmod]"), function (cell) {
+    /* 双核心：背单词 / 会话·问答；其他模块收成次级入口 */
+    Array.prototype.forEach.call(el.querySelectorAll("[data-spcore]"), function (cell) {
       cell.addEventListener("click", function (ev) {
         ev.stopPropagation();
         closeSplash();
-        splashOpenMod(cell.dataset.spmod);
+        if (cell.dataset.spcore === "word") splashOpenWord();
+        else splashOpenQA();
+        buzz("tap");
+      });
+    });
+    Array.prototype.forEach.call(el.querySelectorAll("[data-spquick]"), function (cell) {
+      cell.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        closeSplash();
+        const k = cell.dataset.spquick;
+        if (k === "write") switchArea("write", true);
+        else splashOpenMod(k);
         buzz("tap");
       });
     });
@@ -8032,6 +9270,8 @@
       restoreModPos("talk");
       markModSeen("talk");
       render();
+    } else if (dest === "write") {
+      switchArea("write", true);
     } else if (dest === "exam" || dest === "read" || dest === "audio") {
       splashOpenMod(dest);
     }
@@ -8041,27 +9281,32 @@
   function showStartChooser() {
     if (startChooserEl || splashEl) return;
     const items = [
-      ["word", "📖", "背单词", "继续上次的词"],
-      ["audio", "🎧", "听力", "听材料，回答理解题"],
-      ["talk", "💬", "会话", "朗读题 / 口述题 / 问答题"],
-      ["exam", "📝", "题库", "教材选择题"],
-      ["ai", "✨", "AI 助教", "讲讲 · 翻译 · 批改"]
+      ["word", "📖", "背单词", "词汇记忆与复习"],
+      ["talk", "💬", "会话", "问答 · 口述 · 朗读"],
+      ["audio", "🎧", "听力", "原声听力 · 理解训练"],
+      ["exam", "📝", "题库", "教材题库 · 章节练习"],
+      ["ai", "✨", "AI 助教", "讲解 · 翻译 · 批改"]
     ];
     const el = document.createElement("div");
     el.id = "startChooser";
     el.className = "start-chooser";
     el.innerHTML = '<div class="sc-box" role="dialog" aria-modal="true" aria-labelledby="scTitle">'
       + '<div class="sc-kicker">FULL AHEAD</div>'
-      + '<h2 id="scTitle">从哪里开始？</h2>'
-      + '<p class="sc-sub">每次打开先选一次；选完直接进对应模块</p>'
-      + (function () { const R = resumeCardInfo(); return R ? '<button type="button" class="sc-resume" data-start="resume"><span>继续上次学习</span><b>' + esc(R.label) + ' · ' + esc(R.detail) + '</b><small>' + esc(R.time) + ' · 点一下回到上次停下的位置</small></button>' : ''; })()
+      + '<h2 id="scTitle">今天，从哪里开始？</h2>'
+      + '<p class="sc-sub">一次选择，直达今天的学习现场。</p>'
+      + (function () { const R = resumeCardInfo(); return R ? '<button type="button" class="sc-resume" data-start="resume"><span>继续上次学习</span><b>' + esc(R.label) + ' · ' + esc(R.detail) + '</b><small>' + esc(R.time) + ' · 一键接续</small></button>' : ''; })()
       + '<div class="sc-grid">'
       + items.map(function (it) {
         return '<button type="button" class="sc-go" data-start="' + it[0] + '">'
           + '<span class="sc-ico" aria-hidden="true">' + it[1] + "</span>"
           + "<b>" + esc(it[2]) + "</b><span>" + esc(it[3]) + "</span></button>";
       }).join("")
-      + "</div></div>";
+      + "</div>"
+      + '<button type="button" class="sc-side" data-start="write">'
+      + '<span class="sc-side-ico" aria-hidden="true">✍️</span>'
+      + '<span class="sc-side-main"><b>写作</b><small>轮机应用写作 · 句型与表达</small></span>'
+      + '<span class="sc-side-go" aria-hidden="true">›</span></button>'
+      + "</div>";
     startChooserEl = el;
     document.body.appendChild(el);
     el.addEventListener("click", function (ev) {
@@ -8094,18 +9339,16 @@
      · 开屏页开着就先不弹（`maybeWhatsNew` 里看 `splashEl`），关掉开屏页后 closeSplash 那一头接上；
      · 点空白 / 右上 ✕ / 「知道了」/ 手机返回键，四种关法都行。 */
   const WHATS_NEW = {
-    v: "6.0.30",
-    title: "6.0 这次改了什么",
-    sub: "Full Ahead · 全新页面 · 液态玻璃 · AI 上线 —— 学习进度一点没动",
+    v: "6.1.0",
+    title: "6.1 这次改了什么",
+    sub: "Full Ahead · AI 升级 · 写作上线 · 搜索重构 —— 学习进度一点没动",
     items: [
-      { t: "软件名 · Full Ahead", d: "从「轮机背词」升级为 Full Ahead，换上新图标和品牌配色；原词库、学习记录和进度都保留。" },
-      { t: "全新页面", d: "开屏换成航海罗盘，主界面、题库目录和 AI 工作台重新排版；进入前先选入口，常用功能一屏可达。" },
-      { t: "优化交互", d: "朗读、听力、会话、题库支持左右滑切题；长卡片可滚动；底部翻页控件更轻；按钮加入按压反馈，顶部菜单上滑收起。" },
-      { t: "板块分类", d: "顶部固定为背单词、听力、会话、题库、AI；朗读题并入会话，对话入口先选口述 / 问答；题库改成章 → 节两级目录。" },
-      { t: "内容增删", d: "词库 846、练习题 583、朗读 59 段、听力 130 条、口述 89 条、问答 298 道；新增拍照加词、班级 / 好友榜、全局搜索；去掉自动环境音和 AI 复述入口。" },
-      { t: "UI 设计", d: "全站半透明液态玻璃、背景模糊和高光；浅色 / 深色双主题；六个板块各有主色和航海元素；整体动效更轻。" },
-      { t: "学习记录和目标", d: "学习看板、周报、错题曲线和每日目标；口述、问答的每日数量分开设置；进度自动留恢复副本，纠错反馈带页面位置。" },
-      { t: "AI 上线 · AI 助教全线服务", d: "AI 讲词、批改、模拟考官、自由对话、今日计划、学习周报、听力复盘、朗读点评、口试追问和拍照识图；AI 页可直接讲词、随机讲词、5 题闯关、改英文。" }
+      { t: "AI 助教", d: "新增联网搜索、识图答疑、讲词批改、模拟考官、多会话、收藏、语音输入和口语点评；回答前先检索软件内的词库、题库、听说和写作，带出处可直接跳转。" },
+      { t: "拼读与发音", d: "新增 44 个美式音素点读、自然拼读和听写；发音评测改为百分制，显示准确度、流利度、完整度，标出弱音并给出音标、口型、舌位和例词，错词收录错音本。" },
+      { t: "写作上线", d: "新增「轮机应用写作」：Unit 6 句型、短语、例句、练习与参考答案，支持点读、中英对照、收藏、已读和搜索；写作内容已接入全局搜索与 AI 引用。" },
+      { t: "搜索重构", d: "结果按标题匹配程度排序并统一高亮，支持用 300tons 匹配 300 tons；搜索改为整页单滚动，去掉毛玻璃，换关键词自动回顶，修复关闭后主页面变半宽的问题。" },
+      { t: "反馈与网页版", d: "后台回复的反馈可直接查看，新增未读提醒、已读回执和系统通知；网页版新增启动加载页、主屏幕自动更新，网页说明改为主页弹窗，并修复 Safari 音轨语速问题。" },
+      { t: "首页与修复", d: "「从哪里开始」主入口改为背单词 → 会话 → 听力 → 题库 → AI，写作放到页面底部的次级入口；开屏页改为背单词、会话·问答两张主入口。同时修复问答题排版、发音评测错误、听力工具条遮挡和安装包校验失败等问题，词库继续扩充。" }
     ]
   };
 
@@ -8167,7 +9410,7 @@
   function splashUpdDone(v) {
     if (!splashEl) return;
     const hint = splashEl.querySelector("#spHint");
-    if (hint) hint.textContent = "已下载 v" + v + "，下次打开自动生效";
+    if (hint) hint.textContent = "已下载 v" + v + "，可立即重开或下次打开";
     const go = splashEl.querySelector(".sp-go");
     if (go) { go.textContent = "已下载"; go.disabled = true; }
   }
@@ -8187,13 +9430,7 @@
     const btnText = p.apk
       ? (stagedApkVersion() === p.apkV ? "安装 v" + p.apkV : "更新到 v" + p.apkV)
       : "更新到 v" + p.v;
-    let brief = "";
-    try {
-      const c = CHANGELOG.filter(function (x) { return x && x.v === p.v; })[0];
-      if (c && c.brief) brief = String(c.brief);
-    } catch (e) { brief = ""; }
-    box.innerHTML = (brief ? '<div class="sp-upd-brief">' + esc(brief) + "</div>" : "")
-      + '<button class="mini primary sp-go">' + esc(btnText) + "</button>"
+    box.innerHTML = '<button class="mini primary sp-go">' + esc(btnText) + "</button>"
       + "<span>背词进度一点不动</span>";
     const go = box.querySelector(".sp-go");
     if (go) go.addEventListener("click", function (ev) {
@@ -8372,12 +9609,42 @@
     return m ? "Unit " + m[1] + " · L" + m[2] : String(key || "");
   }
   function isLessonFilter(f) { return /^@u\d+l\d+$/.test(String(f || "")); }
-  /* 各课次有几个词（传进来的 list 决定在什么范围里数） */
+  /* 6.0.67：教材重复词只存一条主条（总词库/全部单元不重复）；主条在最早课次，
+     also: "u1l11@9" 表示第 9 个位置也属于 U1L11。只有单选那一课时才带出来。 */
+  function lessonAliases(w) {
+    const raw = w && typeof w === "object" ? w.also : "";
+    if (!raw) return [];
+    const s = String(raw);
+    if (typeof raw === "object" && raw.length) return raw.map(function (x) { return String(x); });
+    return s.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function lessonAliasKey(x) { const m = /^(u\d+l\d+)(?:@(\d+))?$/.exec(String(x || "")); return m ? m[1] : ""; }
+  function lessonAliasPos(w, key) {
+    const arr = lessonAliases(w);
+    for (let i = 0; i < arr.length; i++) {
+      const m = /^(u\d+l\d+)(?:@(\d+))?$/.exec(arr[i]);
+      if (m && m[1] === key) return m[2] ? Number(m[2]) : 0;
+    }
+    return 0;
+  }
+  function lessonAliasNote(w) {
+    return lessonAliases(w).map(lessonAliasKey).filter(Boolean).map(function (k) {
+      const m = /^u(\d+)l(\d+)$/.exec(k);
+      return m ? "U" + m[1] + " L" + m[2] : k;
+    }).join("、");
+  }
+  function lessonsOf(w) {
+    const out = [];
+    const p = lessonOf(w);
+    if (p) out.push(p);
+    lessonAliases(w).forEach(function (x) { const k = lessonAliasKey(x); if (k && out.indexOf(k) < 0) out.push(k); });
+    return out;
+  }
+  /* 各课次有几个词（传进来的 list 决定在什么范围里数；重复词按课次归属算进那一课） */
   function lessonCounts(list) {
     const m = {};
     (list || WORDS).forEach(function (w) {
-      const k = lessonOf(w);
-      if (k) m[k] = (m[k] || 0) + 1;
+      lessonsOf(w).forEach(function (k) { m[k] = (m[k] || 0) + 1; });
     });
     return m;
   }
@@ -8396,24 +9663,7 @@
     /* 按单元顺序是一条固定的教材队列：不再分学新词 / 复习 / 巧记，学过与否都不把词挪走 */
     if (wordOrderUnit()) return true;
     /* v3.7.0：巧记那一层只走「写了巧记」的词 —— 是一个小测试池，跟学新词 / 复习各走各的 */
-    if (scope === "mne") return !!mneOf(w.en);
     return scope === "old" ? isLearned(w) : !isLearned(w);
-  }
-
-  /* ── 巧记（v3.7.0）──────────────────────────────────────────
-     数据在 mne.js 的 window.MNE（键 = 词库里的 en 小写）。
-     一条一句话，拆词 / 谐音 / 故事都行；空着就不显示，不硬编（生硬比没有更糟）。 */
-  function mneOf(en) {
-    const M = window.MNE || {};
-    const raw = en == null ? "" : String(en);
-    let v = M[raw.toLowerCase()] || M[raw];
-    if ((typeof v !== "string" || !v) && st && st.aiMne) {
-      v = st.aiMne[raw.toLowerCase()] || st.aiMne[raw] || "";
-    }
-    return typeof v === "string" ? v : "";
-  }
-  function mneWords() {
-    return WORDS.filter(function (w) { return !!mneOf(w.en) && !card(w.en).skip; });
   }
 
   function inFilter(w) {
@@ -8431,7 +9681,7 @@
       if (filter === "@d2") return d === dayKey(2);
       return d < dayKey(2);                   // 更早：前天以前（没有 lg 的老档也归这儿）
     }
-    if (isLessonFilter(filter)) return lessonOf(w) === filter.slice(1);     // 教材按课次（v4.4.1）
+    if (isLessonFilter(filter)) return lessonsOf(w).indexOf(filter.slice(1)) >= 0;   // 单选某课时把 also 重复词也带出来
     if (GROUP_ORDER.indexOf(filter) >= 0) return groupOf(w) === filter;      // 主题大类（v4.4.2）
     if (filter === "@book" || filter === "@exam") return srcOf(w) === filter.slice(1);   // 按来源：教材 / 习题（v4.4.0）
     if (filter === "@mine") return isMine(w.en);          // 只看「自己加的」词（v2.24.0，放在 inScope 之后才按层分）
@@ -8446,17 +9696,50 @@
     if (wordOrderUnit()) {
       /* v5.6.52：教材单词按 Unit → Lesson 走，同一课里保持词库原顺序；
          没有课次的词排在最后，不跟教材顺序搅在一起。 */
-      list.sort(function (a, b) {
-        const ua = Number(a.u) || 0, la = Number(a.l) || 0;
-        const ub = Number(b.u) || 0, lb = Number(b.l) || 0;
-        const ha = ua > 0 && la > 0, hb = ub > 0 && lb > 0;
-        if (ha !== hb) return ha ? -1 : 1;
-        if (ha && hb) {
-          if (ua !== ub) return ua - ub;
-          if (la !== lb) return la - lb;
+      if (isLessonFilter(filter)) {
+        /* 单选一课：重复词按书页位置插回那一课（主条保持唯一，全部单元不重复） */
+        const lk = filter.slice(1);
+        const prim = WORDS.filter(function (x) { return lessonOf(x) === lk; });
+        /* 一课里可能同时挂多个 also 重复词：按书页位置把重复词和主条合并成完整序列，
+           不能再用 pos-0.5 直接和主条序号比较，否则多个重复词会互相挤错位置。 */
+        const byPos = {};
+        let aliasN = 0;
+        WORDS.forEach(function (x) {
+          const p = lessonAliasPos(x, lk);
+          if (p > 0) { (byPos[p] || (byPos[p] = [])).push(x); aliasN += 1; }
+        });
+        const order = [];
+        let pi = 0;
+        const total = prim.length + aliasN;
+        for (let p = 1; p <= total; p++) {
+          const at = byPos[p];
+          if (at && at.length) at.forEach(function (x) { order.push(x); });
+          else if (pi < prim.length) order.push(prim[pi++]);
         }
-        return WORDS.indexOf(a) - WORDS.indexOf(b);
-      });
+        while (pi < prim.length) order.push(prim[pi++]);
+        Object.keys(byPos).forEach(function (k) {
+          if (Number(k) > total) byPos[k].forEach(function (x) { order.push(x); });
+        });
+        const rank = new Map();
+        order.forEach(function (x, i) { rank.set(x, i); });
+        list.sort(function (a, b) {
+          const ra = rank.has(a) ? rank.get(a) : order.length;
+          const rb = rank.has(b) ? rank.get(b) : order.length;
+          return ra - rb;
+        });
+      } else {
+        list.sort(function (a, b) {
+          const ua = Number(a.u) || 0, la = Number(a.l) || 0;
+          const ub = Number(b.u) || 0, lb = Number(b.l) || 0;
+          const ha = ua > 0 && la > 0, hb = ub > 0 && lb > 0;
+          if (ha !== hb) return ha ? -1 : 1;
+          if (ha && hb) {
+            if (ua !== ub) return ua - ub;
+            if (la !== lb) return la - lb;
+          }
+          return WORDS.indexOf(a) - WORDS.indexOf(b);
+        });
+      }
       if (st.unitShuffle) {
         if (isLessonFilter(filter)) {
           shuffle(list);
@@ -8476,8 +9759,7 @@
           }
         }
       }
-    } else if (scope !== "mne") {
-      /* 巧记那一层：按词库顺序一个一个走（就十几个词，一屏一个，跳来跳去反而看不住） */
+    } else {
       shuffle(list);
       const t = now();
       list.sort((x, y) => {
@@ -8680,7 +9962,7 @@
     { id: "audio", label: "听力" },
     { id: "talk", label: "会话" },
     { id: "exam", label: "题库" },
-    { id: "ai", label: "AI" }
+    { id: "write", label: "写作" }
   ];
   /* 词库是工具，不常驻：收进右边「⋯」 */
   const MORE_AREAS = [
@@ -8741,7 +10023,9 @@
         + esc(a.label) + "</button>";
     }).join("");
     const inSoon = MORE_AREAS.some(function (a) { return a.id === area; });
+    const homeOn = areaAtHome();
     el.innerHTML = '<div class="areas-main">' + main + "</div>"
+      + '<button class="area-home' + (homeOn ? " at-home" : "") + '" id="homeFab" title="回到本板块首页" aria-label="回到本板块首页">首页</button>'
       + '<button class="area-more' + (inSoon ? " on" : "") + '" id="moreBtn" title="词库">⋯</button>'
       + '<div class="more-pop" id="morePop">'
       + MORE_AREAS.map(function (a) {
@@ -8822,9 +10106,7 @@
       else if (isGroup) { if (groupOf(w) !== libCat) return false; }
       else if (!bySrc && libCat !== "all" && (w.cat || "未分类") !== libCat) return false;
       if (!q) return true;
-      return String(w.en || "").toLowerCase().indexOf(q) >= 0
-        || String(w.zh || "").toLowerCase().indexOf(q) >= 0
-        || String(w.ipa || "").toLowerCase().indexOf(q) >= 0;
+      return looseHas(w.en, q) || looseHas(w.zh, q) || looseHas(w.ipa, q);
     });
   }
 
@@ -8852,7 +10134,8 @@
       + (w.ipa ? '<span class="ipa">' + esc(w.ipa) + "</span>" : "")
       + (libSel ? "" : '<button class="lib-say" data-act="lib-say" data-en="' + esc(w.en) + '" title="念这个单词">🔊</button>')
       + "</div>"
-      + '<div class="zh">' + zhHtml(w.zh || "") + '<span class="lib-src ' + srcOf(w) + '">' + esc(SRC_TAG[srcOf(w)] || "") + "</span></div>"
+      + '<div class="zh">' + zhHtml(w.zh || "") + '<span class="lib-src ' + srcOf(w) + '">' + esc(SRC_TAG[srcOf(w)] || "") + "</span>"
+      + (lessonAliasNote(w) ? ' <span class="also-note">也见 ' + esc(lessonAliasNote(w)) + "</span>" : "") + "</div>"
       + levelBar(c.box) + "</div>"
       + (libSel
         ? ""
@@ -9374,7 +10657,8 @@
     const paired = zhList.length > 1 && zhList.length === sentList.length;
     const sents = sentList.map(function (s, j) {
       const enSpan = '<span class="sent">' + wordsHtml(s)
-        + '<button class="sent-play" data-rsent="' + i + "|" + j + '" title="念这一句">🔊</button></span>';
+        + '<button class="sent-play" data-rsent="' + i + "|" + j + '" title="念这一句">🔊</button>'
+        + '<button class="pron-inline-btn" data-act="mt-pron" data-i="' + i + '" data-s="' + j + '" title="跟读评测这一句">评</button></span>';
       if (!paired) return enSpan;
       return '<span class="rl"><span class="rl-en">' + enSpan + "</span>"
         + '<span class="rl-zh">' + zhHtml(zhList[j]) + "</span></span>";
@@ -9540,17 +10824,25 @@
 
   function paintZhPop(term) {
     const hits = zhLookup(term);
-    let html = '<div class="wp-main"><b>' + esc(term) + '</b><small class="wp-tag">中文</small></div>';
+    wordPopEl.classList.add("zh");
+    const expanded = wordPopEl.classList.contains("expanded");
+    let body = '';
     if (!hits.length) {
-      html += '<div class="wp-zh dim">词库里没有中文带这两个字的词条</div>';
+      body += '<div class="wp-zh dim">词库里没有中文带这两个字的词条</div>';
     } else {
-      html += '<div class="wp-list">' + hits.map(function (w) {
+      body += '<div class="wp-list">' + hits.map(function (w) {
         return '<button class="wp-row" data-zw-pick="' + esc(w.en) + '">'
           + "<b>" + esc(w.en) + "</b><span>" + esc(w.zh || "") + "</span></button>";
       }).join("") + "</div>";
     }
-    html += '<div class="wp-btns"><button class="mini" data-wp="close">关掉</button></div>';
-    wordPopEl.innerHTML = html;
+    wordPopEl.innerHTML = '<div class="wp-sheet">'
+      + '<div class="wp-grab" aria-hidden="true"></div>'
+      + '<div class="wp-head"><div class="wp-head-main"><div class="wp-main"><b>' + esc(term) + '</b><small class="wp-tag">中文</small></div>'
+      + '<div class="wp-place"><span class="wp-src">中文反查</span></div></div>'
+      + '<button type="button" class="wp-close" data-wp="close" aria-label="关闭">✕</button></div>'
+      + '<div class="wp-body">' + body + '</div>'
+      + '<button type="button" class="wp-expand" data-wp="expand" hidden>展开全部</button></div>';
+    window.requestAnimationFrame(refreshWordPopExpand);
   }
 
   /* 查词：先原样找，再退一步去复数 / 时态后缀 */
@@ -9572,7 +10864,11 @@
   }
 
   let wordPopEl = null;
+  let wordPopMask = null;
   let wordPopRaw = "";
+  let wordPopExp = "";
+  let wordPopPending = false;
+  let wordPopLocal = false;
   const dictCache = {};      // 查过的在线释义（英文原文 → 中文），省得来回请求
 
   /* 词库里没有、在线词典又爱瞎猜的缩写 —— 有道把 CCS 解释成「碳捕集与封存 / 联合参谋部」，
@@ -9632,8 +10928,27 @@
     return ABBR_ZH[raw.toLowerCase()] || "";
   }
 
+  function refreshWordPopExpand() {
+    if (!wordPopEl) return;
+    const body = wordPopEl.querySelector(".wp-body");
+    const btn = wordPopEl.querySelector(".wp-expand");
+    if (!body || !btn) return;
+    const expanded = wordPopEl.classList.contains("expanded");
+    const over = body.scrollHeight > body.clientHeight + 2;
+    btn.hidden = !(expanded || over);
+    btn.textContent = expanded ? "收起" : "展开全部";
+  }
+
+  function toggleWordPopExpand(force) {
+    if (!wordPopEl) return;
+    const on = typeof force === "boolean" ? force : !wordPopEl.classList.contains("expanded");
+    wordPopEl.classList.toggle("expanded", on);
+    window.requestAnimationFrame(refreshWordPopExpand);
+  }
+
   function closeWordPop() {
     if (wordPopEl) wordPopEl.classList.remove("show");
+    if (wordPopMask) wordPopMask.classList.remove("show");
     document.body.classList.remove("wp-on");
   }
 
@@ -9826,6 +11141,7 @@
   const PING_PUBLIC = "https://ship-leaderboard-d3ed9mjbee84def-1326713578.ap-shanghai.app.tcloudbase.com/api/leaderboard?action=ntfy_write&topic=app";
   const WEB_REPORT_URL = "https://ship-leaderboard-d3ed9mjbee84def-1326713578.ap-shanghai.app.tcloudbase.com/api/leaderboard";
   function webReport(kind, text, extra, cb) {
+  if (!privacyConsentOk()) { if (cb) cb(false); return; }
     if (!IS_WEB_VIEW || typeof fetch !== "function") { if (cb) cb(false); return; }
     const payload = Object.assign({ action: "web_report", kind: kind, title: "Full Ahead 网页 " + kind, text: String(text || "") }, extra || {});
     fetch(WEB_REPORT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
@@ -9895,6 +11211,7 @@
     });
   }
   function refreshPubIp(force) {
+  if (!privacyConsentOk()) return Promise.resolve(readPubIpCache());
     const c = readPubIpCache();
     if (!force && c.ip && Date.now() - (Number(c.at) || 0) < PUBIP_TTL) return Promise.resolve(c);
     if (pubIpBusy) return Promise.resolve(c);
@@ -9980,6 +11297,7 @@
   }
 
   function pushPublic(silent) {
+  if (!privacyConsentOk()) return false;
     if (!window.__noPing) { try { refreshPubIp(); } catch (e) { /* ignore */ } }
     const id = ensureDevId();
     const url = PING_PUBLIC
@@ -10146,6 +11464,7 @@
   let fbReplyBusy = false;
   let fbReplyLast = 0;
   function fbCheckReplies(force) {
+  if (!privacyConsentOk()) return;
     if (fbReplyBusy) return;
     if (!force && fbReplyLast && now() - fbReplyLast < 30000) return;
     if (typeof fetch !== "function") return;
@@ -10228,6 +11547,7 @@
   }
   let fbReceiptBusy = false;
   function fbFlushReceipts() {
+  if (!privacyConsentOk()) return;
     if (fbReceiptBusy) return;
     const q = (st.fbReceiptQueue || []).slice();
     if (!q.length) return;
@@ -10247,7 +11567,23 @@
     };
     step(0);
   }
-  function fbMarkRepliesRead() {
+  function fbAckReplyByKey(k) {
+  const r = (st.fbReplies || []).filter(function (x) { return fbReplyReadKey(x) === k; })[0];
+  if (!r) return false;
+  st.fbReplyRead = st.fbReplyRead || {};
+  st.fbReceiptQueue = st.fbReceiptQueue || [];
+  st.fbReceiptSent = st.fbReceiptSent || {};
+  st.fbReplyRead[k] = 1;
+  if (!st.fbReceiptSent[k] && !st.fbReceiptQueue.some(function (x) { return x && x.key === k; })) {
+    st.fbReceiptQueue.push({ key: k, replyId: fbReplyKey(r), device: ensureDevId(), at: String(r.at || "") });
+  }
+  save();
+  paintFbReplies();
+  fbFlushReceipts();
+  try { ntSyncFeedbackReplies(); } catch (e) { /* ignore */ }
+  return true;
+}
+function fbMarkRepliesRead() {
     if (!fbFeedbackVisible()) return;
     const unread = fbUnreadReplies();
     if (!unread.length) { showReplyBanner(); return; }
@@ -10267,32 +11603,14 @@
       }
     });
     save();
+    try { ntSyncFeedbackReplies(); } catch (e) { /* ignore */ }
     showReplyBanner();
     paintFbReplies();
     fbFlushReceipts();
   }
   let fbBannerShowing = false;
-  function showReplyBanner() {
-    const el = document.getElementById("banner");
-    if (!el) return;
-    const unread = fbUnreadReplies();
-    if (!unread.length) {
-      if (fbBannerShowing || el.dataset.bn === "reply") {
-        el.classList.remove("show");
-        el.dataset.bn = "";
-        fbBannerShowing = false;
-      }
-      return;
-    }
-    el.innerHTML = '<span class="bn-txt">后台回复了你的反馈 <b>' + unread.length + '</b> 条</span>'
-      + '<button class="bn-go" id="bnGo">查看</button>';
-    el.classList.add("show");
-    el.dataset.bn = "reply";
-    fbBannerShowing = true;
-    const go = document.getElementById("bnGo");
-    if (go) go.addEventListener("click", function () { fbOpenFeedback(); });
-  }
-  function fbOpenFeedback() {
+  function showReplyBanner() { try { ntSyncFeedbackReplies(); } catch (e) { /* ignore */ } }
+function fbOpenFeedback() {
     try {
       const btn = document.getElementById("openSet");
       if (btn) btn.click();
@@ -10312,9 +11630,7 @@
         }
         paintFbReplies();
         const box = document.getElementById("fbReplyBox") || fold;
-        if (box) {
-          try { box.scrollIntoView({ block: "center" }); } catch (e) { try { box.scrollIntoView(); } catch (e2) { /* ignore */ } }
-        }
+        if (box) faScrollIntoViewLinear(box);
         fbMarkRepliesRead();
       } catch (e) { /* ignore */ }
     }, 220);
@@ -10410,6 +11726,7 @@
     done(sent);
   }
   function fbFlush(cb) {
+  if (!privacyConsentOk()) { if (cb) cb(0); return; }
     const q = (st.fbQueue || []).slice();
     if (!q.length) { if (cb) cb(0); return; }
     let i = 0;
@@ -10583,6 +11900,7 @@
      两条路一起走 —— 公网（不管 4G 还是 Wi-Fi 都发得出去）+ 局域网（能找着电脑就再给它一份）。
      20 分钟内不重复发，防热更重开连发几条。 */
   function autoPingOnBoot() {
+  if (!privacyConsentOk()) return false;
     if (window.__noPing) return false;
     const last = Math.max(Number(st.pingAt || 0), Number(st.publicAt || 0));
     if (last && now() - last < 20 * 60 * 1000) return false;
@@ -10601,6 +11919,7 @@
      现在页面活着就每 10 分钟补一条（只在可见、没关上报时发），次数和最后时间都跟得上。 */
   const PING_HEART_MS = 10 * 60 * 1000;
   function pingHeartbeat() {
+  if (!privacyConsentOk()) return false;
     if (window.__noPing) return false;
     if (typeof document !== "undefined" && document.hidden) return false;
     if (publicWaiting) return false;
@@ -10667,6 +11986,7 @@
 
   window.__netOk = function (url, text) {
     const u = String(url || "");
+  if (ntNativeWait && ntNativeWait[u]) { var ntW = ntNativeWait[u]; var ntV = null; try { ntV = JSON.parse(text); } catch (e) { ntV = null; } ntW(ntV); return; }
     /* 5.0.8：公网上报（ntfy）的回包 —— 只有设备心跳自己的回包才算；
        统计 / 回执 / 反馈也走同一个 ntfy，不能拿它们的回包刷心跳时间。 */
     if (/ntfy\.sh\/.*\/publish|action=ntfy_write/.test(u)) {
@@ -10707,6 +12027,8 @@
     w.cb(exp);
   };
   window.__netErr = function (url) {
+  const nu = String(url || "");
+  if (ntNativeWait && ntNativeWait[nu]) { var ntE = ntNativeWait[nu]; ntE(null); return; }
     /* 上报那两条排在最前：壳的 NetGet 一次只等一条（坑 40），这时候等的多半就是它；
        先认 URL，别让统计 / 回执 / 反馈的失败误杀正在等的心跳 */
     const u = String(url || "");
@@ -10997,15 +12319,19 @@
       if (hom) { homEl.textContent = "谐音 " + hom; homEl.removeAttribute("hidden"); }
     }
   }
-  function fillPopIpa(en, enLabel, allowNet) {
+  function fillPopIpa(en, enLabel, allowNet, onDone) {
     const k = String(en || "").toLowerCase().trim();
-    if (!k || !/[a-z]/.test(k)) return;
+    if (!k || !/[a-z]/.test(k)) { if (typeof onDone === "function") onDone(null); return; }
     const seq = popIpaSeq;
     const done = function (res) {
       if (seq !== popIpaSeq) return;    // 已经点别的词了，这条别回填
-      if (!res || !res.ipa) return;
-      popIpaCache[k] = res;
-      popIpaApply(res);
+      if (res && res.ipa) {
+        popIpaCache[k] = res;
+        popIpaApply(res);
+      }
+      if (typeof onDone === "function") {
+        try { onDone(res && res.ipa ? res : null); } catch (e) { /* ignore */ }
+      }
     };
     const go = function () {
       /* 离线包已经躺在内存里就先翻它（2486 个词、不联网）；没到手就直接问在线 ——
@@ -11067,44 +12393,107 @@
     return fillIpa((st.custom || []).filter(function (w) { return w && w.en && !w.ipa; }), done);
   }
 
+  function wordPlaceInfo(hit, local, pending) {
+    if (!hit) {
+      if (pending) return { tag: "查询中", where: "" };
+      return { tag: local ? "常用缩写" : "在线词典", where: "未进词库" };
+    }
+    const src = srcOf(hit);
+    let tag = src === "self" ? "自加单词" : src === "book" ? "教材" : "拓展单词";
+    let where = "";
+    const m = /^u(\d+)l(\d+)$/.exec(lessonOf(hit) || "");
+    if (m) {
+      let unit = null, lesson = null;
+      try {
+        unit = BOOK_TOC.filter(function (x) { return x.u === Number(m[1]); })[0] || null;
+        lesson = unit && unit.lessons.filter(function (x) { return x[0] === Number(m[2]); })[0];
+      } catch (e) { /* ignore */ }
+      where = "Unit " + m[1] + (unit && unit.zh ? " " + unit.zh : "")
+        + " · L" + m[2] + (lesson && lesson[1] ? " " + lesson[1] : "");
+    } else if (src === "book") {
+      tag = "教材单词";
+    }
+    return { tag: tag, where: where };
+  }
+
+  function wordPlaceHtml(hit, local, pending) {
+    if (!hit) {
+      if (pending) return '<span class="wp-loc">正在查询…</span>';
+      return '<span class="wp-loc">' + (local ? "常用缩写 · 未进词库" : "在线词典 · 未进词库") + "</span>";
+    }
+    const src = srcOf(hit);
+    let chips = [src === "self" ? "自加单词" : src === "book" ? "教材" : "拓展单词"];
+    const m = /^u(\d+)l(\d+)$/.exec(lessonOf(hit) || "");
+    if (m) {
+      let unit = null, lesson = null;
+      try {
+        unit = BOOK_TOC.filter(function (x) { return x.u === Number(m[1]); })[0] || null;
+        lesson = unit && unit.lessons.filter(function (x) { return x[0] === Number(m[2]); })[0];
+      } catch (e) { /* ignore */ }
+      chips.push("Unit " + m[1] + (unit && unit.zh ? " " + unit.zh : ""));
+      chips.push("L" + m[2] + (lesson && lesson[1] ? " " + lesson[1] : ""));
+    } else if (src === "book") {
+      chips = ["教材单词"];
+    }
+    return chips.map(function (x) { return '<span class="wp-loc">' + esc(x) + "</span>"; }).join("");
+  }
+
   function paintWordPop(raw, exp, pending, local) {
     const hit = lookupWord(raw);
-    popIpaSeq++;                       // 作废上一张还在路上的音标查询
+    wordPopExp = String(exp || "");
+    wordPopPending = !!pending;
+    wordPopLocal = !!local;
+    wordPopEl.classList.remove("zh");
+    popIpaSeq++;
     const show = function (s) { return esc(s); };
     const enNow = hit ? hit.en : String(raw || "");
     const ipa0 = hit ? (hit.ipa || "") : "";
     const hom0 = hit ? (hit.hom || "") : "";
-    let html = '<div class="wp-main"><b>' + show(enNow) + "</b></div>";
-    /* 音标 / 谐音那一行永远摆出来（v5.2.0）：有就当场写，没有就留空壳异步补 ——
-       这样在线词典 / 缩写 / 材料里查出来的词，也都有音标，不再只有词库那 846 个。 */
-    html += '<div class="wp-met">'
-      + '<span class="wp-ipa"' + (ipa0 ? "" : " hidden") + ">" + show(ipa0) + "</span>"
-      + '<span class="wp-hom"' + (hom0 ? "" : " hidden") + ">" + (hom0 ? "谐音 " + show(hom0) : "") + "</span>"
-      + "</div>";
+    const expanded = wordPopEl.classList.contains("expanded");
+    let body = '';
     if (hit) {
-      /* v5.1.0：词条里的中文（含括号里的英文全称）、那行小字、例句 都能接着点下去 */
-      html += '<div class="wp-zh">' + zhHtml(hit.zh || "") + "</div>";
-      if (hit.note) html += '<div class="wp-note">' + zhHtml(hit.note) + "</div>";
-      if (hit.phrase) html += '<div class="wp-ph">' + wordsHtml(hit.phrase) + "</div>";
+      body += '<div class="wp-zh">' + zhHtml(hit.zh || "") + "</div>";
+      if (hit.note) body += '<div class="wp-note">' + zhHtml(hit.note) + "</div>";
+      if (hit.phrase) body += '<div class="wp-ph">' + wordsHtml(hit.phrase) + "</div>";
     } else if (pending) {
-      html += '<div class="wp-zh dim">词库里没有，正在查词典…</div>';
+      body += '<div class="wp-zh dim">词库里没有，正在查词典…</div>';
     } else if (exp) {
-      html += '<div class="wp-zh">' + zhHtml(exp) + "</div>";   // 缩写那条也带英文全称，照样能点
-      html += '<div class="wp-ph">' + (local ? "常用缩写 · 没进词库" : "在线词典 · 没进词库") + "</div>";
+      body += '<div class="wp-zh">' + zhHtml(exp) + "</div>";
     } else {
-      html += '<div class="wp-zh dim">词库里没有，词典也没查到（可能没网）</div>';
+      body += '<div class="wp-zh dim">词库里没有，词典也没查到（可能没网）</div>';
     }
     const canAdd = !!hit || !!exp;
-    html += '<div class="wp-btns">'
+    const resetLink = (hit && isLearned(hit) && !wordOrderUnit())
+      ? '<div class="wp-links"><button type="button" class="wp-textbtn" data-wp="reset">↺ 放回学新词</button></div>' : "";
+    const place = wordPlaceInfo(hit, local, pending);
+    wordPopEl.innerHTML = '<div class="wp-sheet">'
+      + '<div class="wp-grab" aria-hidden="true"></div>'
+      + '<div class="wp-head"><div class="wp-head-main">'
+      + '<div class="wp-main"><b>' + show(enNow) + '</b></div>'
+      + '<div class="wp-met"><span class="wp-ipa"' + (ipa0 ? "" : " hidden") + '>' + show(ipa0) + '</span>'
+      + '<span class="wp-hom"' + (hom0 ? "" : " hidden") + '>' + (hom0 ? "谐音 " + show(hom0) : "") + '</span></div>'
+      + '<div class="wp-place">' + (place.tag ? '<span class="wp-src">' + show(place.tag) + "</span>" : "") + (place.where ? '<span class="wp-where">' + show(place.where) + "</span>" : "") + '</div></div>'
+      + '<button type="button" class="wp-close" data-wp="close" aria-label="关闭">✕</button></div>'
+      + '<div class="wp-body">' + body + resetLink + '</div>'
+      + '<button type="button" class="wp-expand" data-wp="expand" hidden>展开全部</button>'
+      + '<div class="wp-foot"><div class="wp-btns">'
       + '<button class="mini primary" data-wp="say">🔊 念这个</button>'
+      + '<button class="mini" data-wp="sound">拆音</button>'
+      + '<button class="mini" data-wp="detail">单词详情</button>'
       + (canAdd ? '<button class="mini" data-wp="add">＋ 加入单词表</button>' : "")
-      + (hit && isLearned(hit) && !wordOrderUnit() ? '<button class="mini" data-wp="reset">↺ 放回学新词</button>' : "")
-      + '<button class="mini" data-wp="close">关掉</button></div>';
-    wordPopEl.innerHTML = html;
+      + '</div></div></div>';
     if (!ipa0) fillPopIpa(enNow, hit ? hit.en : raw, !pending);
+    window.requestAnimationFrame(refreshWordPopExpand);
   }
 
   function ensureWordPop() {
+    if (!wordPopMask) {
+      wordPopMask = document.createElement("div");
+      wordPopMask.className = "word-pop-mask";
+      wordPopMask.id = "wordPopMask";
+      document.body.appendChild(wordPopMask);
+      wordPopMask.addEventListener("click", closeWordPop);
+    }
     if (wordPopEl) return;
     wordPopEl = document.createElement("div");
     wordPopEl.className = "word-pop";
@@ -11125,6 +12514,7 @@
         const b = e.target.closest("[data-wp]");
         if (!b) return;
         const act = b.dataset.wp;
+        if (act === "expand") { toggleWordPopExpand(); return; }
         if (act === "close") { closeWordPop(); return; }
         if (act === "reset") {
           const hit = lookupWord(wordPopRaw);
@@ -11136,6 +12526,8 @@
           return;
         }
         if (act === "say") { sayWord(wordPopRaw); buzz("tap"); return; }
+        if (act === "sound") { openWordSoundSmart(popWordInfo()); buzz("tap"); return; }
+        if (act === "detail") { openWordDetailFromPop(); buzz("tap"); return; }
         if (act === "add") {
           const hit = lookupWord(wordPopRaw);
           const en = hit ? hit.en : wordPopRaw;
@@ -11157,19 +12549,52 @@
         return;
       }
     });
+    let wpDrag = null;
+    wordPopEl.addEventListener("touchstart", function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (e.target.closest && e.target.closest("button,.wp-body")) return;
+      const sheet = wordPopEl.querySelector(".wp-sheet");
+      if (!sheet) return;
+      sheet.style.transition = "none";
+      wpDrag = { y: e.touches[0].clientY, x: e.touches[0].clientX, sheet: sheet, dy: 0 };
+    }, { passive: true });
+    wordPopEl.addEventListener("touchmove", function (e) {
+      if (!wpDrag || !e.touches || !e.touches.length) return;
+      const dy = e.touches[0].clientY - wpDrag.y;
+      const dx = e.touches[0].clientX - wpDrag.x;
+      if (Math.abs(dx) > Math.abs(dy)) return;
+      wpDrag.dy = dy;
+      if (dy > 0) wpDrag.sheet.style.transform = "translateY(" + Math.min(dy, 160) + "px)";
+    }, { passive: true });
+    const endWpDrag = function () {
+      if (!wpDrag) return;
+      const dy = wpDrag.dy || 0;
+      wpDrag.sheet.style.transition = "transform .18s linear";
+      wpDrag.sheet.style.transform = "";
+      wpDrag = null;
+      if (dy > 70) closeWordPop();
+      else if (dy < -40) toggleWordPopExpand(true);
+    };
+    wordPopEl.addEventListener("touchend", endWpDrag, { passive: true });
+    wordPopEl.addEventListener("touchcancel", endWpDrag, { passive: true });
   }
+
+
 
   function showZhPop(term) {
     ensureWordPop();
     wordPopRaw = "";
+    wordPopEl.classList.remove("expanded");
     paintZhPop(term);
     wordPopEl.classList.add("show");
+    if (wordPopMask) wordPopMask.classList.add("show");
     document.body.classList.add("wp-on");
   }
 
   function showWordPop(raw) {
     ensureWordPop();
     wordPopRaw = raw;
+    wordPopEl.classList.remove("expanded");
     const hit = lookupWord(raw);
     if (hit || Object.prototype.hasOwnProperty.call(dictCache, raw)) {
       paintWordPop(raw, dictCache[raw] || "", false);
@@ -11192,7 +12617,170 @@
   function paintWordPopOpen() {
     if (!wordPopEl) return;
     wordPopEl.classList.add("show");
+    if (wordPopMask) wordPopMask.classList.add("show");
     document.body.classList.add("wp-on");
+  }
+
+  /* 6.0.92：全局单词统一取一份“当前词条数据”，本地词库 / 在线词 / 缩写共用；
+     拆音和单词详情都从它出发，不再只认背词卡上的词。 */
+  function popWordInfo() {
+    const raw = String(wordPopRaw || "").trim();
+    if (!raw) return null;
+    const hit = lookupWord(raw);
+    const en = hit ? hit.en : raw;
+    const key = en.toLowerCase();
+    const ipaEl = wordPopEl && wordPopEl.querySelector(".wp-ipa");
+    const ipaDom = ipaEl && !ipaEl.hasAttribute("hidden") ? String(ipaEl.textContent || "").trim() : "";
+    const homEl = wordPopEl && wordPopEl.querySelector(".wp-hom");
+    const homDom = homEl && !homEl.hasAttribute("hidden")
+      ? String(homEl.textContent || "").replace(/^\s*谐音\s*/, "").trim() : "";
+    const cache = popIpaCache[key] || {};
+    const loc = (!hit && (ipaLocal(en) || ipaFromPack(en))) || {};
+    const exp = hit ? "" : (wordPopExp || dictCache[raw] || dictCache[key] || "");
+    const zh = hit ? (hit.zh || "") : exp;
+    const ipa = String((hit && hit.ipa) || cache.ipa || loc.ipa || ipaDom || "").trim();
+    const hom = String((hit && hit.hom) || cache.hom || loc.hom || homDom || "").trim();
+    const local = !hit && !!(loc && loc.ipa);
+    const pending = !hit && !exp && !!wordPopPending;
+    return {
+      en: en, ipa: ipa, hom: hom, zh: zh,
+      pos: hit ? (hit.pos || "") : "",
+      note: hit ? (hit.note || "") : "",
+      phrase: hit ? (hit.phrase || "") : "",
+      cat: hit ? (hit.cat || "") : "",
+      hit: hit,
+      place: wordPlaceInfo(hit, local, pending),
+      pending: pending, local: local
+    };
+  }
+
+  /* 音标没到就先把面板打开，再后台补；补到之后如果面板还停在同一个词，就原地升级成可拆音的版本。 */
+  function openWordSoundSmart(info) {
+    if (!info || !info.en) return;
+    closeWordPop();
+    openWordSound({ en: info.en, ipa: info.ipa, pos: info.pos });
+    if (info.ipa) return;
+    const applyRes = function (res) {
+      if (!res || !res.ipa) return;
+      const mask = document.getElementById("wordSoundMask");
+      if (!mask) return;
+      const wEl = mask.querySelector(".wsound-word");
+      if (wEl && String(wEl.textContent || "").trim() !== info.en) return;
+      openWordSound({ en: info.en, ipa: res.ipa, pos: info.pos });
+    };
+    const fetchIpa = function () {
+      const loc = ipaLocal(info.en) || ipaFromPack(info.en);
+      if (loc && loc.ipa) { applyRes(loc); return; }
+      fillPopIpa(info.en, info.hit ? info.hit.en : info.en, true, applyRes);
+    };
+    /* 显式点拆音时才按需翻离线音标包：比直接去在线词典命中率高，且只在用户主动动作里发生。
+       回归里 __noIpaFill 关掉自动补音标时，不抢它的请求时序。 */
+    if (window.__noIpaFill) return;
+    if (ipaPack) fetchIpa();
+    else loadIpaPack(fetchIpa);
+  }
+
+  function addWordFromInfo(info) {
+    if (!info || !info.en) return false;
+    const zh = String(info.zh || "").trim();
+    if (!zh) { toast("没有中文，先查一次再加"); return false; }
+    const en = info.en;
+    const inCustom = st.custom.some(function (w) {
+      return String(w.en).toLowerCase() === String(en).toLowerCase();
+    });
+    if (inCustom) { toast("已经在单词表里了"); return false; }
+    st.custom.push({
+      en: en, pos: info.pos || "n.", zh: zh,
+      phrase: info.phrase || "", cat: "自加", ipa: info.ipa || "", hom: info.hom || ""
+    });
+    rebuildWordlist(); buildQueue(); save(); render();
+    toast("加进单词表了：" + en);
+    buzz("done");
+    return true;
+  }
+
+  /* 单词详情：覆盖本地词库 / 在线词典 / 缩写里所有拿得到的信息；音素也能直接点读。 */
+  function openWordDetail(info) {
+    if (!info || !info.en) return;
+    const old = document.getElementById("wordDetailMask");
+    if (old) old.remove();
+    stopSaying();
+    const groups = info.ipa ? wordSoundGroups(info.ipa) : [];
+    const canAdd = !!(info.hit || info.zh);
+    let tags = "";
+    if (info.place && info.place.tag) tags += '<span class="wd-tag">' + esc(info.place.tag) + "</span>";
+    if (info.cat) tags += '<span class="wd-tag">' + esc(info.cat) + "</span>";
+    if (info.place && info.place.where) tags += '<span class="wd-tag">' + esc(info.place.where) + "</span>";
+    let body = '<div class="wd-sec"><div class="wd-lab">词义</div>'
+      + (info.zh
+        ? '<div class="wd-zh">' + zhHtml(info.zh) + "</div>"
+        : '<div class="wd-dim">' + (info.pending ? "正在查词典…" : "暂时没有查到中文释义") + "</div>")
+      + "</div>";
+    if (info.note) body += '<div class="wd-sec"><div class="wd-lab">说明</div><div class="wd-zh">' + zhHtml(info.note) + "</div></div>";
+    if (info.phrase) body += '<div class="wd-sec"><div class="wd-lab">搭配</div><div class="wd-zh">' + wordsHtml(info.phrase) + "</div></div>";
+    if (groups.length) {
+      let syl = "";
+      groups.forEach(function (g, i) { syl += wordSoundGroupHtml(g, i); });
+      body += '<div class="wd-sec"><div class="wd-lab">音素 · 音节 <span class="wd-lab-hint">点一下听</span></div>'
+        + '<div class="wd-syls">' + syl + "</div></div>";
+    } else {
+      body += '<div class="wd-sec"><div class="wd-lab">音素 · 音节</div>'
+        + '<div class="wd-dim">' + (info.ipa ? "这个词的音标暂时拆不出可点的单音。" : "还没有音标，点下方「拆音」可重试查音标。") + "</div></div>";
+    }
+    if (tags) body += '<div class="wd-sec"><div class="wd-lab">来源</div><div class="wd-tags">' + tags + "</div></div>";
+    const h = '<div class="sheet word-detail-sheet" role="dialog" aria-modal="true" aria-label="单词详情">'
+      + '<div class="wd-head"><div class="wd-title-wrap"><div class="wd-kicker">单词详情</div>'
+      + '<div class="wd-word">' + esc(info.en) + "</div>"
+      + (info.pos ? '<div class="wd-pos">' + esc(info.pos) + "</div>" : "")
+      + "</div><button class=\"x\" type=\"button\" data-wd=\"close\" aria-label=\"关闭\">✕</button></div>"
+      + '<div class="wd-meta"><span>' + (info.ipa ? esc(info.ipa) : "音标待补") + "</span>"
+      + (info.hom ? "<span>谐音 " + esc(info.hom) + "</span>" : "") + "</div>"
+      + '<div class="wd-body">' + body + "</div>"
+      + '<div class="wd-actions">'
+      + '<button class="mini primary" type="button" data-wd="say">🔊 念这个</button>'
+      + '<button class="mini" type="button" data-wd="sound">拆音</button>'
+      + (canAdd ? '<button class="mini" type="button" data-wd="add">＋ 加入单词表</button>' : "")
+      + "</div></div>";
+    const d = document.createElement("div");
+    d.className = "mask show";
+    d.id = "wordDetailMask";
+    d.innerHTML = h;
+    document.body.appendChild(d);
+    if (!info.ipa && !window.__noIpaFill) {
+      const applyIpa = function (res) {
+        if (!res || !res.ipa) return;
+        const now = document.getElementById("wordDetailMask");
+        if (!now) return;
+        info.ipa = String(res.ipa || "");
+        if (!info.hom && res.hom) info.hom = String(res.hom || "");
+        now.remove();
+        openWordDetail(info);
+      };
+      const fetchIpa = function () {
+        const loc = ipaLocal(info.en) || ipaFromPack(info.en);
+        if (loc && loc.ipa) { applyIpa(loc); return; }
+        fillPopIpa(info.en, info.hit ? info.hit.en : info.en, true, applyIpa);
+      };
+      if (ipaPack || window.__noIpaFill) fetchIpa();
+      else loadIpaPack(fetchIpa);
+    }
+    d.addEventListener("click", function (e) {
+      if (e.target === d) { d.remove(); return; }
+      const b = e.target.closest ? e.target.closest("[data-wd]") : null;
+      if (!b) return;
+      const act = b.dataset.wd;
+      if (act === "close") { d.remove(); return; }
+      if (act === "say") { sayWord(info.en); buzz("tap"); return; }
+      if (act === "sound") { d.remove(); openWordSoundSmart(info); return; }
+      if (act === "add") { if (addWordFromInfo(info)) d.remove(); return; }
+    });
+  }
+
+  function openWordDetailFromPop() {
+    const info = popWordInfo();
+    if (!info) return;
+    closeWordPop();
+    openWordDetail(info);
   }
 
   function handleReadAct(btn) {
@@ -11202,7 +12790,7 @@
       area = "talk";
       talkLanding = true;
       render();
-      try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
       buzz("tap");
       return;
     }
@@ -11216,6 +12804,12 @@
       modMark("read", key, "play");
       sayReadPara(readCh, i, it.en, document.querySelector(".mt-en")); buzz("tap"); return;
     }
+  if (btn.dataset.act === "mt-pron") {
+    const sList = splitSent(it.en || "");
+    const sx = sList[Number(btn.dataset.s) || 0];
+    if (sx) { pronStart(sx, "read_sentence"); buzz("tap"); }
+    return;
+  }
     if (btn.dataset.act === "mt-read") {
       modMark("read", key, "act");
       openReadPanel({ en: it.en, zh: it.zh, ipa: "", pos: "" });
@@ -11230,6 +12824,8 @@
   let examCh = 0;
   let examIdx = 0;
   let examOnlyWrong = false;
+  let examPassageOpen = true;
+  let examPagerMode = "question";   /* reading: original passage mode or question mode */
   /* v4.4.2：这一次打开 App 里进过练习题没有 —— 决定右下角那颗「📝 练习题 N / M」浮不浮。
      用户原话：「刚才并没有做练习题，他提示我回到练习题」：那颗按钮的语义是「回到你刚才那儿」，
      没去过就别摆；位置本身还存着（顶栏「⋯」→ 练习题 一直在，随时能接着做）。 */
@@ -11297,6 +12893,124 @@
     if (!examOnlyWrong) return all;
     return all.filter(function (it) { const p = examPicked(it); return !!p && p !== it.a; });
   }
+  /* 参考答案：按节列出题号和选项，只读展示；数据在 EXAM.answerKeys[答案节名]. */
+  function examAnswerGroups(sec) {
+    const E = examData();
+    if (!E || !sec || sec.kind !== "answers" || !E.answerKeys) return [];
+    const rows = E.answerKeys[sec.name];
+    return Array.isArray(rows) ? rows : [];
+  }
+  function examAnswerCount(sec) {
+    return examAnswerGroups(sec).reduce(function (n, g) { return n + ((g.rows && g.rows.length) || 0); }, 0);
+  }
+  function examAnswerHtml(sec) {
+    const groups = examAnswerGroups(sec);
+    if (!groups.length) return "";
+    const chapterName = String((sec && sec.name) || "").replace(/\s*参考答案\s*$/, "");
+    let html = '<div class="exam-answer-sheet">';
+    groups.forEach(function (g) {
+      const rows = g.rows || [];
+      html += '<section class="exam-answer-group"><div class="exam-answer-head"><h4>' + esc(g.name || "") + '</h4><span>' + rows.length + " 题</span></div>"
+        + '<div class="exam-answer-grid">';
+      rows.forEach(function (row) {
+        const m = /^(\d+)\.\s*([A-D])$/.exec(String(row));
+        html += m
+          ? '<span class="exam-answer-item" role="button" tabindex="0" title="双击跳到第 ' + esc(m[1]) + ' 题"'
+            + ' data-ans-chapter="' + esc(chapterName) + '" data-ans-group="' + esc(g.name || "") + '" data-ans-n="' + esc(m[1]) + '">'
+            + "<b>" + esc(m[1]) + "</b><i>" + esc(m[2]) + "</i></span>"
+          : '<span class="exam-answer-item">' + esc(row) + "</span>";
+      });
+      html += "</div></section>";
+    });
+    return html + "</div>";
+  }
+
+  /* 参考答案里的一个格子：由答案目录定位到真正的内容节 / 题号。
+     1–5 章的答案分组名和内容节名一致；第六章「关联题」的题号直接落在关联题各节里。 */
+  function examAnswerTarget(chapterName, groupName, n) {
+    const E = examData();
+    if (!E) return null;
+    const chapter = String(chapterName || "");
+    const group = String(groupName || "");
+    const num = Number(n) || 0;
+    if (!chapter || !num) return null;
+    if (chapter === "第六章" || group === "关联题") {
+      for (let i = 0; i < E.sections.length; i++) {
+        const s = E.sections[i];
+        if (!s || s.kind === "answers" || String(s.ch || "").indexOf(chapter) !== 0) continue;
+        const it = E.items.filter(function (x) { return x.s === s.id && Number(x.n) === num; })[0];
+        if (it) return { s: s, i: i, it: it };
+      }
+      return null;
+    }
+    let si = -1;
+    for (let i = 0; i < E.sections.length; i++) {
+      const s = E.sections[i];
+      if (s && s.kind !== "answers" && String(s.ch || "").indexOf(chapter) === 0 && String(s.name || "") === group) { si = i; break; }
+    }
+    if (si < 0) return null;
+    const sec = E.sections[si];
+    const item = E.items.filter(function (x) { return x.s === sec.id && Number(x.n) === num; })[0];
+    return item ? { s: sec, i: si, it: item } : null;
+  }
+
+  function examJumpToAnswer(chapterName, groupName, n) {
+    const hit = examAnswerTarget(chapterName, groupName, n);
+    if (!hit) { toast("这一题还没录进来，暂时跳不过去"); buzz("warn"); return false; }
+    stopSaying();
+    examOnlyWrong = false;
+    examCh = hit.i;
+    examIdx = 0;
+    const list = examAllOf(hit.s.id);
+    for (let i = 0; i < list.length; i++) {
+      if (Number(list[i].n) === Number(hit.it.n)) { examIdx = i; break; }
+    }
+    if (hit.s.kind === "reading" && hit.s.passage) {
+      examPassageOpen = true;
+      examPagerMode = "question";
+    }
+    examSavePos();
+    buzz("tap");
+    render();
+    try {
+      const ml = document.querySelector(".rd-exam-page .mt-list");
+      if (ml) {
+        if (hit.s.kind === "reading" && hit.s.passage) {
+          const q = ml.querySelector(".ex-item");
+          if (q) {
+            const mr = ml.getBoundingClientRect();
+            const qr = q.getBoundingClientRect();
+            faLinearScroll(ml, Math.max(0, ml.scrollTop + qr.top - mr.top - 8));
+          } else faLinearScroll(ml, 0);
+        } else faLinearScroll(ml, 0);
+      }
+      syncExamPagerMode();
+    } catch (e) { /* ignore */ }
+    return true;
+  }
+
+  let answerTap = null;
+  function examAnswerTapHandle(el) {
+    if (!el) return;
+    const t = Date.now();
+    const chapter = el.getAttribute("data-ans-chapter") || "";
+    const group = el.getAttribute("data-ans-group") || "";
+    const n = el.getAttribute("data-ans-n") || "";
+    if (answerTap && answerTap.el === el && t - answerTap.at <= 450) {
+      if (answerTap.timer) { window.clearTimeout(answerTap.timer); answerTap.timer = 0; }
+      answerTap = null;
+      examJumpToAnswer(chapter, group, n);
+      return;
+    }
+    if (answerTap && answerTap.timer) window.clearTimeout(answerTap.timer);
+    const timer = window.setTimeout(function () {
+      if (answerTap && answerTap.el === el && answerTap.timer === timer) answerTap = null;
+    }, 650);
+    answerTap = { el: el, at: t, timer: timer };
+    toast("双击可以跳转该题目");
+    buzz("tap");
+  }
+
   function examStats(secId) {
     const all = examAllOf(secId);
     let done = 0, right = 0;
@@ -11309,10 +13023,20 @@
     return { total: all.length, done: done, right: right, wrong: done - right };
   }
 
+  function examScrollNow() {
+    const ml = document.querySelector(".rd-exam-page .mt-list");
+    return ml ? (ml.scrollTop || 0) : 0;
+  }
+  function examRestoreScroll(y) {
+    const ml = document.querySelector(".rd-exam-page .mt-list");
+    if (ml) faScrollInstant(ml, Math.max(0, Number(y) || 0));
+    try { syncExamPagerMode(); } catch (e) { /* ignore */ }
+  }
   function examChoose(letter) {
     const list = examList();
     const it = list[examIdx];
     if (!it) return;
+    if (!/^[A-D]$/.test(String(it.a || ""))) { toast("这篇阅读的答案还没录入，先看原文"); buzz("warn"); return; }
     if (examPicked(it)) { toast("这题答过了 —— 想重来点「重做这一题」"); return; }
     st.exam.pick[examKey(it)] = letter;
     save();
@@ -11320,7 +13044,9 @@
     const ok = letter === it.a;
     const sec = examSection(examCh);
     modMark("exam", (sec ? sec.name : "练习题") + "#" + it.n, "act");
+    const keep = examScrollNow();
     render();
+    examRestoreScroll(keep);
     beep(ok ? "ok" : "no");
     buzz(ok ? "judgeOk" : "judgeNo");
   }
@@ -11365,7 +13091,9 @@
     stopSaying();          // 跟朗读 / 听力 一个规矩：翻题先把上一题在念的掐掉
     examSavePos();         // v3.5.0：翻到第几题就记到第几题
     buzz("tap");
+    const keep = examScrollNow();
     render();
+    examRestoreScroll(keep);
     examAutoSpeak();       // 朗读方式=自动时，翻到新题就把题干念一遍
   }
   /* 跟背单词那边一个意思：只在「自动」模式下念，而且只念题干（选项等你点） */
@@ -11383,23 +13111,12 @@
     delete st.exam.pick[examKey(it)];
     save();
     buzz("tap");
+    const keep = examScrollNow();
     render();
+    examRestoreScroll(keep);
   }
-  /* 「重做这一节」：第一下只问，第二下才清（WebView 里 confirm() 是哑的，只能这么办） */
-  let examArmAt = 0;
-  function examResetSection(btn) {
-    if (now() - examArmAt > 2600) {
-      examArmAt = now();
-      if (btn) btn.textContent = "真清掉？（再点一下）";
-      buzz("warn");
-      setTimeout(function () {
-        if (now() - examArmAt < 2600) return;
-        const b = document.querySelector("[data-exreset='sec']");
-        if (b) b.textContent = "重做这一节";
-      }, 2700);
-      return;
-    }
-    examArmAt = 0;
+    /* 「重做这一节」：先弹独立确认框；点按钮本身不再进入确认态，避免快速连点误触 */
+  function examResetSection() {
     const sec = examSection(examCh);
     if (sec) {
       examAllOf(sec.id).forEach(function (it) { delete st.exam.pick[examKey(it)]; });
@@ -11410,11 +13127,58 @@
     render();
     toast("这一节的记录清掉了，从头再来");
   }
-
+  function closeExamResetDialog() {
+    const d = document.getElementById("examResetMask");
+    if (d) d.remove();
+  }
+  function examAskResetSection() {
+    const sec = examSection(examCh);
+    if (!sec) return;
+    const all = examAllOf(sec.id);
+    if (!all.length) {
+      toast(sec.kind === "answers" ? "这一章答案还没有录入" : "这一节还没有录题");
+      return;
+    }
+    closeExamResetDialog();
+    const total = all.length;
+    const done = all.filter(function (it) { return !!examPicked(it); }).length;
+    const desc = done
+      ? "会清掉「" + esc(sec.name) + "」已答的 " + done + " / " + total + " 题记录，再从头开始。"
+      : "「" + esc(sec.name) + "」还没有答过题，确认后会回到第 1 题。";
+    const d = document.createElement("div");
+    d.className = "mask show exam-reset-mask";
+    d.id = "examResetMask";
+    d.innerHTML = '<div class="exam-reset-dialog" role="alertdialog" aria-modal="true" aria-labelledby="examResetTitle" aria-describedby="examResetDesc">'
+      + '<div class="exam-reset-top"><span class="exam-reset-ico">↺</span><div><h3 class="exam-reset-title" id="examResetTitle">重做这一节？</h3>'
+      + '<p class="exam-reset-desc" id="examResetDesc">' + desc + '</p></div></div>'
+      + '<div class="exam-reset-acts"><button type="button" class="exam-reset-cancel" data-exreset-cancel="1">取消</button>'
+      + '<button type="button" class="exam-reset-ok" data-exreset-confirm="1">重做这一节</button></div></div>';
+    document.body.appendChild(d);
+    const cancel = d.querySelector("[data-exreset-cancel]");
+    if (cancel) { try { cancel.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    d.addEventListener("click", function (ev) {
+      if (ev.target === d) { closeExamResetDialog(); return; }
+      if (ev.target.closest && ev.target.closest("[data-exreset-cancel]")) { closeExamResetDialog(); return; }
+      if (ev.target.closest && ev.target.closest("[data-exreset-confirm]")) {
+        try { ev.preventDefault(); } catch (e) { /* ignore */ }
+        closeExamResetDialog();
+        examResetSection();
+      }
+    });
+    d.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") {
+        try { ev.preventDefault(); } catch (e) { /* ignore */ }
+        closeExamResetDialog();
+      }
+    });
+    buzz("tap");
+  }
   function examItemHtml(sec, it, i, total) {
     const picked = examPicked(it);
     /* v3.12.2：中文对照跟朗读一个规矩 —— 默认开，点一下关掉只看英文（题干 + 四个选项各自的译文） */
     const zhOn = st.examZh !== false;
+    const hasAns = /^[A-D]$/.test(String(it.a || ""));
+    const hasZh = !!(it.qZh || (it.oZh && it.oZh.length));
     const oZh = (zhOn && it.oZh) ? it.oZh : [];
     const done = !!picked;
     const ok = done && picked === it.a;
@@ -11463,8 +13227,9 @@
     return '<div class="ex-item">'
       + '<div class="ex-head"><span class="mt-n">' + it.n + "</span>"
       + '<span class="ex-sec">' + esc(sec ? sec.name : "") + "</span>"
-      + '<button class="mini' + (zhOn ? " primary" : "") + '" data-act="exam-zh" title="题干和选项各带一句中文，看惯了英文就关掉">'
-      + "中文 " + (zhOn ? "开" : "关") + "</button>"
+      + (hasAns ? "" : '<span class="ex-pending">答案待补</span>')
+      + (hasZh ? '<button class="mini' + (zhOn ? " primary" : "") + '" data-act="exam-zh" title="题干和选项各带一句中文，看惯了英文就关掉">'
+        + "中文 " + (zhOn ? "开" : "关") + "</button>" : "")
       + '<button class="mini" data-exsay="1" title="只念题干">🔊 念题</button></div>'
       + lampRow
       + '<div class="ex-q">' + wordsHtml(it.q || "") + "</div>"
@@ -11474,15 +13239,151 @@
       + "</div>";
   }
 
+  function examIsReadingSection(sec) {
+    return !!(sec && sec.kind === "reading" && sec.passage);
+  }
+  function examReadingSections() {
+    const E = examData();
+    if (!E) return [];
+    const cur = examSection(examCh);
+    const chName = cur ? String(cur.ch || "") : "";
+    const out = [];
+    E.sections.forEach(function (s, i) {
+      if (examIsReadingSection(s) && (!chName || String(s.ch || "") === chName)) out.push({ s: s, i: i });
+    });
+    return out;
+  }
+  function examReadingIndex() {
+    const list = examReadingSections();
+    for (let i = 0; i < list.length; i++) if (list[i].i === examCh) return i;
+    return -1;
+  }
+
+  function examPassageHtml(sec) {
+    if (!sec || !sec.passage) return "";
+    const items = examAllOf(sec.id);
+    const nums = items.map(function (it) { return Number(it.n) || 0; }).filter(Boolean);
+    if (!nums.length) return "";
+    const from = sec.from || Math.min.apply(null, nums);
+    const to = sec.to || Math.max.apply(null, nums);
+    const pending = items.every(function (it) { return !/^[A-D]$/.test(String(it.a || "")); });
+    const paras = String(sec.passage).split(/\n{2,}/).filter(function (p) { return String(p).trim(); }).map(function (p) {
+      const lines = String(p).split(/\n/).map(function (line) { return wordsHtml(line); }).join("<br>");
+      return "<p>" + lines + "</p>";
+    }).join("");
+    return '<section class="ex-passage' + (examPassageOpen ? " open" : "") + '">'
+      + '<div class="ex-passage-head"><div class="ex-passage-title"><b>' + esc(sec.passageTitle || sec.name || "阅读原文") + "</b>"
+      + '<span>第 ' + esc(from) + "–" + esc(to) + " 题</span>"
+      + (pending ? '<em class="ex-passage-pending">答案待补</em>' : "")
+      + '</div><button type="button" class="mini ex-passage-say" data-expassageplay="1" title="朗读这篇原文">🔊 朗读</button>'
+      + '<button type="button" class="mini ex-passage-toggle" data-expassage="toggle">' + (examPassageOpen ? "收起原文" : "展开原文") + "</button></div>"
+      + '<div class="ex-passage-body">' + paras + "</div></section>";
+  }
+
+  function examPassageSpeech(sec) {
+    return String((sec && sec.passage) || "")
+      .replace(/\[[^\]]*\]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function examSayPassage(sec) {
+    if (!examIsReadingSection(sec)) return;
+    const txt = examPassageSpeech(sec);
+    if (!txt) return;
+    stopSaying();
+    sayPlain(txt);
+    buzz("tap");
+  }
+
   function examPagerHtml(total) {
-    const pct = total ? ((examIdx + 1) / total) * 100 : 0;
+    const sec = examSection(examCh);
+    const reading = examIsReadingSection(sec);
+    const mode = reading && examPagerMode === "passage" ? "passage" : "question";
+    const reads = reading ? examReadingSections() : [];
+    let cur = examIdx;
+    let count = total;
+    let pre = "";
+    let pageKind = "exam";
+    let prevLabel = "上一题";
+    let nextLabel = "下一题";
+    if (mode === "passage") {
+      cur = Math.max(0, examReadingIndex());
+      count = reads.length;
+      pre = "原文 ";
+      pageKind = "exam-passage";
+      prevLabel = "上一篇原文";
+      nextLabel = "下一篇原文";
+    } else if (reading) {
+      pre = "题目 ";
+    }
+    cur = Math.max(0, cur);
+    const prevOff = cur <= 0;
+    const nextOff = cur >= Math.max(0, count - 1);
+    const pct = count ? ((cur + 1) / count) * 100 : 0;
     return '<div class="mod-nav">'
-      + '<button class="nav-btn" data-expg="prev"' + (examIdx <= 0 ? " disabled" : "") + ' aria-label="上一题">‹</button>'
-      + '<button class="nav-n" data-pagenum="exam" title="点开：跳到第几题 / 看这一节的正确率">'
-      + (total ? examIdx + 1 : 0) + " / " + total
+      + '<button class="nav-btn" data-expg="prev" data-expager="1"' + (prevOff ? " disabled" : "") + ' aria-label="' + prevLabel + '">‹</button>'
+      + '<button class="nav-n" data-pagenum="' + pageKind + '" title="' + (mode === "passage" ? "点开：跳到第几篇原文" : "点开：跳到第几题 / 看这一节的正确率") + '">'
+      + pre + (count ? cur + 1 : 0) + " / " + count
       + '<i class="nav-bar"><b style="width:' + pct.toFixed(1) + '%"></b></i></button>'
-      + '<button class="nav-btn" data-expg="next"' + (examIdx >= total - 1 ? " disabled" : "") + ' aria-label="下一题">›</button>'
+      + '<button class="nav-btn" data-expg="next" data-expager="1"' + (nextOff ? " disabled" : "") + ' aria-label="' + nextLabel + '">›</button>'
       + "</div>";
+  }
+
+  function examPassageGo(dir) {
+    const list = examReadingSections();
+    if (!list.length) return;
+    const pos = Math.max(0, examReadingIndex());
+    const n = pos + dir;
+    if (n < 0 || n >= list.length) {
+      toast(dir < 0 ? "已经是第一篇了" : "已经是最后一篇了");
+      return;
+    }
+    stopSaying();
+    examCh = list[n].i;
+    examIdx = 0;
+    examPassageOpen = true;
+    examPagerMode = "passage";
+    examSavePos();
+    buzz("tap");
+    render();
+    try { const ml = document.querySelector(".rd-exam-page .mt-list"); if (ml) faLinearScroll(ml, 0); } catch (e) { /* ignore */ }
+  }
+
+  /* 翻页模式看原文卡片在列表里露出的比例：
+     露一半以上进入原文模式；滑到不足三分之一才切回题目模式，留出回差避免抖动。 */
+  function syncExamPagerMode() {
+    const wrap = document.querySelector(".rd-exam-page");
+    if (!wrap) return false;
+    const sec = examSection(examCh);
+    if (!examIsReadingSection(sec)) { examPagerMode = "question"; return false; }
+    const nav = wrap.querySelector(".mod-nav");
+    const list = wrap.querySelector(".mt-list");
+    const card = wrap.querySelector(".ex-passage");
+    let want = "question";
+    if (examPassageOpen && card && list) {
+      const cr = card.getBoundingClientRect();
+      const lr = list.getBoundingClientRect();
+      if (cr.height > 0 && lr.height > 0) {
+        const vis = Math.max(0, Math.min(lr.bottom, cr.bottom) - Math.max(lr.top, cr.top));
+        const ratio = vis / cr.height;
+        const maxScroll = list.scrollHeight - list.clientHeight;
+        const atEnd = maxScroll > 4 && list.scrollTop >= maxScroll - 4;
+        /* 有的屏一屏刚好只装得下原文和一道题：滑到最底原文仍露三分之一以上，
+           再按纯比例会永远切不到题目模式。到底时明确让位给题目。 */
+        if (atEnd) want = "question";
+        else if (examPagerMode === "passage") want = ratio >= 0.4 ? "passage" : "question";
+        else want = ratio >= 0.5 ? "passage" : "question";
+      }
+    }
+    if (want === examPagerMode) return false;
+    examPagerMode = want;
+    if (nav && nav.parentNode) {
+      const holder = document.createElement("div");
+      holder.innerHTML = examPagerHtml(examList().length);
+      const next = holder.firstElementChild;
+      if (next) nav.parentNode.replaceChild(next, nav);
+    }
+    return true;
   }
 
   function renderExam() {
@@ -11494,6 +13395,8 @@
     }
     const sec = examSection(examCh);
     const list = examList();
+    const secHasQ = examAllOf(sec.id).length > 0;
+    const passageHtml = examPassageHtml(sec);
     if (examIdx >= list.length) examIdx = Math.max(0, list.length - 1);
     if (examIdx < 0) examIdx = 0;
     /* 目录按「章 → 节」排：sections[].ch 是章，sections[].name 是节。
@@ -11509,9 +13412,21 @@
     const currentGroup = chapterGroups.filter(function (g) { return g.name === currentChapter; })[0] || chapterGroups[0];
     const chapterHtml = chapterGroups.length > 1
       ? '<div class="chips exam-chapters" id="examChapters">' + chapterGroups.map(function (g) {
-          const total = g.sections.reduce(function (n, i) { return n + (examStats(E.sections[i].id).total || 0); }, 0);
-          return '<button class="chip' + (g.name === currentGroup.name ? " on" : "") + '" data-exchapter="' + g.first + '">'
-            + esc(g.name) + '<span class="n">' + total + " 题</span></button>";
+          const total = g.sections.reduce(function (n, i) {
+            const secItem = E.sections[i];
+            return n + ((examStats(secItem.id).total || 0) || (secItem.kind === "answers" ? examAnswerCount(secItem) : 0));
+          }, 0);
+          const isReadingGroup = g.sections.length > 0 && g.sections.every(function (i) {
+            return E.sections[i] && E.sections[i].kind === "reading";
+          });
+          const chapterName = isReadingGroup ? g.name.replace("关联题", "阅读理解") : g.name;
+          const stat = total
+            ? (g.name === "参考答案" ? total + " 个答案" : (isReadingGroup ? g.sections.length + "篇" + total + "题" : total + " 题"))
+            : "待录入";
+          return '<button class="chip' + (g.name === currentGroup.name ? " on" : "") + '" data-exchapter="' + g.first
+            + '" title="' + esc(chapterName + " · " + stat) + '">'
+            + '<span class="exam-chip-name">' + esc(chapterName) + '</span>'
+            + '<span class="n">' + stat + "</span></button>";
         }).join("") + "</div>"
       : '<div class="exam-chapter-now"><span>章</span><b>' + esc(currentGroup.name) + "</b><em>"
         + currentGroup.sections.length + " 节</em></div>";
@@ -11519,28 +13434,47 @@
       const s = E.sections[i];
       const k = examStats(s.id);
       const kRate = k.done ? Math.round((k.right / k.done) * 100) : 0;
-      return '<button class="chip' + (i === examCh ? " on" : "") + '" data-exch="' + i + '">'
-        + esc(s.name)
-        + '<span class="n">' + (i === examCh
-          ? "已答 " + k.done + "/" + k.total + " · 正确率 " + kRate + "%"
-          : k.done + "/" + k.total) + "</span></button>";
+      const ansTotal = s.kind === "answers" ? examAnswerCount(s) : 0;
+      const chipCount = k.total
+        ? (i === examCh ? k.done + "/" + k.total + " · " + kRate + "%" : k.done + "/" + k.total)
+        : (s.kind === "answers" ? (ansTotal ? ansTotal + " 个答案" : "待录答案") : "待录题");
+      const chipFull = s.name + " · " + (k.total
+        ? (i === examCh ? "已答 " + k.done + "/" + k.total + " · 正确率 " + kRate + "%" : "已答 " + k.done + "/" + k.total)
+        : chipCount);
+      return '<button class="chip' + (i === examCh ? " on" : "") + '" data-exch="' + i
+        + '" title="' + esc(chipFull) + '">'
+        + '<span class="exam-chip-name">' + esc(s.name) + '</span>'
+        + '<span class="n">' + chipCount + "</span></button>";
     }).join("");
     const dirHtml = '<div class="exam-dir">' + chapterHtml
       + '<div class="chips" id="examChips">' + chips + "</div></div>";
+    const isAnswer = sec.kind === "answers";
+    const answerGroupsHtml = isAnswer ? examAnswerHtml(sec) : "";
     const body = list.length
-      ? examItemHtml(sec, list[examIdx], examIdx, list.length)
-      : '<div class="done-card"><div class="big">✅</div><h2>没有做错的题</h2>'
-        + "<p>这一节要么还没答，要么全对 —— 关掉「只看错题」接着做。</p></div>";
+      ? (sec.passage ? passageHtml : "") + examItemHtml(sec, list[examIdx], examIdx, list.length)
+      : (answerGroupsHtml ? answerGroupsHtml : (!secHasQ
+        ? '<div class="done-card"><div class="big">' + (isAnswer ? "📖" : "📝") + '</div><h2>' + (isAnswer ? "这一章答案还没有录入" : "这一节还没有录题") + '</h2>'
+          + '<p>' + (isAnswer ? "参考答案目录已经留好，后期每章的答案会放在这里。" : "目录已经录好；题目补齐后可以直接做，也可以重做。") + '</p></div>'
+        : '<div class="done-card"><div class="big">✅</div><h2>没有做错的题</h2>'
+          + "<p>这一节要么还没答，要么全对 —— 关掉「只看错题」接着做。</p></div>"));
+    const barHtml = secHasQ
+      ? '<div class="mod-bar ex-bar"><button class="mini" data-act="open-log" data-mod="exam">📋 学习记录</button>'
+        + '<button class="mini" data-exwhole="1" title="题干 + 四个选项，一句一句分开念">🔊 整题</button>'
+        + '<button class="mini' + (examOnlyWrong ? " primary" : "") + '" data-exmode="1" title="只走做错的题">只看错题</button>'
+        + '<button class="mini" data-exreset="sec" title="清掉这一节答过的记录">重做本节</button>'
+        + '<button class="mini" data-exfirst="1" title="回到这一节的第一题">⤒ 第 1 题</button></div>'
+      : '<div class="mod-bar ex-bar"><button class="mini" data-act="open-log" data-mod="exam">📋 学习记录</button></div>';
+    const introText = sec.kind === "answers"
+      ? "参考答案 · 按节列出题号和选项，点上面的章 / 节可以切换。"
+      : sec.kind === "reading"
+        ? "阅读理解 · 原文可收起 / 展开；点一个选项当场判对错。"
+        : "教材选择题 · 已录 " + E.items.length + " 道：点一个选项当场判对错，英文词能点开查。";
     return '<div class="read-wrap rd-exam-page">'
-      + '<div class="lib-intro">教材选择题 · 已录 ' + E.items.length + " 道：点一个选项当场判对错，英文词能点开查。</div>"
-      + '<div class="mod-bar ex-bar"><button class="mini" data-act="open-log" data-mod="exam">📋 学习记录</button>'
-      + '<button class="mini" data-exwhole="1" title="题干 + 四个选项，一句一句分开念">🔊 整题</button>'
-      + '<button class="mini' + (examOnlyWrong ? " primary" : "") + '" data-exmode="1" title="只走做错的题">只看错题</button>'
-      + '<button class="mini" data-exreset="sec" title="清掉这一节答过的记录">重做本节</button>'
-      + '<button class="mini" data-exfirst="1" title="回到这一节的第一题">⤒ 第 1 题</button></div>'
+      + '<div class="lib-intro">' + introText + "</div>"
+      + barHtml
       + dirHtml
       + '<div class="mt-list">' + body + "</div>"
-      + examPagerHtml(list.length)
+      + (secHasQ ? examPagerHtml(list.length) : "")
       + "</div>";
   }
 
@@ -11566,6 +13500,7 @@
            这时别再自动展开，不然会来回跳。只有题目还长、用户真的滑回顶部才展开。 */
         wrap.classList.remove("ex-folded");
       }
+      syncExamPagerMode();
     };
     list.addEventListener("scroll", function () {
       if (raf) return;
@@ -11602,10 +13537,49 @@
     sync();
   }
 
+  function setWordFold(app, fold) {
+    if (!app) return;
+    app.classList.toggle("word-folded", !!fold);
+    const els = Array.prototype.filter.call(app.children, function (c) {
+      return c && c.matches && c.matches(".stats,.orderbar,.order-units,.filters,.tabs");
+    });
+    els.forEach(function (el) {
+      if (el._foldTimer) { clearTimeout(el._foldTimer); el._foldTimer = 0; }
+      el.classList.add("fold-anim");
+      if (fold) {
+        if (el.classList.contains("fold-gone")) return;
+        const h = el.getBoundingClientRect().height;
+        el.style.height = h + "px";
+        el.style.opacity = "1";
+        void el.offsetHeight;
+        el.style.height = "0px";
+        el.style.opacity = "0";
+        el.style.marginTop = "0px"; el.style.marginBottom = "0px";
+        el.style.paddingTop = "0px"; el.style.paddingBottom = "0px";
+        el.style.borderTopWidth = "0px"; el.style.borderBottomWidth = "0px";
+        el._foldTimer = window.setTimeout(function () {
+          if (app.classList.contains("word-folded")) el.classList.add("fold-gone");
+        }, 260);
+      } else {
+        el.classList.remove("fold-gone");
+        el.style.height = "auto";
+        const h = el.getBoundingClientRect().height;
+        el.style.height = "0px";
+        el.style.opacity = "0";
+        void el.offsetHeight;
+        el.style.height = h + "px";
+        el.style.opacity = "1";
+        el.style.marginTop = ""; el.style.marginBottom = "";
+        el.style.paddingTop = ""; el.style.paddingBottom = "";
+        el.style.borderTopWidth = ""; el.style.borderBottomWidth = "";
+        el._foldTimer = window.setTimeout(function () { el.style.height = ""; el.style.opacity = ""; }, 260);
+      }
+    });
+  }
   function toggleTopFold() {
     const app = document.querySelector(".app");
     if (area === "word" && mode !== "list" && app) {
-      app.classList.toggle("word-folded");
+      setWordFold(app, !app.classList.contains("word-folded"));
       return;
     }
     if (area === "read" || area === "audio") {
@@ -11623,7 +13597,7 @@
     const app = document.querySelector(".app");
     const stage = document.getElementById("stage");
     if (!stage) return;
-    const clearWord = function () { if (app) app.classList.remove("word-folded"); };
+    const clearWord = function () { if (app && app.classList.contains("word-folded")) setWordFold(app, false); };
     if (area !== "word" || mode === "list") clearWord();
     if (stage.dataset.topFoldBound !== "1") {
       stage.dataset.topFoldBound = "1";
@@ -11632,10 +13606,9 @@
         raf = 0;
         if (area !== "word" || mode === "list") { clearWord(); return; }
         if (stage.scrollTop > 24) {
-          if (app && !app.classList.contains("word-folded")) foldedAt = Date.now();
-          if (app) app.classList.add("word-folded");
+          if (app && !app.classList.contains("word-folded")) { foldedAt = Date.now(); setWordFold(app, true); }
         } else if (app && app.classList.contains("word-folded") && Date.now() - foldedAt > 350) {
-          app.classList.remove("word-folded");
+          setWordFold(app, false);
         }
       };
       stage.addEventListener("scroll", function () {
@@ -11775,7 +13748,8 @@
         enLines += '<div class="ls-line"><span class="who' + (who === "S2" ? " s2" : "") + '">' + who + "</span>"
           + '<span class="say">' + wordsHtml(en)
           + '<button class="sent-play" data-act="ls-say" data-i="' + i + '" data-who="' + whoKey
-          + '" title="念这一句">🔊</button></span></div>';
+          + '" title="念这一句">🔊</button>'
+          + '<button class="pron-inline-btn" data-act="ls-pron" data-i="' + i + '" data-who="' + whoKey + '" title="跟读评测这一句">评</button></span></div>';
         if (zh && zhOn) zhLines += '<div class="ls-zh">' + zhHtml(zh) + "</div>";
       });
 
@@ -11857,12 +13831,14 @@
     return '<div class="read-wrap rd-hear-page">'
       + '<div class="lib-intro"><span class="hear-ch">◉ CH ' + hearNo + '</span>听整段 = 对话 + Question；每句前有提示音</div>'
       + '<div class="chips hear-chips" id="hearChips">' + chips + "</div>"
-      + '<div class="mt-list">' + item + "</div>"
+      /* 6.0.93：听力工具条放到卡片上方，和题库/朗读工具条一样避开底部悬浮导航；
+         卡片列表仍然单独滚动，底部留白只给翻页条。 */
       + '<div class="mod-bar hear-tools"><button class="mini" data-act="open-log" data-mod="audio">📋 学习记录</button>'
       + '<button class="mini' + (st.hearZh !== false ? " primary" : "") + '" data-act="hear-zh" title="中文可以整条关掉，练纯听">'
       + "中文 " + (st.hearZh !== false ? "开" : "关") + "</button>"
       + '<button class="mini" data-act="ai-hear-brief">AI 小结</button>'
       + '<span class="hint">哪天听了哪几段、答了几题</span></div>'
+      + '<div class="mt-list">' + item + "</div>"
       + pagerHtml("audio", hearIdx, ch.items.length)
       + "</div>";
   }
@@ -11972,6 +13948,7 @@
   function closeAsrPanel() {
     if (asrPanelEl && asrPanelEl.parentNode) asrPanelEl.parentNode.removeChild(asrPanelEl);
     asrPanelEl = null;
+    try { document.documentElement.classList.remove("asr-on"); } catch (e) { /* ignore */ }
   }
   function asrSet(cls, text) {
     if (!asrPanelEl) return;
@@ -11983,6 +13960,7 @@
     const el = document.createElement("div");
     el.className = "mask asr-mask";
     el.id = "asrPanel";
+    try { document.documentElement.classList.add("asr-on"); } catch (e) { /* ignore */ }
     /* v4.10.0：从「占半屏的弹层」收成贴底的一条细条 —— 面板抬起时后面的题还看得见 */
     el.innerHTML = '<div class="asr-card">'
       + '<div class="asr-head">'
@@ -12631,7 +14609,8 @@
         const cur = j++;
         return '<span class="sent">' + wordsHtml(x)
           + '<button class="sent-play" data-act="talk-sent" data-i="' + i + '" data-j="' + cur
-          + '" title="念这一句">🔊</button></span>';
+          + '" title="念这一句">🔊</button>'
+          + '<button class="pron-inline-btn" data-act="talk-pron" data-i="' + i + '" data-j="' + cur + '" title="跟读评测这一句">评</button></span>';
       }).join(" ");
       const zhLine = (p.zh && p.zh.length)
         ? '<span class="rl-zh">' + p.zh.map(zhHtml).join("") + "</span>" : "";
@@ -12648,10 +14627,16 @@
   }
 
   /* 参考答案那块（初次渲染和「展开答案」共用一份 —— 以前两处写法不一样，展开后断行就没了） */
+  function qaAnswerSentsHtml(text, i) {
+    return splitSent2(text || "").map(function (s, j) {
+      return '<span class="sline">' + wordsHtml(s)
+        + '<button class="pron-inline-btn" data-act="qa-pron" data-i="' + i + '" data-j="' + j + '" title="跟读评测这一句">评</button></span>';
+    }).join("");
+  }
   function qaAnswerInner(it, zhOn, i) {
     const showZh = !!zhOn;
     return ansHeadHtml(i)
-      + sentsHtml(it.a || "", true)
+      + qaAnswerSentsHtml(it.a || "", i)
       + (showZh && it.aZh ? '<div class="talk-azh">' + zhHtml(it.aZh) + "</div>" : "")
       + (showZh && it.note ? '<div class="talk-note">' + zhHtml(it.note) + "</div>" : "");
   }
@@ -12749,6 +14734,7 @@
       + '<div class="rd-modbar"><div class="rd-modico talk" data-ch="01">' + TALK_ICO.wave + '</div>'
       + '<div class="rd-modbar-txt"><b>会话</b><span>朗读 ' + rdN + ' 篇 · 口述 ' + sp + ' 段 · 问答 ' + qa + ' 题</span></div>'
       + '<button class="mini rd-log-btn" data-act="open-log" data-mod="talk">学习记录</button></div>'
+      + landResumeHtml(talkResumeLabel())
       + rdDailyHtml("talk")
       + talkModeBarHtml()
       + '<div class="rd-talk-cards">'
@@ -12957,6 +14943,12 @@
       buzz("tap");
       return;
     }
+  if (a === "ls-pron") {
+    const who = btn.dataset.who === "S2" ? "S2" : (btn.dataset.who === "S1B" ? "S1B" : "S1");
+    const lineText = who === "S1" ? it.s1 : (who === "S1B" ? it.s1b : it.s2);
+    if (lineText) { pronStart(lineText, "read_sentence"); buzz("tap"); }
+    return;
+  }
     if (a === "ls-qsay") {
       modMark("audio", key, "play");
       sayHearQ(hearCh, i, it.q, btn.closest(".ls-q"));
@@ -12993,7 +14985,7 @@
         restoreModPos("read");
         markModSeen("read");
         render();
-        try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+        try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
         buzz("tap");
         return;
       }
@@ -13018,7 +15010,7 @@
       talkLanding = false;
       stopSaying();
       render();
-      try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
       buzz("tap");
       return;
     }
@@ -13033,7 +15025,7 @@
       talkLanding = true;
       stopSaying();
       render();
-      try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
       buzz("tap");
       return;
     }
@@ -13114,6 +15106,13 @@
       buzz("tap");
       return;
     }
+  if (a === "talk-pron" || a === "qa-pron") {
+    const j = Number(btn.dataset.j);
+    const list = splitSent2(a === "qa-pron" ? (it.a || "") : (it.en || ""));
+    const x = list[j];
+    if (x) { pronStart(x, "read_sentence"); buzz("tap"); }
+    return;
+  }
     if (a === "talk-play") {
       modMark("talk", tKey, "play");
       usageEff("talk:" + talkTab, "play", tKey);
@@ -14139,7 +16138,7 @@
       /* 乱序背恢复自己上次的层和筛选，不继承教材课的 filter */
       filter = ui.filter || "all";
       if (filter === "@rand" && !randPick) filter = "all";
-      scope = (ui.scope === "new" || ui.scope === "old" || ui.scope === "mne") ? ui.scope : "new";
+      scope = (ui.scope === "new" || ui.scope === "old") ? ui.scope : "new";
     }
     save();
     buildQueue();
@@ -14189,21 +16188,61 @@
   let unitSheetEl = null;
   let unitSheetUnit = 0;
 
+  /* 教材《轮机英语（二／三管轮）》目录：6 个单元 51 课，长英文课名用中文短名做主标题 */
+  const BOOK_TOC = [
+    { u: 1, zh: "主推进装置", en: "Main Propulsion Plant", lessons: [
+      [1, "船舶推进系统", "Marine Propulsion System"], [2, "柴油机工作原理", "Working Principle of Marine Diesel Engine"],
+      [3, "柴油机构造（固定部件）", "Diesel Engine Construction (Fixed Parts)"], [4, "柴油机构造（运动部件）", "Diesel Engine Construction (Moving Parts)"],
+      [5, "燃油系统", "Fuel Oil System"], [6, "润滑系统", "Lubricating System"], [7, "冷却水系统", "Cooling Water System"],
+      [8, "压缩空气/起动空气系统", "Compressed Air/Starting Air System"], [9, "主机控制系统（ECS）", "Engine Control System (ECS)"],
+      [10, "柴油机定期维护", "Regular Maintenance of Marine Diesel Engines"], [11, "传动系统", "Transmission System"]
+    ]},
+    { u: 2, zh: "辅机机械", en: "Auxiliary Machinery", lessons: [
+      [12, "船用锅炉", "Marine Boiler"], [13, "船用泵", "Marine Pump"], [14, "船舶制冷", "Marine Refrigeration"],
+      [15, "空调系统", "Air Conditioning System"], [16, "油水分离器", "Oily Water Separator"], [17, "焚烧炉", "Incinerators"],
+      [18, "生活污水处理装置", "Sewage Treatment Plant"], [19, "分油机", "Oil Separator"], [20, "船用压缩机", "Marine Compressors"],
+      [21, "造水机", "Fresh Water Generator"], [22, "甲板机械", "Deck Machinery"], [23, "舵机", "Steering Gear"]
+    ]},
+    { u: 3, zh: "船舶电气与自动化", en: "Marine Electrical System and Automatization", lessons: [
+      [24, "交流发电机", "Alternating Current Generator"], [25, "发电机并车与解列", "Parallel and Removal Operation of Alternators"],
+      [26, "船舶配电系统", "Marine Electricity Distribution System"], [27, "船用电动机", "Marine Motors"],
+      [28, "电气设备维护", "Maintenance of Electrical Equipment"], [29, "自动控制基本原理", "Basic Theory of Automatic Control"],
+      [30, "自动控制系统典型实例", "Typical Examples of Automatic Control System"], [31, "无人值班机舱", "Unattended Machinery Spaces"]
+    ]},
+    { u: 4, zh: "轮机管理", en: "Marine Engineering Management", lessons: [
+      [32, "备车准备", "Preparations for Standby"], [33, "海上消防", "Fire Fighting at Sea"], [34, "海上安全作业", "Safe Working Practice at Sea"],
+      [35, "燃油管理", "Fuel Oil"], [36, "加装燃油操作", "The Bunkering Operation"], [37, "物料备件订购", "Ordering Stores and Spare Parts"],
+      [38, "船舶修理", "Ship's Repair"], [39, "港口国监督", "Port State Control"]
+    ]},
+    { u: 5, zh: "国际公约与法规", en: "International Conventions and Regulations", lessons: [
+      [40, "轮机值班基本原则", "Basic Principles to Be Observed in Keeping an Engineering Watch"], [41, "SOLAS 公约", "SOLAS Convention"],
+      [42, "国际安全管理规则", "International Safety Management Code"], [43, "国际船舶和港口设施保安规则", "International Ship and Port Facility Security Code"],
+      [44, "STCW 公约", "STCW Convention"], [45, "MARPOL 73/78 公约", "MARPOL 73/78 Convention"],
+      [46, "2006 年海事劳工公约", "International Maritime Labor Convention 2006"], [47, "压载水管理公约", "Ballast Water Management Convention"]
+    ]},
+    { u: 6, zh: "写作", en: "Writing", lessons: [
+      [48, "机舱日志", "Engine Room Log Book"], [49, "修理单", "Repair List"],
+      [50, "主要设备操作规程", "Operating Instructions for Key Equipment"], [51, "信函与电报", "Letters and Telegrams"]
+    ]}
+  ];
+  function tocUnits() {
+    return BOOK_TOC.map(function (u) {
+      return { unit: u.u, zh: u.zh, en: u.en, lessons: u.lessons.map(function (x) { return { l: x[0], zh: x[1], en: x[2] }; }) };
+    });
+  }
+
   function unitSheetData() {
     const live = WORDS.filter(function (w) { return !card(w.en).skip; });
     const scoped = live.filter(inScope);
     const lm = lessonCounts(scoped);
     const lk = lessonKeys(lm);
-    const units = [], byU = {};
-    lk.forEach(function (k) {
-      const m = /^u(\d+)l(\d+)$/.exec(k);
-      if (!m) return;
-      const u = Number(m[1]), l = Number(m[2]);
-      if (!byU[u]) { byU[u] = { unit: u, count: 0, lessons: [] }; units.push(byU[u]); }
-      byU[u].lessons.push({ key: k, lesson: l, count: lm[k] });
-      byU[u].count += lm[k];
+    const units = tocUnits().map(function (u) {
+      const lessons = u.lessons.map(function (L) {
+        return { key: "u" + u.unit + "l" + L.l, lesson: L.l, zh: L.zh, en: L.en, count: lm["u" + u.unit + "l" + L.l] || 0 };
+      });
+      const count = lessons.reduce(function (a, x) { return a + x.count; }, 0);
+      return { unit: u.unit, zh: u.zh, en: u.en, count: count, lessons: lessons };
     });
-    units.sort(function (a, b) { return a.unit - b.unit; });
     let total = 0;
     units.forEach(function (u) { total += u.count; });
     return { lm: lm, lk: lk, units: units, total: total };
@@ -14222,7 +16261,7 @@
       + '<div class="us-panel" role="dialog" aria-modal="true" aria-labelledby="usTitle">'
       + '<div class="us-head"><div class="us-title" id="usTitle">选择教材单元</div>'
       + '<button type="button" class="us-x" data-unit-close="1" title="关掉">✕</button></div>'
-      + '<div class="us-sub">选一课只背这一课；选「全部单元」按整本 Unit → Lesson 顺序往下走</div>'
+      + '<div class="us-sub">选一课只背这一课；选「全部单元」按整本 Unit → Lesson 顺序往下走（共 6 单元 51 课）</div>'
       + '<div class="us-tabs" id="usTabs"></div>'
       + '<div class="us-grid" id="usGrid"></div>'
       + '<button type="button" class="us-all" id="usAll" data-wordunit="@book"></button>'
@@ -14237,17 +16276,20 @@
     if (!cur) { cur = d.units[0] || null; unitSheetUnit = cur ? cur.unit : 0; }
     const tabs = d.units.map(function (u) {
       return '<button type="button" class="us-tab' + (u.unit === unitSheetUnit ? " on" : "") + '" data-unit-tab="' + u.unit + '">'
-        + "Unit " + u.unit + '<span class="n">' + u.count + "</span></button>";
+        + "Unit " + u.unit + " · " + esc(u.zh) + '<span class="n">' + u.count + "</span></button>";
     }).join("");
     const tabsEl = document.getElementById("usTabs");
     if (tabsEl) tabsEl.innerHTML = tabs || '<span class="us-empty" style="padding:0">这一层还没有教材单词</span>';
     const grid = document.getElementById("usGrid");
     if (grid) {
       grid.innerHTML = cur
-        ? cur.lessons.map(function (l) {
-          return '<button type="button" class="us-lesson' + (filter === "@" + l.key ? " on" : "") + '" data-wordunit="@' + l.key + '">'
-            + "<b>L" + l.lesson + "</b><span>" + l.count + " 个</span></button>";
-        }).join("")
+        ? '<div class="us-list">' + cur.lessons.map(function (l) {
+          const has = l.count > 0;
+          return '<button type="button" class="us-lesson-row' + (filter === "@" + l.key ? " on" : "") + '" data-wordunit="@' + l.key + '"' + (has ? "" : ' disabled') + '>'
+            + '<span class="us-lno">L' + l.lesson + "</span>"
+            + '<span class="us-ltxt"><b>' + esc(l.zh) + "</b><small>" + esc(l.en) + "</small></span>"
+            + '<span class="us-lcount">' + (has ? l.count + " 个" : "待录") + "</span></button>";
+        }).join("") + "</div>"
         : '<div class="us-empty">暂无课次</div>';
     }
     const all = document.getElementById("usAll");
@@ -14339,8 +16381,6 @@
     const pin = scope === "old"
       ? [{ f: "all", n: total, label: "全部" }].concat(SRC_PINS,
         [{ f: "错词", n: wrongN, label: "不认识" }, { f: "认识", n: rightN, label: "认识" }, { f: "收藏", n: favN }])
-      : scope === "mne"
-        ? [{ f: "all", n: total, label: "全部" }]
         : [{ f: "all", n: total, label: "全部" }].concat(SRC_PINS,
           [{ f: "@rand", n: randPick ? randLeft() + "/" + randOrder.length : randSize(), label: "随机" }]);
     const PIN_F = { all: 1, "错词": 1, "认识": 1, "收藏": 1, "@rand": 1, "@mine": 1, "@due": 1, "@lib": 1, "@book": 1, "@exam": 1 };
@@ -14465,20 +16505,19 @@
     const el = document.getElementById("scopes");
     if (!el) return;
     const live = WORDS.filter(function (w) { return !card(w.en).skip; });
-    let newN = 0, oldN = 0, mneN = 0;
+    let newN = 0, oldN = 0;
     live.forEach(function (w) {
       if (isLearned(w)) oldN++; else newN++;
-      if (mneOf(w.en)) mneN++;
     });
     if (wordOrderUnit()) {
       el.style.display = "none";
       el.innerHTML = "";
     } else {
       el.style.display = "";
-      el.innerHTML = ["new", "old", "mne"].map(function (k) {
-        const n = k === "new" ? newN : k === "old" ? oldN : mneN;
+      el.innerHTML = ["new", "old"].map(function (k) {
+        const n = k === "new" ? newN : oldN;
         return '<button class="' + (scope === k ? "on" : "") + '" data-scope="' + k + '"'
-          + (k === "mne" ? ' title="巧记 · 测试功能，当前仅作功能演示"' : "") + ">"
+          + ">"
           + SCOPE_LABEL[k] + '<span class="n">' + n + "</span></button>";
       }).join("");
     }
@@ -14617,20 +16656,1449 @@
     else if (scope === "old") toast("切到「复习」接着来");
   }
 
+  /* ══════════ 6.0.62：板块入口页（首页）+ 单击保留位置 / 双击三击回首页 + 常驻首页键 ══════════ */
+  let areaTap = { id: "", n: 0, t: 0 };
+  function areaHomeId() {
+    if (area === "read") return "talk";
+    if (area === "bank" || area === "log") return "word";
+    return area;
+  }
+  function areaAtHome() {
+    const a = areaHomeId();
+    if (a === "word") return wordLanding;
+    if (a === "audio") return hearLanding;
+    if (a === "exam") return examLanding;
+    if (a === "talk") return talkLanding;
+    if (a === "write") return writeLanding;
+    if (a === "ai") return !aiChatOpen;
+    return false;
+  }
+  function switchArea(id, home) {
+    if (!id) return;
+    mainTab = id === "ai" ? "ai" : "learn";
+    stopSaying();
+    stopIpaAudio();
+    rememberAreaScroll(area);
+    const prev = area;
+    if (id === "ai" && prev !== "ai" && /^(word|audio|talk|exam|read|write)$/.test(prev)) aiReturnArea = prev;
+    area = id;
+    if (home) {
+      if (id === "word") { wordLanding = true; phonicsOpen = false; phMode = "cards"; phQuiz = null; }
+      else if (id === "audio") { hearLanding = true; hearType = "types"; }
+      else if (id === "exam") examLanding = true;
+      else if (id === "talk") talkLanding = true;
+      else if (id === "write") { writeLanding = true; writeLesson = "all"; writeQ = ""; writeOnlyFav = false; writeReveal = {}; writeLimit = 80; }
+      else if (id === "ai") { aiChatOpen = false; aiPendingTool = null; aiFreeErr = ""; }
+    }
+    /* 切回不再强制重置会话 / AI：会话保留上次的 tab、章节、题号；AI 保留对话或工具页 */
+    if (area === "read" || area === "audio" || area === "talk") {
+      const mod = area === "read" ? "read" : area === "audio" ? "audio" : "talk";
+      restoreModPos(mod);
+      markModSeen(mod);
+    }
+    render();
+    restoreAreaScroll(area);
+    if (home || prev !== area) {
+      try { faWindowScrollLinear(0); const stg = document.getElementById("stage"); if (stg) faLinearScroll(stg, 0); } catch (e) { /* ignore */ }
+    }
+  }
+  function onAreaTap(id, trusted) {
+    /* 自动化 / 脚本触发的点击（isTrusted=false）一律按单击处理，避免测试里连续切板块误判成双击 */
+    if (trusted === false) { areaTap.id = ""; areaTap.n = 0; switchArea(id, false); return; }
+    const nowMs = Date.now();
+    if (areaTap.id === id && nowMs - areaTap.t < 350) areaTap.n++; else areaTap.n = 1;
+    areaTap.id = id; areaTap.t = nowMs;
+    if (areaTap.n >= 2) {
+      areaTap.id = ""; areaTap.n = 0;
+      switchArea(id, true);
+      return;
+    }
+    switchArea(id, false);
+  }
+  function landResumeHtml(sub, title) {
+    return '<button class="land-resume" data-act="area-resume">'
+      + '<span class="lr-ico">↩</span>'
+      + '<span class="lr-txt"><b>' + esc(title || "回到刚才学到的位置") + '</b><small>' + esc(sub || "继续上次的地方") + '</small></span>'
+      + '<span class="lr-arrow">' + TALK_ICO.arrow + '</span></button>';
+  }
+  function landCard(act, extra, icon, tag, title, desc, count) {
+    return '<button class="rd-talk-card panel" data-act="' + act + '"' + (extra || "") + '>'
+      + '<span class="rtc-top"><span class="rtc-ico">' + icon + '</span><span class="rtc-tag">' + tag + '</span></span>'
+      + '<b class="rtc-title">' + title + '</b>'
+      + '<span class="rtc-desc">' + desc + '</span>'
+      + '<span class="rtc-bottom"><span class="rtc-count"><i></i>' + count + '</span><span class="rtc-arrow">' + TALK_ICO.arrow + '</span></span>'
+      + '</button>';
+  }
+  function talkResumeLabel() {
+    const isQa = talkTab === "qa";
+    const books = talkBooksFor(talkTab);
+    const ch = books[talkCh];
+    const it = ch && ch.items && ch.items[talkIdx];
+    const no = it ? (it.n || (talkIdx + 1)) : (talkIdx + 1);
+    return (isQa ? "问答题" : "口述题") + (ch ? " · " + ch.name : "") + " · 第 " + no + " 题";
+  }
+  /* ══════════ 6.0.66 音标表 / 可点音标 / 自然拼读一期 ══════════ */
+  let ipaAudioEl = null;
+  let ipaOnBtn = null;
+  let ipaSeq = 0;
+  function ipaVoiceNow() { return st.ipaVoice === "m" ? "m" : "f"; }
+  function setIpaVoice(v) {
+    st.ipaVoice = v === "m" ? "m" : "f";
+    save(); stopIpaAudio();
+    const im = document.getElementById("ipaMask");
+    if (im) Array.prototype.forEach.call(im.querySelectorAll('[data-act="ipa-voice"]'), function (b) {
+      b.classList.toggle("primary", b.dataset.v === st.ipaVoice);
+    });
+    toast(st.ipaVoice === "m" ? "音标男声" : "音标女声");
+  }
+  function ipaAudioSrc(key) {
+    const A = (ipaVoiceNow() === "m" ? window.IPA_AUDIO_M : window.IPA_AUDIO_F) || window.IPA_AUDIO || {};
+    let k = String(key || "");
+    if (!A[k] && k === "g") k = "ɡ";
+    if (!A[k] && k === "ɡ") k = "g";
+    return A[k] || "";
+  }
+  function stopIpaAudio() {
+    ipaSeq++;
+    if (ipaAudioEl) { try { ipaAudioEl.pause(); } catch (e) { /* ignore */ } ipaAudioEl = null; }
+    if (ipaOnBtn) { try { ipaOnBtn.classList.remove("on"); } catch (e) { /* ignore */ } ipaOnBtn = null; }
+  }
+  function ipaPlayOne(key, btn) {
+    try { stopSaying(); } catch (e) { /* ignore */ }
+    stopIpaAudio();
+    const src = ipaAudioSrc(key);
+    if (!src) { toast("这个音标还没有内置发音"); return; }
+    try {
+      const a = new Audio(src);
+      ipaAudioEl = a;
+      if (btn) { ipaOnBtn = btn; btn.classList.add("on"); }
+      a.addEventListener("ended", function () {
+        if (ipaAudioEl === a) ipaAudioEl = null;
+        if (ipaOnBtn === btn) { try { btn.classList.remove("on"); } catch (e) { /* ignore */ } ipaOnBtn = null; }
+      });
+      const p = a.play();
+      if (p && typeof p.catch === "function") p.catch(function () { toast("音标发音播放失败"); });
+    } catch (e) { toast("音标发音播放失败"); }
+  }
+  function ipaPlaySeq(keys, btn, done) {
+    try { stopSaying(); } catch (e) { /* ignore */ }
+    stopIpaAudio();
+    const seq = ipaSeq;
+    const list = (keys || []).filter(Boolean);
+    if (!list.length) { if (done) done(); return; }
+    let i = 0;
+    if (btn) { ipaOnBtn = btn; try { btn.classList.add("on"); } catch (e) { /* ignore */ } }
+    function fin() {
+      if (btn) { try { btn.classList.remove("on"); } catch (e) { /* ignore */ } if (ipaOnBtn === btn) ipaOnBtn = null; }
+      if (done) done();
+    }
+    (function next() {
+      if (seq !== ipaSeq) return;
+      if (i >= list.length) { fin(); return; }
+      const src = ipaAudioSrc(list[i++]);
+      if (!src) { window.setTimeout(next, 40); return; }
+      try {
+        const a = new Audio(src);
+        ipaAudioEl = a;
+        a.addEventListener("ended", function () {
+          if (ipaAudioEl === a) ipaAudioEl = null;
+          if (seq === ipaSeq) window.setTimeout(next, 110);
+        });
+        a.addEventListener("error", function () { if (seq === ipaSeq) window.setTimeout(next, 50); });
+        const p = a.play();
+        if (p && typeof p.catch === "function") p.catch(function () { if (seq === ipaSeq) window.setTimeout(next, 50); });
+      } catch (e) { window.setTimeout(next, 40); }
+    })();
+  }
+  function phWordSound(word, after) {
+    const src = (window.IPA_WORD_AUDIO || {})[String(word || "").toLowerCase()];
+    if (!src) { toast("这个词还没有内置读音"); if (after) after(); return; }
+    try { stopSaying(); } catch (e) { /* ignore */ }
+    stopIpaAudio();
+    const seq = ipaSeq;
+    try {
+      const a = new Audio(src);
+      ipaAudioEl = a;
+      a.addEventListener("ended", function () {
+        if (ipaAudioEl === a) ipaAudioEl = null;
+        if (seq === ipaSeq && after) after();
+      });
+      const p = a.play();
+      if (p && typeof p.catch === "function") p.catch(function () { if (seq === ipaSeq && after) after(); });
+    } catch (e) { if (after) after(); }
+  }
+  const IPA_VOWELS = {
+    "iː": 1, "i": 1, "ɪ": 1, "e": 1, "æ": 1, "ɑː": 1, "ɒ": 1, "ɔː": 1, "ʌ": 1,
+    "ʊ": 1, "uː": 1, "u": 1, "ə": 1, "ɜː": 1, "ɜːr": 1, "eɪ": 1, "aɪ": 1, "ɔɪ": 1, "aʊ": 1, "oʊ": 1
+  };
+  let IPA_KEYS = null;
+  function ipaKeys() {
+    if (!IPA_KEYS) {
+      IPA_KEYS = Object.keys(window.IPA_AUDIO || {}).filter(function (k) { return k !== "g"; })
+        .sort(function (a, b) { return b.length - a.length; });
+    }
+    return IPA_KEYS;
+  }
+  function ipaTokensOf(word) {
+    const out = [];
+    const src = String(word || "");
+    let i = 0;
+    while (i < src.length) {
+      const ch = src.charAt(i);
+      if (ch === "ˈ" || ch === "ˌ" || ch === "·" || ch === ".") { out.push({ t: "mark", text: ch }); i++; continue; }
+      let hit = "";
+      const ks = ipaKeys();
+      for (let k = 0; k < ks.length; k++) {
+        if (src.substr(i, ks[k].length) === ks[k]) { hit = ks[k]; break; }
+      }
+      if (hit) { out.push({ t: "ph", k: hit, text: hit }); i += hit.length; }
+      else { out.push({ t: "txt", text: ch }); i++; }
+    }
+    return out;
+  }
+  function ipaSyllsOf(word) {
+    const toks = ipaTokensOf(word);
+    const vIdx = [];
+    toks.forEach(function (t, i) { if (t.t === "ph" && IPA_VOWELS[t.k]) vIdx.push(i); });
+    if (vIdx.length < 2) return [toks];
+    const starts = [0];
+    for (let vi = 1; vi < vIdx.length; vi++) {
+      const prev = vIdx[vi - 1], cur = vIdx[vi];
+      const cons = [];
+      for (let j = prev + 1; j < cur; j++) if (toks[j].t === "ph") cons.push(j);
+      let st;
+      if (!cons.length) st = cur;
+      else if (cons.length === 1) st = cons[0];
+      else st = cons[1];
+      while (st > 0 && toks[st - 1].t === "mark" && toks[st - 1].text !== "·" && toks[st - 1].text !== ".") st--;
+      starts.push(st);
+    }
+    const out = [];
+    for (let i = 0; i < starts.length; i++) {
+      const end = i + 1 < starts.length ? starts[i + 1] : toks.length;
+      out.push(toks.slice(starts[i], end));
+    }
+    return out;
+  }
+  function ipaHtml(ipa) {
+    const raw = String(ipa || "").trim();
+    if (!raw) return "";
+    const m = /^\/(.*)\/$/.exec(raw);
+    const body = m ? m[1] : raw;
+    const words = body.split(/\s+/).filter(Boolean);
+    let out = '<span class="ipa-line">';
+    if (m) out += '<span class="ipa-slash">/</span>';
+    words.forEach(function (wd, wi) {
+      if (wi) out += '<span class="ipa-space"> </span>';
+      const syls = ipaSyllsOf(wd);
+      syls.forEach(function (g, gi) {
+        if (gi) out += '<span class="ipa-dot">·</span>';
+        const phs = g.filter(function (t) { return t.t === "ph"; }).map(function (t) { return t.k; });
+        out += '<span class="ipa-syl"' + (phs.length ? ' data-act="ipa-syl" data-phs="' + esc(phs.join(",")) + '"' : "") + ">";
+        g.forEach(function (t) {
+          if (t.t === "ph") out += '<button type="button" class="ipa-ph" data-act="ipa-play" data-ph="' + esc(t.k) + '" aria-label="音标发音 ' + esc(t.k) + '">' + esc(t.text) + "</button>";
+          else out += '<span class="ipa-txt">' + esc(t.text) + "</span>";
+        });
+        out += "</span>";
+      });
+    });
+    if (m) out += '<span class="ipa-slash">/</span>';
+    return out + "</span>";
+  }
+  function openIpaTable() {
+    stopIpaAudio();
+    const old = document.getElementById("ipaMask");
+    if (old) old.remove();
+    const groups = window.IPA_GROUPS || [];
+    const iv = ipaVoiceNow();
+    let h = '<div class="sheet ipa-sheet"><div class="row ipa-head"><b>美式音标表</b>'
+      + '<span class="hint">点音标听发音</span>'
+      + '<span class="ipa-vtog"><button class="mini ipa-vbtn' + (iv === "m" ? " primary" : "") + '" data-act="ipa-voice" data-v="m">男声</button>'
+      + '<button class="mini ipa-vbtn' + (iv === "f" ? " primary" : "") + '" data-act="ipa-voice" data-v="f">女声</button></span>'
+      + '<button class="mini" data-act="ipa-close">✕</button></div>';
+    groups.forEach(function (g) {
+      h += '<div class="ipa-group"><div class="ipa-gname">' + esc(g.n) + '</div><div class="ipa-grid">';
+      (g.items || []).forEach(function (it) {
+        h += '<button type="button" class="ipa-cell" data-act="ipa-play" data-ph="' + esc(it.k) + '">'
+          + '<b>' + esc(it.k) + '</b><small>' + esc(it.ex || "") + "</small></button>";
+      });
+      h += "</div></div>";
+    });
+    h += '<div class="ipa-note">音标：男声 / 女声各一套内置离线单音，点上方按钮切换；双元音与美音 r 化均为整段连读，不再两段拼接。</div></div>';
+    const d = document.createElement("div");
+    d.className = "mask show";
+    d.id = "ipaMask";
+    d.innerHTML = h;
+    document.body.appendChild(d);
+    d.addEventListener("click", function (e) {
+      const vb = e.target.closest ? e.target.closest('[data-act="ipa-voice"]') : null;
+      if (vb) { setIpaVoice(vb.dataset.v); try { e.stopPropagation(); } catch (e2) { /* ignore */ } return; }
+      if (e.target === d) { stopIpaAudio(); faGhostOut(d); d.remove(); }
+      const c = e.target.closest ? e.target.closest('[data-act="ipa-close"]') : null;
+      if (c) { stopIpaAudio(); faGhostOut(d); d.remove(); }
+    });
+  }
+  /* ── 6.0.67 讯飞真发音评测 + 听写 + 错音本 ── */
+  let pronState = { busy: false, phase: "", text: "", cat: "read_word", result: null, error: "", level: 0, seq: 0, closed: false };
+  let pronAiInfo = { busy: false, text: "", error: "", seq: 0 };
+  const PRON_AI_CACHE_KEY = "ship-english-pron-ai-v1";
+  let pronAuto = 0;
+  let pronLast = null;
+  let pronSeqN = 0;
+  function pronReady() { return !!(window.AndroidPron && typeof window.AndroidPron.start === "function"); }
+  function pronParseXml(xml) {
+    const out = { total: null, acc: null, flu: null, integ: null, std: null, words: [] };
+    let raw = String(xml == null ? "" : xml);
+    try {
+      const numOf = function (s) { const f = parseFloat(s); return isNaN(f) ? null : f; };
+      raw = raw.replace(/^\uFEFF/, "");
+      /* 兜底：万一来的是 base64 字符串，直接解一次 */
+      if (raw.indexOf("<") < 0 && /^[A-Za-z0-9+/=\s]+$/.test(raw)) {
+        try {
+          const bin = atob(raw.replace(/\s+/g, ""));
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          let dec = "";
+          try { dec = new TextDecoder("utf-8").decode(bytes); } catch (e2) { dec = decodeURIComponent(escape(bin)); }
+          raw = dec;
+        } catch (e2) { /* ignore */ }
+      }
+      raw = raw.replace(/^\uFEFF/, "").trim();
+      const lt = raw.indexOf("<");
+      if (lt > 0) raw = raw.slice(lt);
+      window.__pronRawXml = raw.slice(0, 4000);
+      try {
+        const doc = new DOMParser().parseFromString(raw, "text/xml");
+        const pick = doc.querySelector("[total_score]") || doc.querySelector("read_chapter") || doc.documentElement;
+        const num = function (el, a) {
+          if (!el || !el.getAttribute) return null;
+          const v = el.getAttribute(a);
+          if (v == null || v === "") return null;
+          return numOf(v);
+        };
+        out.total = num(pick, "total_score"); out.acc = num(pick, "accuracy_score");
+        out.flu = num(pick, "fluency_score"); out.integ = num(pick, "integrity_score");
+        out.std = num(pick, "standard_score"); if (out.std == null) out.std = num(pick, "phone_score");
+        let wl = doc.querySelectorAll("word[content]");
+        if (!wl.length) wl = doc.querySelectorAll("word");
+        for (let i = 0; i < wl.length; i++) {
+          const w = wl[i];
+          const content = String(w.getAttribute("content") || "").trim();
+          if (!content) continue;
+          let sc = num(w, "total_score");
+          if (sc == null) sc = num(w, "accuracy_score");
+          const wobj = { w: content, s: sc, e: String(w.getAttribute("dp_message") || ""), sylls: [] };
+          const sls = w.querySelectorAll("syll");
+          for (let j = 0; j < sls.length; j++) {
+            const syEl = sls[j];
+            const sy = {
+              content: String(syEl.getAttribute("content") || "").trim(),
+              s: num(syEl, "syll_score"),
+              e: String(syEl.getAttribute("serr_msg") || "0"),
+              accent: String(syEl.getAttribute("syll_accent") || "0"),
+              phones: []
+            };
+            const phs = syEl.querySelectorAll("phone");
+            for (let k = 0; k < phs.length; k++) {
+              const ph = phs[k];
+              const pcode = String(ph.getAttribute("content") || "").trim();
+              if (!pcode) continue;
+              const dp = parseInt(ph.getAttribute("dp_message") || "0", 10) || 0;
+              const gv = parseFloat(ph.getAttribute("gwpp"));
+              sy.phones.push({ p: pcode, dp: dp, g: isNaN(gv) ? null : gv });
+            }
+            wobj.sylls.push(sy);
+          }
+          out.words.push(wobj);
+        }
+      } catch (e) { /* ignore */ }
+      /* XML 不规整（带 BOM / 前后杂字符 / 多段拼接）时，直接正则取属性 */
+      if (out.total == null) {
+        const m = raw.match(/total_score\s*=\s*["']([0-9.+-]+)["']/i);
+        if (m) out.total = numOf(m[1]);
+      }
+      if (out.acc == null) { const m = raw.match(/accuracy_score\s*=\s*["']([0-9.+-]+)["']/i); if (m) out.acc = numOf(m[1]); }
+      if (out.flu == null) { const m = raw.match(/fluency_score\s*=\s*["']([0-9.+-]+)["']/i); if (m) out.flu = numOf(m[1]); }
+      if (out.integ == null) { const m = raw.match(/integrity_score\s*=\s*["']([0-9.+-]+)["']/i); if (m) out.integ = numOf(m[1]); }
+      if (out.std == null) { const m = raw.match(/standard_score\s*=\s*["']([0-9.+-]+)["']/i); if (m) out.std = numOf(m[1]); }
+      if (!out.words.length) {
+        const re = /<word\b([^>]*)>/gi; let mm;
+        while ((mm = re.exec(raw))) {
+          const at = mm[1];
+          const cm = /\bcontent\s*=\s*["']([^"']*)["']/i.exec(at);
+          if (!cm || !cm[1].trim()) continue;
+          const am = /\baccuracy_score\s*=\s*["']([0-9.+-]+)["']/i.exec(at) || /\btotal_score\s*=\s*["']([0-9.+-]+)["']/i.exec(at);
+          const em = /\bserr_msg\s*=\s*["']([^"']*)["']/i.exec(at);
+          out.words.push({ w: cm[1].trim(), s: am ? numOf(am[1]) : null, e: em ? em[1] : "" });
+        }
+      }
+    } catch (e) { /* ignore */ }
+    return out;
+  }
+  /* 6.0.74：讯飞音素代号 → 音标 + 中文读法（代号表按讯飞文档：aa=ɑː、ae=æ、sh=ʃ…） */
+  const PRON_PHONE_TIPS = {
+    aa: ["ɑː", "嘴张大、舌身后缩、喉咙打开，像 car 里的 ar", "car"],
+    ae: ["æ", "嘴张大、嘴角向两边拉、舌尖抵下齿，短促，像 cat 里的 a", "cat"],
+    ah: ["ʌ", "嘴自然半开、舌头放松，短促的「啊」，像 cup", "cup"],
+    ao: ["ɔː", "双唇收圆、舌身后缩，像 door", "door"],
+    ar: ["eə", "从 e 滑到 ə，一口气，像 hair", "hair"],
+    ax: ["ə", "最放松的短音「厄」，舌头放平、嘴唇放松，像 about 开头", "about"],
+    aw: ["aʊ", "从 a 滑到 u，一口气，嘴唇由大变小，像 now", "now"],
+    ay: ["aɪ", "从 a 滑到 ɪ，一口气，像 my", "my"],
+    eh: ["e", "嘴半开、嘴角略向两边，短促，像 bed", "bed"],
+    er: ["ɜː", "舌身中部抬起、舌尖略卷，像 bird（美音后面带 r）", "bird"],
+    ey: ["eɪ", "从 e 滑到 ɪ，一口气，像 day", "day"],
+    ih: ["ɪ", "嘴微开、舌头放松，短促的「衣」，像 sit", "sit"],
+    ir: ["ɪə", "从 ɪ 滑到 ə，像 here", "here"],
+    iy: ["iː", "嘴角向两边拉、舌前部抬高，长音「衣」，像 see", "see"],
+    oo: ["ɒ", "嘴张大、舌身后缩、双唇略圆，像 hot", "hot"],
+    ow: ["əʊ", "从 ə 滑到 ʊ，嘴唇收圆，像 go", "go"],
+    oy: ["ɔɪ", "从 ɔ 滑到 ɪ，一口气，像 boy", "boy"],
+    uh: ["ʊ", "嘴唇略圆、舌身后缩，短促，像 book", "book"],
+    uw: ["uː", "嘴唇收圆前突、舌后部抬高，长音「呜」，像 food", "food"],
+    ur: ["ʊə", "从 ʊ 滑到 ə，像 tourist", "tourist"],
+    b: ["b", "双唇闭住憋气，再轻轻放开并振动声带，不要拖成「波」", "boy"],
+    ch: ["tʃ", "先像 t 憋住，再滑成 ʃ，像 chair", "chair"],
+    d: ["d", "舌尖抵上齿龈，声带振动后放开，不要拖成「德」", "dog"],
+    dh: ["ð", "舌尖轻伸到上下齿间并振动声带，像 this", "this"],
+    dr: ["dr", "先 d 再 r，像 dry", "dry"],
+    dz: ["dz", "先 d 再 z，像 beds 结尾", "beds"],
+    f: ["f", "上齿轻咬下唇、吹气摩擦，声带不振动", "fish"],
+    g: ["ɡ", "舌后部抵软腭，声带振动后放开，不要拖成「哥」", "go"],
+    hh: ["h", "嘴巴张开，气流从喉咙轻轻呼出，声带不振动", "hat"],
+    jh: ["dʒ", "先像 d 再滑成 ʒ，声带振动，像 job", "job"],
+    k: ["k", "舌后部抵软腭，憋气后爆破送气，声带不振动", "cat"],
+    l: ["l", "舌尖抵上齿龈，气流从舌头两边出来", "leg"],
+    m: ["m", "双唇闭住，气流从鼻子出来，声带振动", "man"],
+    n: ["n", "舌尖抵上齿龈，气流从鼻子出来，声带振动", "no"],
+    ng: ["ŋ", "舌后部抵软腭，气流从鼻子出来，像 sing 结尾", "sing"],
+    p: ["p", "双唇闭住再爆破送气，声带不振动，不要拖成「坡」", "pen"],
+    r: ["r", "舌尖卷起但不碰上齿龈，双唇略收圆，像 red", "red"],
+    s: ["s", "舌尖靠近上齿龈，气流从缝里摩擦出来，声带不振动", "sun"],
+    sh: ["ʃ", "双唇略收圆、舌面抬起摩擦送气，像 she；不要读成 s", "ship"],
+    t: ["t", "舌尖抵上齿龈，憋气后轻轻爆破，不要拖成「特」", "tea"],
+    th: ["θ", "舌尖轻伸到上下齿间吹气，声带不振动，像 think", "think"],
+    tr: ["tr", "先 t 再 r，像 tree", "tree"],
+    ts: ["ts", "先 t 再 s，像 cats 结尾", "cats"],
+    v: ["v", "上齿轻咬下唇，送气并振动声带，像 very", "very"],
+    w: ["w", "双唇收圆前突，再马上滑向后面的元音，像 we", "we"],
+    y: ["j", "舌前部抬向硬腭，像 yes 开头", "yes"],
+    z: ["z", "舌尖靠近上齿龈，摩擦并振动声带，像 zoo", "zoo"],
+    zh: ["ʒ", "和 ʃ 口型相同但要振动声带，像 measure", "measure"]
+  };
+  function pronPhoneInfo(code) {
+    const k = String(code || "").toLowerCase().replace(/[0-9]/g, "").trim();
+    return PRON_PHONE_TIPS[k] ? { ipa: PRON_PHONE_TIPS[k][0], tip: PRON_PHONE_TIPS[k][1], ex: PRON_PHONE_TIPS[k][2] } : null;
+  }
+  function pronDpLabel(dp) {
+    const n = Number(dp) || 0;
+    if (!n) return "不准";
+    const a = [];
+    if (n & 16) a.push("漏读");
+    if (n & 32) a.push("多读");
+    if (n & 64) a.push("重复");
+    if (n & 128) a.push("替换");
+    return a.join("/") || "不准";
+  }
+  function pronWordIpa(word) {
+    try {
+      const key = String(word || "").toLowerCase();
+      const it = (window.WORDS || []).filter(function (x) { return String(x.en || "").toLowerCase() === key; })[0];
+      return it && it.ipa ? String(it.ipa).replace(/^\/+|\/+$/g, "") : "";
+    } catch (e) { return ""; }
+  }
+  function pronSyllIpa(sy) {
+    if (!sy) return "";
+    if (sy.phones && sy.phones.length) return sy.phones.map(function (p) { const t = pronPhoneInfo(p.p); return t ? t.ipa : p.p; }).join(" · ");
+    return String(sy.content || "").replace(/\s+/g, " · ");
+  }
+  function pronDiagnose(r) {
+    const out = { items: [], ok: false };
+    if (!r) return out;
+    const lowAcc = r.acc != null && r.acc < 80;
+    const lowTotal = r.total != null && r.total < 85;
+    const pickWeak = function (list) {
+      let best = null;
+      (list || []).forEach(function (p) {
+        const sc = (p.dp && p.dp !== 0) ? (-1000 + p.dp) : (typeof p.g === "number" ? p.g : 0);
+        if (!best || sc < best.sc) best = { p: p, sc: sc };
+      });
+      return best;
+    };
+    (r.words || []).forEach(function (w) {
+      if (!w || !w.w) return;
+      const sylls = w.sylls || [];
+      const badSylls = sylls.filter(function (s) { return (s.e && s.e !== "0") || (s.s != null && s.s < 60); });
+      const targets = [];
+      if (badSylls.length) {
+        badSylls.forEach(function (s) { const wk = pickWeak(s.phones); if (wk) targets.push({ sy: s, ph: wk.p }); });
+      } else {
+        const allPh = [].concat.apply([], sylls.map(function (s) { return s.phones || []; }));
+        const wk = pickWeak(allPh);
+        if (wk && (lowTotal || lowAcc || (w.s != null && w.s < 80) || (wk.p.dp && wk.p.dp !== 0))) targets.push({ sy: null, ph: wk.p });
+      }
+      targets.forEach(function (t) {
+        if (out.items.length >= 2) return;
+        const info = pronPhoneInfo(t.ph.p);
+        const syllIpa = t.sy ? pronSyllIpa(t.sy) : "";
+        const wordPhon = (sylls.length ? sylls.map(function (s) { return (s.phones || []).map(function (p) { const pi = pronPhoneInfo(p.p); return pi ? pi.ipa : p.p; }).join(""); }).join("") : "");
+        out.items.push({
+          w: w.w, s: w.s, phone: t.ph, wordPhon: wordPhon,
+          ipa: info ? info.ipa : String(t.ph.p || ""),
+          tip: info ? info.tip : "", ex: info ? info.ex : "",
+          hard: !!(t.ph.dp && t.ph.dp !== 0), dpLabel: pronDpLabel(t.ph.dp),
+          syllIpa: t.sy ? pronSyllIpa(t.sy) : "", syllScore: t.sy && t.sy.s != null ? t.sy.s : null
+        });
+      });
+    });
+    if (!out.items.length && (lowAcc || lowTotal)) {
+      let ww = null;
+      (r.words || []).forEach(function (w) { if (w && w.w && w.s != null && (!ww || w.s < ww.s)) ww = w; });
+      if (ww) out.items.push({ w: ww.w, s: ww.s, fallback: true, ipa: pronWordIpa(ww.w), tip: "", ex: "" });
+    }
+    if (!out.items.length && !lowAcc && !lowTotal && r.total != null) out.ok = true;
+    return out;
+  }
+  function pronDiagHtml(r) {
+    const d = pronDiagnose(r);
+    if (!d.items.length) {
+      if (d.ok) return '<div class="pron-diag ok"><b>音素都读到了</b><span>每个音都读到了，继续保持这口气读完。</span></div>';
+      if (r && ((r.acc != null && r.acc < 80) || (r.total != null && r.total < 85))) return '<div class="pron-diag"><div class="pron-diag-title">哪里不准</div><div class="pron-diag-tip">整体准确度 / 流利度偏低：对照标准音标，一个音一个音慢读，再连起来读。</div></div>';
+      return "";
+    }
+    let h = '<div class="pron-diag"><div class="pron-diag-title">哪里不准</div>';
+    d.items.forEach(function (it) {
+      const wipa = pronWordIpa(it.w);
+      h += '<div class="pron-diag-item"><div class="pron-diag-head"><b>' + esc(it.w) + "</b>";
+      if (it.s != null) h += '<span class="mini">词分 ' + Math.round(it.s) + "</span>";
+      if (it.ipa) h += '<span class="pron-ph">' + (it.hard ? esc(it.dpLabel) + "：" : "最弱：") + "/" + esc(it.ipa) + "/</span>";
+      h += '<button class="mini" data-act="pron-say" data-w="' + esc(it.w) + '">听标准读音</button></div>';
+      if (it.syllIpa) h += '<div class="pron-diag-syll">音节：' + esc(it.syllIpa) + (it.syllScore != null ? " · 音节分 " + Math.round(it.syllScore) : "") + "</div>";
+      if (it.tip) h += '<div class="pron-diag-tip">' + esc(it.tip) + "</div>";
+      else h += '<div class="pron-diag-tip">放慢速度，对照标准音标把这个音单独读三遍，再放回单词里连起来读。</div>';
+      const showIpa = it.wordPhon || wipa;
+      if (showIpa) h += '<div class="pron-diag-ipa">标准音标：/' + esc(showIpa) + "/</div>";
+      h += "</div>";
+    });
+    return h + "</div>";
+  }
+  function pronAiLoad() {
+    try { const o = JSON.parse(localStorage.getItem(PRON_AI_CACHE_KEY) || "{}"); return (o && typeof o === "object" && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; }
+  }
+  function pronAiCacheKey() {
+    const r = pronState.result || {};
+    const d = pronDiagnose(r);
+    const weak = (d.items || []).map(function (x) { return (x.w || "") + ":" + (x.ipa || ""); }).join(",");
+    const sig = String(pronState.text || "") + "|" + [r.total, r.acc, r.flu, r.integ].map(function (v) { return v == null ? "" : Math.round(v); }).join("|") + "|" + weak;
+    try { return usageHash(sig); } catch (e) { return sig.slice(0, 120); }
+  }
+  function pronAiCacheGet(key) {
+    const o = pronAiLoad(), v = o[key];
+    return (v && typeof v.t === "string" && v.t.trim()) ? v.t : "";
+  }
+  function pronAiCachePut(key, text) {
+    const o = pronAiLoad();
+    o[key] = { t: String(text || "").slice(0, 2000), at: Date.now() };
+    const keys = Object.keys(o);
+    if (keys.length > 50) {
+      keys.sort(function (a, b) { return (o[a].at || 0) - (o[b].at || 0); }).slice(0, keys.length - 50).forEach(function (k) { delete o[k]; });
+    }
+    try { localStorage.setItem(PRON_AI_CACHE_KEY, JSON.stringify(o)); } catch (e) { /* ignore */ }
+  }
+  function pronAiExplain() {
+    if (!pronState || pronState.closed || pronState.phase !== "done" || !pronState.result) return;
+    if (pronAiInfo.busy) return;
+    const seq = pronState.seq, r = pronState.result;
+    const key = pronAiCacheKey();
+    const cached = pronAiCacheGet(key);
+    if (cached) { pronAiInfo = { busy: false, text: cached, error: "", seq: seq }; pronPaint(); return; }
+    if (!aiBridgeReady()) {
+      pronAiInfo = { busy: false, text: "", error: "AI 讲解要先装带 AI 的新版安装包。当前仍可看上面的本地诊断。", seq: seq };
+      pronPaint(); return;
+    }
+    if (aiQuotaGet().n >= AI_DAILY_MAX) {
+      pronAiInfo = { busy: false, text: "", error: "今天的 AI 讲解次数用完了（每天 " + AI_DAILY_MAX + " 次），明天再来；发音评测不受影响。", seq: seq };
+      pronPaint(); paintQuotaHints(); return;
+    }
+    const d = pronDiagnose(r);
+    const weak = (d.items || []).slice(0, 4).map(function (x) {
+      return (x.w || "") + (x.s != null ? "（词分 " + Math.round(x.s) + "）" : "") + (x.ipa ? " 音 /" + x.ipa + "/" : "") + (x.tip ? "：" + x.tip : "");
+    }).join("；");
+    const wordLine = (r.words || []).filter(function (x) { return x && x.w; }).slice(0, 24).map(function (x) {
+      return x.w + "(" + (x.s == null ? "—" : Math.round(x.s)) + ")";
+    }).join(", ");
+    const sys = "你是轮机英语口语发音教练。只根据给定的讯飞评测分数、弱词和弱音素做讲解；不要虚构没听到的内容，不要编造分数，不要重复报总分，不要输出与发音无关的泛泛建议。用中文回答。";
+    const user = "练习文本：" + pronState.text + "\n总分：" + (r.total == null ? "—" : Math.round(r.total))
+      + "；准确度 " + (r.acc == null ? "—" : Math.round(r.acc)) + "；流利度 " + (r.flu == null ? "—" : Math.round(r.flu)) + "；完整度 " + (r.integ == null ? "—" : Math.round(r.integ))
+      + "\n逐词分数：" + (wordLine || "无") + "\n薄弱项：" + (weak || "无")
+      + "\n请按三部分输出：1）一句话结论；2）最多 2～3 个重点问题，说明口型/舌位或发音方法，只引用上面的薄弱项；3）一个立刻可以重读的练习句或动作。总字数不超过 180 字，不要开场白。";
+    aiQuotaUse();
+    pronAiInfo = { busy: true, text: "", error: "", seq: seq };
+    pronPaint(); paintQuotaHints();
+    aiAskMsgs([{ role: "system", content: sys }, { role: "user", content: user }], 520).then(function (txt) {
+      if (!txt) throw new Error("AI 没回内容，再试一次");
+      pronAiCachePut(key, txt);
+      if (pronState && !pronState.closed && pronState.seq === seq) {
+        pronAiInfo = { busy: false, text: txt, error: "", seq: seq };
+        pronPaint();
+      }
+    }).catch(function (e) {
+      if (pronState && !pronState.closed && pronState.seq === seq) {
+        pronAiInfo = { busy: false, text: "", error: String((e && e.message) || e || "AI 讲解失败，稍后再试"), seq: seq };
+        pronPaint();
+      }
+    });
+  }
+  function pronMaskHtml() {
+    const st = pronState;
+    let h = '<div class="sheet pron-sheet"><div class="row ipa-head"><b>发音评测</b><span class="hint">讯飞语音评测 · 百分制</span>'
+      + '<button class="mini" data-act="pron-close">✕</button></div>'
+      + '<div class="pron-quota-line"><span class="quota-inline" data-quota-slot="pron">' + quotaHintHtml("pron") + '</span></div>'
+      + '<div class="pron-text">' + esc(st.text || "") + "</div>";
+    if (st.phase === "rec") {
+      h += '<div class="pron-rec"><span class="pron-dot"></span>正在听… 读完点「读完了」</div>'
+        + '<div class="pron-level"><i id="pronLv" style="width:' + Math.max(4, Math.min(100, st.level || 4)) + '%"></i></div>'
+        + '<div class="ph-acts"><button class="btn primary" data-act="pron-stop">读完了 · 出分</button></div>';
+    } else if (st.phase === "wait") {
+      h += '<div class="pron-rec">正在评测…</div>';
+    } else if (st.phase === "err") {
+      h += '<div class="pron-err">' + esc(st.error || "评测没成功") + "</div>"
+        + '<div class="ph-acts"><button class="mini primary" data-act="pron-again">重读一遍</button><button class="mini" data-act="pron-close">关闭</button></div>';
+    } else if (st.phase === "done" && st.result) {
+      const r = st.result;
+      const fmt = function (v) { return v == null ? "—" : String(Math.round(v)); };
+      const lvl = function (v) { return v == null ? "x" : (v >= 85 ? "good" : v >= 60 ? "mid" : "bad"); };
+      h += '<div class="pron-total"><b>' + fmt(r.total) + "</b><span>总分</span></div>"
+        + '<div class="pron-metrics"><div><span>准确度</span><b>' + fmt(r.acc) + "</b></div>"
+        + '<div><span>流利度</span><b>' + fmt(r.flu) + "</b></div>"
+        + '<div><span>完整度</span><b>' + fmt(r.integ) + "</b></div></div>";
+      if (r.words && r.words.length) {
+        h += '<div class="pron-words">';
+        r.words.forEach(function (x) {
+          h += '<span class="pron-w ' + lvl(x.s) + '" title="' + esc(x.e || "") + '">' + esc(x.w)
+            + (x.s != null ? "<small>" + Math.round(x.s) + "</small>" : "") + "</span>";
+        });
+        h += "</div>";
+      }
+      h += pronDiagHtml(r);
+      h += '<div class="pron-ai">'
+        + '<div class="pron-ai-head"><button class="mini primary" data-act="pron-ai-explain"' + (pronAiInfo.busy ? " disabled" : "") + '>AI 讲解建议</button>'
+        + '<span class="quota-inline" data-quota-slot="ai">' + quotaHintHtml("ai") + '</span></div>'
+        + (pronAiInfo.busy ? '<div class="pron-ai-busy">正在根据本次评分生成讲解…</div>' : "")
+        + (pronAiInfo.text ? '<div class="pron-ai-text">' + esc(pronAiInfo.text) + "</div>" : "")
+        + (pronAiInfo.error ? '<div class="pron-ai-err">' + esc(pronAiInfo.error) + "</div>" : "")
+        + "</div>";
+      h += '<div class="ph-acts"><button class="mini primary" data-act="pron-again">再读一遍</button><button class="mini" data-act="pron-close">关闭</button></div>';
+    }
+    return h + "</div>";
+  }
+  function pronPaint() {
+    let d = document.getElementById("pronMask");
+    if (!d) {
+      d = document.createElement("div");
+      d.className = "mask show"; d.id = "pronMask";
+      document.body.appendChild(d);
+      d.addEventListener("click", function (e) {
+      const c = e.target.closest ? e.target.closest('[data-act="pron-close"]') : null;
+      if (c) { try { e.stopPropagation(); } catch (e2) { /* ignore */ } pronClose(); return; }
+      if (e.target === d) pronClose();
+    });
+    }
+    d.innerHTML = pronMaskHtml();
+    try { paintQuotaHints(); } catch (e) { /* ignore */ }
+  }
+  function pronStart(text, cat) {
+    if (!pronReady()) { toast("真发音评测要装新版预览安装包（6.0.67）"); return; }
+    if (pronState.busy) { toast("还在评测中，稍等"); return; }
+    if (pronQuotaLeft() <= 0) { toast("今天的评发音次数用完了（每台设备每天 " + PRON_DAILY_MAX + " 次），明天再来；卡片跟读仍可用"); return; }
+    try { stopSaying(); } catch (e) { /* ignore */ }
+    stopIpaAudio();
+    const seq = ++pronSeqN;
+    pronState = { busy: true, phase: "rec", text: String(text || ""), cat: cat || "read_word", result: null, error: "", level: 0, seq: seq, closed: false };
+    pronAiInfo = { busy: false, text: "", error: "", seq: 0 };
+    pronLast = { text: pronState.text, cat: pronState.cat };
+    pronPaint();
+    let started = false;
+    try { window.AndroidPron.start(pronState.text, pronState.cat, seq); started = true; }
+    catch (e) {
+      try { window.AndroidPron.start(pronState.text, pronState.cat); started = true; }
+      catch (e2) { pronFail("调不起评测"); return; }
+    }
+    if (started) { pronQuotaUse(); pronPaint(); }
+    clearTimeout(pronAuto);
+    pronAuto = window.setTimeout(function () { if (pronState.phase === "rec") pronStop(); }, 20000);
+  }
+  function pronStop() {
+    if (pronState.phase !== "rec") return;
+    pronState.phase = "wait";
+    clearTimeout(pronAuto);
+    pronPaint();
+    try { window.AndroidPron.stop(); } catch (e) { /* ignore */ }
+  }
+  function pronFail(msg) {
+    if (pronState.closed) return;
+    clearTimeout(pronAuto);
+    pronState.busy = false; pronState.phase = "err"; pronState.error = String(msg || "评测失败");
+    pronPaint();
+  }
+  function pronClose() {
+    const wasRec = pronState.phase === "rec";
+    try { if (wasRec || pronState.phase === "wait") window.AndroidPron.stop(); } catch (e) { /* ignore */ }
+    clearTimeout(pronAuto);
+    pronState.busy = false; pronState.closed = true; pronState.phase = "";
+    const d = document.getElementById("pronMask");
+    if (d) { faGhostOut(d); d.remove(); }
+  }
+  window.__pronLevel = function (lv) {
+    if (!pronState || pronState.closed) return;
+    pronState.level = Number(lv) || 0;
+    const el = document.getElementById("pronLv");
+    if (el) el.style.width = Math.max(4, Math.min(100, pronState.level)) + "%";
+  };
+  window.__pronResult = function (xml, seq) {
+    if (!pronState || pronState.closed) return;
+    if (seq && pronState.seq && Number(seq) !== pronState.seq) return;
+    clearTimeout(pronAuto);
+    const r = pronParseXml(xml);
+    if (r.total == null) { pronFail("评测结果里没有分数，再读一次"); return; }
+    pronState.busy = false; pronState.phase = "done"; pronState.result = r;
+    const bad = (r.words || []).filter(function (x) { return x.s != null && x.s < 60; });
+    if (pronState.text.indexOf(" ") < 0 && r.total < 60) bad.push({ w: pronState.text });
+    if (bad.length) bad.forEach(function (x) { phWrongAdd(String(x.w || "").trim()); });
+    pronPaint();
+  };
+  window.__pronFail = function (msg, seq) {
+    if (!pronState || pronState.closed) return;
+    if (seq && pronState.seq && Number(seq) !== pronState.seq) return;
+    pronFail(msg);
+  };
+  function phWrongHtml() {
+    const ws = Object.keys(phWrong || {}).filter(function (w) { return window.IPA_WORD_AUDIO && window.IPA_WORD_AUDIO[w]; }).slice(0, 12);
+    if (!ws.length) return "";
+    let h = '<div class="ph-wrong panel"><div class="ph-top"><span class="mini">错音本（' + Object.keys(phWrong).length + "）</span>"
+      + '<span class="hint">多听几遍再回拼读卡</span></div><div class="ph-wrong-list">';
+    ws.forEach(function (w) {
+      h += '<span class="ph-wrong-item"><button class="mini" data-act="phonics-wrong-play" data-w="' + esc(w) + '">🔊 ' + esc(w) + "</button>"
+        + '<button class="mini" data-act="phonics-wrong-del" data-w="' + esc(w) + '" title="移出错音本">×</button></span>';
+    });
+    return h + "</div></div>";
+  }
+  function phStartDict() {
+    const L = phLevelData();
+    if (!L || L.kind === "letters") { toast("听写从短元音 CVC 这一关开始"); return; }
+    const pool = (L.items || []).slice();
+    function shuf(a) {
+      a = a.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a;
+    }
+    phDict = { list: shuf(pool).slice(0, Math.min(5, pool.length)), i: 0, score: 0, checked: false, ok: false, done: false, typed: "" };
+    phMode = "dict";
+  }
+  function phRenderDict() {
+    const D = phDict;
+    if (!D) return "";
+    if (D.done) {
+      return '<div class="ph-card panel ph-result"><div class="ph-top"><span class="mini">听写完成</span><span class="hint">'
+        + (D.score >= 4 ? "拼得很稳" : "错词已进错音本") + '</span></div><div class="ph-score">' + D.score + " / " + D.list.length + "</div>"
+        + '<div class="ph-acts"><button class="mini primary" data-act="phonics-dict-again">再听写一轮</button>'
+        + '<button class="mini" data-act="phonics-cards">回拼读卡</button></div></div>';
+    }
+    const it = D.list[D.i];
+    let h = '<div class="ph-card panel"><div class="ph-top"><span class="mini">听写 ' + (D.i + 1) + " / " + D.list.length + " </span>"
+      + '<span class="hint">听单词，把拼写打出来</span></div>'
+      + '<div class="ph-quiz-bar"><button class="btn primary" data-act="phonics-dict-play">🔊 听单词</button>'
+      + '<button class="mini" data-act="phonics-cards">回拼读卡</button></div>'
+      + '<input id="phDictIn" class="ph-dict-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在这里输入听到的单词"'
+      + (D.checked ? " disabled" : "") + ' value="' + esc(D.typed || "") + '">';
+    if (!D.checked) h += '<div class="ph-acts"><button class="mini primary" data-act="phonics-dict-check">对照一下</button></div>';
+    else {
+      h += '<div class="ph-fb ' + (D.ok ? "ok" : "bad") + '">' + (D.ok ? "✓ 拼对了：" : "✗ 正确拼写是：") + esc(it.w) + "</div>"
+        + '<div class="ph-acts"><button class="mini primary" data-act="phonics-dict-next">' + (D.i >= D.list.length - 1 ? "看结果" : "下一个 ›") + "</button></div>";
+    }
+    return h + "</div>";
+  }
+  function phLevelData() {
+    const arr = window.PHONICS_LEVELS || [];
+    if (!arr.length) return null;
+    phLevel = Math.max(0, Math.min(arr.length - 1, phLevel || 0));
+    return arr[phLevel];
+  }
+  function phSaveState() {
+    try { localStorage.setItem("ship-english-phonics-v1", JSON.stringify({ done: phDone, best: phBest, wrong: phWrong })); } catch (e) { /* ignore */ }
+  }
+  function phWrongAdd(w) {
+    w = String(w || "").trim().toLowerCase();
+    if (!w || !/^[a-z][a-z' -]*$/.test(w)) return;
+    if (!window.IPA_WORD_AUDIO || !window.IPA_WORD_AUDIO[w]) return;
+    phWrong[w] = (phWrong[w] || 0) + 1;
+    phSaveState();
+  }
+  function phWrongDel(w) { const k = String(w || "").toLowerCase(); delete phWrong[k]; phSaveState(); }
+  function phIsDone(lid, i) { return !!(phDone[lid] && Object.prototype.hasOwnProperty.call(phDone[lid], String(i))); }
+  function phSetDone(lid, i) {
+    if (!phDone[lid]) phDone[lid] = {};
+    phDone[lid][String(i)] = 1;
+    phSaveState();
+  }
+  function phDoneCount(lid) { return phDone[lid] ? Object.keys(phDone[lid]).length : 0; }
+  function phStartQuiz() {
+    const L = phLevelData();
+    if (!L || L.kind === "letters") { toast("字母音这一关先点读跟读"); return; }
+    const pool = (L.items || []).slice();
+    function shuf(a) {
+      a = a.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a;
+    }
+    const picks = shuf(pool).slice(0, Math.min(5, pool.length));
+    const qs = picks.map(function (it) {
+      const others = shuf(pool.filter(function (x) { return x.w !== it.w; })).slice(0, 2);
+      return { target: it, opts: shuf([it].concat(others)), picked: -1 };
+    });
+    phQuiz = { qs: qs, i: 0, score: 0, done: false };
+    phMode = "quiz";
+  }
+  function phRenderQuiz() {
+    const Q = phQuiz;
+    if (!Q) return "";
+    if (Q.done) {
+      return '<div class="ph-card panel ph-result"><div class="ph-top"><span class="mini">小测完成</span><span class="hint">'
+        + (Q.score >= 4 ? "很稳" : "再听一轮") + '</span></div>'
+        + '<div class="ph-score">' + Q.score + " / " + Q.qs.length + "</div>"
+        + '<div class="ph-zh">答对 ' + Q.score + " 题</div>"
+        + '<div class="ph-acts"><button class="mini primary" data-act="phonics-quiz-again">再测一次</button>'
+        + '<button class="mini" data-act="phonics-cards">回拼读卡</button></div></div>';
+    }
+    const q = Q.qs[Q.i];
+    let h = '<div class="ph-card panel"><div class="ph-top"><span class="mini">第 ' + (Q.i + 1) + " / " + Q.qs.length + ' 题</span>'
+      + '<span class="hint">听单词，选出你听到的词</span></div>'
+      + '<div class="ph-quiz-bar"><button class="btn primary" data-act="phonics-quiz-play">🔊 听单词</button>'
+      + '<span class="hint">已答对 ' + Q.score + ' 题</span>'
+      + '<button class="mini" data-act="phonics-cards">回拼读卡</button></div><div class="ph-opts">';
+    q.opts.forEach(function (o, k) {
+      let cls = "ph-opt";
+      if (q.picked >= 0) {
+        if (o.w === q.target.w) cls += " ok";
+        else if (k === q.picked) cls += " bad";
+      }
+      h += '<button class="' + cls + '" data-act="phonics-pick" data-i="' + k + '"' + (q.picked >= 0 ? " disabled" : "") + ">"
+        + "<b>" + esc(o.w) + "</b>" + (o.zh ? "<small>" + esc(o.zh) + "</small>" : "") + "</button>";
+    });
+    h += "</div>";
+    if (q.picked >= 0) {
+      const right = q.opts[q.picked] && q.opts[q.picked].w === q.target.w;
+      h += '<div class="ph-fb ' + (right ? "ok" : "bad") + '">' + (right ? "✓ 答对了，就是 " : "✗ 正确答案是 ") + esc(q.target.w) + "</div>"
+        + '<div class="ph-acts"><button class="mini primary" data-act="phonics-quiz-next">' + (Q.i >= Q.qs.length - 1 ? "看结果" : "下一题 ›") + "</button></div>";
+    }
+    return h + "</div>";
+  }
+  function renderPhonicsPage() {
+    const levels = window.PHONICS_LEVELS || [];
+    const L = phLevelData();
+    if (!L) {
+      return '<div class="read-wrap rd-wrap land-page phonics-page"><div class="rd-modbar"><button class="mini rd-chat-back" data-act="phonics-exit">‹ 背单词</button>'
+        + '<div class="rd-modbar-txt"><b>自然拼读</b></div></div><div class="done-card"><h2>拼读内容还没装进来</h2></div></div>';
+    }
+    let h = '<div class="read-wrap rd-wrap land-page phonics-page">'
+      + '<div class="rd-modbar"><button class="mini rd-chat-back" data-act="phonics-exit">‹ 背单词</button>'
+      + '<div class="rd-modico talk">Aa</div>'
+      + '<div class="rd-modbar-txt"><b>自然拼读</b><span>一期 · 字母音 / 短元音 / 常见组合</span></div></div>'
+      + '<div class="ph-levels">' + levels.map(function (x, i) {
+          return '<button class="ph-level' + (i === phLevel ? " on" : "") + '" data-act="phonics-level" data-i="' + i + '">'
+            + "<b>" + esc((i + 1) + " · " + x.name) + "</b><small>" + phDoneCount(x.id) + "/" + ((x.items || []).length) + "</small></button>";
+        }).join("") + "</div>";
+    if (phMode === "quiz" && phQuiz) return h + phRenderQuiz() + phWrongHtml() + "</div>";
+    if (phMode === "dict" && phDict) return h + phRenderDict() + phWrongHtml() + "</div>";
+    if (L.kind === "letters") {
+      h += '<div class="ph-tip panel">点字母听它最常见的读音，再跟着例词读一遍。</div>'
+        + '<div class="hint ph-prog">已听 ' + phDoneCount(L.id) + " / " + ((L.items || []).length) + " 个字母</div>"
+        + '<div class="ph-letters">' + (L.items || []).map(function (it, i) {
+            const on = phIsDone(L.id, i);
+            return '<button class="ph-letter panel' + (on ? " on" : "") + '" data-act="phonics-letter" data-i="' + i + '">'
+              + "<b>" + esc(it.g) + "</b><small>/" + esc((it.ph || []).join(" ")) + "/</small><span>" + esc(it.ex || "") + "</span></button>";
+          }).join("") + "</div>";
+      return h + phWrongHtml() + "</div>";
+    }
+    const items = L.items || [];
+    phIdx = Math.max(0, Math.min(items.length - 1, phIdx || 0));
+    const it = items[phIdx];
+    const best = phBest[L.id] || 0;
+    h += '<div class="ph-card panel"><div class="ph-top"><span class="mini">第 ' + (phIdx + 1) + " / " + items.length + " 个</span>"
+      + '<span class="hint">' + (phIsDone(L.id, phIdx) ? "✓ 读过了" : "点字母组合听音，再拼起来") + "</span></div>"
+      + '<div class="ph-graphemes">' + (it.parts || []).map(function (p) {
+          return '<button class="ph-grapheme" data-act="phonics-part" data-phs="' + esc((p.ph || []).join(",")) + '">'
+            + "<b>" + esc(p.g) + "</b><small>/" + esc((p.ph || []).join(" ")) + "/</small></button>";
+        }).join("") + "</div>"
+      + '<div class="ph-word">' + esc(it.w) + "</div>"
+      + (it.zh ? '<div class="ph-zh">' + esc(it.zh) + "</div>" : "")
+      + '<div class="ph-acts">'
+      + '<button class="mini primary" data-act="phonics-blend">拼一拼</button>'
+      + '<button class="mini" data-act="phonics-word">听整词</button>'
+      + '<button class="mini" data-act="phonics-pron">评发音</button>'
+      + '<button class="mini" data-act="phonics-dict">听写</button>'
+      + '<button class="mini" data-act="phonics-say">🎤 说这个词</button>'
+    + "</div>"
+    + '<div class="pron-entry-hint"><span class="quota-inline" data-quota-slot="pron">' + quotaHintHtml("pron") + "</span></div></div>"
+      + '<div class="ph-nav">'
+      + '<button class="mini" data-act="phonics-prev"' + (phIdx <= 0 ? " disabled" : "") + '>‹ 上一个</button>'
+      + '<button class="mini primary" data-act="phonics-quiz">开始小测' + (best ? "（最好 " + best + "/5）" : "") + "</button>"
+      + '<button class="mini" data-act="phonics-next"' + (phIdx >= items.length - 1 ? " disabled" : "") + '>下一个 ›</button>'
+      + "</div>";
+    return h + phWrongHtml() + "</div>";
+  }
+  function renderWordLanding() {
+    const w = cur();
+    const qn = queue && queue.length ? queue.length : 0;
+    const sub = w && w.en
+      ? ("继续「" + String(w.en).slice(0, 26) + "」" + (qn ? " · 第 " + (qpos + 1) + " / " + qn + " 个" : ""))
+      : "卡片、筛选、学习进度都还在";
+    const total = (typeof WORDS !== "undefined" && WORDS) ? WORDS.length : 0;
+    return '<div class="read-wrap rd-wrap land-page">'
+      + '<div class="rd-modbar"><div class="rd-modico talk">' + TALK_ICO.book + '</div>'
+      + '<div class="rd-modbar-txt"><b>背单词</b><span>词库 ' + total + ' 词 · 入口页</span></div>'
+      + '<button class="mini rd-log-btn" data-act="open-log" data-mod="word">学习记录</button></div>'
+      + landResumeHtml(sub)
+      + '<div class="rd-talk-cards">'
+      + landCard("landing-card", "", TALK_ICO.book, "卡片", "背单词卡片", "看中文 · 跟读 · 认识 / 不认识", w ? "继续背" : "开始背")
+      + landCard("landing-bank", "", TALK_ICO.book, "全部词库", "词库", "按教材 / 分类查词，或管理自己的词", total + " 词")
+      + landCard("landing-phonics", "", TALK_ICO.chat, "自然拼读", "自然拼读", "字母音 · 短元音 · 常见组合", "一期")
+      + landCard("ipa-table", "", TALK_ICO.wave, "音标", "美式音标表", "44 音点读 · 内置离线单音", "点开听")
+      + landCard("landing-week", "", TALK_ICO.wave, "学习记录", "学习看板", "周报 · 连续天数 · 每日目标", "看看")
+      + '</div></div>';
+  }
+  function renderHearLanding() {
+    const books = hearBooks();
+    const totalAll = books.reduce(function (a, c) { return a + ((c.items || []).length); }, 0);
+    if (hearType !== "dialogue") {
+      /* 6.0.70：听力入口页按评估规范列题型；对话题（短对话理解）已有 6 章 130 段，其余待录 */
+      const kinds = [
+        { id: "sentence", tag: "听力部分", name: "单句题", desc: "听一句话，选正确选项", n: 0 },
+        { id: "dialogue", tag: "听力部分", name: "对话题", desc: "短对话理解 · 共 " + books.length + " 章 " + totalAll + " 段", n: totalAll },
+        { id: "passage", tag: "听力部分", name: "短文题", desc: "听短文，答 4 个子题", n: 0 },
+        { id: "situation", tag: "听力部分", name: "情景问答", desc: "听情景，回答问题", n: 0 }
+      ];
+      let kc = "";
+      kinds.forEach(function (k) {
+        const has = k.n > 0;
+        kc += '<button class="rd-talk-card panel' + (has ? "" : " off") + '" data-act="hear-type" data-t="' + k.id + '">'
+          + '<span class="rtc-top"><span class="rtc-ico">' + (has ? TALK_ICO.wave : TALK_ICO.book) + '</span><span class="rtc-tag">' + k.tag + '</span></span>'
+          + '<b class="rtc-title">' + esc(k.name) + '</b>'
+          + '<span class="rtc-desc">' + esc(k.desc) + '</span>'
+          + '<span class="rtc-bottom"><span class="rtc-count"><i></i>' + (has ? k.n + " 段" : "待录") + '</span><span class="rtc-arrow">' + TALK_ICO.arrow + '</span></span>'
+          + '</button>';
+      });
+      return '<div class="read-wrap rd-wrap land-page">'
+        + '<div class="rd-modbar"><div class="rd-modico talk">' + TALK_ICO.wave + '</div>'
+        + '<div class="rd-modbar-txt"><b>听力</b><span>' + kinds.length + ' 种题型 · 对话题已录 ' + totalAll + ' 段</span></div>'
+        + '<button class="mini rd-log-btn" data-act="open-log" data-mod="audio">学习记录</button></div>'
+        + landResumeHtml(books[hearCh] ? books[hearCh].name + " · 第 " + ((hearIdx || 0) + 1) + " 段" : "选一项开始听")
+        + '<div class="listen-kinds">' + kc + '</div>'
+        + '<div class="us-note">朗读、口述、问答题在顶部「会话」；这里的单句题、短文题、情景问答按评估规范先留目录，材料还没录。</div>'
+        + '</div>';
+    }
+    const cidx = Math.max(0, Math.min(books.length - 1, hearCh || 0));
+    const curB = books[cidx];
+    const label = curB ? (curB.name + " · 第 " + ((hearIdx || 0) + 1) + " 段") : "选一章开始听";
+    let cards = "";
+    books.forEach(function (c, i) {
+      const first = c.items && c.items[0];
+      let prev = first ? (first.s1 || first.q || "") : "";
+      if (prev.length > 60) prev = prev.slice(0, 58) + "…";
+      const on = i === cidx;
+      const hn = (c.items || []).length;
+      cards += '<button class="rd-talk-card panel' + (on ? " on" : "") + '" data-act="landing-hear" data-i="' + i + '">'
+        + '<span class="rtc-top"><span class="rtc-ico">' + TALK_ICO.wave + '</span><span class="rtc-tag">' + esc(c.name) + (on ? " · 上次" : "") + '</span></span>'
+        + '<b class="rtc-title">' + esc(c.name) + '</b>'
+        + '<span class="rtc-desc">共 ' + hn + ' 段 · ' + esc(prev || "点进入第 1 段") + '</span>'
+        + '<span class="rtc-bottom"><span class="rtc-count"><i></i>' + hn + ' 段</span><span class="rtc-arrow">' + TALK_ICO.arrow + '</span></span>'
+        + '</button>';
+    });
+    const total = books.reduce(function (a, c) { return a + ((c.items || []).length); }, 0);
+    return '<div class="read-wrap rd-wrap land-page">'
+      + '<div class="rd-modbar"><div class="rd-modico talk">' + TALK_ICO.wave + '</div>'
+      + '<div class="rd-modbar-txt"><b>对话题</b><span>' + books.length + ' 章 · ' + total + ' 段</span></div>'
+      + '<button class="mini rd-log-btn" data-act="hear-types">‹ 题型</button>'
+      + '<button class="mini rd-log-btn" data-act="open-log" data-mod="audio">学习记录</button></div>'
+      + landResumeHtml(label)
+      + '<div class="rd-talk-cards">' + cards + '</div></div>';
+  }
+  function renderExamLanding() {
+    const E = examData();
+    if (!E) {
+      return '<div class="read-wrap rd-wrap land-page">'
+        + '<div class="rd-modbar"><div class="rd-modico talk">' + TALK_ICO.chat + '</div>'
+        + '<div class="rd-modbar-txt"><b>题库</b><span>入口页</span></div></div>'
+        + '<div class="done-card"><div class="big">📝</div><h2>题库还没装进来</h2></div></div>';
+    }
+    const sec = examSection(examCh);
+    const label = sec ? (sec.name + " · 第 " + ((examIdx || 0) + 1) + " 题") : "选一节开始";
+    const contentCount = E.sections.filter(function (s) { return s.kind !== "answers"; }).length;
+    const answerCount = E.sections.length - contentCount;
+    let cards = "";
+    E.sections.forEach(function (s, i) {
+      const k = examStats(s.id);
+      const total = k.total || 0, done = k.done || 0;
+      const rate = done ? Math.round((k.right || 0) / done * 100) : 0;
+      const isAnswer = s.kind === "answers";
+      const ansTotal = isAnswer ? examAnswerCount(s) : 0;
+      cards += '<button class="rd-talk-card panel' + (i === examCh ? " on" : "") + '" data-act="landing-exam" data-i="' + i + '">'
+        + '<span class="rtc-top"><span class="rtc-ico">' + TALK_ICO.book + '</span><span class="rtc-tag">' + esc(s.ch || "题库") + '</span></span>'
+        + '<b class="rtc-title">' + esc(s.name) + '</b>'
+        + '<span class="rtc-desc">' + (total ? '已答 ' + done + ' / ' + total + ' · 正确率 ' + rate + '%' : (isAnswer ? (ansTotal ? '共 ' + ansTotal + ' 个答案' : '这一章答案还没有录入') : '这一节还没有录题')) + '</span>'
+        + '<span class="rtc-bottom"><span class="rtc-count"><i></i>' + (total ? total + ' 题' : (isAnswer && ansTotal ? ansTotal + ' 个答案' : '待录入')) + '</span><span class="rtc-arrow">' + TALK_ICO.arrow + '</span></span>'
+        + '</button>';
+    });
+    return '<div class="read-wrap rd-wrap land-page">'
+      + '<div class="rd-modbar"><div class="rd-modico talk">' + TALK_ICO.chat + '</div>'
+      + '<div class="rd-modbar-txt"><b>题库</b><span>共 ' + E.items.length + ' 题 · ' + contentCount + ' 节内容 · ' + answerCount + ' 章答案</span></div>'
+      + '<button class="mini rd-log-btn" data-act="open-log" data-mod="exam">学习记录</button></div>'
+      + landResumeHtml(label)
+      + '<div class="rd-talk-cards">' + cards + '</div></div>';
+  }
+
+
+  /* 背词设置：排序、背法、模式、朗读都收进设置面板；主界面只留高频的范围/筛选 */
+  let wsCloseTimer = 0;
+  function openWordSettings() {
+    const m = document.getElementById("wordSettingsMask"); if (!m) return;
+    clearTimeout(wsCloseTimer);
+    const wasClosing = m.classList.contains("ws-closing");
+    m.classList.remove("ws-closing");
+    if (wasClosing) { m.classList.remove("show"); void m.offsetWidth; }
+    m.classList.add("show");
+    positionWordSettings();
+  }
+  function positionWordSettings() {
+    const m = document.getElementById("wordSettingsMask");
+    if (!m || !m.classList.contains("show")) return;
+    const pop = m.querySelector(".ws-pop");
+    const btn = document.getElementById("wordSetBtn");
+    if (!pop || !btn) return;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const r = btn.getBoundingClientRect();
+    const gap = 8, edge = 8;
+    const width = Math.min(360, vw - edge * 2);
+    pop.style.width = width + "px";
+    let left = r.right - width;
+    left = Math.max(edge, Math.min(left, vw - width - edge));
+    let top = r.bottom + gap;
+    const ph = pop.offsetHeight || 0;
+    let up = false;
+    if (top + ph > vh - edge && r.top - gap - ph >= edge) { top = r.top - gap - ph; up = true; }
+    if (top + ph > vh - edge) top = Math.max(edge, vh - edge - ph);
+    pop.style.left = Math.round(left) + "px";
+    pop.style.top = Math.round(top) + "px";
+    pop.classList.toggle("up", up);
+    pop.style.setProperty("--ws-origin", up ? "bottom right" : "top right");
+  }
+  window.addEventListener("resize", function () { try { positionWordSettings(); } catch (e) { /* ignore */ } });
+  function closeWordSettings() {
+    const m = document.getElementById("wordSettingsMask");
+    if (!m || !m.classList.contains("show") || m.classList.contains("ws-closing")) return;
+    m.classList.add("ws-closing");
+    clearTimeout(wsCloseTimer);
+    wsCloseTimer = setTimeout(function () { m.classList.remove("show", "ws-closing"); }, 150);
+  }
+  function placeWordTools() {
+    const hd = document.querySelector(".hd");
+    if (!hd) return;
+    const sheet = document.getElementById("wordSettingsMask");
+    const orderbar = document.getElementById("orderbar");
+    const orderUnits = document.getElementById("orderUnits");
+    const dirbar = document.getElementById("dirbar");
+    const study = document.getElementById("studyTools");
+    const orderSlot = document.getElementById("wsOrderSlot");
+    const dirSlot = document.getElementById("wsDirSlot");
+    const studySlot = document.getElementById("wsStudySlot");
+    const modeSlotInline = document.getElementById("wsModeSlot");
+    const tabsEl = document.getElementById("tabs");
+    if (modeSlotInline && tabsEl && tabsEl.parentNode !== modeSlotInline) modeSlotInline.appendChild(tabsEl);
+    /* 这些低频设置永远放进设置面板，不再占页面主菜单 */
+    if (orderSlot) {
+      if (orderbar && orderbar.parentNode !== orderSlot) orderSlot.appendChild(orderbar);
+      if (orderUnits && orderUnits.parentNode !== orderSlot) orderSlot.appendChild(orderUnits);
+    }
+    if (dirSlot && dirbar && dirbar.parentNode !== dirSlot) dirSlot.appendChild(dirbar);
+    if (studySlot && study && study.parentNode !== studySlot) studySlot.appendChild(study);
+    const mode = document.getElementById("modeBtn");
+    const say = document.getElementById("sayBtn");
+    const rate = document.getElementById("rateBtn");
+    const pop = document.getElementById("modePop");
+    const more = document.getElementById("hdMore");
+    const modeSlot = document.getElementById("stModeSlot");
+    const saySlot = document.getElementById("stSaySlot");
+    const rateSlot = document.getElementById("stRateSlot");
+    if (mainTab === "learn" && area === "word") {
+      if (modeSlot && mode && mode.parentNode !== modeSlot) modeSlot.appendChild(mode);
+      if (saySlot && say && say.parentNode !== saySlot) saySlot.appendChild(say);
+      if (rateSlot && rate && rate.parentNode !== rateSlot) rateSlot.appendChild(rate);
+      if (pop && study && pop.parentNode !== study) study.appendChild(pop);
+    } else {
+      if (sheet) sheet.classList.remove("show", "ws-closing");
+      const before = (more && more.parentNode === hd) ? more : null;
+      [mode, rate, say, pop].forEach(function (el) { if (el) hd.insertBefore(el, before); });
+    }
+  }
+  /* ══════════ Unit 6 写作句型 ══════════
+     跟着课本 Unit 6 Writing 走：按课/节看句型、点读、对照、收藏、标记已读。
+     独立数据在 writing.js，不碰 words.js，也不进入背词队列。 */
+  let writeLesson = "all";
+  let writeQ = "";
+  let writeOnlyFav = false;
+  let writeReveal = {};
+  let writeLanding = true;
+  let writeLimit = 80;
+
+  function wrToc() {
+    try {
+      const u = tocUnits().filter(function (x) { return x.unit === 6; })[0];
+      if (u) return u;
+    } catch (e) { /* ignore */ }
+    return { unit: 6, zh: "写作", en: "Writing", lessons: [] };
+  }
+  function wrLessonInfo(l) {
+    const lessons = wrToc().lessons || [];
+    for (let i = 0; i < lessons.length; i++) if (lessons[i].l === Number(l)) return lessons[i];
+    return { l: Number(l), zh: "Lesson " + l, en: "" };
+  }
+  function wrEnsure() {
+    if (!st.write || typeof st.write !== "object") st.write = { fav: {}, done: {}, view: "both", last: "" };
+    if (!st.write.fav) st.write.fav = {};
+    if (!st.write.done) st.write.done = {};
+    if (!st.write.view) st.write.view = "both";
+    if (typeof st.write.last !== "string") st.write.last = "";
+    return st.write;
+  }
+  function wrData() {
+    const d = window.WRITING;
+    return d && Array.isArray(d.lessons) ? d : { lessons: [], note: "" };
+  }
+  function wrAll() {
+    const out = [];
+    (wrData().lessons || []).forEach(function (les) {
+      (les.sections || []).forEach(function (sec) {
+        (sec.items || []).forEach(function (it) {
+          if (!it || !it.en) return;
+          out.push({
+            i: out.length, l: Number(les.l), sec: sec.title || "",
+            secPage: sec.page || "", kind: sec.kind || "sentence",
+            page: it.page || sec.page || les.pages || "",
+            en: String(it.en), zh: String(it.zh || "")
+          });
+        });
+      });
+    });
+    return out;
+  }
+  function wrKey(it) { return it.l + "|" + it.sec + "|" + it.en; }
+  function wrList() {
+    const all = wrAll();
+    const W = wrEnsure();
+    const q = writeQ.trim();
+    return all.filter(function (it) {
+      if (writeLesson !== "all" && String(it.l) !== String(writeLesson)) return false;
+      if (writeOnlyFav && !W.fav[wrKey(it)]) return false;
+      if (!q) return true;
+      return looseHas(it.en + "\n" + it.zh + "\n" + it.sec, q);
+    });
+  }
+  function wrKindZh(k) {
+    return ({ log: "日志", repair: "修理单", instruction: "操作规程", letter: "函件", telegram: "电报", phrase: "短语", exercise: "练习" }[k] || "句型");
+  }
+  function wrCardHtml(it) {
+    const W = wrEnsure();
+    const key = wrKey(it);
+    const fav = !!W.fav[key];
+    const done = !!W.done[key];
+    const mode = W.view || "both";
+    const showEn = mode !== "zh" || !!writeReveal[it.i];
+    const showZh = mode !== "en" || !!writeReveal[it.i];
+    return '<article class="wr-card' + (done ? " done" : "") + '" data-wr-card="' + it.i + '" data-wr-l="' + it.l + '">'
+      + '<div class="wr-card-top"><span class="wr-kind">' + esc(wrKindZh(it.kind)) + '</span>'
+      + (it.page ? '<span class="wr-page">p' + esc(it.page) + '</span>' : "")
+      + '<button type="button" class="wr-star' + (fav ? " on" : "") + '" data-wr-fav="' + it.i + '" aria-label="' + (fav ? "取消收藏" : "收藏") + '" aria-pressed="' + (fav ? "true" : "false") + '">' + (fav ? "★" : "☆") + '</button></div>'
+      + (showEn ? '<p class="wr-en" lang="en">' + esc(it.en) + '</p>' : '<button type="button" class="wr-reveal" data-wr-reveal="' + it.i + '">点这里看英文</button>')
+      + (showZh ? '<p class="wr-zh">' + esc(it.zh) + '</p>' : '<button type="button" class="wr-reveal" data-wr-reveal="' + it.i + '">点这里看中文</button>')
+      + '<div class="wr-card-actions">'
+      + '<button type="button" class="mini wr-say" data-wr-say="' + it.i + '">▶ 点读</button>'
+      + '<button type="button" class="mini wr-copy" data-wr-copy="' + it.i + '">复制英文</button>'
+      + '<button type="button" class="mini wr-done' + (done ? " on" : "") + '" data-wr-done="' + it.i + '">' + (done ? "✓ 已读" : "标记已读") + '</button>'
+      + '</div></article>';
+  }
+  function wrListHtml(items, total) {
+    if (!items.length) {
+      return '<div class="wr-empty"><b>没有匹配的句子</b><small>'
+        + (writeOnlyFav ? "先点卡片右上角的 ☆ 收藏几条。" : "换个关键词，或把课次切回「全部」。")
+        + '</small></div>';
+    }
+    const out = [];
+    let lastL = null, lastSec = null;
+    out.push('<div class="wr-count">当前显示 <b>' + items.length + '</b>'
+      + (typeof total === "number" ? ' / ' + total : '') + ' 条</div>');
+    items.forEach(function (it) {
+      if (it.l !== lastL) {
+        const li = wrLessonInfo(it.l);
+        out.push('<div class="wr-lesson-head"><span class="wr-lno">Unit 6 · Lesson ' + it.l + '</span>'
+          + '<b>' + esc(li.zh) + '</b><small>' + esc(li.en) + '</small></div>');
+        lastL = it.l; lastSec = null;
+      }
+      if (it.sec !== lastSec) {
+        out.push('<div class="wr-sec-head"><b>' + esc(it.sec) + '</b>'
+          + (it.secPage ? '<span>p' + esc(it.secPage) + '</span>' : "") + '</div>');
+        lastSec = it.sec;
+      }
+      out.push(wrCardHtml(it));
+    });
+    if (typeof total === "number" && items.length < total) {
+      out.push('<button type="button" class="wr-more" data-wr-more>显示更多（还有 ' + (total - items.length) + ' 条）</button>');
+    }
+    return out.join("");
+  }
+  function wrPaintList() {
+    const el = document.getElementById("wrList");
+    if (!el) return;
+    const items = wrList();
+    el.innerHTML = wrListHtml(items.slice(0, writeLimit), items.length);
+  }
+  function wrLessonDesc(l) {
+    const list = (wrData().lessons || []);
+    for (let i = 0; i < list.length; i++) if (Number(list[i].l) === Number(l)) return list[i].desc || "";
+    return "";
+  }
+  function renderWritingHome() {
+    const all = wrAll();
+    const W = wrEnsure();
+    const lessons = wrData().lessons || [];
+    const doneN = Object.keys(W.done).filter(function (k) { return !!W.done[k]; }).length;
+    const favN = Object.keys(W.fav).filter(function (k) { return !!W.fav[k]; }).length;
+    const pct = all.length ? Math.round(doneN / all.length * 100) : 0;
+    const last = String(W.last || "");
+    const lastOk = !!last && lessons.some(function (les) { return String(les.l) === last; });
+    const lastLi = lastOk ? wrLessonInfo(last) : null;
+    const cards = lessons.map(function (les) {
+      const li = wrLessonInfo(les.l);
+      const n = all.filter(function (it) { return String(it.l) === String(les.l); }).length;
+      const dn = all.filter(function (it) { return String(it.l) === String(les.l) && W.done[wrKey(it)]; }).length;
+      const p = n ? Math.round(dn / n * 100) : 0;
+      return '<button type="button" class="wr-course" data-wr-open-lesson="' + les.l + '">'
+        + '<span class="wr-course-l">L' + les.l + '</span>'
+        + '<span class="wr-course-main">'
+        + '<span class="wr-course-t"><b>' + esc(li.zh) + '</b><small>' + esc(li.en) + '</small></span>'
+        + '<span class="wr-course-d">' + esc(wrLessonDesc(les.l)) + '</span>'
+        + '<span class="wr-course-p"><i style="width:' + p + '%"></i></span>'
+        + '</span>'
+        + '<span class="wr-course-side"><em>' + n + ' 条</em><span class="wr-course-go">›</span></span>'
+        + '</button>';
+    }).join("");
+    return '<div class="fa-page wr-wrap wr-home">'
+      + '<div class="wr-hero">'
+      + '<div class="fa-kicker">UNIT 6 · WRITING</div>'
+      + '<h1 class="fa-title">轮机应用写作</h1>'
+      + '<div class="wr-belong">隶属于教材第六单元 · Unit 6 Writing</div>'
+      + '<p class="fa-sub">轮机日志 · 修理单 · 操作规程 · 信件电报<br>按课进，按节看；先读句，再试着写。</p>'
+      + '<div class="wr-stats"><span><b>' + all.length + '</b> 条</span><span>已读 <b>' + doneN + '</b></span><span>收藏 <b>' + favN + '</b></span></div>'
+      + '<div class="wr-progress" title="已读进度"><i style="width:' + pct + '%"></i></div>'
+      + '</div>'
+      + '<div class="wr-home-actions">'
+      + '<button type="button" class="wr-mainbtn" data-wr-home-all><span><b>看全部句型</b><small>Unit 6 · Lesson 48–51</small></span><em>' + all.length + ' ›</em></button>'
+      + (lastOk ? '<button type="button" class="wr-resumebtn" data-wr-resume><span><b>继续上次</b><small>Lesson ' + esc(last) + ' · ' + esc(lastLi.zh) + '</small></span><em>继续 ›</em></button>' : "")
+      + '<div class="wr-home-extra"><button type="button" class="wr-favchip" data-wr-home-fav>★ 只看收藏 <span class="wr-home-n">' + favN + '</span></button></div>'
+      + '</div>'
+      + '<div class="wr-home-head"><b>按课进入</b><small>' + lessons.length + ' 课 · ' + all.length + ' 条</small></div>'
+      + '<div class="wr-course-list">' + cards + '</div>'
+      + (wrData().note ? '<div class="wr-note">' + esc(wrData().note) + '</div>' : "")
+      + '</div>';
+  }
+  /* 全局搜索 / AI 引用跳到写作句：打开对应课并筛到这句英文。 */
+  function wrOpenHit(l, en) {
+    mainTab = "learn";
+    area = "write";
+    writeLanding = false;
+    writeLesson = String(l || "all");
+    writeOnlyFav = false;
+    writeQ = String(en || "");
+    writeReveal = {};
+    writeLimit = 80;
+  }
+  function wrOpenLesson(l) {
+    const W = wrEnsure();
+    const target = String(l || "all");
+    if (target === "all") {
+      writeLesson = "all";
+    } else {
+      writeLesson = target;
+      W.last = target;
+    }
+    writeOnlyFav = false;
+    writeQ = "";
+    writeReveal = {};
+    writeLimit = 80;
+    writeLanding = false;
+    save();
+    render();
+    buzz("tap");
+  }
+  function renderWriting() {
+    const all = wrAll();
+    const W = wrEnsure();
+    const lessons = (wrData().lessons || []);
+    const mode = W.view || "both";
+    const favN = Object.keys(W.fav).filter(function (k) { return !!W.fav[k]; }).length;
+    const chips = '<button type="button" class="wr-chip' + (writeLesson === "all" ? " on" : "") + '" data-wr-lesson="all">全部 <i>' + all.length + '</i></button>'
+      + lessons.map(function (les) {
+        const li = wrLessonInfo(les.l);
+        const n = all.filter(function (it) { return String(it.l) === String(les.l); }).length;
+        return '<button type="button" class="wr-chip' + (String(writeLesson) === String(les.l) ? " on" : "") + '" data-wr-lesson="' + les.l + '">L' + les.l + ' ' + esc(li.zh) + ' <i>' + n + '</i></button>';
+      }).join("");
+    const modes = [["both", "中英对照"], ["zh", "看中文"], ["en", "看英文"]].map(function (x) {
+      return '<button type="button" class="wr-mode' + (mode === x[0] ? " on" : "") + '" data-wr-mode="' + x[0] + '">' + x[1] + '</button>';
+    }).join("");
+    const doneN = Object.keys(W.done).filter(function (k) { return !!W.done[k]; }).length;
+    return '<div class="fa-page wr-wrap">'
+      + '<div class="wr-nav"><button type="button" class="mini" data-wr-home>‹ 写作首页</button><span>Unit 6 · Writing</span></div>'
+      + '<div class="wr-hero">'
+      + '<div class="fa-kicker">UNIT 6 · WRITING</div>'
+      + '<h1 class="fa-title">轮机应用写作</h1>'
+      + '<p class="fa-sub">轮机日志 · 修理单 · 操作规程 · 信件电报<br>先看句、点读、对照，再试着看中文写英文。</p>'
+      + '<div class="wr-stats"><span><b>' + all.length + '</b> 条</span><span>已读 <b>' + doneN + '</b></span><span>收藏 <b>' + favN + '</b></span></div>'
+      + (wrData().note ? '<div class="wr-note">' + esc(wrData().note) + '</div>' : "")
+      + '</div>'
+      + '<div class="wr-search"><input id="wrSearch" type="search" class="search-input" placeholder="搜英文 / 中文，如 fuel oil、修理" value="' + esc(writeQ) + '" autocomplete="off" spellcheck="false" aria-label="搜索写作句型">'
+      + '<button type="button" class="mini wr-clear" data-wr-clear' + (writeQ ? "" : " hidden") + '>清空</button></div>'
+      + '<div class="wr-bar"><div class="wr-modes" role="group" aria-label="对照方式">' + modes + '</div>'
+      + '<button type="button" class="wr-favchip' + (writeOnlyFav ? " on" : "") + '" data-wr-onlyfav>★ 只看收藏</button></div>'
+      + '<div class="wr-lessons" aria-label="按课筛选">' + chips + '</div>'
+      + '<div class="wr-list" id="wrList">' + (function () { const items = wrList(); return wrListHtml(items.slice(0, writeLimit), items.length); })() + '</div>'
+      + '</div>';
+  }
+  function wrItemAt(i) {
+    const all = wrAll();
+    return all[Number(i)] || null;
+  }
+  /* 返回 true = 这次点击已经由写作页处理，不要再落到背单词那套事件上。 */
+  function wrHandleClick(t) {
+    if (!t || !t.closest) return false;
+    const card = t.closest(".wr-wrap");
+    if (!card) return false;
+    const btn = function (sel) { return t.closest(sel); };
+    let b;
+    if (btn("[data-wr-home]")) {
+      writeLanding = true;
+      writeLesson = "all";
+      writeQ = "";
+      writeOnlyFav = false;
+      writeReveal = {};
+      writeLimit = 80;
+      render(); buzz("tap"); return true;
+    }
+    if (btn("[data-wr-home-all]")) { wrOpenLesson("all"); return true; }
+    if (btn("[data-wr-home-fav]")) {
+      writeLanding = false;
+      writeLesson = "all";
+      writeOnlyFav = true;
+      writeQ = "";
+      writeReveal = {};
+      writeLimit = 80;
+      render(); buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-open-lesson]"))) { wrOpenLesson(b.getAttribute("data-wr-open-lesson")); return true; }
+    if ((b = btn("[data-wr-resume]"))) { wrOpenLesson(wrEnsure().last || "all"); return true; }
+    if (btn("[data-wr-more]")) {
+      writeLimit += 80;
+      wrPaintList(); buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-mode]"))) {
+      const W = wrEnsure();
+      W.view = b.getAttribute("data-wr-mode") || "both";
+      writeReveal = {};
+      writeLimit = 80;
+      save(); render(); buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-lesson]"))) {
+      writeLesson = b.getAttribute("data-wr-lesson") || "all";
+      if (writeLesson !== "all") { wrEnsure().last = writeLesson; save(); }
+      writeReveal = {};
+      writeLimit = 80;
+      render(); buzz("tap"); return true;
+    }
+    if (btn("[data-wr-onlyfav]")) {
+      writeOnlyFav = !writeOnlyFav;
+      writeLimit = 80;
+      render(); buzz("tap"); return true;
+    }
+    if (btn("[data-wr-clear]")) {
+      writeQ = "";
+      writeLimit = 80;
+      render();
+      const inp = document.getElementById("wrSearch");
+      if (inp) { inp.focus(); }
+      buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-fav]"))) {
+      const it = wrItemAt(b.getAttribute("data-wr-fav"));
+      if (!it) return true;
+      const W = wrEnsure();
+      const k = wrKey(it);
+      if (W.fav[k]) delete W.fav[k]; else W.fav[k] = 1;
+      save(); render(); buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-done]"))) {
+      const it = wrItemAt(b.getAttribute("data-wr-done"));
+      if (!it) return true;
+      const W = wrEnsure();
+      const k = wrKey(it);
+      if (W.done[k]) delete W.done[k]; else W.done[k] = 1;
+      save(); render(); buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-reveal]"))) {
+      const i = b.getAttribute("data-wr-reveal");
+      if (writeReveal[i]) delete writeReveal[i]; else writeReveal[i] = 1;
+      wrPaintList(); buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-say]"))) {
+      const it = wrItemAt(b.getAttribute("data-wr-say"));
+      if (it) { sayPlain(it.en); buzz("tap"); }
+      return true;
+    }
+    if ((b = btn("[data-wr-copy]"))) {
+      const it = wrItemAt(b.getAttribute("data-wr-copy"));
+      if (it) { copyPlain(it.en, "英文已复制"); buzz("tap"); }
+      return true;
+    }
+    return true;
+  }
+  function wrHandleInput(t) {
+    if (!t || t.id !== "wrSearch") return false;
+    writeQ = t.value || "";
+    writeLimit = 80;
+    const clr = document.querySelector("[data-wr-clear]");
+    if (clr) clr.hidden = !writeQ;
+    wrPaintList();
+    return true;
+  }
+
   function renderStage() {
     const el = $("#stage");
+    if (!el) return;
+    if (mainTab !== "learn") { el.innerHTML = ""; return; }
+    if (area === "write") { el.innerHTML = writeLanding ? renderWritingHome() : renderWriting(); return; }
     if (area === "bank") { el.innerHTML = renderBank(); return; }
     if (area === "read") { el.innerHTML = renderRead(); return; }
-    if (area === "audio") { el.innerHTML = renderHear(); return; }
+    if (area === "audio") { el.innerHTML = hearLanding ? renderHearLanding() : renderHear(); return; }
     if (area === "talk") { el.innerHTML = renderTalk(); return; }
-    if (area === "exam") { el.innerHTML = renderExam(); return; }
+    if (area === "exam") { el.innerHTML = examLanding ? renderExamLanding() : renderExam(); return; }
     if (area === "log") { el.innerHTML = renderLog(); return; }
     if (area === "ai") {
       el.innerHTML = renderAiPage();
-      window.setTimeout(aiFreeScroll, 40);
+      fitAiChatPage();
+      window.setTimeout(function () { fitAiChatPage(); aiFreeScroll(); }, 40);
       return;
     }
     if (area !== "word") { el.innerHTML = renderSoon(); return; }
+    if (wordLanding) { el.innerHTML = renderWordLanding(); return; }
+    if (phonicsOpen) { el.innerHTML = renderPhonicsPage(); return; }
     if (mode === "list") { el.innerHTML = renderList(); return; }
     if (finished || !cur()) { el.innerHTML = doneBlock(); return; }
     if (mode === "card") return renderCard(el);
@@ -14665,7 +18133,7 @@
     const w = cur();
     const inCard = area === "word" && mode === "card";
     /* 只属于「背单词」这一摊：朗读 / 听力 / 对话里别冒出来一个回单词卡的按钮 */
-    const sameArea = area === "word" || area === "bank";
+    const sameArea = area === "word";
     const show = !!w && !finished && sameArea && !inCard;
     if (!show) { if (el) el.remove(); return; }
     if (!el) {
@@ -14676,7 +18144,7 @@
         ev.stopPropagation();
         area = "word"; mode = "card";
         render();
-        try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+        try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
         buzz("tap");
       });
       document.body.appendChild(el);
@@ -14728,11 +18196,20 @@
       const s = examSection(examCh);
       return s ? { name: s.name, n: examAllOf(s.id).length } : { name: "", n: 0 };
     }
+    if (mod === "exam-passage") {
+      const list = examReadingSections();
+      const s = examSection(examCh);
+      return { name: (s ? s.ch : "阅读理解") + " · 原文", n: list.length };
+    }
     const ch = modChapter(mod);
     return ch ? { name: ch.name, n: ch.items.length } : { name: "", n: 0 };
   }
-  function pageNowOf(mod) { return mod === "exam" ? examIdx : modIdx(mod); }
-  function pageUnitOf(mod) { return mod === "exam" ? "题" : "条"; }
+  function pageNowOf(mod) {
+    if (mod === "exam") return examIdx;
+    if (mod === "exam-passage") return Math.max(0, examReadingIndex());
+    return modIdx(mod);
+  }
+  function pageUnitOf(mod) { return mod === "exam" ? "题" : (mod === "exam-passage" ? "篇" : "条"); }
   function pageJump(mod, v) {
     const ch = pageChOf(mod);
     if (!ch.n) return;
@@ -14742,6 +18219,18 @@
       examIdx = i;
       examSavePos();
       render();
+      return;
+    }
+    if (mod === "exam-passage") {
+      const list = examReadingSections();
+      if (!list.length) return;
+      examCh = list[i].i;
+      examIdx = 0;
+      examPassageOpen = true;
+      examPagerMode = "passage";
+      examSavePos();
+      render();
+      try { const ml = document.querySelector(".rd-exam-page .mt-list"); if (ml) faLinearScroll(ml, 0); } catch (e) { /* ignore */ }
       return;
     }
     setModIdx(mod, i);
@@ -14776,7 +18265,28 @@
         : '<div class="ps-all-done">这一节的题都做过了 ✓</div>');
   }
 
-  function pageStatHtml(mod) {    if (mod === "exam") {
+  function examPassageGridHtml() {
+    const list = examReadingSections();
+    if (!list.length) return "";
+    const cur = Math.max(0, examReadingIndex());
+    const cells = list.map(function (x, i) {
+      const title = String(x.s.passageTitle || x.s.name || ("Passage " + (i + 1)));
+      const m = /(\d+)/.exec(title);
+      const label = m ? m[1] : String(i + 1);
+      return '<button class="exg ' + (i === cur ? "cur" : "todo") + '" data-exg="' + i + '"'
+        + ' title="' + esc(title) + '">' + esc(label) + "</button>";
+    }).join("");
+    return '<div class="ps-grid-head"><span>原文总览</span>'
+      + '<span class="ps-legend">共 ' + list.length + " 篇</span></div>"
+      + '<div class="ex-grid">' + cells + "</div>";
+  }
+
+  function pageStatHtml(mod) {
+    if (mod === "exam-passage") {
+      const list = examReadingSections();
+      return '<div class="ps-stat"><div class="ps-row"><span>原文</span><b>' + list.length + " 篇</b></div></div>";
+    }
+    if (mod === "exam") {
       const s = examSection(examCh);
       const k = s ? examStats(s.id) : { done: 0, total: 0, right: 0, wrong: 0 };
       const rate = k.done ? Math.round((k.right / k.done) * 100) : 0;
@@ -14849,7 +18359,7 @@
     const ch = pageChOf(mod);
     const i = pageNowOf(mod);
     const unit = pageUnitOf(mod);
-    const label = mod === "exam" ? "练习题" : (MOD_LABEL[mod] || "");
+    const label = mod === "exam" ? "练习题" : (mod === "exam-passage" ? "阅读理解原文" : (MOD_LABEL[mod] || ""));
     return '<div class="ps-head"><b>' + esc(label) + " · " + esc(ch.name) + "</b></div>"
       + '<div class="ps-big"><b>' + (i + 1) + "</b><span> / " + ch.n + " " + unit + "</span></div>"
       + '<input class="ps-range" type="range" min="1" max="' + ch.n + '" step="1" value="' + (i + 1) + '"'
@@ -14860,7 +18370,7 @@
       + '<button class="mini" data-psgo="' + (i + 2) + '">下一' + unit + " ›</button>"
       + '<button class="mini" data-psgo="' + ch.n + '">最后 ⏭</button>'
       + "</div>"
-      + (mod === "exam" ? examGridHtml() : modGridHtml(mod))
+      + (mod === "exam" ? examGridHtml() : (mod === "exam-passage" ? examPassageGridHtml() : modGridHtml(mod)))
       + pageStatHtml(mod)
       + '<button class="ps-close" id="psClose">关闭</button>';
   }
@@ -14889,7 +18399,7 @@
       e.stopPropagation();
       /* v4.9.0：题号色块 / 「跳到最前面没做的」—— 点了直接跳到那一题并收起面板 */
       const cell = e.target.closest ? e.target.closest("[data-exg]") : null;
-      if (cell) { pageJump("exam", Number(cell.dataset.exg)); closePageSheet(); return; }
+      if (cell) { pageJump(mod === "exam-passage" ? "exam-passage" : "exam", Number(cell.dataset.exg)); closePageSheet(); return; }
       const ft = e.target.closest ? e.target.closest("[data-exfirsttodo]") : null;
       if (ft) { pageJump("exam", Number(ft.dataset.exfirsttodo)); closePageSheet(); return; }
       /* v5.2.0：朗读 / 听力 / 对话 的条目色块，同一套「点了就跳、跳完收面板」 */
@@ -14980,9 +18490,6 @@
     if (w.zh) p.push("中文：" + w.zh);
     if (w.phrase) p.push("教材搭配：" + w.phrase);
     if (w.cat) p.push("分类：" + w.cat);
-    let mne = "";
-    try { mne = mneOf(w.en) || ""; } catch (e) { mne = ""; }
-    if (mne) p.push("已有巧记：" + mne);
     p.push("");
     p.push("按四点回答，每点一两句，总字数不超过 220 字：");
     p.push("1. 用大白话解释意思和用法，别照抄中文释义");
@@ -15166,7 +18673,7 @@
     el.innerHTML = '<span class="ai-who">' + (role === "user" ? "你" : "AI") + "</span>"
       + '<div class="ai-mtext">' + (wait ? '<span class="ai-dots"><i></i><i></i><i></i></span>' : aiMark(text || "")) + "</div>";
     box.appendChild(el);
-    box.scrollTop = box.scrollHeight;
+    faLinearScroll(box, box.scrollHeight);
     return el;
   }
 
@@ -15193,7 +18700,7 @@
       aiChatHist.push({ role: "user", content: q }, { role: "assistant", content: txt });
       if (wait) wait.querySelector(".ai-mtext").innerHTML = aiMark(txt);
       const box = document.getElementById("aiChat");
-      if (box) box.scrollTop = box.scrollHeight;
+      if (box) faLinearScroll(box, box.scrollHeight);
     }, function (err) {
       if (turn !== aiTaskTurn) return;
       aiChatBusy = false;
@@ -15667,51 +19174,201 @@
     }, false);
   }
 
-  function aiMneTask(w) {
-    if (!w) return;
-    aiBeginTask({
-      head: "AI 巧记", word: w.en,
-      meta: "只生成一句，可反复点换",
-      system: "你是轮机英语老师，只给一句短、能记住、不引入新英文词的中文巧记。",
-      prompt: "单词：" + w.en + (w.zh ? "（" + w.zh + "）" : "") + "\n"
-        + "请给这个词写一句中文巧记，帮助航海职业院校学生记住它。\n"
-        + "要求：一句话，尽量不超过 28 个汉字；可以用谐音、拆分、画面或船上场景；不要编造词根；不要用英文解释，不要分点，不要标题，只输出这一句。",
-      cacheKey: "aimne|" + String(w.en).toLowerCase(), maxTokens: 160, again: "换一句巧记",
-      applyLabel: "存为巧记",
-      onApply: function (txt) {
-        const line = String(txt || "").split(/\r?\n/).map(function (x) { return x.replace(/^\s*[-*•\d]+[.、)．]?\s*/, "").replace(/^["“”'‘’]+|["“”'‘’]+$/g, "").trim(); }).filter(Boolean)[0] || "";
-        if (!line) { toast("AI 没有给出可用的巧记"); return false; }
-        st.aiMne = st.aiMne || {};
-        st.aiMne[String(w.en).toLowerCase()] = line.slice(0, 80);
-        save();
-        render();
-        toast("已存为这件卡的巧记");
-        return true;
+  /* ══════════ 6.0.02：全局搜索 + AI 搜索问答 ══════════ */
+  function searchEditDistance(a, b) {
+    const A = String(a || "").toLowerCase(), B = String(b || "").toLowerCase();
+    const m = A.length, n = B.length;
+    const dp = [];
+    for (let i = 0; i <= m; i++) {
+      dp[i] = [i];
+      for (let j = 1; j <= n; j++) dp[i][j] = 0;
+    }
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        let cost = A[i - 1] === B[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        if (i > 1 && j > 1 && A[i - 1] === B[j - 2] && A[i - 2] === B[j - 1]) {
+          dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+        }
       }
-    }, false);
+    }
+    return dp[m][n];
   }
 
-  /* ══════════ 6.0.02：全局搜索 + AI 搜索问答 ══════════ */
+  function typoDiffHtml(a, b) {
+    const A = String(a || "").toLowerCase(), B = String(b || "").toLowerCase();
+    const m = A.length, n = B.length;
+    const dp = [];
+    for (let i = 0; i <= m; i++) { dp[i] = [i]; for (let j = 1; j <= n; j++) dp[i][j] = 0; }
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1));
+      }
+    }
+    const ops = [];
+    let i = m, j = n;
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && A[i - 1] === B[j - 1] && dp[i][j] === dp[i - 1][j - 1]) {
+        ops.push(["same", A[i - 1], B[j - 1]]); i--; j--;
+      } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
+        ops.push(["sub", A[i - 1], B[j - 1]]); i--; j--;
+      } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
+        ops.push(["del", A[i - 1], ""]); i--;
+      } else if (j > 0 && dp[i][j] === dp[i][j - 1] + 1) {
+        ops.push(["ins", "", B[j - 1]]); j--;
+      } else {
+        ops.push(["same", A[i - 1] || "", B[j - 1] || ""]); i--; j--;
+      }
+    }
+    ops.reverse();
+    let wrong = "", right = "";
+    ops.forEach(function (op) {
+      const kind = op[0], x = op[1], y = op[2];
+      if (kind === "same") { wrong += esc(x); right += esc(y); }
+      else if (kind === "sub") {
+        wrong += '<em class="s-typo-bad">' + esc(x) + "</em>";
+        right += '<em class="s-typo-fix">' + esc(y) + "</em>";
+      } else if (kind === "del") {
+        wrong += '<em class="s-typo-bad">' + esc(x) + "</em>";
+        right += '<span class="s-typo-gap">·</span>';
+      } else {
+        wrong += '<span class="s-typo-gap">·</span>';
+        right += '<em class="s-typo-fix">' + esc(y) + "</em>";
+      }
+    });
+    return { wrongHtml: wrong, correctHtml: right };
+  }
+
+  function wordPlaceText(hit) {
+    if (!hit) return "";
+    const src = srcOf(hit);
+    let chips = [src === "self" ? "自加单词" : src === "book" ? "教材" : "拓展单词"];
+    const m = /^u(\d+)l(\d+)$/.exec(lessonOf(hit) || "");
+    if (m) {
+      let unit = null, lesson = null;
+      try {
+        unit = BOOK_TOC.filter(function (x) { return x.u === Number(m[1]); })[0] || null;
+        lesson = unit && unit.lessons.filter(function (x) { return x[0] === Number(m[2]); })[0];
+      } catch (e) { /* ignore */ }
+      chips.push("Unit " + m[1] + (unit && unit.zh ? " " + unit.zh : ""));
+      chips.push("L" + m[2] + (lesson && lesson[1] ? " " + lesson[1] : ""));
+    } else if (src === "book") {
+      chips = ["教材单词"];
+    }
+    return chips.join(" · ");
+  }
+
   let SEARCH_HITS = [];
   let searchOpenEl = null;
+
+  /* 搜索排序：标题/词头命中优先，标题里越靠前越优先；只有释义/例句命中的排后面 */
+  function searchTitleScore(title, raw, flatRaw, terms) {
+    const s = String(title == null ? "" : title).toLowerCase().replace(/\s+/g, " ").trim();
+    if (!s) return 0;
+    const flat = s.replace(/\s+/g, "");
+    if (s === raw) return 12000;
+    if (flat && flat === flatRaw) return 11000;
+    if (raw && s.indexOf(raw) === 0) return 10000 - Math.min(s.length - raw.length, 60);
+    const pos = raw ? s.indexOf(raw) : -1;
+    if (pos >= 0) return 9000 - Math.min(pos, 60);
+    const fpos = flatRaw ? flat.indexOf(flatRaw) : -1;
+    if (fpos >= 0) return 8500 - Math.min(fpos, 60);
+    if (terms && terms.length) {
+      let got = 0;
+      terms.forEach(function (t) { if (t && s.indexOf(t) >= 0) got++; });
+      if (got === terms.length) return 7000 - Math.min(s.length, 60);
+      if (got > 0) return 3000 + got * 100 - Math.min(s.length, 60);
+    }
+    return 0;
+  }
+
+  /* 搜索结果里所有显示文本统一高亮：大小写不敏感、所有出现位置、
+     多词分别命中、省略空格也可跨空格命中。 */
+  function searchHi(text, q) {
+    const src = String(text == null ? "" : text);
+    const query = String(q || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (!src || !query) return esc(src);
+    const lower = src.toLowerCase();
+    const terms = query.split(/\s+/).filter(Boolean);
+    const ranges = [];
+    const addRange = function (a, b) { if (a >= 0 && b > a) ranges.push([a, b]); };
+    const findRaw = function (needle) {
+      if (!needle) return;
+      let from = 0;
+      while (from <= lower.length - needle.length) {
+        const at = lower.indexOf(needle, from);
+        if (at < 0) break;
+        addRange(at, at + needle.length);
+        from = at + Math.max(1, needle.length);
+      }
+    };
+    findRaw(query);
+    const flatQ = query.replace(/\s+/g, "");
+    if (flatQ) {
+      let flat = "";
+      const map = [];
+      for (let i = 0; i < lower.length; i++) {
+        if (/\s/.test(lower[i])) continue;
+        flat += lower[i];
+        map.push(i);
+      }
+      if (flat.indexOf(flatQ) >= 0) {
+        let from = 0;
+        while (from <= flat.length - flatQ.length) {
+          const at = flat.indexOf(flatQ, from);
+          if (at < 0) break;
+          addRange(map[at], map[at + flatQ.length - 1] + 1);
+          from = at + Math.max(1, flatQ.length);
+        }
+      }
+    }
+    if (terms.length > 1) terms.forEach(findRaw);
+    if (!ranges.length) return esc(src);
+    ranges.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
+    const merged = [];
+    ranges.forEach(function (r) {
+      const last = merged[merged.length - 1];
+      if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+      else merged.push([r[0], r[1]]);
+    });
+    let out = "";
+    let pos = 0;
+    merged.forEach(function (r) {
+      if (r[0] > pos) out += esc(src.slice(pos, r[0]));
+      out += '<mark class="s-hl">' + esc(src.slice(r[0], r[1])) + "</mark>";
+      pos = r[1];
+    });
+    if (pos < src.length) out += esc(src.slice(pos));
+    return out;
+  }
 
   function globalSearch(q) {
     const raw = String(q || "").trim().toLowerCase();
     if (!raw) return [];
     const terms = raw.split(/\s+/).filter(Boolean);
+    const flatRaw = raw.replace(/\s+/g, "");
     const hit = function () {
       const s = Array.prototype.slice.call(arguments).filter(Boolean).join(" ").toLowerCase();
+      if (s.indexOf(raw) >= 0) return true;
+      if (flatRaw && s.replace(/\s+/g, "").indexOf(flatRaw) >= 0) return true;
       return terms.every(function (t) { return s.indexOf(t) >= 0; });
     };
     const short = function (s, n) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n || 90); };
     const out = [];
-    const add = function (type, label, title, sub, jump) {
-      out.push({ type: type, label: label, title: title, sub: sub, jump: jump });
+    const add = function (type, label, title, sub, jump, place) {
+      out.push({
+        type: type, label: label, title: title, sub: sub, jump: jump, place: place || "",
+        score: searchTitleScore(title, raw, flatRaw, terms)
+      });
     };
+    let wordExact = 0;
     (typeof WORDS !== "undefined" ? WORDS : []).forEach(function (w) {
       if (!w || !w.en) return;
       if (!hit(w.en, w.zh, w.phrase, w.note, w.cat)) return;
-      add("word", "单词", w.en, [w.ipa, w.zh, w.phrase].filter(Boolean).join(" · "), { type: "word", en: w.en });
+      wordExact++;
+      add("word", "单词", w.en, [w.ipa, w.zh, w.phrase].filter(Boolean).join(" · "), { type: "word", en: w.en }, wordPlaceText(w));
     });
     const E = (typeof examData === "function" ? examData() : null);
     if (E) {
@@ -15750,18 +19407,71 @@
         });
       } catch (e) { /* ignore */ }
     });
-    /* 每组最多 20 条，避免一次塞出几百条 */
-    const counts = {};
-    return out.filter(function (x) {
-      counts[x.type] = (counts[x.type] || 0) + 1;
-      return counts[x.type] <= 20;
+    if (typeof wrAll === "function" && typeof wrLessonInfo === "function") {
+      const seenWr = {};
+      wrAll().forEach(function (it) {
+        const li = wrLessonInfo(it.l);
+        if (!hit(it.en, it.zh, it.sec, li.zh, li.en, "Unit 6", "写作", "第六单元")) return;
+        const dk = String(it.en).trim().toLowerCase() + "|" + String(it.zh || "").trim();
+        if (seenWr[dk]) return;
+        seenWr[dk] = 1;
+        add("write", "写作", short(it.en, 100),
+          "Unit 6 · Lesson " + it.l + " " + li.zh + (it.sec ? " · " + it.sec : "") + (it.page ? " · p" + it.page : ""),
+          { type: "write", l: it.l, sec: it.sec, en: it.en, page: it.page },
+          "教材第六单元 · 写作");
+      });
+    }
+    /* 拼写模糊匹配：只有英文单词且精确/包含匹配没有命中单词时才补充 */
+  let fuzzyInfo = null;
+  if (wordExact === 0 && /^[a-z][a-z'\-]{1,}$/i.test(raw)) {
+    const maxDist = raw.length <= 4 ? 1 : raw.length <= 7 ? 2 : 3;
+    const seen = {};
+    const cands = [];
+    (typeof WORDS !== "undefined" ? WORDS : []).forEach(function (w) {
+      if (!w || !w.en) return;
+      const en = String(w.en).toLowerCase().replace(/\s+/g, " ").trim();
+      if (!/^[a-z][a-z'\- ]+$/.test(en) || seen[en]) return;
+      const d = searchEditDistance(raw, en);
+      if (d < 1 || d > maxDist) return;
+      seen[en] = 1;
+      cands.push({ w: w, en: en, d: d });
     });
+    cands.sort(function (a, b) { return a.d - b.d || a.en.length - b.en.length || a.en.localeCompare(b.en); });
+    const top = cands.slice(0, 8);
+    if (top.length) {
+      fuzzyInfo = { query: raw, candidates: top.map(function (c) { return { correct: c.w.en, distance: c.d }; }) };
+      top.slice().reverse().forEach(function (c) {
+        out.unshift({
+          type: "word", label: "单词", title: c.w.en,
+          sub: [c.w.ipa, c.w.zh, c.w.phrase].filter(Boolean).join(" · "),
+          jump: { type: "word", en: c.w.en }, place: wordPlaceText(c.w),
+          fuzzy: true, query: raw, correct: c.w.en, distance: c.d, score: 0
+        });
+      });
+    }
+  }
+  /* 先按相关度排，再每组截 20 条；同样相关度保持词库原顺序 */
+  const typeOrder = { word: 0, exam: 1, read: 2, audio: 3, talk: 4, write: 5 };
+  out.forEach(function (x, i) { x._ord = i; });
+  out.sort(function (a, b) {
+    const ta = Object.prototype.hasOwnProperty.call(typeOrder, a.type) ? typeOrder[a.type] : 99;
+    const tb = Object.prototype.hasOwnProperty.call(typeOrder, b.type) ? typeOrder[b.type] : 99;
+    return ta - tb || (b.score || 0) - (a.score || 0) || (a._ord || 0) - (b._ord || 0);
+  });
+  /* 每组最多 20 条，避免一次塞出几百条 */
+  const counts = {};
+  const filtered = out.filter(function (x) {
+    counts[x.type] = (counts[x.type] || 0) + 1;
+    return counts[x.type] <= 20;
+  });
+  if (fuzzyInfo) filtered._fuzzy = fuzzyInfo;
+  return filtered;
   }
 
   function searchJump(h) {
     if (!h) return;
     const j = h.jump || h;
-    const close = function () { const el = document.getElementById("searchMask"); if (el) el.classList.remove("show"); };
+    const close = function () { const el = document.getElementById("searchMask"); if (el) el.classList.remove("show"); searchMode(false); };
     try { stopSaying(); } catch (e) { /* ignore */ }
     if (!j.type) return;
     if (j.type === "word") {
@@ -15792,29 +19502,50 @@
       if (talkPos && talkPos[talkTab]) { talkPos[talkTab].ch = talkCh; talkPos[talkTab].idx = talkIdx; }
       render(); return;
     }
+    if (j.type === "write") {
+      close();
+      wrOpenHit(j.l, j.en);
+      render();
+      try { faWindowScrollLinear(0); const stg = document.getElementById("stage"); if (stg) faLinearScroll(stg, 0); } catch (e) { /* ignore */ }
+      return;
+    }
   }
 
   function searchRender(q) {
     const res = document.getElementById("searchRes");
     const hint = document.getElementById("searchHint");
     if (!res) return;
+    res.scrollTop = 0;
     const raw = String(q || "").trim();
     SEARCH_HITS = raw ? globalSearch(raw) : [];
-    if (!raw) { res.innerHTML = ""; if (hint) hint.textContent = "搜英文或中文：单词、练习题、朗读、听力、口述、问答。"; return; }
+    if (!raw) { res.innerHTML = ""; if (hint) hint.textContent = "从词条到题源，从原声到表达——一次输入，相关内容按匹配度呈现。"; return; }
     if (!SEARCH_HITS.length) {
-      res.innerHTML = '<div class="s-empty">没找到相关内容。可以换个关键词，或者点「问 AI」让它帮你找思路。</div>';
+      res.innerHTML = '<div class="s-empty">未找到直接匹配。换个关键词，或交给 AI 继续检索。</div>';
       if (hint) hint.textContent = "共 0 条";
       return;
     }
-    let last = ""; let html = "";
+    const fuzzy = SEARCH_HITS._fuzzy;
+    let last = "";
+    let html = "";
+    if (fuzzy && fuzzy.candidates && fuzzy.candidates.length) {
+      const topDiff = typoDiffHtml(fuzzy.query, fuzzy.candidates[0].correct);
+      html += '<div class="s-typo" role="alert"><div class="s-typo-head"><b>拼写可能写错</b><span>已按最接近的拼写搜索</span></div>'
+        + '<div class="s-typo-line">你输入了 <span class="s-typo-wrong">' + topDiff.wrongHtml + '</span></div>'
+        + '<div class="s-typo-line">可能是 <span class="s-typo-right">' + topDiff.correctHtml + '</span></div>'
+        + '<small>高亮处为拼写差异，请确认正确拼写后再记。</small></div>';
+    }
     SEARCH_HITS.forEach(function (h, i) {
       if (h.type !== last) { if (last) html += "</div>"; html += '<div class="s-group"><div class="s-ghead">' + esc(h.label) + "</div>"; last = h.type; }
-      html += '<button class="s-res" data-si="' + i + '"><b>' + esc(fbOneLine(h.title || "").slice(0, 120)) + "</b>"
-        + (h.sub ? '<small>' + esc(fbOneLine(h.sub).slice(0, 120)) + "</small>" : "") + "</button>";
+      const titleHtml = h.fuzzy ? typoDiffHtml(fuzzy && fuzzy.query ? fuzzy.query : raw, h.title).correctHtml : searchHi(fbOneLine(h.title || "").slice(0, 120), raw);
+      const placeHtml = h.place ? searchHi(fbOneLine(h.place).slice(0, 160), raw) : "";
+      const subHtml = h.sub ? searchHi(fbOneLine(h.sub).slice(0, 120), raw) : "";
+      html += '<button class="s-res' + (h.fuzzy ? " s-fuzzy" : "") + '" data-si="' + i + '"><b>' + titleHtml + "</b>"
+        + (h.place ? '<span class="s-place">' + placeHtml + "</span>" : "")
+        + (h.sub ? "<small>" + subHtml + "</small>" : "") + "</button>";
     });
     if (last) html += "</div>";
     res.innerHTML = html;
-    if (hint) hint.textContent = "共 " + SEARCH_HITS.length + " 条";
+    if (hint) hint.textContent = (fuzzy ? "拼写模糊匹配 · 共 " : "共 ") + SEARCH_HITS.length + " 条";
   }
 
   function searchAskAi() {
@@ -15823,7 +19554,7 @@
     if (!q) { toast("先输入要问的内容"); return; }
     const hits = globalSearch(q).slice(0, 10);
     const ctx = hits.length ? hits.map(function (h, i) {
-      return "[" + (i + 1) + "] " + h.label + "：" + fbOneLine(h.title) + (h.sub ? "（" + fbOneLine(h.sub) + "）" : "");
+      return "[" + (i + 1) + "] " + h.label + "：" + fbOneLine(h.title) + (h.place ? "（" + fbOneLine(h.place) + "）" : "") + (h.sub ? "（" + fbOneLine(h.sub) + "）" : "");
     }).join("\n") : "（本机搜索没有找到直接匹配的内容）";
     aiBeginTask({
       head: "AI 搜索问答", word: q,
@@ -15835,22 +19566,66 @@
     }, false);
   }
 
+  let searchScrollSave = [];
+  function searchMode(on) {
+    const root = document.documentElement;
+    if (!root) return;
+    if (on) {
+      if (root.classList.contains("search-open")) return;
+      searchScrollSave = [];
+      try {
+        document.querySelectorAll(".app *").forEach(function (el) {
+          if (el && el.scrollTop > 0) searchScrollSave.push([el, el.scrollTop]);
+        });
+      } catch (e) { searchScrollSave = []; }
+      root.classList.add("search-open");
+    } else {
+      if (!root.classList.contains("search-open")) return;
+      root.classList.remove("search-open");
+      const saved = searchScrollSave;
+      searchScrollSave = [];
+      saved.forEach(function (pair) {
+        try { if (pair[0] && pair[0].isConnected) pair[0].scrollTop = pair[1]; } catch (e) { /* ignore */ }
+      });
+    }
+  }
+  function fitSearchPanel() {
+    if (!searchOpenEl) return;
+    const vv = window.visualViewport;
+    const vh = (vv && vv.height) ? vv.height : window.innerHeight;
+    let pad = 26;
+    let inv = 1;
+    try {
+      const cs = window.getComputedStyle ? window.getComputedStyle(searchOpenEl) : null;
+      if (cs) {
+        const pt = parseFloat(cs.paddingTop) || 0;
+        const pb = parseFloat(cs.paddingBottom) || 0;
+        if (pt + pb > 0) pad = pt + pb;
+      }
+      const roots = window.getComputedStyle ? window.getComputedStyle(document.documentElement) : null;
+      const iv = roots ? parseFloat(roots.getPropertyValue("--fa-fit-inv")) : 1;
+      if (iv > 0.5 && iv < 2) inv = iv;
+    } catch (e) { /* ignore */ }
+    /* html 上有 --fs-global 的 zoom：视觉视口高度要先乘 fa-fit-inv 折回 CSS 像素，
+       否则搜索面板会被放大到超出屏幕，WebView 出现裁切和空白图块。 */
+    searchOpenEl.style.setProperty("--search-avail", Math.max(260, Math.floor(vh * inv - pad)) + "px");
+  }
   function ensureSearchPanel() {
     if (searchOpenEl) return searchOpenEl;
     const d = document.createElement("div");
-    d.className = "mask";
+    d.className = "mask search-mask";
     d.id = "searchMask";
     d.innerHTML = '<div class="sheet search-sheet" role="dialog" aria-modal="true">'
-      + '<h3><span>全局搜索</span><button class="x" id="searchClose" title="关闭">✕</button></h3>'
-      + '<div class="s-bar"><input id="searchIn" autocomplete="off" spellcheck="false" placeholder="英文或中文，比如 boiler / 锅炉 / 滑油">'
+      + '<div class="search-head"><div><b>全局搜索</b><small>词汇 · 题库 · 听说 · 写作｜全域检索</small></div><button class="x" id="searchClose" title="关闭">✕</button></div>'
+      + '<div class="s-bar"><span class="s-ico" aria-hidden="true">⌕</span><input id="searchIn" autocomplete="off" spellcheck="false" placeholder="搜词、搜题、搜原句">'
       + '<button class="mini primary" id="searchAsk">问 AI</button></div>'
-      + '<div class="hint" id="searchHint">搜英文或中文：单词、练习题、朗读、听力、口述、问答。</div>'
+      + '<div class="hint" id="searchHint">从词条到题源，从原声到表达——一次输入，相关内容按匹配度呈现。</div>'
       + '<div class="s-results" id="searchRes"></div></div>';
     document.body.appendChild(d);
     d.addEventListener("click", function (e) {
       e.stopPropagation();
       const t = e.target;
-      if (t === d || t.closest("#searchClose")) { d.classList.remove("show"); return; }
+      if (t === d || t.closest("#searchClose")) { d.classList.remove("show"); searchMode(false); const i = d.querySelector("#searchIn"); if (i) { try { i.blur(); } catch (e) {} } return; }
       const hitEl = t.closest("[data-si]");
       if (hitEl) { e.preventDefault(); searchJump(SEARCH_HITS[Number(hitEl.dataset.si)]); return; }
       if (t.closest("#searchAsk")) { e.preventDefault(); searchAskAi(); return; }
@@ -15864,7 +19639,7 @@
       });
       inp.addEventListener("keydown", function (e) {
         e.stopPropagation();
-        if (e.key === "Escape") d.classList.remove("show");
+        if (e.key === "Escape") { d.classList.remove("show"); searchMode(false); }
         if (e.key === "Enter") {
           const q = String(inp.value || "").trim();
           if (!q) return;
@@ -15874,8 +19649,13 @@
       });
     }
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && d.classList.contains("show")) d.classList.remove("show");
+      if (e.key === "Escape" && d.classList.contains("show")) { d.classList.remove("show"); searchMode(false); }
     });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", fitSearchPanel);
+      window.visualViewport.addEventListener("scroll", fitSearchPanel);
+    }
+    window.addEventListener("resize", fitSearchPanel);
     searchOpenEl = d;
     return d;
   }
@@ -15883,10 +19663,12 @@
   function openSearch(q) {
     const d = ensureSearchPanel();
     const inp = d.querySelector("#searchIn");
+    searchMode(true);
     d.classList.add("show");
+    fitSearchPanel();
     if (inp) {
       if (typeof q === "string") inp.value = q;
-      setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} searchRender(inp.value); }, 30);
+      setTimeout(function () { try { fitSearchPanel(); inp.focus(); inp.select(); } catch (e) {} searchRender(inp.value); }, 30);
     }
   }
 
@@ -15907,26 +19689,252 @@
   let aiFreeArmAt = 0;
   let aiChatOpen = false;   /* false = AI 工具中心；true = 自由对话 */
   let aiPendingTool = null; /* translate / synonyms：先让用户填写自己的内容，再发送 */
+  /* 6.0.62：多会话 / 流式显示 / 停止 / 重答 / 收藏 / 额度 */
+  const AI_CHATS_KEY = "ship-english-ai-chats-v1";
+  const AI_CUR_KEY = "ship-english-ai-cur-v1";
+  const AI_SAVED_KEY = "ship-english-ai-saved-v1";
+  const AI_QUOTA_KEY = "ship-english-ai-quota-v1";
+  const AI_DAILY_MAX = 80;
+  let aiChats = null;
+  let aiCur = "";
+  let aiReveal = null;
+  let aiRevealTimer = 0;
+  let aiReqSeq = 0;
+  let aiBusyStage = "";
+  let aiSaved = null;
   /* 6.0.53：自由对话的联网搜索 + 发图 */
   const AI_WEB_KEY = "ship-english-ai-web";
   let aiWebOn = true;
   try { aiWebOn = localStorage.getItem(AI_WEB_KEY) !== "0"; } catch (e) { aiWebOn = true; }
   let aiWebNum = 0;
   const aiWebPending = {};
-  let aiFreeImg = "";
+  let aiFreeImgs = [];
+  let aiOcrBusy = false;
 
+  function aiChatTitle(msgs) {
+    const m = (msgs || []).filter(function (x) { return x && x.role === "user" && x.content; })[0];
+    if (!m) return "新对话";
+    let s = String(m.content).replace(/\s+/g, " ").trim();
+    return s.length > 18 ? s.slice(0, 18) + "…" : s;
+  }
+  function aiChatsLoad() {
+    if (aiChats) return aiChats;
+    let a = [];
+    try { a = JSON.parse(localStorage.getItem(AI_CHATS_KEY) || "[]"); } catch (e) { a = []; }
+    if (!Array.isArray(a)) a = [];
+    a = a.filter(function (c) { return c && c.id && Array.isArray(c.msgs); });
+    a.forEach(function (c) {
+      c.msgs = c.msgs.filter(function (m) {
+        return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content;
+      }).slice(-80);
+      if (!c.title) c.title = aiChatTitle(c.msgs);
+    });
+    if (!a.length) {
+      let old = [];
+      try { old = JSON.parse(localStorage.getItem(AI_FREE_KEY) || "[]"); } catch (e) { old = []; }
+      if (Array.isArray(old)) {
+        old = old.filter(function (m) {
+          return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content;
+        }).slice(-60);
+      }
+      a = [{ id: "c" + Date.now().toString(36), title: old.length ? aiChatTitle(old) : "新对话", at: Date.now(), msgs: old }];
+    }
+    aiChats = a;
+    let cur = "";
+    try { cur = localStorage.getItem(AI_CUR_KEY) || ""; } catch (e) { cur = ""; }
+    aiCur = a.some(function (c) { return c.id === cur; }) ? cur : a[0].id;
+    return a;
+  }
+  function aiCurChatObj() {
+    const a = aiChatsLoad();
+    let c = a.filter(function (x) { return x.id === aiCur; })[0];
+    if (!c) { c = a[0]; aiCur = c.id; }
+    return c;
+  }
+  function aiChatsPersist() {
+    try {
+      localStorage.setItem(AI_CHATS_KEY, JSON.stringify(aiChats || []));
+      localStorage.setItem(AI_CUR_KEY, aiCur || "");
+    } catch (e) { /* ignore */ }
+  }
   function aiFreeLoad() {
     if (aiFreeMsgs) return aiFreeMsgs;
-    let a = [];
-    try { a = JSON.parse(localStorage.getItem(AI_FREE_KEY) || "[]"); } catch (e) { a = []; }
-    if (!Array.isArray(a)) a = [];
-    aiFreeMsgs = a.filter(function (m) {
-      return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content;
-    }).slice(-60);
+    aiFreeMsgs = aiCurChatObj().msgs;
     return aiFreeMsgs;
   }
   function aiFreeSave() {
-    try { localStorage.setItem(AI_FREE_KEY, JSON.stringify(aiFreeMsgs || [])); } catch (e) { /* ignore */ }
+    const c = aiCurChatObj();
+    c.msgs = aiFreeMsgs || [];
+    c.at = Date.now();
+    if (!c.title || c.title === "新对话") c.title = aiChatTitle(c.msgs);
+    try { localStorage.setItem(AI_FREE_KEY, JSON.stringify(c.msgs || [])); } catch (e) { /* ignore */ }
+    aiChatsPersist();
+  }
+  function aiSessOptionsHtml() {
+    return aiChatsLoad().map(function (c) {
+      return '<option value="' + esc(c.id) + '"' + (c.id === aiCur ? " selected" : "") + ">"
+        + esc(String(c.title || "新对话").slice(0, 22)) + "</option>";
+    }).join("");
+  }
+  function aiChatSwitch(id) {
+    const a = aiChatsLoad();
+    const c = a.filter(function (x) { return x.id === id; })[0];
+    if (!c) return;
+    aiCur = id;
+    aiFreeMsgs = c.msgs;
+    aiFreeErr = ""; aiReveal = null;
+    if (aiRevealTimer) { clearInterval(aiRevealTimer); aiRevealTimer = 0; }
+    aiChatsPersist();
+    render();
+  }
+  function aiChatNew() {
+    aiFreeSave();
+    const a = aiChatsLoad();
+    const c = { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: "新对话", at: Date.now(), msgs: [] };
+    a.unshift(c);
+    if (a.length > 20) a.length = 20;
+    aiCur = c.id; aiFreeMsgs = c.msgs; aiFreeErr = ""; aiReveal = null;
+    if (aiRevealTimer) { clearInterval(aiRevealTimer); aiRevealTimer = 0; }
+    aiChatOpen = true;
+    aiChatsPersist();
+    render();
+    window.setTimeout(function () { const ta = document.getElementById("aiPageIn"); if (ta) try { ta.focus(); } catch (e) { /* ignore */ } }, 20);
+  }
+  function aiChatRename() {
+    const c = aiCurChatObj();
+    const old = document.getElementById("aiRenameMask");
+    if (old) old.remove();
+    const d = document.createElement("div");
+    d.className = "mask show";
+    d.id = "aiRenameMask";
+    d.innerHTML = '<div class="sheet ai-saved-sheet"><div class="row"><b>改个名字</b></div>'
+      + '<input id="aiRenameIn" class="ai-rename-in" maxlength="24" value="' + esc(c.title || "新对话") + '">'
+      + '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="mini" data-rn="cancel">取消</button><button class="mini primary" data-rn="ok">保存</button></div></div>';
+    document.body.appendChild(d);
+    const inp = d.querySelector("#aiRenameIn");
+    d.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const b = e.target.closest ? e.target.closest("[data-rn]") : null;
+      if (!b) { if (e.target === d) d.remove(); return; }
+      if (b.dataset.rn === "cancel") { d.remove(); return; }
+      const v = String((inp && inp.value) || "").trim();
+      if (v) { c.title = v.slice(0, 24); aiChatsPersist(); }
+      d.remove();
+      render();
+    });
+    if (inp) {
+      try { inp.focus(); inp.select(); } catch (e) { /* ignore */ }
+      inp.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") { ev.preventDefault(); const ok = d.querySelector('[data-rn="ok"]'); if (ok) ok.click(); }
+      });
+    }
+  }
+  function aiChatDelete(btn) {
+    if (now() - aiFreeArmAt > 2600) {
+      aiFreeArmAt = now();
+      if (btn) btn.textContent = "再点删";
+      buzz("warn");
+      window.setTimeout(function () {
+        if (now() - aiFreeArmAt < 2600) return;
+        const b = document.querySelector('[data-act="aichat-del"]');
+        if (b) b.textContent = "删";
+      }, 2700);
+      return;
+    }
+    aiFreeArmAt = 0;
+    const c = aiCurChatObj();
+    const a = aiChatsLoad();
+    const idx = Math.max(0, a.findIndex(function (x) { return x.id === c.id; }));
+    a.splice(idx, 1);
+    if (!a.length) a.push({ id: "c" + Date.now().toString(36), title: "新对话", at: Date.now(), msgs: [] });
+    const nc = a[Math.min(idx, a.length - 1)];
+    aiCur = nc.id; aiFreeMsgs = nc.msgs;
+    aiFreeErr = ""; aiReveal = null;
+    if (aiRevealTimer) { clearInterval(aiRevealTimer); aiRevealTimer = 0; }
+    aiChatsPersist();
+    render();
+  }
+  function aiSavedLoad() {
+    if (aiSaved) return aiSaved;
+    let a = [];
+    try { a = JSON.parse(localStorage.getItem(AI_SAVED_KEY) || "[]"); } catch (e) { a = []; }
+    aiSaved = Array.isArray(a) ? a : [];
+    return aiSaved;
+  }
+  function aiSavedSave() {
+    try { localStorage.setItem(AI_SAVED_KEY, JSON.stringify(aiSaved || [])); } catch (e) { /* ignore */ }
+  }
+  function aiSaveMsg(i) {
+    const msgs = aiFreeLoad();
+    const m = msgs[i];
+    if (!m || m.role !== "assistant" || !m.content) return;
+    const a = aiSavedLoad();
+    const exist = a.findIndex(function (x) { return x && x.t === m.content; });
+    if (exist >= 0) { a.splice(exist, 1); aiSavedSave(); toast("已从收藏移除"); aiFreePaint(); return; }
+    a.unshift({ t: m.content, q: aiRecentQuestion(), at: Date.now() });
+    if (a.length > 50) a.length = 50;
+    aiSavedSave();
+    toast("已收藏，在 AI 入口页的「收藏」里查看");
+    aiFreePaint();
+  }
+  function aiQuotaToday() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function aiQuotaGet() {
+    let q = { d: aiQuotaToday(), n: 0 };
+    try { q = JSON.parse(localStorage.getItem(AI_QUOTA_KEY) || "") || q; } catch (e) { q = { d: aiQuotaToday(), n: 0 }; }
+    if (q.d !== aiQuotaToday()) q = { d: aiQuotaToday(), n: 0 };
+    return q;
+  }
+  function aiQuotaUse() {
+    const q = aiQuotaGet();
+    q.n = (q.n || 0) + 1;
+    try { localStorage.setItem(AI_QUOTA_KEY, JSON.stringify(q)); } catch (e) { /* ignore */ }
+    try { paintQuotaHints(); } catch (e) { /* ignore */ }
+    return q.n;
+  }
+  const PRON_QUOTA_KEY = "ship-english-pron-quota-v1";
+  const PRON_DAILY_MAX = 80;
+  function pronQuotaGet() {
+    let q = { d: aiQuotaToday(), n: 0 };
+    try { q = JSON.parse(localStorage.getItem(PRON_QUOTA_KEY) || "") || q; } catch (e) { q = { d: aiQuotaToday(), n: 0 }; }
+    if (q.d !== aiQuotaToday()) q = { d: aiQuotaToday(), n: 0 };
+    return q;
+  }
+  function pronQuotaLeft() {
+    return Math.max(0, PRON_DAILY_MAX - (Number(pronQuotaGet().n) || 0));
+  }
+  function pronQuotaUse() {
+    const q = pronQuotaGet();
+    q.n = (Number(q.n) || 0) + 1;
+    try { localStorage.setItem(PRON_QUOTA_KEY, JSON.stringify(q)); } catch (e) { /* ignore */ }
+    try { paintQuotaHints(); } catch (e) { /* ignore */ }
+    return q.n;
+  }
+  function quotaTier(left, max) {
+    const n = Math.max(0, Number(left) || 0);
+    if (n <= 0) return "zero";
+    const ratio = max ? n / max : 0;
+    if (n <= 2 || ratio <= 0.03) return "critical";
+    if (n <= 10 || ratio <= 0.125) return "low";
+    if (n <= 20 || ratio <= 0.25) return "weak";
+    return "";
+  }
+  function quotaHintHtml(kind) {
+    const isPron = kind === "pron";
+    const max = isPron ? PRON_DAILY_MAX : AI_DAILY_MAX;
+    const left = isPron ? pronQuotaLeft() : Math.max(0, AI_DAILY_MAX - (Number(aiQuotaGet().n) || 0));
+    const tier = quotaTier(left, max);
+    if (!tier) return "";
+    const label = isPron ? "评发音" : "AI";
+    const text = tier === "zero" ? "今日 " + label + " 次数已用完" : "今日 " + label + " 剩余 " + left + " 次";
+    return '<span class="quota-hint quota-' + tier + '" role="status"><i></i>' + text + '</span>';
+  }
+  function paintQuotaHints() {
+    const paint = function (slot) {
+      const v = slot.getAttribute("data-quota-slot");
+      if (v !== "ai" && v !== "pron") return;
+      slot.innerHTML = quotaHintHtml(v);
+    };
+    try { document.querySelectorAll("[data-quota-slot]").forEach(paint); } catch (e) { /* ignore */ }
   }
 
   /* ── 6.0.53：自由对话的发图 + 联网搜索 ── */
@@ -15987,22 +19995,74 @@
     return "\n\n【当前时间】北京时间 " + aiFmtDate(bj)
       + "；设备本地时间 " + aiFmtDate(d) + "。问“现在/今天”等时间问题直接用这个时间回答，不要说没有时钟，不要用旧日期。";
   }
+  function aiWebQueryOf(text) {
+    const s = String(text || "").replace(/\s+/g, " ").trim();
+    const en = (s.match(/[A-Za-z][A-Za-z0-9'’\-\/]{1,}/g) || []).filter(function (w) {
+      return !/^(the|a|an|is|are|of|to|in|on|for|and|or|me|my|ai|u\d+l\d+)$/i.test(w);
+    });
+    if (en.length) return en.slice(0, 6).join(" ");
+    return "";
+  }
+  function aiWebFilter(web, q) {
+    if (!web || !web.results || !web.results.length) return null;
+    const s = String(q || "");
+    const toks = (s.match(/[A-Za-z][A-Za-z0-9'\-]{1,}/g) || []).map(function (x) { return x.toLowerCase(); });
+    (s.match(/[\u4e00-\u9fff]{2,}/g) || []).forEach(function (chunk) {
+      for (let i = 0; i + 1 < chunk.length; i++) toks.push(chunk.slice(i, i + 2));
+    });
+    if (!toks.length) return web;
+    const res = web.results.filter(function (r) {
+      const hay = ((r.title || "") + " " + (r.snippet || "")).toLowerCase();
+      return toks.some(function (t) { return hay.indexOf(t) >= 0; });
+    });
+    /* 有命中的就只留命中的；像「世界最高峰」这种同义改写也会一个词都不撞，全留，别把好结果滤没 */
+    return res.length ? Object.assign({}, web, { results: res }) : web;
+  }
   function aiShouldWebSearch(text, pending) {
     if (!aiWebOn || pending) return false;
     if (!aiSearchReady()) return false;
     const s = String(text || "").trim();
     if (s.length < 4) return false;
+    /* 软件内练习 / 出题 / 查词 / 翻译 / 拼读 / 题库课次：不搜网页，避免把「考」「单词」当关键词 */
+    if (/考我|考一考|考一下|出一题|出个题|出题|练习|背单词|单词|词库|题库|第\s*\d+\s*题|u\d+l\d+|朗读|跟读|怎么读|怎么念|翻译|是什么意思|解释|音标|谐音/.test(s)) return false;
     if (/^(请翻译|请区分|请检查|请当我的轮机英语老师)/.test(s)) return false;
     return true;
   }
   function aiFreeImgPreviewHtml() {
-    if (!aiFreeImg) return "";
-    return '<img src="' + aiFreeImg + '" alt="待发送的图片"><span>图片已添加</span>'
-      + '<button class="mini" data-act="aichat-img-clear">移除</button>';
+    if (!aiFreeImgs.length) return "";
+    return aiFreeImgs.map(function (u, i) {
+      return '<span class="ai-img-item"><img src="' + u + '" alt="待发送的图片">'
+        + '<button class="mini" data-act="aichat-img-clear" data-i="' + i + '">移除</button></span>';
+    }).join("") + '<span class="ai-img-tip">已加 ' + aiFreeImgs.length + ' 张（最多 3 张）</span>';
   }
   function aiFreeImgPaint() {
     const box = document.getElementById("aiImgPrev");
     if (box) box.innerHTML = aiFreeImgPreviewHtml();
+  }
+  function aiOcrRun() {
+    if (aiOcrBusy || !aiFreeImgs.length || !aiBridgeReady()) return;
+    aiOcrBusy = true;
+    const url = aiFreeImgs[aiFreeImgs.length - 1];
+    const msgs = [{
+      role: "user",
+      content: [
+        { type: "image_url", image_url: { url: url } },
+        { type: "text", text: "请把图片里的文字逐字识别出来，保留换行和题号；不要解答、不要翻译、不要解释。只输出识别到的文字。" }
+      ]
+    }];
+    aiAskVisionMsgs(msgs, 900).then(function (txt) {
+      const s = String(txt || "").trim();
+      if (!s) return;
+      const ta = document.getElementById("aiPageIn");
+      if (ta) {
+        const cur = String(ta.value || "");
+        ta.value = (cur.replace(/\s+$/, "") ? cur.replace(/\s+$/, "") + "\n" : "") + "【图片文字，核对后可改】\n" + s;
+        try { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; } catch (e) { /* ignore */ }
+      }
+      toast("文字识别好了，看一眼、改对了再发送");
+    }).catch(function () {
+      toast("文字没认出来，可以直接发图片问");
+    }).then(function () { aiOcrBusy = false; });
   }
   function aiFreePickImage(file) {
     if (!file) return;
@@ -16011,31 +20071,515 @@
       return;
     }
     if (file.size > 15 * 1024 * 1024) { toast("图太大了，换一张小点的"); return; }
+    if (aiFreeImgs.length >= 3) { toast("最多加 3 张图片"); return; }
     toast("正在处理图片…");
     shrinkImage(file).then(function (url) {
       return aiVisionShrink(url);
     }).then(function (url) {
-      aiFreeImg = String(url || "");
+      aiFreeImgs.push(String(url || ""));
       aiFreeImgPaint();
-      toast("图片已添加");
+      toast("图片已添加，正在识别文字…");
+      aiOcrRun();
     }).catch(function (e) {
       toast((e && e.message) || "读不了这张图");
     });
   }
   document.addEventListener("change", function (e) {
     const t = e.target;
-    if (!t || t.id !== "aiImgIn") return;
+    if (!t) return;
+    if (t.id === "aiSessSel") { aiChatSwitch(t.value); return; }
+    if (t.id !== "aiImgIn") return;
     const picked = t.files && t.files[0];
     try { t.value = ""; } catch (err) { /* ignore */ }
     if (picked) aiFreePickImage(picked);
   });
 
+  function fitAiChatPage() {
+    try {
+      /* 6.0.72：安卓 WebView 里 height:100% 兜不住 #stage 的高度，改用实测像素锁死聊天页；
+         这样只有 #aiLog 内部滚动，底部输入区都在屏内。 */
+      const host = document.getElementById(mainTab === "ai" ? "aiView" : "stage");
+      const pg = document.querySelector(".ai-chat-page");
+      if (!host || !pg) return;
+      if (!window.__aiFitBound) {
+        window.__aiFitBound = 1;
+        window.addEventListener("resize", function () { fitAiChatPage(); });
+        window.addEventListener("orientationchange", function () { window.setTimeout(fitAiChatPage, 200); });
+      }
+      const rect = host.getBoundingClientRect();
+      const vv = window.visualViewport;
+      const vh = (vv && vv.height) ? vv.height : window.innerHeight;
+      const avail = Math.max(220, Math.floor(vh - rect.top - 4));
+      const ch = host.clientHeight;
+      /* 手机上 #stage 可能被内容撑高（不是一屏高度），不能拿它当聊天页高度；
+         优先用可视视口扣掉顶部，保证输入区始终在屏内 */
+      const h = (ch > 160 && ch <= avail + 2) ? ch : avail;
+      pg.style.height = h + "px";
+      pg.style.maxHeight = h + "px";
+    } catch (e) { /* ignore */ }
+  }
   function aiFreeScroll() {
     try {
-      /* 主页面锁成一屏：真正滚动的是 #stage，不是 window */
-      const stg = document.getElementById("stage");
-      if (stg) stg.scrollTop = stg.scrollHeight;
+      fitAiChatPage();
+      /* 主页面锁成一屏：真正滚动的是 #stage，AI 对话里 #aiLog 自己也是一个滚动区，
+         两处都要滚到底，不然回答最后几行 / 来源按钮会被底部输入区盖住 */
+      const go = function () {
+        fitAiChatPage();
+        const host = document.getElementById(mainTab === "ai" ? "aiView" : "stage");
+        if (host) faLinearScroll(host, host.scrollHeight);
+        const log = document.getElementById("aiLog");
+        if (log) faLinearScroll(log, log.scrollHeight);
+      };
+      go();
+      window.setTimeout(go, 60);
     } catch (e) { /* ignore */ }
+  }
+  /* ══════════ 6.0.62：软件内检索 / 引用来源 / 收藏 / 重答 / 停止 / 流式显示 ══════════ */
+  function aiLocalNum(s) {
+    s = String(s || "").trim();
+    if (/^\d+$/.test(s)) return parseInt(s, 10);
+    const map = { "零": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
+    let n = 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charAt(i);
+      if (c === "十") n = (n || 1) * 10;
+      else if (map[c] !== undefined) n += map[c];
+    }
+    return n;
+  }
+  function aiWordBlock(w) {
+    return "【软件内 · 词库】" + w.en + (w.pos ? " " + w.pos : "") + (w.ipa ? " " + w.ipa : "")
+      + "\n中文：" + (w.zh || "")
+      + (w.phrase ? "\n教材搭配：" + w.phrase : "")
+      + (w.hom ? "\n谐音：" + w.hom : "")
+      + (w.cat ? "\n分类：" + w.cat : "");
+  }
+  function aiLocalLookup(text) {
+    const raw = String(text || "").trim();
+    const low = raw.toLowerCase();
+    const compactQuery = (low.match(/[a-z0-9]+/g) || []).join("");
+    if (!raw) return { ctx: "", srcs: [], strong: false, direct: "" };
+    const srcs = [], blocks = [];
+    let strong = false, direct = "";
+    const addSrc = function (label, data) {
+      const s = Object.assign({ t: label }, data);
+      if (!srcs.some(function (x) { return x.mod === s.mod && x.ch === s.ch && x.idx === s.idx && x.en === s.en; })) srcs.push(s);
+    };
+    const addBlock = function (txt, label, data, exact) {
+      blocks.push(txt);
+      addSrc(label, data);
+      if (exact) strong = true;
+      if (!direct) direct = txt;
+    };
+    const clamp = function (i, n) { return Math.max(0, Math.min(Math.max(0, n - 1), i)); };
+    const chM = /第\s*([一二三四五六七八九十0-9]+)\s*章/.exec(raw);
+    const chNum = chM ? aiLocalNum(chM[1]) : 0;
+    let num = 0;
+    let nm = /第\s*([一二三四五六七八九十0-9]+)\s*(?:个|题|条|段|篇|张|句)/.exec(raw);
+    if (nm) num = aiLocalNum(nm[1]);
+    if (!num) { const m2 = /(?:^|[^\d])(\d+)\s*(?:题|个|条|段|篇|张)/.exec(raw); if (m2) num = parseInt(m2[1], 10); }
+    const saysQA = /问答/.test(raw);
+    const saysSpeech = /口述/.test(raw);
+    const saysRead = /朗读/.test(raw);
+    const saysListen = /听力|短对话/.test(raw);
+    const saysExam = /题库|练习题|选择题|测试题/.test(raw);
+    const saysWrite = /写作|句型|Unit\s*6|第六单元|轮机日志|修理单|操作规程|信函|电报/i.test(raw);
+    /* 一、按「板块 + 章节 + 序号」精确取 */
+    if ((saysQA || saysSpeech) && num) {
+      const kind = saysQA ? "qa" : "speech";
+      const books = talkBooksFor(kind);
+      const ci0 = chNum ? clamp(chNum - 1, books.length) : -1;
+      let hit = null, hci = 0, hii = 0;
+      const cis = ci0 >= 0 ? [ci0] : books.map(function (_, i) { return i; });
+      for (let q = 0; q < cis.length && !hit; q++) {
+        const c = books[cis[q]];
+        const ii = (c.items || []).findIndex(function (it, idx) { return Number(it.n) === num || (idx + 1) === num; });
+        if (ii >= 0) { hit = c.items[ii]; hci = cis[q]; hii = ii; }
+      }
+      if (hit) {
+        const c = books[hci];
+        if (kind === "qa") {
+          addBlock("【软件内 · 问答题】" + c.name + " 第 " + (hit.n || hii + 1) + " 题\n问：" + hit.q + "\n中文：" + (hit.qZh || "") + "\n参考答案：" + hit.a + (hit.aZh ? "\n答案中文：" + hit.aZh : ""),
+            "问答题 · " + c.name + " 第 " + (hit.n || hii + 1) + " 题", { mod: "qa", ch: hci, idx: hii, n: hit.n || hii + 1 }, true);
+        } else {
+          addBlock("【软件内 · 口述题】" + c.name + " 第 " + (hit.n || hii + 1) + " 题 " + (hit.title || "") + "\n" + hit.en + (hit.zh ? "\n中文：" + hit.zh : ""),
+            "口述题 · " + c.name + " 第 " + (hit.n || hii + 1) + " 题", { mod: "speech", ch: hci, idx: hii, n: hit.n || hii + 1 }, true);
+        }
+      }
+    }
+    if (saysRead && num) {
+      const books = readBooks();
+      const ci0 = chNum ? clamp(chNum - 1, books.length) : 0;
+      const cis = chNum ? [ci0] : books.map(function (_, i) { return i; });
+      let hit = null, hci = 0, hii = 0;
+      for (let q = 0; q < cis.length && !hit; q++) {
+        const c = books[cis[q]];
+        const ii = (c.items || []).findIndex(function (it, idx) { return Number(it.n) === num || (idx + 1) === num; });
+        if (ii >= 0) { hit = c.items[ii]; hci = cis[q]; hii = ii; }
+      }
+      if (hit) {
+        const c = books[hci];
+        addBlock("【软件内 · 朗读材料】" + c.name + " 第 " + (hit.n || hii + 1) + " 篇\n" + hit.en + (hit.zh ? "\n中文：" + hit.zh : ""),
+          "朗读材料 · " + c.name + " 第 " + (hit.n || hii + 1) + " 篇", { mod: "read", ch: hci, idx: hii, n: hit.n || hii + 1 }, true);
+      }
+    }
+    if (saysListen && num) {
+      const books = hearBooks();
+      const ci0 = chNum ? clamp(chNum - 1, books.length) : 0;
+      const cis = chNum ? [ci0] : books.map(function (_, i) { return i; });
+      let hit = null, hci = 0, hii = 0;
+      for (let q = 0; q < cis.length && !hit; q++) {
+        const c = books[cis[q]];
+        const ii = (c.items || []).findIndex(function (it, idx) { return Number(it.n) === num || (idx + 1) === num; });
+        if (ii >= 0) { hit = c.items[ii]; hci = cis[q]; hii = ii; }
+      }
+      if (hit) {
+        const c = books[hci];
+        addBlock("【软件内 · 听力短对话】" + c.name + " 第 " + (hit.n || hii + 1) + " 段\nS1：" + hit.s1 + (hit.s1Zh ? "\n中文：" + hit.s1Zh : "")
+          + "\nS2：" + hit.s2 + (hit.s2Zh ? "\n中文：" + hit.s2Zh : "")
+          + (hit.s1b ? "\nS1：" + hit.s1b + (hit.s1bZh ? "\n中文：" + hit.s1bZh : "") : "")
+          + (hit.s2b ? "\nS2：" + hit.s2b + (hit.s2bZh ? "\n中文：" + hit.s2bZh : "") : "")
+          + "\n问题：" + hit.q + (hit.qZh ? "\n中文：" + hit.qZh : "") + "\n答案：" + hit.a + (hit.aZh ? "\n答案中文：" + hit.aZh : ""),
+          "听力短对话 · " + c.name + " 第 " + (hit.n || hii + 1) + " 段", { mod: "audio", ch: hci, idx: hii, n: hit.n || hii + 1 }, true);
+      }
+    }
+    if (saysExam && num) {
+      const E = examData();
+      if (E) {
+        const secs = E.sections || [];
+        const secM = /第\s*([一二三四五六七八九十0-9]+)\s*节/.exec(raw);
+        const secIdx = secM ? clamp(aiLocalNum(secM[1]) - 1, secs.length) : -1;
+        const sis = secIdx >= 0 ? [secIdx] : secs.map(function (_, i) { return i; });
+        let hit = null, hci = 0, hii = 0;
+        for (let q = 0; q < sis.length && !hit; q++) {
+          const sec = secs[sis[q]];
+          const list = examAllOf(sec.id);
+          const ii = list.findIndex(function (it, idx) { return Number(it.n) === num || (idx + 1) === num; });
+          if (ii >= 0) { hit = list[ii]; hci = sis[q]; hii = ii; }
+        }
+        if (hit) {
+          const sec = secs[hci];
+          const opt = (hit.o || []).map(function (o, k) { return "ABCD".charAt(k) + ". " + o; }).join("\n");
+          addBlock("【软件内 · 练习题】" + sec.ch + " " + sec.name + " 第 " + hit.n + " 题\n" + hit.q + (hit.qZh ? "\n中文：" + hit.qZh : "") + "\n" + opt + "\n答案：" + hit.a,
+            "练习题 · " + sec.name + " 第 " + hit.n + " 题", { mod: "exam", ch: hci, idx: hii, n: hit.n }, true);
+        }
+      }
+    }
+    /* 二、单词精确匹配（英文词/短语） */
+    {
+      const ws = (typeof WORDS !== "undefined" ? WORDS : []);
+      const cands = (raw.match(/[A-Za-z][A-Za-z' -]{1,48}/g) || []).map(function (s) { return s.trim().toLowerCase(); }).filter(function (s) { return s.length >= 2; });
+      for (let i = 0; i < cands.length; i++) {
+        const cand = cands[i];
+        const w = ws.filter(function (x) { return String(x.en || "").toLowerCase() === cand; })[0];
+        if (w) {
+          addBlock(aiWordBlock(w), "词库 · " + w.en, { mod: "word", en: w.en }, true);
+          break;
+        }
+      }
+    }
+    /* 三、关键词兜底检索（没有精确命中时；问写作句型时即使命中词库也补查写作库） */
+    if (!blocks.length || saysWrite) {
+      const stops = { the: 1, and: 1, what: 1, why: 1, how: 1, who: 1, when: 1, where: 1, which: 1, is: 1, are: 1, was: 1, were: 1, of: 1, in: 1, on: 1, for: 1, from: 1, to: 1, do: 1, does: 1, did: 1, with: 1, about: 1, this: 1, that: 1, can: 1, you: 1, me: 1, my: 1, please: 1, explain: 1, tell: 1, answer: 1, question: 1, chapter: 1, it: 1 };
+      const terms = [];
+      (low.match(/[a-z][a-z'-]{2,}/g) || []).forEach(function (w) { if (!stops[w]) terms.push(w); });
+      const cnStop = ["问答题", "口述题", "朗读题", "朗读材料", "听力", "短对话", "题库", "练习题", "选择题", "是什么", "什么意思", "怎么", "为什么", "一下", "帮我", "软件", "里面", "里", "的", "吗", "呢", "请", "查", "答案", "参考", "再", "讲", "一遍", "这", "那", "有", "和", "与", "或", "第", "章", "题", "个", "条", "段", "篇"];
+      const cnParts = raw.match(/[\u4e00-\u9fff]{2,}/g) || [];
+      cnParts.forEach(function (s) {
+        let t = s;
+        cnStop.forEach(function (w) { if (w.length >= 2) t = t.split(w).join(" "); });
+        t.split(/\s+/).forEach(function (w) { if (w.length >= 2 && !terms.some(function (x) { return x === w; })) terms.push(w); });
+      });
+      if (terms.length) {
+        const scoreOf = function (t) {
+          t = String(t || "").toLowerCase(); let sc = 0;
+          terms.forEach(function (term) { if (t.indexOf(term) >= 0) sc += Math.min(5, term.length); });
+          if (compactQuery.length >= 3) {
+            const flat = t.replace(/[^a-z0-9]/g, "");
+            if (flat.indexOf(compactQuery) >= 0) sc += Math.min(8, compactQuery.length);
+          }
+          return sc;
+        };
+        const pool = [];
+        talkBooksFor("qa").forEach(function (c, ci) { (c.items || []).forEach(function (it, ii) {
+          const sc = scoreOf(it.q + " " + it.qZh + " " + it.a + " " + it.aZh);
+          if (sc >= 2) pool.push({ sc: sc, label: "问答题 · " + c.name + " 第 " + (it.n || ii + 1) + " 题", data: { mod: "qa", ch: ci, idx: ii, n: it.n || ii + 1 }, txt: "【软件内 · 问答题】" + c.name + " 第 " + (it.n || ii + 1) + " 题\n问：" + it.q + "\n中文：" + (it.qZh || "") + "\n参考答案：" + it.a + (it.aZh ? "\n答案中文：" + it.aZh : "") });
+        }); });
+        talkBooksFor("speech").forEach(function (c, ci) { (c.items || []).forEach(function (it, ii) {
+          const sc = scoreOf(it.title + " " + it.en + " " + it.zh);
+          if (sc >= 2) pool.push({ sc: sc, label: "口述题 · " + c.name + " 第 " + (it.n || ii + 1) + " 题", data: { mod: "speech", ch: ci, idx: ii, n: it.n || ii + 1 }, txt: "【软件内 · 口述题】" + c.name + " 第 " + (it.n || ii + 1) + " 题 " + (it.title || "") + "\n" + it.en + (it.zh ? "\n中文：" + it.zh : "") });
+        }); });
+        readBooks().forEach(function (c, ci) { (c.items || []).forEach(function (it, ii) {
+          const sc = scoreOf(it.en + " " + it.zh);
+          if (sc >= 2) pool.push({ sc: sc, label: "朗读材料 · " + c.name + " 第 " + (it.n || ii + 1) + " 篇", data: { mod: "read", ch: ci, idx: ii, n: it.n || ii + 1 }, txt: "【软件内 · 朗读材料】" + c.name + " 第 " + (it.n || ii + 1) + " 篇\n" + it.en + (it.zh ? "\n中文：" + it.zh : "") });
+        }); });
+        hearBooks().forEach(function (c, ci) { (c.items || []).forEach(function (it, ii) {
+          const sc = scoreOf(it.s1 + " " + it.s2 + " " + it.q + " " + it.a + " " + it.s1Zh + " " + it.s2Zh + " " + it.qZh + " " + it.aZh);
+          if (sc >= 2) pool.push({ sc: sc, label: "听力短对话 · " + c.name + " 第 " + (it.n || ii + 1) + " 段", data: { mod: "audio", ch: ci, idx: ii, n: it.n || ii + 1 }, txt: "【软件内 · 听力短对话】" + c.name + " 第 " + (it.n || ii + 1) + " 段\nS1：" + it.s1 + "\nS2：" + it.s2 + "\n问题：" + it.q + "\n答案：" + it.a + (it.aZh ? "\n答案中文：" + it.aZh : "") });
+        }); });
+        (function () {
+          const E = examData();
+          if (!E) return;
+          (E.sections || []).forEach(function (sec, si) {
+            const list = examAllOf(sec.id);
+            list.forEach(function (it, ii) {
+              const sc = scoreOf(it.q + " " + it.qZh + " " + (it.o || []).join(" "));
+              if (sc >= 3) pool.push({ sc: sc, label: "练习题 · " + sec.name + " 第 " + it.n + " 题", data: { mod: "exam", ch: si, idx: ii, n: it.n }, txt: "【软件内 · 练习题】" + sec.ch + " " + sec.name + " 第 " + it.n + " 题\n" + it.q + (it.qZh ? "\n中文：" + it.qZh : "") + "\n" + (it.o || []).map(function (o, k) { return "ABCD".charAt(k) + ". " + o; }).join("\n") + "\n答案：" + it.a });
+            });
+          });
+        })();
+        (typeof WORDS !== "undefined" ? WORDS : []).forEach(function (w) {
+          const sc = scoreOf(w.en + " " + w.zh + " " + (w.phrase || ""));
+          if (sc >= 3) pool.push({ sc: sc + 1, label: "词库 · " + w.en, data: { mod: "word", en: w.en }, txt: aiWordBlock(w) });
+        });
+        if (typeof wrAll === "function" && typeof wrLessonInfo === "function") {
+          wrAll().forEach(function (it) {
+            const li = wrLessonInfo(it.l);
+            const sc = scoreOf("Unit 6 Writing 写作 写作句型 Lesson " + it.l + " " + li.zh + " " + li.en + " " + it.sec + " " + it.en + " " + it.zh);
+            if (sc >= 2) pool.push({
+              sc: sc + (saysWrite ? 2 : 0),
+              label: "写作 · Unit 6 Lesson " + it.l + " " + li.zh + " · " + it.sec,
+              data: { mod: "write", l: it.l, en: it.en, sec: it.sec, ch: it.l, idx: it.i },
+              txt: "【软件内 · 写作句型】Unit 6 Lesson " + it.l + " " + li.zh + " · " + it.sec + "（p" + it.page + "）\n英文：" + it.en + "\n中文：" + it.zh
+            });
+          });
+        }
+        pool.sort(function (a, b) { return b.sc - a.sc; });
+        pool.slice(0, 3).forEach(function (x) { addBlock(x.txt, x.label, x.data, false); });
+        if (pool.length && pool[0].sc >= 4) strong = true;
+      }
+    }
+    let ctx = "";
+    if (blocks.length) {
+      ctx = "\n\n【软件内资料】（直接来自本 App 的题库 / 词库 / 写作句型。用户问“软件里第几题 / 某个词 / 某个知识点”时，优先并只依据这里的内容回答，不要说我无法访问教材或题库；用到了就写出处）\n"
+        + blocks.join("\n\n")
+        + "\n\n回答要求：直接、简洁、准确；是问答题就按参考答案回答并解释中文；如果上面没有用户问的内容，就直说软件内资料里没有。";
+      if (strong) ctx += "\n本题 / 这个词在软件内已经找到，不需要联网搜索，直接依据上面的资料作答。";
+    }
+    return { ctx: ctx, srcs: srcs.slice(0, 3), strong: strong, direct: direct };
+  }
+  function aiFreeLocalSrcHtml(m, i) {
+    const src = (m && m.localSrc) || [];
+    if (!src.length) return "";
+    let h = '<div class="ai-src ai-src-local">';
+    src.slice(0, 3).forEach(function (r, k) {
+      h += '<button class="ai-src-item" data-act="aichat-jump" data-i="' + i + '" data-k="' + k + '">来自软件：'
+        + esc(String(r.t || "").slice(0, 30)) + "</button>";
+    });
+    return h + "</div>";
+  }
+  function aiQaChipsHtml(m, i) {
+    const src = (m && m.localSrc) || [];
+    if (!src.some(function (s) { return s.mod === "qa"; })) return "";
+    return '<div class="ai-qa-quick">'
+      + '<button class="mini" data-act="aichat-quiz" data-i="' + i + '">出成考我</button>'
+      + '<button class="mini" data-act="aichat-hideans" data-i="' + i + '">去题目（隐藏答案）</button>'
+      + '<button class="mini" data-act="aichat-again" data-i="' + i + '">再讲一遍</button></div>';
+  }
+  function aiJumpLocal(src, hideAns) {
+    if (!src) return;
+    stopSaying();
+    if (src.mod === "qa" || src.mod === "speech") {
+      talkTab = src.mod === "qa" ? "qa" : "speech";
+      const books = talkBooksFor(talkTab);
+      talkCh = Math.max(0, Math.min(books.length - 1, Number(src.ch) || 0));
+      const c = books[talkCh];
+      talkIdx = Math.max(0, Math.min(((c && c.items) ? c.items.length : 1) - 1, Number(src.idx) || 0));
+      if (talkPos && talkPos[talkTab]) talkPos[talkTab] = { ch: talkCh, idx: talkIdx };
+      if (hideAns && c) talkOpen[talkTab + "#" + c.name + "#" + talkIdx] = false;
+      talkSeqLive = true; talkLanding = false; area = "talk";
+    } else if (src.mod === "read") {
+      area = "read"; readCh = Number(src.ch) || 0; readIdx = Number(src.idx) || 0;
+    } else if (src.mod === "audio") {
+      area = "audio"; hearLanding = false; hearCh = Number(src.ch) || 0; hearIdx = Number(src.idx) || 0;
+    } else if (src.mod === "exam") {
+      area = "exam"; examLanding = false; examCh = Number(src.ch) || 0;
+      const sec = examSection(examCh);
+      const list = examAllOf(sec.id);
+      examIdx = Math.max(0, Math.min(list.length - 1, Number(src.idx) || 0));
+      examSavePos();
+    } else if (src.mod === "write") {
+      wrOpenHit(src.l, src.en);
+    } else if (src.mod === "word") {
+      if (src.en) { showWordPop(src.en); return; }
+    }
+    render();
+    try { faWindowScrollLinear(0); const stg = document.getElementById("stage"); if (stg) faLinearScroll(stg, 0); } catch (e) { /* ignore */ }
+    buzz("tap");
+  }
+  function aiQuickFromSrc(i, kind) {
+    const msgs = aiFreeLoad();
+    const m = msgs[Number(i)];
+    const src = m && m.localSrc && m.localSrc[0];
+    if (!src || src.mod !== "qa") return;
+    const books = talkBooksFor("qa");
+    const c = books[src.ch];
+    const it = c && c.items[src.idx];
+    if (!it) return;
+    const text = kind === "quiz"
+      ? "请用下面这道问答题考我：先只给英文题目和中文提示，不要给答案；等我回答后再打分并给参考答案。\n题目：" + it.q + "\n中文：" + (it.qZh || "")
+      : "请把下面这道问答题的答案再用更简单的话讲一遍，并说明为什么。\n题目：" + it.q + "\n参考答案：" + it.a + "\n答案中文：" + (it.aZh || "");
+    aiPendingTool = null;
+    if (!aiChatOpen) { aiChatOpen = true; render(); }
+    const ta = document.getElementById("aiPageIn");
+    if (ta) ta.value = text;
+    aiFreeSend();
+  }
+  function aiSavedHas(content) {
+    return (aiSavedLoad() || []).some(function (x) { return x && x.t === content; });
+  }
+  function aiOpenSavedPanel() {
+    const old = document.getElementById("aiSavedMask");
+    if (old) old.remove();
+    const a = aiSavedLoad();
+    const d = document.createElement("div");
+    d.className = "mask ai-saved-mask show";
+    d.id = "aiSavedMask";
+    d.innerHTML = '<div class="sheet ai-saved-sheet"><div class="row"><b>AI 收藏（' + a.length + '）</b><button class="mini" data-as="close">✕</button></div>'
+      + (a.length ? a.map(function (x, i) {
+        return '<div class="ai-saved-item">' + (x.q ? '<div class="ai-saved-q">' + esc(x.q) + '</div>' : "")
+          + '<div class="ai-saved-t">' + aiMark(x.t) + '</div>'
+          + '<div class="ai-msg-acts"><button class="mini" data-as="copy" data-i="' + i + '">复制</button>'
+          + '<button class="mini" data-as="del" data-i="' + i + '">删除</button></div></div>';
+      }).join("") : '<div class="hint">还没有收藏，点 AI 回答下面的「收藏」。</div>')
+      + '</div>';
+    document.body.appendChild(d);
+    d.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const t = e.target.closest ? e.target.closest("[data-as]") : null;
+      if (!t) { if (e.target === d) d.remove(); return; }
+      const ac = t.dataset.as;
+      if (ac === "close") { d.remove(); return; }
+      if (ac === "copy") { const x = aiSavedLoad()[Number(t.dataset.i)]; if (x) copyValue(x.t, "复制好了"); return; }
+      if (ac === "del") { const arr = aiSavedLoad(); arr.splice(Number(t.dataset.i), 1); aiSavedSave(); d.remove(); aiOpenSavedPanel(); return; }
+    });
+  }
+  function aiMsgView(m, i) {
+    if (aiReveal && aiReveal.i === i) return aiReveal.full.slice(0, aiReveal.pos);
+    return String((m && m.content) || "");
+  }
+  function aiRevealStart(i, full) {
+    aiReveal = { i: i, full: String(full || ""), pos: 0, step: Math.max(1, Math.ceil(String(full || "").length / 160)) };
+    if (aiRevealTimer) clearInterval(aiRevealTimer);
+    aiRevealTimer = setInterval(aiRevealTick, 22);
+    aiFreePaint();
+  }
+  function aiRevealTick() {
+    if (!aiReveal) { if (aiRevealTimer) clearInterval(aiRevealTimer); aiRevealTimer = 0; return; }
+    aiReveal.pos = Math.min(aiReveal.full.length, aiReveal.pos + aiReveal.step);
+    const log = document.getElementById("aiLog");
+    const el = log && log.querySelector('.ai-bubble[data-mi="' + aiReveal.i + '"]');
+    if (el) el.innerHTML = aiMark(aiReveal.full.slice(0, aiReveal.pos));
+    if (aiReveal.pos >= aiReveal.full.length) {
+      clearInterval(aiRevealTimer); aiRevealTimer = 0; aiReveal = null; aiFreePaint();
+    } else aiFreeScroll();
+  }
+  function aiStopNow() {
+    if (aiRevealTimer) { clearInterval(aiRevealTimer); aiRevealTimer = 0; }
+    aiReveal = null;
+    if (aiFreeBusy) {
+      aiReqSeq++;
+      aiFreeBusy = false; aiBusyStage = ""; aiFreeErr = "";
+      aiFreePaint();
+      toast("已停止");
+    } else aiFreePaint();
+  }
+  function aiWithRetry(fn) {
+    return fn().catch(function (err) {
+      const msg = String((err && err.message) || err || "");
+      if (/钥匙|401|403/.test(msg)) throw err;
+      return new Promise(function (res) { setTimeout(res, 700); }).then(fn);
+    });
+  }
+  function aiRegenerate() {
+    if (aiFreeBusy) { toast("AI 还在回，等它说完"); return; }
+    const msgs = aiFreeLoad();
+    let ui = -1;
+    for (let i = msgs.length - 1; i >= 0; i--) { if (msgs[i].role === "user") { ui = i; break; } }
+    if (ui < 0) { toast("还没有可以重答的问题"); return; }
+    msgs.length = ui + 1;
+    aiFreeErr = "";
+    aiFreeSave();
+    aiFreePaint();
+    aiStartReply(msgs, []);
+  }
+  function aiStartReply(msgs, imgs) {
+    let outbound = "";
+    for (let i = msgs.length - 1; i >= 0; i--) { if (msgs[i].role === "user") { outbound = String(msgs[i].content || ""); break; } }
+    aiReqSeq++;
+    const seq = aiReqSeq;
+    aiFreeErr = ""; aiFreeBusy = true; aiBusyStage = "正在查软件内资料…";
+    aiFreePaint();
+    const local = aiLocalLookup(outbound);
+    const q = aiQuotaGet();
+    if (q.n >= AI_DAILY_MAX) {
+      aiFreeBusy = false; aiBusyStage = "";
+      if (local.strong && local.direct) {
+        const am = { role: "assistant", content: local.direct };
+        if (local.srcs.length) am.localSrc = local.srcs;
+        msgs.push(am);
+        if (msgs.length > 80) msgs.splice(0, msgs.length - 80);
+        aiFreeSave();
+        aiRevealStart(msgs.length - 1, am.content);
+        toast("今天 AI 次数用完了，这条用软件内资料直接回答");
+      } else {
+        aiFreeErr = "今天的 AI 提问次数用完了（每天 " + AI_DAILY_MAX + " 次），明天再来；软件内查题、查词不受影响。";
+      paintQuotaHints();
+        aiFreePaint();
+      }
+      return;
+    }
+    aiQuotaUse();
+    const webWanted = aiWebOn && !local.strong && aiShouldWebSearch(outbound, null);
+    const webQ = webWanted ? (aiWebQueryOf(outbound) || outbound.replace(/\s+/g, " ").slice(0, 30)) : "";
+    if (webWanted) { aiBusyStage = "正在联网搜索…"; aiFreePaint(); }
+    const webP = webWanted
+      ? aiWebSearch(webQ).then(function (o) { return aiWebFilter(o, webQ); }, function () { return null; })
+      : Promise.resolve(null);
+    webP.then(function (web) {
+      if (seq !== aiReqSeq) return null;
+      aiBusyStage = "AI 正在回答…"; aiFreePaint();
+      const sys = AI_FREE_SYS + aiNowPrompt() + (local.ctx || "") + (web ? aiWebContext(web) : "");
+      let sendMsgs = [{ role: "system", content: sys }].concat(
+        msgs.slice(-20).map(function (m) { return { role: m.role, content: m.content }; })
+      );
+      for (let i = sendMsgs.length - 1; i >= 0; i--) {
+        if (sendMsgs[i].role === "user") {
+          sendMsgs[i] = { role: "user", content: aiNowPrompt().trim() + "\n" + sendMsgs[i].content };
+          break;
+        }
+      }
+      if (imgs && imgs.length) {
+        for (let i = sendMsgs.length - 1; i >= 0; i--) {
+          if (sendMsgs[i].role === "user") {
+            const parts = imgs.slice(0, 3).map(function (u) { return { type: "image_url", image_url: { url: u } }; });
+            parts.push({ type: "text", text: sendMsgs[i].content });
+            sendMsgs[i] = { role: "user", content: parts };
+            break;
+          }
+        }
+        return aiWithRetry(function () { return aiAskVisionMsgs(sendMsgs, 1200); }).then(function (txt) { return { txt: txt, web: web }; });
+      }
+      return aiWithRetry(function () { return aiAskMsgs(sendMsgs, 1200); }).then(function (txt) { return { txt: txt, web: web }; });
+    }).then(function (res) {
+      if (!res || seq !== aiReqSeq) return;
+      aiFreeBusy = false; aiBusyStage = "";
+      const am = { role: "assistant", content: res.txt };
+      if (res.web && res.web.results && res.web.results.length) {
+        am.src = res.web.results.slice(0, 5).map(function (r) { return { t: String(r.title || ""), u: String(r.url || "") }; }).filter(function (r) { return r.u; });
+      }
+      if (local.srcs.length) am.localSrc = local.srcs;
+      msgs.push(am);
+      if (msgs.length > 80) msgs.splice(0, msgs.length - 80);
+      aiFreeSave();
+      aiRevealStart(msgs.length - 1, am.content);
+      beep("reply");
+    }, function (err) {
+      if (seq !== aiReqSeq) return;
+      aiFreeBusy = false; aiBusyStage = "";
+      aiFreeErr = "这次没回上来：" + ((err && err.message) ? err.message : String(err));
+      if (area === "ai") aiFreePaint();
+    });
   }
   function aiFreeSrcHtml(m) {
     const src = (m && m.src) || [];
@@ -16055,22 +20599,33 @@
     let h = "";
     if (!msgs.length) {
       h += '<div class="ai-line bot"><span class="ai-who">AI</span>'
-        + '<div class="ai-bubble">我是你的轮机英语 AI 助教。单词、短语、语法、翻译、出题，或者学习上的问题，都可以直接问我。</div></div>';
+        + '<div class="ai-bubble">我是你的轮机英语 AI 助教。单词、短语、语法、翻译、出题，或者软件里的题库 / 词库，都可以直接问我。</div></div>';
     }
+    let lastAi = -1;
+    msgs.forEach(function (m, i) { if (m.role === "assistant" && String(m.content || "").trim()) lastAi = i; });
     msgs.forEach(function (m, i) {
       if (m.role === "user") {
         h += '<div class="ai-line me"><span class="ai-who">你</span><div class="ai-bubble">' + aiMark(m.content)
           + (m.img ? '<span class="ai-img-tag">附图</span>' : "") + "</div></div>";
       } else {
-        h += '<div class="ai-line bot"><span class="ai-who">AI</span><div class="ai-bubble">' + aiMark(m.content) + "</div>"
-          + '<button class="mini ai-cp" data-act="aichat-copy" data-i="' + i + '">复制</button></div>'
-          + aiFreeSrcHtml(m);
+        h += '<div class="ai-line bot"><span class="ai-who">AI</span><div class="ai-bubble" data-mi="' + i + '">' + aiMark(aiMsgView(m, i)) + "</div>"
+          + '<div class="ai-msg-acts">'
+          + '<button class="mini ai-cp" data-act="aichat-copy" data-i="' + i + '">复制</button>'
+          + '<button class="mini ai-cp" data-act="aichat-speak" data-i="' + i + '">听</button>'
+          + '<button class="mini ai-cp" data-act="aichat-save" data-i="' + i + '">' + (aiSavedHas(m.content) ? "已收藏" : "收藏") + "</button>"
+          + (i === lastAi && !aiFreeBusy ? '<button class="mini ai-cp" data-act="aichat-retry" data-i="' + i + '">重答</button>' : "")
+          + "</div>"
+          + aiFreeSrcHtml(m)
+          + aiFreeLocalSrcHtml(m, i)
+          + aiQaChipsHtml(m, i);
       }
     });
     if (aiFreeBusy) {
-      h += '<div class="ai-line bot"><span class="ai-who">AI</span><div class="ai-bubble"><span class="ai-dots"><i></i><i></i><i></i></span></div></div>';
+      h += '<div class="ai-line bot"><span class="ai-who">AI</span><div class="ai-bubble"><span class="ai-dots"><i></i><i></i><i></i></span>'
+        + (aiBusyStage ? '<span class="ai-stage">' + esc(aiBusyStage) + "</span>" : "")
+        + '</div></div><div class="ai-msg-acts"><button class="mini" data-act="aichat-stop">■ 停止</button></div>';
     } else if (aiFreeErr) {
-      h += '<div class="ai-err-line">' + esc(aiFreeErr) + "</div>";
+      h += '<div class="ai-err-line">' + esc(aiFreeErr) + ' <button class="mini" data-act="aichat-retry">重试</button></div>';
     }
     return h;
   }
@@ -16082,11 +20637,11 @@
     aiFreeScroll();
   }
   function aiFreeSend() {
-    if (aiFreeBusy) { toast("AI 还在回，等它说完"); return; }
+    if (aiFreeBusy) { toast("AI 还在回，等它说完；可以先点停止"); return; }
     const ta = document.getElementById("aiPageIn");
     const text = ta ? String(ta.value || "").trim() : "";
-    const img = aiFreeImg;
-    if (!text && !img) { toast("先写一句想问的，或者加一张图片"); if (ta) ta.focus(); return; }
+    const imgs = aiFreeImgs.slice(0, 3);
+    if (!text && !imgs.length) { toast("先写一句想问的，或者加一张图片"); if (ta) ta.focus(); return; }
     const pending = aiPendingTool;
     let outbound = pending ? aiToolOutbound(pending, text) : text;
     if (pending && !outbound) {
@@ -16099,92 +20654,29 @@
     if (!outbound) outbound = "请看看这张图片，识别其中的内容；图里如果有题目，请解答并讲清楚。";
     const msgs = aiFreeLoad();
     const userSave = { role: "user", content: outbound };
-    if (img) userSave.img = 1;
+    if (imgs.length) userSave.img = imgs.length;
     msgs.push(userSave);
-    if (msgs.length > 60) msgs.splice(0, msgs.length - 60);
+    if (msgs.length > 80) msgs.splice(0, msgs.length - 80);
     aiPendingTool = null;
-    aiFreeImg = "";
+    aiFreeImgs = [];
     const modeEl = document.getElementById("aiToolMode");
     if (modeEl) modeEl.remove();
     if (ta) { ta.value = ""; ta.placeholder = "想问什么就写…"; }
     aiFreeErr = "";
-    aiFreeBusy = true;
     aiFreeSave();
-    aiFreePaint();
     aiFreeImgPaint();
     beep("send");
-    const webP = aiShouldWebSearch(outbound, pending)
-      ? aiWebSearch(outbound).then(function (o) { return o; }, function () { return null; })
-      : Promise.resolve(null);
-    webP.then(function (web) {
-      const sys = AI_FREE_SYS + aiNowPrompt() + (web ? aiWebContext(web) : "");
-      let sendMsgs = [{ role: "system", content: sys }].concat(
-        msgs.slice(-20).map(function (m) { return { role: m.role, content: m.content }; })
-      );
-      /* 历史里可能留着旧的错日期回答（glm-4-flash 会照抄），所以当前时间也贴到最后这条提问上 */
-      for (let i = sendMsgs.length - 1; i >= 0; i--) {
-        if (sendMsgs[i].role === "user") {
-          sendMsgs[i] = { role: "user", content: aiNowPrompt().trim() + "\n" + sendMsgs[i].content };
-          break;
-        }
-      }
-      if (img) {
-        for (let i = sendMsgs.length - 1; i >= 0; i--) {
-          if (sendMsgs[i].role === "user") {
-            sendMsgs[i] = {
-              role: "user",
-              content: [
-                { type: "image_url", image_url: { url: img } },
-                { type: "text", text: sendMsgs[i].content }
-              ]
-            };
-            break;
-          }
-        }
-        return aiAskVisionMsgs(sendMsgs, 1200).then(function (txt) { return { txt: txt, web: web }; });
-      }
-      return aiAskMsgs(sendMsgs, 1200).then(function (txt) { return { txt: txt, web: web }; });
-    }).then(function (res) {
-      aiFreeBusy = false;
-      const am = { role: "assistant", content: res.txt };
-      const web = res.web;
-      if (web && web.results && web.results.length) {
-        am.src = web.results.slice(0, 5).map(function (r) {
-          return { t: String(r.title || ""), u: String(r.url || "") };
-        }).filter(function (r) { return r.u; });
-      }
-      msgs.push(am);
-      if (msgs.length > 60) msgs.splice(0, msgs.length - 60);
-      aiFreeSave();
-      if (area === "ai") aiFreePaint();
-      beep("reply");
-    }, function (err) {
-      aiFreeBusy = false;
-      aiFreeErr = "这次没回上来：" + ((err && err.message) ? err.message : String(err));
-      if (area === "ai") aiFreePaint();
-    });
+    aiStartReply(msgs, imgs);
   }
   function aiFreeClear() {
-    const btn = document.getElementById("aiPageClear");
-    if (now() - aiFreeArmAt > 2600) {
-      aiFreeArmAt = now();
-      if (btn) btn.textContent = "再点一次清空";
-      buzz("warn");
-      window.setTimeout(function () {
-        if (now() - aiFreeArmAt < 2600) return;
-        const b = document.getElementById("aiPageClear");
-        if (b) b.textContent = "清空";
-      }, 2700);
-      return;
-    }
-    aiFreeArmAt = 0;
     aiFreeMsgs = [];
-    try { localStorage.removeItem(AI_FREE_KEY); } catch (e) { /* ignore */ }
-    aiFreeErr = "";
-    if (btn) btn.textContent = "清空";
-    aiFreePaint();
-    buzz("danger");
-    toast("对话清空了");
+    const c = aiCurChatObj();
+    c.msgs = aiFreeMsgs; c.title = "新对话";
+    aiFreeErr = ""; aiReveal = null;
+    if (aiRevealTimer) { clearInterval(aiRevealTimer); aiRevealTimer = 0; }
+    aiFreeSave();
+    if (area === "ai") aiFreePaint();
+    toast("这段对话清空了");
   }
   function aiFreeSug(q) {
     const ta = document.getElementById("aiPageIn");
@@ -16214,12 +20706,14 @@
     return '<button class="ai-chip" data-act="aichat-chip" data-q="请当我的轮机英语老师，和我做 5 道选择题闯关。一次只出 1 道题，题干和四个选项用英文，等我回答后再判对错、给一句中文解析，然后出下一题；不要提前给答案，也不要一次把 5 道题全列出来。">5 题闯关</button>'
       + '<button class="ai-chip" data-act="aichat-chip" data-tool="translate">翻译一句话</button>'
       + '<button class="ai-chip" data-act="aichat-chip" data-tool="synonyms">区分近义词</button>'
-      + '<button class="ai-chip" data-act="aichat-chip" data-tool="correct">改一句英文</button>';
+      + '<button class="ai-chip" data-act="aichat-chip" data-tool="correct">改一句英文</button>'
+      + '<button class="ai-chip" data-act="aichat-chip" data-tool="oral">口语点评</button>';
   }
   function aiToolInfo(tool) {
     if (tool === "translate") return { title: "翻译一句话", hint: "写下要翻译的句子，点发送" };
     if (tool === "synonyms") return { title: "区分近义词", hint: "写下两个词，用 / 分开，点发送" };
     if (tool === "correct") return { title: "改一句英文", hint: "写下你的英文句子，点发送" };
+    if (tool === "oral") return { title: "口语点评", hint: "点下方 🎤 说一句英文，或打字写一句，再发送" };
     return null;
   }
   function aiSynonymTerms(text) {
@@ -16234,6 +20728,7 @@
       return "请区分下面这些词 / 短语的意思和用法，并各给一个轮机英语例句：" + parts.join(" / ");
     }
     if (tool === "correct") return "请检查并改写下面这句英文的语法、搭配和表达，保留原意，给一版更自然的英文，并用简体中文说明关键修改：" + text;
+    if (tool === "oral") return "我在练轮机英语口语。下面是我说的一句英文（语音转文字，可能有识别误差）：" + text + "\n请从语法、用词搭配、地道表达三方面给出简短修改建议，并给一版更自然的英文。不要编造发音问题。";
     return text;
   }
   function aiShellMissingHtml() {
@@ -16246,38 +20741,34 @@
     const aiOff = !aiBridgeReady();
     const dis = aiOff ? ' disabled aria-disabled="true"' : "";
     const recent = aiRecentQuestion();
-    const spark = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>';
-    const bulb = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M8.5 15a6.5 6.5 0 1111 0c-.9 1.1-2 1.9-2.5 3h-6c-.5-1.1-1.6-1.9-2.5-3z"/></svg>';
     const chips = aiChipsHtml();
-    const tools = '<button class="rd-ai-tool panel" data-act="aihub-tool" data-tool="word"' + dis + '>'
-      + '<span class="rd-tool-ico">Aa</span><span class="rd-tool-txt"><b>AI 讲词</b><span>大白话讲怎么记，再配一句轮机英语例句</span></span><span class="rd-tool-go">去背单词</span></button>'
-      + '<button class="rd-ai-tool panel" data-act="aihub-tool" data-tool="grade"' + dis + '>'
-      + '<span class="rd-tool-ico">✓</span><span class="rd-tool-txt"><b>AI 批改</b><span>问答题给分、划出漏掉的要点</span></span><span class="rd-tool-go">去问答题</span></button>'
-      + '<button class="rd-ai-tool panel" data-act="aihub-tool" data-tool="explain"' + dis + '>'
-      + '<span class="rd-tool-ico">' + bulb + '</span><span class="rd-tool-txt"><b>AI 讲讲</b><span>选择题讲清为什么选这个</span></span><span class="rd-tool-go">去练习题</span></button>';
-    const quick = '<div class="rd-section"><b>直接开始</b><span>不用跳页</span></div>'
-      + '<div class="ai-quick-actions">'
-      + '<button class="ai-quick-act panel" data-act="aihub-plan"' + dis + '><b>今日计划</b><span>按最近 7 天记录排今天</span></button>'
-      + '<button class="ai-quick-act panel" data-act="aihub-week"' + dis + '><b>学习周报</b><span>看这周的强弱项</span></button>'
-      + '<button class="ai-quick-act panel" data-act="aihub-random-word"' + dis + '><b>随机讲词</b><span>抽一个词直接讲</span></button>'
-      + '</div>'
-      + '<div class="ai-word-ask panel">'
-      + '<input id="aiQuickWord" autocomplete="off" spellcheck="false" placeholder="输入一个英文词，直接让 AI 讲">'
-      + '<button class="mini primary" data-act="aihub-quick-word"' + dis + '>讲词</button></div>';
+    const quick = '<div class="rd-section"><b>快捷入口</b><span>点一下直接用</span></div>'
+      + '<div class="ai-quick-grid">'
+      + '<button class="ai-quick-tile panel" data-act="aihub-plan"' + dis + '><span class="aq-ico">◈</span><b>今日计划</b></button>'
+      + '<button class="ai-quick-tile panel" data-act="aihub-week"' + dis + '><span class="aq-ico">◔</span><b>学习周报</b></button>'
+      + '<button class="ai-quick-tile panel" data-act="aihub-random-word"' + dis + '><span class="aq-ico">Aa</span><b>随机讲词</b></button>'
+      + '<button class="ai-quick-tile panel" data-act="aihub-saved"><span class="aq-ico">☆</span><b>收藏夹</b><small>' + aiSavedLoad().length + ' 条</small></button>'
+      + '<button class="ai-quick-tile panel" data-act="aihub-tool" data-tool="word"' + dis + '><span class="aq-ico">Aa</span><b>AI 讲词</b></button>'
+      + '<button class="ai-quick-tile panel" data-act="aihub-tool" data-tool="grade"' + dis + '><span class="aq-ico">✓</span><b>AI 批改</b></button>'
+      + '<button class="ai-quick-tile panel" data-act="aihub-tool" data-tool="explain"' + dis + '><span class="aq-ico">◉</span><b>AI 讲讲</b></button>'
+      + '</div>';
+    const recentRow = recent ? '<div class="ai-recent-line panel"><button class="rd-recent-row" data-act="aihub-open-chat"><span class="rd-recent-ico">' + TALK_ICO.chat + '</span>'
+      + '<span class="rd-recent-txt"><b>' + esc(recent) + '</b><small>最近对话 · 接着上次的聊</small></span><span class="rd-recent-go">→</span></button></div>' : "";
     return '<div class="ai-page ai-hub">'
-      + '<div class="rd-modbar"><div class="rd-modico ai">' + spark + '</div>'
-      + '<div class="rd-modbar-txt"><b>AI 助教</b><span>自由对话 · 讲词 · 批改 · 讲讲</span></div></div>'
-      + warn
+      + '<div class="ai-hub-head">'
+      + '<span class="ai-core" aria-hidden="true"><i></i></span>'
+      + '<div class="ai-hub-title"><b>AI 助教</b><span>自由对话 · 讲词 · 批改 · 讲讲</span></div>'
+      + '<span class="ai-hub-state' + (aiOff ? ' off' : '') + '"><i></i>' + (aiOff ? '未连接' : '在线') + '</span>'
+      + '</div>'
+      + warn + recentRow
       + '<div class="ai-compose panel ai-hub-compose">'
-      + '<textarea id="aiPageIn" rows="2" placeholder="问点什么……点 → 进对话（可发图、联网）&#10;比如：帮我区分 main engine 和 auxiliary engine"></textarea>'
+      + '<textarea id="aiPageIn" rows="2" placeholder="问点什么……打字，或点 🎤 直接说（可发图、联网）&#10;比如：帮我区分 main engine 和 auxiliary engine"></textarea>'
       + '<div class="ai-hub-foot"><div class="ai-chips">' + chips + '</div>'
-      + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send" title="进入对话">→</button></div></div>'
+      + '<div class="ai-send-group">'
+      + '<button class="ai-mic-btn" data-act="aichat-voice" type="button" title="语音输入" aria-label="语音输入"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>'
+      + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send" title="进入对话">→</button></div></div></div>'
+      + '<div class="ai-quota-slot" data-quota-slot="ai">' + quotaHintHtml("ai") + '</div>'
       + quick
-      + '<div class="rd-section"><b>AI 工具</b><span>点一下直接去用</span></div>'
-      + '<div class="rd-ai-tools">' + tools + '</div>'
-      + (recent ? '<div class="rd-ai-recent panel"><div class="rd-recent-head"><b>最近对话</b><span>继续 →</span></div>'
-        + '<button class="rd-recent-row" data-act="aihub-open-chat"><span class="rd-recent-ico">' + TALK_ICO.chat + '</span>'
-        + '<span class="rd-recent-txt"><b>' + esc(recent) + '</b><small>接着上次的聊</small></span><span class="rd-recent-go">→</span></button></div>' : "")
       + '</div>';
   }
   function renderAiChatPage() {
@@ -16285,25 +20776,31 @@
     const warn = aiBridgeReady() ? "" : aiShellMissingHtml();
     const ti = aiToolInfo(aiPendingTool);
     const modeBar = ti ? '<div class="rd-tool-mode" id="aiToolMode">'
-      + '<span class="rd-tool-mode-ico">' + (aiPendingTool === "translate" ? "译" : (aiPendingTool === "correct" ? "✎" : "Aa")) + '</span>'
+      + '<span class="rd-tool-mode-ico">' + (aiPendingTool === "translate" ? "译" : (aiPendingTool === "correct" ? "✎" : (aiPendingTool === "oral" ? "🎤" : "Aa"))) + '</span>'
       + '<span class="rd-tool-mode-txt"><b>' + ti.title + '</b><small>' + ti.hint + '</small></span>'
       + '<button class="mini" data-act="aihub-cancel-tool">取消</button></div>' : "";
     const ph = aiPendingTool === "translate" ? "输入要翻译的句子，点发送"
       : (aiPendingTool === "synonyms" ? "输入两个词，用 / 分开，点发送"
-        : (aiPendingTool === "correct" ? "输入一句英文，点发送" : "想问什么就写…"));
+        : (aiPendingTool === "correct" ? "输入一句英文，点发送"
+          : (aiPendingTool === "oral" ? "点下面 🎤 说一句英文，或打字写一句，再发送" : "想问什么就写…可问软件里第几章第几题")));
     return '<div class="ai-page ai-chat-page">'
-      + '<div class="ai-page-head rd-chat-head"><button class="mini rd-chat-back" data-act="aihub-home">‹ AI 工具</button><b>AI 对话</b><span class="hint">随便问 · 会记住这次聊的内容</span>'
-      + '<button class="mini" id="aiPageClear" data-act="aichat-clear">清空</button></div>'
+      + '<div class="ai-page-head rd-chat-head"><button class="mini rd-chat-back" data-act="aihub-home">‹ AI 工具</button>'
+      + '<select id="aiSessSel" class="ai-sess-sel" title="切换对话">' + aiSessOptionsHtml() + '</select>'
+      + '<button class="mini" data-act="aichat-new" title="新对话">＋</button>'
+      + '<button class="mini" data-act="aichat-rename" title="改名">✎</button>'
+      + '<button class="mini" data-act="aichat-del" title="删除这段对话">删</button></div>'
       + warn + modeBar
       + '<div class="ai-log" id="aiLog">' + aiFreeHtml() + "</div>"
       + '<div class="ai-chips">' + aiChipsHtml() + "</div>"
       + '<div class="ai-chat-tools">'
-      + '<label class="mini file-pick" for="aiImgIn">加图片</label>'
+      + '<label class="mini file-pick" for="aiImgIn">加图片(最多3张)</label>'
       + '<input type="file" id="aiImgIn" accept="image/*" class="file-in">'
+      + '<button class="mini" data-act="aichat-voice">🎤 语音</button>'
       + '<button class="mini' + (aiWebOn ? " primary" : "") + '" id="aiWebBtn" data-act="aichat-web">联网 ' + (aiWebOn ? "开" : "关") + '</button>'
       + '<span class="hint" id="aiChatTip">' + (aiWebOn ? (aiSearchReady() ? "会自动搜网页" : "装了新版安装包才能搜") : "不搜网页") + '</span>'
       + '</div>'
       + '<div class="ai-img-prev" id="aiImgPrev">' + aiFreeImgPreviewHtml() + '</div>'
+      + '<div class="ai-quota-slot" data-quota-slot="ai">' + quotaHintHtml("ai") + '</div>'
       + '<div class="ai-compose">'
       + '<textarea id="aiPageIn" rows="2" placeholder="' + ph + '"></textarea>'
       + '<button class="btn primary ai-send-btn" id="aiPageSend" data-act="aichat-send">发送</button>'
@@ -16322,24 +20819,18 @@
     const meta = (w.pos || w.ipa)
       ? '<div class="meta-line">'
         + (w.pos ? '<span class="pos">' + esc(w.pos) + "</span>" : "")
-        + (w.ipa ? '<span class="ipa">' + esc(w.ipa) + "</span>" : "")
+        + (w.ipa ? '<span class="ipa">' + ipaHtml(w.ipa) + '</span><button class="mini ipa-open wsound-open" data-act="wsound-open" title="本词拆音">拆音</button>' : "")
+        + (lessonAliasNote(w) ? ' <span class="also-note">也见 ' + esc(lessonAliasNote(w)) + "</span>" : "")
         + "</div>"
       : "";
     const hom = (w.hom && st.showHom)
       ? '<div class="hom"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>"
       : "";
-    /* 巧记（v3.7.0）：一行就够，正面就摆出来 —— 想记住的时候是看它的，不是翻面以后。
-       巧记那一层里没写到的词，给一句空白提示，好知道是缺数据不是坏了。 */
-    const mneTxt = mneOf(w.en);
-    const mneLine = mneTxt
-      ? '<div class="mne"><span class="mne-tag">巧记</span>' + esc(mneTxt) + "</div>"
-      : (scope === "mne" ? '<div class="mne empty">这个词还没写巧记</div>' : "");
     /* 右上角只留三个（v2.36.0）：收藏 / 跟读（就地录，不开面板）/ 翻面。
        删除挪进长按那张卡片 —— 一天删不了几个词，没必要常驻占位置。 */
     /* 右上角只剩收藏（低频，位置高一点无所谓）；跟读 / 翻面搬到下面拇指够得到的地方（v2.40.0） */
     const tools = '<div class="card-tools">'
       + '<button class="tool-btn ai-btn" data-act="ai" title="AI 讲讲这个词">AI</button>'
-      + '<button class="tool-btn ai-btn" data-act="ai-mne" title="AI 生成一句巧记">巧</button>'
       + '<button class="tool-btn' + (c.fav ? " on" : "") + '" data-act="fav" title="收藏 / 取消收藏">' + (c.fav ? "★" : "☆") + "</button>"
       + "</div>";
     /* v4.10.6：反向模式（看中文想英文）—— 正面摆中文，背面才是英文 + 音标 + 谐音 */
@@ -16391,7 +20882,8 @@
       + '<div class="face front">'
       + tools
       + faceArt
-      + (reverse ? '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + zhBlock + mneLine + hom : enBlock + frontPhraseBlock)
+      + '<div class="face-inner">'
+      + (reverse ? '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + zhBlock + hom : '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + enBlock + (frontPhraseBlock ? '<div class="card-line"></div>' + frontPhraseBlock : ""))
       + masteryLine(c.box)
       /* 跟读就地在卡片上录（v2.36.0）：放在正面里面，跟着卡片的排版走，
          别甩到卡片外面去 —— 那样会被 stage 裁掉半行（v2.36.1 修的） */
@@ -16404,17 +20896,19 @@
       + '<div class="cr-score" id="cardRecScore" hidden></div>'
       + "</div>"
       + "</div>"
+      + "</div>"
       + '<div class="face back">'
       + tools
-      + (reverse ? enBlock
+      + '<div class="face-inner">'
+      + (reverse ? '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + enBlock
         : '<span class="cat-tag">' + esc(w.cat || "") + "</span>"
           + zhBlock
-          + mneLine
           + (w.note ? '<div class="wnote">' + zhHtml(w.note) + "</div>" : "")
           + (phraseBlock ? '<div class="card-line"></div>' + phraseBlock : "")
-          + (w.ipa ? '<div class="back-word">' + esc(w.ipa) + "</div>" : "")
+          + (w.ipa ? '<div class="back-word">' + ipaHtml(w.ipa) + "</div>" : "")
           + (w.hom && st.showHom ? '<div class="hom small"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>" : ""))
       + masteryLine(c.box)
+      + "</div>"
       + "</div></div>"
       + (cfx ? '<span class="card-fx fx-' + cfx.cls + '" aria-hidden="true">' + cfx.ico + "</span>" : "")
       + "</div>"
@@ -16519,7 +21013,7 @@
        反过来（题干是中文）就不显示 —— 那等于把答案的读音送出去 */
     const meta = q.dir === "en2zh" && (w.ipa || w.hom)
       ? '<div class="q-meta">'
-        + (w.ipa ? '<span class="ipa">' + esc(w.ipa) + "</span>" : "")
+        + (w.ipa ? '<span class="ipa">' + ipaHtml(w.ipa) + "</span>" : "")
         + (w.hom ? '<span class="hom">谐音 ' + esc(w.hom) + "</span>" : "")
         + "</div>"
       : "";
@@ -16613,7 +21107,7 @@
     const q = searchText.trim().toLowerCase();
     if (!q) return true;
     const hay = (w.en + " " + w.zh + " " + (w.ipa || "") + " " + (w.phrase || "") + " " + (w.hom || "") + " " + (w.cat || "")).toLowerCase();
-    return hay.indexOf(q) >= 0;
+    return looseHas(hay, q);
   }
 
   function renderRows() {
@@ -16628,8 +21122,8 @@
     list.forEach((w, ri) => {
       const c = card(w.en);
       // 搜的是例句时，把例句也显示出来，不然看不出为什么命中
-      const hitPhrase = q && (w.phrase || "").toLowerCase().indexOf(q) >= 0
-        && (w.en + " " + w.zh + " " + (w.ipa || "")).toLowerCase().indexOf(q) < 0;
+      const hitPhrase = q && looseHas(w.phrase, q)
+        && !looseHas(w.en + " " + w.zh + " " + (w.ipa || ""), q);
       html += '<div class="row" data-en="' + esc(w.en) + '">'
         + '<span class="row-n">' + (ri + 1) + "</span>"     // v5.2.1：列表模式也带序号
         + levelBar(c.box)
@@ -16648,26 +21142,6 @@
       + '<input type="search" id="listSearch" class="search-input" placeholder="搜英文 / 中文 / 音标 / 例句"'
       + ' value="' + esc(searchText) + '" autocomplete="off" spellcheck="false"></div>'
       + '<div class="list" id="listBody">' + renderRows() + "</div>";
-  }
-
-  /* 巧记那一层的「测试功能」横幅（v3.7.3 起，v3.12.0 换成醒目条）：
-     只在 scope === "mne" 时插到 #stage 最前面。用户：「仅黄色提示框还是不太容易一眼发现」——
-     所以换成 `.tipbar`（实心暖色条 + 左边粗色条 + 加粗标题 + 呼吸光）。 */
-  function applyMneNote() {
-    const stEl = document.getElementById("stage");
-    if (!stEl) return;
-    const old = stEl.querySelector(".mne-note");
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-    if (area !== "word" || scope !== "mne") return;
-    const div = document.createElement("div");
-    div.className = "mne-note tipbar";
-    div.innerHTML = '<span class="tb-ico">⚠</span>'
-      + '<div class="tb-body">'
-      + '<b class="tb-t">巧记 · 测试功能<span class="tb-badge">仅作演示</span></b>'
-      + '<span class="tb-s">这 ' + mneWords().length + " 条只是巧记写法的样本，<b>不是正式词库内容</b>；"
-      + "按这个味道往下铺，铺完再转正。</span>"
-      + "</div>";
-    stEl.insertBefore(div, stEl.firstChild);
   }
 
   /* 练习题顶上的「题库没录完」（v3.12.0）：用户要「醒目提示标明题目不全和当前仅到的位置，并表明后续工作」。
@@ -16758,8 +21232,8 @@
     const pos = areaScrollMem[a] || { stage: 0, win: 0 };
     const stEl = document.getElementById("stage");
     const apply = function () {
-      if (stEl) stEl.scrollTop = pos.stage || 0;
-      try { window.scrollTo(0, pos.win || 0); } catch (e) { /* ignore */ }
+      if (stEl) faScrollInstant(stEl, pos.stage || 0);
+      try { faWindowScrollInstant(pos.win || 0); } catch (e) { /* ignore */ }
     };
     apply();
     const raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 0); };
@@ -16773,8 +21247,161 @@
     if (name && !landDrawer) name.textContent = landAreaLabel();
   }
 
-  function render() {
+  function renderToolsView() {
+  const tv = document.getElementById("toolsView");
+  if (!tv) return;
+  if (mainTab !== "tools") return;
+  if (toolsSub === "phonics") {
+    tv.innerHTML = renderPhonicsPage().replace(/‹ 背单词/g, "‹ 工具");
+    return;
+  }
+  if (toolsSub === "log") {
+    tv.innerHTML = '<div class="tools-sub-head"><button class="mini" data-act="tools-back">‹ 工具</button></div>' + renderLog();
+    return;
+  }
+  if (toolsSub === "bank") {
+    tv.innerHTML = '<div class="tools-sub-head"><button class="mini" data-act="tools-back">‹ 工具</button><b>词库</b></div>' + renderBank();
+    return;
+  }
+  tv.innerHTML = '<div class="fa-page">'
+    + '<div class="fa-kicker">TOOLS</div><h1 class="fa-title">工具</h1>'
+    + '<p class="fa-sub">发音、记录和辅助功能，不再藏在背单词里。</p>'
+    + '<div class="fa-section-head"><b>语音基础</b><small>随时可练</small></div>'
+    + '<button class="fa-voice-card" data-act="tools-ipa"><span class="ic">≋</span>'
+    + '<span class="cp"><b>音标表</b><small>44 个音素 · 男声 / 女声点读</small></span><span class="go">›</span></button>'
+    + '<button class="fa-voice-card" data-act="tools-phonics"><span class="ic">Aa</span>'
+    + '<span class="cp"><b>自然拼读</b><small>字母音 · 短元音 · 常见组合</small></span><span class="go">›</span></button>'
+    + '<div class="fa-section-head"><b>学习辅助</b><small>常用工具</small></div>'
+    + '<div class="fa-tool-grid">'
+    + '<button class="fa-tool-tile" data-act="tools-log"><i>▤</i><b>学习记录</b><small>每天背了哪些</small></button>'
+    + '<button class="fa-tool-tile" data-act="tools-week"><i>◔</i><b>学习看板</b><small>周报 · 连续天数</small></button>'
+    + '<button class="fa-tool-tile" data-act="tools-search"><i>⌕</i><b>全局搜索</b><small>单词 · 题 · 听力 · 写作</small></button>'
+    + '<button class="fa-tool-tile" data-act="tools-add"><i>▣</i><b>拍照加词</b><small>拍照识别生词</small></button>'
+    + '<button class="fa-tool-tile" data-act="tools-bank"><i>▥</i><b>词库</b><small>全部词表与管理</small></button>'
+    + '</div></div>';
+}
+function renderAiView() {
+  const av = document.getElementById("aiView");
+  if (!av) return;
+  if (mainTab !== "ai") return;
+  av.innerHTML = renderAiPage();
+  paintQuotaHints();
+  fitAiChatPage();
+  window.setTimeout(function () { fitAiChatPage(); if (aiChatOpen) aiFreeScroll(); }, 40);
+}
+function renderMineView() {
+  const mv = document.getElementById("mineView");
+  if (!mv) return;
+  const unread = ntUnreadCount();
+  const arrow = '<span class="my-arrow">›</span>';
+  const badge = unread ? '<span class="fa-mine-badge">' + Math.min(99, unread) + '</span>' : arrow;
+  mv.innerHTML = '<div class="fa-page my-page">'
+    + '<div class="fa-kicker">ACCOUNT</div><h1 class="fa-title">我的</h1>'
+    + '<p class="fa-sub">设置、看板和日常入口，集中在一处。</p>'
+    + '<div class="fa-section-head my-sec-head"><b>常用</b><small>高频入口</small></div>'
+    + '<div class="my-grid my-primary">'
+    + '<button class="my-tile" data-act="mine-settings"><span class="my-top"><span class="my-ico">⚙</span>' + arrow + '</span><span class="my-tx"><b>设置</b><small>目标 · 语速 · 备份 · 进度同步</small></span></button>'
+    + '<button class="my-tile" data-act="mine-week"><span class="my-top"><span class="my-ico">◔</span>' + arrow + '</span><span class="my-tx"><b>学习看板</b><small>周报 · 连续 · 错题曲线</small></span></button>'
+    + '<button class="my-tile" data-act="mine-update"><span class="my-top"><span class="my-ico">✓</span><span class="my-arrow my-ver">v' + esc(APP_VERSION) + '</span></span><span class="my-tx"><b>检查更新</b><small>发现新版后提示安装</small></span></button>'
+    + '<button class="my-tile" data-act="mine-inbox"><span class="my-top"><span class="my-ico">✉</span>' + badge + '</span><span class="my-tx"><b>通知中心</b><small>全部通知 · 未读提醒</small></span></button>'
+    + '</div>'
+    + '<div class="fa-section-head my-sec-head"><b>更多</b><small>通知 · 外观 · 其他</small></div>'
+    + '<div class="my-grid my-more">'
+    + '<button class="my-tile my-tile-sm" data-act="mine-notify"><span class="my-ico">◉</span><span class="my-tx"><b>通知设置</b><small>新版提醒 · 反馈回复</small></span><span class="my-arrow">›</span></button>'
+    + '<button class="my-tile my-tile-sm" data-act="mine-theme"><span class="my-ico">☾</span><span class="my-tx"><b>白天 / 夜间</b><small>跟着系统或手动</small></span><span class="my-arrow">›</span></button>'
+    + '<button class="my-tile my-tile-sm" data-act="mine-league"><span class="my-ico">♧</span><span class="my-tx"><b>班级 / 好友榜</b><small>邀请码 · 无需登录</small></span><span class="my-arrow">›</span></button>'
+    + '<button class="my-tile my-tile-sm" data-act="mine-feedback"><span class="my-ico">✎</span><span class="my-tx"><b>反馈与建议</b><small>问题反馈 · 后台回复</small></span><span class="my-arrow">›</span></button>'
+    + '<button class="my-tile my-tile-wide" data-act="mine-share"><span class="my-ico">↗</span><span class="my-tx"><b>分享给好友</b><small>把 Full Ahead 发给朋友</small></span><span class="my-arrow">›</span></button>'
+    + '</div>'
+    + '<div class="fa-footer">'
+    + '<div class="fa-footer-head"><span class="fa-footer-mark">◈</span><div><b>Full Ahead</b><small>轮机英语 · 本地学习工具</small></div><span class="fa-footer-ver">v' + esc(APP_VERSION) + '</span></div>'
+    + '<p class="fa-footer-note">© 2026 Full Ahead. 教材、题库和音频素材版权归原权利人所有，本应用仅供个人学习交流使用。</p>'
+    + '<div class="fa-footer-actions">'
+    + '<button class="fa-footer-btn" data-act="mine-donate">☕ 支持作者</button>'
+    + '<button class="fa-footer-btn" data-act="mine-privacy">隐私与数据</button>'
+    + '<button class="fa-footer-btn" data-act="mine-copyright">版权声明</button>'
+    + '</div></div></div>';
+}
+function renderMainViews() {
+  const app = document.querySelector(".app");
+  if (!app) return;
+  app.dataset.main = mainTab;
+  try {
+    const bgArt = document.querySelector(".bg-art");
+    if (bgArt) {
+      let page = mainTab;
+      if (mainTab === "learn") page = area === "read" ? "talk" : (area === "bank" ? "tools" : area);
+      bgArt.setAttribute("data-page", page || "word");
+    }
+  } catch (e) { /* ignore */ }
+  const av = document.getElementById("aiView"), tv = document.getElementById("toolsView"), mv = document.getElementById("mineView");
+  if (av) av.hidden = mainTab !== "ai";
+  if (tv) tv.hidden = mainTab !== "tools";
+  if (mv) mv.hidden = mainTab !== "mine";
+  const nav = document.getElementById("mainTabs");
+  if (nav) {
+    nav.querySelectorAll("[data-main-tab]").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-main-tab") === mainTab);
+    });
+  }
+  renderToolsView();
+  renderMineView();
+  renderAiView();
+}
+function setMainTab(tab) {
+  if (tab !== "learn" && tab !== "tools" && tab !== "ai" && tab !== "mine") return;
+  const isLearn = function (x) { return x === "word" || x === "audio" || x === "talk" || x === "exam" || x === "read" || x === "write"; };
+  if (tab === mainTab) {
+    if (tab === "tools" && toolsSub !== "home") {
+      if (toolsSub === "bank" || toolsSub === "log") { if (!isLearn(area)) area = toolsReturnArea || "word"; }
+      toolsSub = "home"; render();
+    } else if (tab === "ai" && aiChatOpen) {
+      aiChatOpen = false; aiPendingTool = null; render();
+    }
+    return;
+  }
+  stopSaying();
+  stopIpaAudio();
+  if (area === "ai" && tab !== "ai") area = aiReturnArea || "word";
+  if (mainTab === "tools" && (toolsSub === "bank" || toolsSub === "log") && tab !== "tools") area = toolsReturnArea || "word";
+  if (tab === "ai") {
+    if (area !== "ai") {
+      if (isLearn(area)) aiReturnArea = area;
+      area = "ai";
+    }
+    /* 从别的导航切回来时保留刚才的对话；第一次进 AI 时 aiChatOpen 默认 false，仍然落到首页。 */
+    aiFreeErr = "";
+  }
+  if (tab === "learn" && !isLearn(area)) area = toolsReturnArea || aiReturnArea || "word";
+  mainTab = tab;
+  if (tab === "tools") toolsSub = "home";
+  render();
+  try {
+    faWindowScrollLinear(0);
+    const av = document.getElementById("aiView"), tv = document.getElementById("toolsView"), mv = document.getElementById("mineView");
+    if (av) faLinearScroll(av, 0, 0);
+    if (tv) faLinearScroll(tv, 0);
+    if (mv) faLinearScroll(mv, 0);
+  } catch (e) { /* ignore */ }
+  buzz("tap");
+}
+function bindMainTabs() {
+  const nav = document.getElementById("mainTabs");
+  if (!nav || nav.dataset.bound) return;
+  nav.dataset.bound = "1";
+  nav.addEventListener("click", function (e) {
+    const b = e.target.closest ? e.target.closest("[data-main-tab]") : null;
+    if (!b) return;
+    try { e.stopPropagation(); } catch (e2) { /* ignore */ }
+    setMainTab(b.getAttribute("data-main-tab"));
+  });
+}
+
+function render() {
     usageView(usageScreenKey());
+    if (area === "ai") mainTab = "ai";
+    else if (mainTab === "ai" && area !== "ai") mainTab = "learn";
+    else if (mainTab === "tools" && (toolsSub === "bank" || toolsSub === "log") && area !== toolsSub) { mainTab = "learn"; toolsSub = "home"; }
     /* 朗读题归在会话里，主题也沿用会话的 VHF 珊瑚色，不再单独变青色 */
     const themeArea = area === "read" ? "talk" : (area || "word");
     try { document.documentElement.setAttribute("data-tint", themeArea); } catch (e) { /* ignore */ }
@@ -16785,21 +21412,42 @@
     if (landSig && sig !== landSig && landDrawer) setLandDrawer(false);
     landSig = sig;
     renderAreas();
-    renderStats(); renderScopes(); renderChips(); renderOrderBar(); renderOrderUnits(); renderTabs(); renderStage();
+    renderUpdReadyBar();
+    placeWordTools();
+  try {
+    const statsOnly = mainTab === "learn" && area === "word";
+    const statsEl = document.getElementById("stats");
+    if (statsEl) statsEl.style.display = statsOnly ? "" : "none";
+    const filtersEl = document.getElementById("filters");
+    if (filtersEl) filtersEl.style.display = statsOnly ? "" : "none";
+  } catch (e) { /* ignore */ }
+  renderStats(); renderScopes(); renderChips(); renderOrderBar(); renderOrderUnits(); renderTabs(); renderStage();
+  renderMainViews();
+  /* 6.0.39：拼读页作为工具子页出现时，也把学习页的辅助栏收起来 */
+  try {
+    document.documentElement.classList.toggle("phonics-on",
+      (mainTab === "learn" && area === "word" && phonicsOpen) || (mainTab === "tools" && toolsSub === "phonics"));
+  } catch (e) { /* ignore */ }
     applyRandBar();          // 「随机词库」那条横条（只在本页有随机批次时插到卡片上面）
     bindLibRows();
     bindExamFold();          // v5.6.49：练习题向上滑时收顶部说明条
+    try { syncExamPagerMode(); } catch (e) { /* ignore */ }
     bindTalkFold();          // v5.6.53：对话正文向上滑时收顶部任务/出题方式条
     bindTopFold();           // 6.0.02：背词 / 朗读 / 听力也收顶部
     bindBankFold();           // 词库列表滚动时连续收起次要功能区
     renderBackCard();
     renderExamBack();        // v3.5.0：别处那行「📝 练习题 N / M」
     refreshExamJump();       // 顶栏「⋯」里那一项的小字
-    applyMneNote();          // v3.7.3：巧记那一层的「测试功能 · 仅作演示」
     applyWide();             // v3.8.0：横屏「值班台」（竖屏什么都不会发生）
     applyFontScale();
     refreshRateLabels();
     updateSayBtn();          // v2.44.0：顶栏那个「自动 / 手动 / ⏸ 暂停」跟着状态走
+    try {
+      const _faKey = [mainTab, area, mode, scope, filter, st.dir, toolsSub, aiChatOpen ? "chat" : "hub", talkTab, talkLanding ? "land" : "item", phonicsOpen ? "ph" : "", hearPane].join("|");
+      if (faLastSwitchKey && faLastSwitchKey !== _faKey) faAnimateSwitch();
+      faLastSwitchKey = _faKey;
+    } catch (e) { /* ignore */ }
+    try { ntPaintInline(); } catch (e) { /* ignore */ }
     $("#foot").innerHTML = WORDS.length + " 个词 · 进度存在本机"
       + ' · <span class="ver">v' + APP_VERSION + (LJ_CH_NAME ? " · " + LJ_CH_NAME : "") + "</span>"
       + (hotUpdated() ? '<span class="hot">热更</span>' : "");
@@ -16813,6 +21461,7 @@
     updateBrandMark();
     updateMilestoneStars();
     updateHearPlayUi();
+    try { if (window.__faRefreshChrome) window.__faRefreshChrome(); } catch (e) { /* ignore */ }
     if (!splashEl && !startChooserEl) scheduleResumeSave();
   }
 
@@ -16856,6 +21505,7 @@
     return (st.custom || []).filter(function (w) { return w && String(w.en).toLowerCase() === k; })[0] || null;
   }
   function closeWordMenu() {
+    if (wordMenuEl) faGhostOut(wordMenuEl);
     if (wordMenuEl && wordMenuEl.parentNode) wordMenuEl.parentNode.removeChild(wordMenuEl);
     wordMenuEl = null;
   }
@@ -17149,7 +21799,140 @@
     });
   }
 
-  function openSharePanel() {
+  function closeCopyrightPanel() {
+  const el = document.getElementById("copyrightMask");
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+}
+function openCopyrightPanel() {
+  closeCopyrightPanel();
+  const el = document.createElement("div");
+  el.className = "mask";
+  el.id = "copyrightMask";
+  el.innerHTML = '<div class="sheet wm-sheet copyright-sheet" role="dialog" aria-modal="true" aria-labelledby="copyrightTitle">'
+    + '<h3 id="copyrightTitle">版权声明 <button class="x" id="copyrightClose" aria-label="关闭">✕</button></h3>'
+    + '<div class="copyright-body">'
+    + '<p><b>Full Ahead</b> 是轮机英语本地学习工具，当前版本 v' + esc(APP_VERSION) + '。</p>'
+    + '<p>词库、题库、听力与朗读材料的版权归原作者及原权利人所有；本应用仅供个人学习、交流使用，请勿用于商业传播。</p>'
+    + '<p>学习记录和语音评分仅用于本机学习反馈，不替代正式考试或专业培训。</p>'
+    + '<p>如果版权方认为内容有不妥，可通过「反馈与建议」联系作者处理。</p>'
+    + '</div>'
+    + '</div>';
+  document.body.appendChild(el);
+  window.setTimeout(function () { el.classList.add("show"); }, 10);
+  el.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (e.target === el || (e.target.closest && e.target.closest("#copyrightClose"))) closeCopyrightPanel();
+  });
+}
+
+function closePrivacyPanel() {
+  const el = document.getElementById("privacyMask");
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+}
+function closePrivacyGate() {
+  const el = document.getElementById("privacyGate");
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+}
+function privacyPolicyHtml() {
+  return '<p class="privacy-meta">说明版本 1.0 · 更新日期 2026-12-26</p>'
+    + '<h4>1. 本机数据</h4>'
+    + '<p>学习进度、学习记录、收藏、错音本、设置和备考数据默认保存在这台设备上。无需登录即可使用基础学习功能。卸载应用、清空应用数据或在设置中清空进度会删除对应的本机数据。</p>'
+    + '<h4>2. 设备与使用统计</h4>'
+    + '<p>为了改进应用和排查问题，应用可能上报设备编号、机型、系统版本、页面与功能使用计数、异常信息、网络类型以及公网 IP / 归属地。这些信息用于统计和故障排查，不用于广告或出售。</p>'
+    + '<h4>3. 语音与图片</h4>'
+    + '<p>使用语音输入或讯飞发音评测时，麦克风录到的音频会发送到讯飞开放平台进行识别或评分。拍照加词的文字识别在本机处理；使用 AI 识图 / 拍照提问时，选中的图片会发送到 AI 服务。麦克风和相机只在用户主动操作时使用，不会后台录音或自动读取相册。</p>'
+    + '<h4>4. AI 与联网搜索</h4>'
+    + '<p>AI 对话、讲词、批改、识图时，输入的文字和图片会发送给智谱 AI 以生成回复；开启联网搜索时，搜索问题会发送给 Bing 或 DuckDuckGo。使用发音评测的「AI 讲解建议」时，练习文本、分数、弱词和弱音素会发送给智谱 AI 生成建议，不发送原始录音。班级 / 好友榜会同步你的昵称（如填写）和学习统计，用于展示排行。</p>'
+    + '<h4>5. 反馈与第三方服务</h4>'
+    + '<p>提交反馈时，反馈文字、可选截图、设备信息和联系方式（如填写）会发送给作者用于处理问题。应用使用的第三方服务包括：讯飞开放平台（语音识别、发音评测）、智谱 AI（AI 对话与识图）、Bing / DuckDuckGo（联网搜索）、有道（部分在线发音）、GitHub / Gitee（更新与素材下载）、ntfy（公告和部分反馈同步）。各服务按其自身规则处理数据。</p>'
+    + '<h4>6. 权限说明</h4>'
+    + '<p>麦克风：语音输入、跟读和发音评测；相机 / 相册：拍照加词和 AI 识图；通知：新版与反馈提醒（可选）；网络：更新、同步、AI、语音服务和资源下载。应用不读取通讯录、短信、定位或无关文件。</p>'
+    + '<h4>7. 你的选择和权利</h4>'
+    + '<p>你可以在「设置 → 数据与备份 → 清空进度」删除本机学习进度；可以通过「我的 → 反馈与建议」申请查询、更正或删除已上报的反馈 / 设备统计，或撤回相关授权。撤回隐私同意后，自动上报会立即停止；再次使用联网功能前需要重新同意。已发送给第三方的数据按其规则处理。</p>'
+    + '<h4>8. 其他</h4>'
+    + '<p>应用不接入广告 SDK，不出售个人信息，也不需要注册账号。未成年人请在监护人指导下使用。本说明更新时会随版本发布，重大变化会再次提示。</p>';
+}
+function openPrivacyPanel() {
+  closePrivacyPanel();
+  const consented = privacyConsentOk();
+  const el = document.createElement("div");
+  el.className = "mask privacy-mask";
+  el.id = "privacyMask";
+  el.innerHTML = '<div class="sheet privacy-sheet" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">'
+    + '<h3 id="privacyTitle">隐私与数据 <button class="x" id="privacyClose" aria-label="关闭">✕</button></h3>'
+    + '<div class="privacy-body">' + privacyPolicyHtml() + '</div>'
+    + '<div class="privacy-actions">'
+    + (consented ? '' : '<button class="btn primary" id="privacyPanelAgree">同意并继续</button>')
+    + (consented ? '<button class="privacy-link" id="privacyFeedback">反馈与删除申请</button>' : '')
+    + (consented ? '<button class="privacy-link" id="privacyRevoke">撤回同意</button>' : '')
+    + '</div></div>';
+  document.body.appendChild(el);
+  window.setTimeout(function () { el.classList.add("show"); }, 10);
+  el.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (e.target === el || (e.target.closest && e.target.closest("#privacyClose"))) closePrivacyPanel();
+  });
+  const ab = el.querySelector("#privacyPanelAgree");
+  if (ab) ab.addEventListener("click", agreePrivacy);
+  const fb = el.querySelector("#privacyFeedback");
+  if (fb) fb.addEventListener("click", function () { closePrivacyPanel(); try { fbOpenFeedback(); } catch (e) { /* ignore */ } });
+  const rv = el.querySelector("#privacyRevoke");
+  if (rv) rv.addEventListener("click", revokePrivacy);
+}
+function afterPrivacyAgree() {
+  try { if (!window.__noPing) refreshPubIp(); } catch (e) { /* ignore */ }
+  try { autoPingOnBoot(); } catch (e) { /* ignore */ }
+  try { loadExtraWords(); } catch (e) { /* ignore */ }
+  try { checkNotice(); } catch (e) { /* ignore */ }
+  if (!updHasApp()) {
+    try { checkWebNotice(); } catch (e) { /* ignore */ }
+    try { fbCheckReplies(true); } catch (e) { /* ignore */ }
+  }
+}
+function agreePrivacy() {
+  savePrivacyConsent();
+  closePrivacyPanel();
+  closePrivacyGate();
+  toast("已同意，可继续使用");
+  afterPrivacyAgree();
+}
+function revokePrivacy() {
+  clearPrivacyConsent();
+  closePrivacyPanel();
+  openPrivacyGate();
+  toast("已撤回同意，自动上报已停止");
+}
+function openPrivacyGate() {
+  if (window.__noPrivacyGate || privacyConsentOk()) return;
+  closePrivacyGate();
+  const el = document.createElement("div");
+  el.className = "privacy-gate";
+  el.id = "privacyGate";
+  el.innerHTML = '<div class="privacy-card" role="dialog" aria-modal="true" aria-labelledby="privacyGateTitle">'
+    + '<span class="privacy-mark" aria-hidden="true">◈</span>'
+    + '<h2 id="privacyGateTitle">欢迎使用 Full Ahead</h2>'
+    + '<p class="privacy-lead">开始前，请了解本应用如何处理你的信息。</p>'
+    + '<ul class="privacy-points">'
+    + '<li>学习进度和设置默认保存在这台设备。</li>'
+    + '<li>设备信息与使用统计仅用于改进应用和故障排查。</li>'
+    + '<li>语音、AI、联网搜索和反馈会使用对应的第三方服务。</li>'
+    + '<li>麦克风和相机只在你主动使用时请求，不会后台录音或读取相册。</li>'
+    + '</ul>'
+    + '<p class="privacy-gate-note">点击「同意并继续」即表示你已阅读并同意本应用的隐私与数据说明。</p>'
+    + '<button class="btn primary privacy-agree" id="privacyAgree">同意并继续</button>'
+    + '<button class="privacy-link" id="privacyRead">查看隐私与数据说明</button>'
+    + '</div>';
+  document.body.appendChild(el);
+  const ag = el.querySelector("#privacyAgree");
+  if (ag) ag.addEventListener("click", agreePrivacy);
+  const rd = el.querySelector("#privacyRead");
+  if (rd) rd.addEventListener("click", openPrivacyPanel);
+}
+function showPrivacyGateIfNeeded() {
+  if (!privacyConsentOk()) openPrivacyGate();
+}
+
+function openSharePanel() {
     closeSharePanel();
     const ownN = (st.custom || []).filter(function (w) { return w && w.en; }).length;
     const catN = {};
@@ -17472,7 +22255,7 @@
   function fling(visual, move) {
     const wrap = document.querySelector(".card-wrap");
     if (wrap) {
-      wrap.style.transition = "transform .24s ease-out, opacity .24s";
+      wrap.style.transition = "transform .24s linear, opacity .24s linear";
       wrap.style.transform = "translateX(" + visual * 620 + "px) rotate(" + visual * 10 + "deg)";
       wrap.style.opacity = "0";
     }
@@ -17483,7 +22266,7 @@
         // 到边界了：把卡片拉回来
         const w2 = document.querySelector(".card-wrap");
         if (w2) {
-          w2.style.transition = "transform .26s cubic-bezier(.2,.9,.3,1), opacity .26s";
+          w2.style.transition = "transform .26s linear, opacity .26s linear";
           w2.style.transform = "";
           w2.style.opacity = "";
         }
@@ -17598,7 +22381,7 @@
     modSwipe = null;
     const el = modCardEl();
     if (el) {
-      el.style.transition = "transform .16s ease-out, opacity .16s";
+      el.style.transition = "transform .16s linear, opacity .16s linear";
       el.style.transform = "";
       el.style.opacity = "";
     }
@@ -17611,7 +22394,7 @@
   document.addEventListener("pointercancel", function () {
     if (!modSwipe) return;
     const el = modCardEl();
-    if (el) { el.style.transition = "transform .16s ease-out, opacity .16s"; el.style.transform = ""; el.style.opacity = ""; }
+    if (el) { el.style.transition = "transform .16s linear, opacity .16s linear"; el.style.transform = ""; el.style.opacity = ""; }
     modSwipe = null;
   });
 
@@ -17675,8 +22458,7 @@
   function scrollIntoViewSoft(el, delay) {
     if (!el) return;
     window.setTimeout(function () {
-      try { el.scrollIntoView({ block: "center", behavior: "smooth" }); }
-      catch (e) { try { el.scrollIntoView(); } catch (e2) { } }
+      faScrollIntoViewLinear(el);
     }, delay || 0);
   }
   function keepAnswerVisible(target) {
@@ -17686,9 +22468,7 @@
       const vv = window.visualViewport;
       const vh = vv ? vv.height : window.innerHeight;
       const r = box.getBoundingClientRect();
-      if (r.bottom > vh - 10 || r.top < 10) {
-        try { box.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { }
-      }
+      if (r.bottom > vh - 10 || r.top < 10) faScrollIntoViewLinear(box);
     }, 320);
   }
   document.addEventListener("focusin", function (e) {
@@ -17744,6 +22524,7 @@
     if (e.target && e.target.id === "rpRange") { setRateVal(e.target.value); return; }
     const t = e.target;
     if (!t) return;
+    if (wrHandleInput(t)) return;
     if (t.id === "listSearch") {
       searchText = t.value;
       const body = document.getElementById("listBody");
@@ -17859,6 +22640,8 @@
     if (maskOpen && !(t && maskOpen.contains(t))) return;
     if (suppressClick && now() < suppressClick) return;
     if (libSel && now() < suppressLibClick) return;
+    /* Unit 6 写作页的按钮：点读 / 复制 / 收藏 / 已读 / 对照方式 / 课次筛选 */
+    if (wrHandleClick(t)) return;
 
     // 点别处把查词条收起来
     if (wordPopEl && wordPopEl.classList.contains("show")
@@ -17893,25 +22676,16 @@
       return;
     }
 
+    if (t.closest && t.closest("#homeFab")) {
+      areaTap.id = ""; areaTap.n = 0;
+      switchArea(areaHomeId(), true);
+      return;
+    }
+
     const ar = t.closest("[data-area]");
     if (ar) {
-      /* v3.2.0：换模块先把上一个模块正在念的东西掐掉。
-         以前在朗读里听着，切到背单词，朗读的音轨还在后面念。 */
-      stopSaying();
-      rememberAreaScroll(area);
-      area = ar.dataset.area || "word";
-      if (area === "talk") talkLanding = true;
-      if (area === "ai") { aiChatOpen = false; aiPendingTool = null; }
-      /* 进朗读 / 听力 / 对话：回到上次看的那一条，并记一笔「今天看过这条」 */
-      if (area === "read" || area === "audio" || area === "talk") {
-        const mod = area === "read" ? "read" : area === "audio" ? "audio" : "talk";
-        restoreModPos(mod);
-        markModSeen(mod);
-      }
-      render();
-      restoreAreaScroll(area);
-      /* v2.41.1：从朗读 / 听力 / 对话 切回背单词时**不要**自动念当前词 ——
-         那是「换页面」，不是「翻到了新词」，突然出声很吓人 */
+      /* 6.0.62：单击 = 切到该板块并保留上次位置；双击 / 三击 = 回该板块入口页（首页） */
+      onAreaTap(ar.dataset.area || "word", e.isTrusted !== false);
       return;
     }
 
@@ -17953,6 +22727,8 @@
     /* 朗读材料：换章 / 点一句念一句 */
     /* 听力 / 对话：换章、展开答案、念一句 */
     /* 练习题（v3.3.0）：选选项 / 换节 / 翻题 / 只看错题 / 念题 / 重做 */
+    const ansHit = t.closest ? t.closest(".exam-answer-item[data-ans-n]") : null;
+    if (ansHit) { examAnswerTapHandle(ansHit); return; }
     const exOpt = t.closest("[data-exopt]");
     if (exOpt) {
       /* v3.4.1：点选项**里面的单词**是查翻译，不是选这一项 ——
@@ -17966,18 +22742,41 @@
     const exCh = t.closest("[data-exch], [data-exchapter]");
     if (exCh) {
       const to = Number(exCh.dataset.exch !== undefined ? exCh.dataset.exch : exCh.dataset.exchapter) || 0;
-      if (to !== examCh) stopSaying();
+      if (to !== examCh) { stopSaying(); examPassageOpen = true; }
       examCh = to;
       /* v3.5.0：切节回到这一节自己上次的位置，不再一律第 1 题 */
       examIdx = examPosOf(examSection(examCh));
       examSavePos();
       buzz("tap");
       render();
+      try { const ml = document.querySelector(".rd-exam-page .mt-list"); if (ml) faLinearScroll(ml, 0); } catch (e) { /* ignore */ }
       examAutoSpeak();
       return;
     }
+    if (t.closest("[data-expassageplay]")) {
+      examSayPassage(examSection(examCh));
+      return;
+    }
+    if (t.closest("[data-expassage]")) {
+      stopSaying();
+      examPassageOpen = !examPassageOpen;
+      examPagerMode = examPassageOpen ? "passage" : "question";
+      buzz("tap");
+      render();
+      try { const ml = document.querySelector(".rd-exam-page .mt-list"); if (ml) faLinearScroll(ml, 0); } catch (e) { /* ignore */ }
+      syncExamPagerMode();
+      return;
+    }
     const exPg = t.closest("[data-expg]");
-    if (exPg) { examGo(exPg.dataset.expg === "prev" ? -1 : 1); return; }
+    if (exPg) {
+      const dir = exPg.dataset.expg === "prev" ? -1 : 1;
+      if (exPg.dataset.expager === "1") {
+        const sec = examSection(examCh);
+        if (examIsReadingSection(sec) && examPagerMode === "passage") { examPassageGo(dir); return; }
+      }
+      examGo(dir);
+      return;
+    }
     if (t.closest("[data-exmode]")) {
       examOnlyWrong = !examOnlyWrong;
       examIdx = 0;
@@ -17987,7 +22786,7 @@
     }
     const exRst = t.closest("[data-exreset]");
     if (exRst) {
-      if (exRst.dataset.exreset === "sec") examResetSection(exRst);
+      if (exRst.dataset.exreset === "sec") examAskResetSection();
       else examResetOne();
       return;
     }
@@ -18058,7 +22857,11 @@
     /* 练习题：题干 + 选项的中文对照开 / 关（v3.12.2，跟朗读那颗一个规矩） */
     if (t.closest('[data-act="exam-zh"]')) {
       st.examZh = st.examZh === false;
-      save(); render(); buzz("tap");
+      save();
+      const keep = examScrollNow();
+      render();
+      examRestoreScroll(keep);
+      buzz("tap");
       toast(st.examZh ? "中文打开：题干和选项各配一句中文" : "中文关掉，只看英文");
       return;
     }
@@ -18151,7 +22954,7 @@
     const scBtn = t.closest("[data-scope]");
     if (scBtn) {
       const want = scBtn.dataset.scope;
-      const next = want === "old" ? "old" : want === "mne" ? "mne" : "new";
+      const next = want === "old" ? "old" : "new";
       if (next === scope) { render(); return; }
       rememberPos();
       scope = next;
@@ -18163,7 +22966,6 @@
          v3.7.0：进「巧记」也一律回「全部」，那层就一个池子。 */
       if (scope === "old" && filter === "@rand") filter = "all";
       if (scope === "new" && (filter === "错词" || isDayFilter(filter))) filter = "all";
-      if (scope === "mne" && filter !== "all") filter = "all";
       buildQueue();
       const keep = posByFilter[posKey()];
       if (keep) {
@@ -18178,8 +22980,6 @@
         const n = learnedCount();
         const tN = todayLearnedCount();
         toast("复习：判定过的 " + n + " 个（含今天的 " + tN + " 个，再往前的也在）");
-      } else if (scope === "mne") {
-        toast("巧记：先放了 " + mneWords().length + " 个词在这儿试 —— 一个词一行巧记，看看顺不顺");
       } else {
         toast("学新词：还没判定过的 " + countNewWords() + " 个");
       }
@@ -18280,7 +23080,8 @@
     }
 
     const row = t.closest(".row");
-    if (row) { sayWord(row.dataset.en); return; }
+    /* 只有词库那种带 data-en 的词行才念词；弹层标题行（.row.ipa-head）里的按钮不能被这一支吞掉 */
+    if (row && row.dataset.en) { sayWord(row.dataset.en); return; }
 
     const opt = t.closest(".opt[data-opt]");
     if (opt) { pickOpt(Number(opt.dataset.opt)); return; }
@@ -18378,7 +23179,301 @@
         }, 2400);
         return;
       }
-      if (a === "ai") { openAiForWord(cur()); return; }
+      if (a === "area-resume") {
+      if (area === "word") wordLanding = false;
+      else if (area === "audio") hearLanding = false;
+      else if (area === "exam") examLanding = false;
+      else if (area === "talk") talkLanding = false;
+      else if (area === "ai") aiChatOpen = true;
+      stopSaying(); render(); restoreAreaScroll(area); buzz("tap"); return;
+    }
+    if (a === "landing-phonics") {
+      phonicsOpen = true; wordLanding = false; phMode = "cards"; phQuiz = null;
+      stopIpaAudio(); render();
+      try { faWindowScrollLinear(0); const stg = document.getElementById("stage"); if (stg) faLinearScroll(stg, 0); } catch (e) { /* ignore */ }
+      buzz("tap");
+      return;
+    }
+    if (a === "tools-ipa") { openIpaTable(); return; }
+    if (a === "tools-phonics") {
+      mainTab = "tools"; toolsSub = "phonics"; phMode = "cards"; phQuiz = null; stopIpaAudio();
+      render();
+      try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
+      buzz("tap");
+      return;
+    }
+    if (a === "tools-back") {
+      if (toolsSub === "bank" || toolsSub === "log") { if (!/^(word|audio|talk|exam|read|write)$/.test(area)) area = toolsReturnArea || "word"; }
+      toolsSub = "home"; stopIpaAudio(); render();
+      try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
+      return;
+    }
+    if (a === "tools-log") {
+      toolsReturnArea = /^(word|audio|talk|exam|read|write)$/.test(area) ? area : (toolsReturnArea || "word");
+      mainTab = "tools"; toolsSub = "log"; area = "log"; logTab = "word"; logAll = false;
+      render();
+      try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
+      buzz("tap"); return;
+    }
+    if (a === "tools-week") { openFeedback(); return; }
+    if (a === "tools-search") { openSearch(""); return; }
+    if (a === "tools-add") { openAddPanel(); return; }
+    if (a === "tools-bank") {
+      toolsReturnArea = /^(word|audio|talk|exam|read|write)$/.test(area) ? area : (toolsReturnArea || "word");
+      mainTab = "tools"; toolsSub = "bank"; area = "bank";
+      render();
+      try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
+      buzz("tap"); return;
+    }
+    if (a === "mine-settings") { const b = document.getElementById("openSet"); if (b) b.click(); return; }
+    if (a === "mine-update") { checkUpdate(false); return; }
+    if (a === "mine-inbox") { openNotifyCenter(); return; }
+  if (a === "mine-notify") { openNotifySettings(); return; }
+    if (a === "mine-week") { openFeedback(); return; }
+    if (a === "mine-league") { openLeague(); return; }
+    if (a === "mine-feedback") { fbOpenFeedback(); return; }
+    if (a === "mine-share") { openAppSharePanel(); return; }
+    if (a === "mine-theme") { toggleTheme(); return; }
+    if (a === "mine-donate") { openDonatePanel(); buzz("tap"); return; }
+    if (a === "mine-privacy") { openPrivacyPanel(); return; }
+    if (a === "mine-copyright") { openCopyrightPanel(); return; }
+    if (a === "phonics-exit") {
+      if (mainTab === "tools") {
+        toolsSub = "home"; stopIpaAudio(); render();
+        try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
+        buzz("tap");
+        return;
+      }
+      phonicsOpen = false; wordLanding = true; phMode = "cards"; phQuiz = null;
+      stopIpaAudio(); render();
+      try { faWindowScrollLinear(0); const stg = document.getElementById("stage"); if (stg) faLinearScroll(stg, 0); } catch (e) { /* ignore */ }
+      buzz("tap");
+      return;
+    }
+    if (a === "phonics-level") {
+      phLevel = Math.max(0, Number(act.dataset.i) || 0);
+      phIdx = 0; phMode = "cards"; phQuiz = null; stopIpaAudio(); render();
+      return;
+    }
+    if (a === "phonics-letter") {
+      const L = phLevelData();
+      const hi = Number(act.dataset.i) || 0;
+      const it = L && L.items && L.items[hi];
+      if (!it) return;
+      phSetDone(L.id, hi);
+      ipaPlaySeq(it.ph || [], act);
+      return;
+    }
+    if (a === "phonics-part") {
+      const phs = String(act.dataset.phs || "").split(",").filter(Boolean);
+      if (phs.length) ipaPlaySeq(phs, act);
+      return;
+    }
+    if (a === "phonics-blend") {
+      const L = phLevelData();
+      const it = L && L.items && L.items[phIdx];
+      if (!it) return;
+      const keys = [];
+      (it.parts || []).forEach(function (p) { (p.ph || []).forEach(function (x) { keys.push(x); }); });
+      ipaPlaySeq(keys, null, function () { phWordSound(it.w); });
+      return;
+    }
+    if (a === "phonics-word") {
+      const L = phLevelData();
+      const it = L && L.items && L.items[phIdx];
+      if (it) phWordSound(it.w);
+      return;
+    }
+    if (a === "phonics-prev") { phIdx = Math.max(0, (phIdx || 0) - 1); stopIpaAudio(); render(); return; }
+    if (a === "phonics-next") {
+      const L = phLevelData();
+      const items = (L && L.items) || [];
+      phIdx = Math.min(items.length - 1, (phIdx || 0) + 1); stopIpaAudio(); render(); return;
+    }
+    if (a === "phonics-say") {
+      const L = phLevelData();
+      const it = L && L.items && L.items[phIdx];
+      if (!it) return;
+      askSpeech(function (txt) {
+        const norm = function (s) { return String(s || "").toLowerCase().replace(/[^a-z]/g, ""); };
+        const got = norm(txt), want = norm(it.w);
+        if (!got) return;
+        if (got === want) {
+          phSetDone(L.id, phIdx);
+          toast("听到 “" + String(txt).trim() + "”，读对了 ✓");
+          if (area === "word" && phonicsOpen) render();
+        } else toast("听到的是 “" + String(txt).trim() + "”，再读一遍");
+      });
+      return;
+    }
+    if (a === "phonics-pron") {
+      const L = phLevelData();
+      const it = L && L.items && L.items[phIdx];
+      if (it && it.w) pronStart(it.w, "read_sentence");
+      return;
+    }
+    if (a === "phonics-dict") { phStartDict(); if (phMode === "dict") render(); return; }
+    if (a === "phonics-dict-play") {
+      const D = phDict; const it = D && D.list && D.list[D.i];
+      if (it) phWordSound(it.w);
+      return;
+    }
+    if (a === "phonics-dict-check") {
+      const D = phDict;
+      if (!D || D.checked) return;
+      const it = D.list[D.i];
+      const inp = document.getElementById("phDictIn");
+      const typed = inp ? String(inp.value || "") : "";
+      D.typed = typed;
+      const norm = function (s) { return String(s || "").toLowerCase().replace(/[^a-z]/g, ""); };
+      D.ok = norm(typed) === norm(it.w);
+      D.checked = true;
+      if (D.ok) D.score++; else phWrongAdd(it.w);
+      render();
+      return;
+    }
+    if (a === "phonics-dict-next") {
+      if (!phDict) return;
+      if (phDict.i >= phDict.list.length - 1) phDict.done = true;
+      else { phDict.i++; phDict.checked = false; phDict.ok = false; phDict.typed = ""; }
+      render();
+      return;
+    }
+    if (a === "phonics-dict-again") { phStartDict(); if (phMode === "dict") render(); return; }
+    if (a === "phonics-wrong-play") { phWordSound(act.dataset.w || ""); return; }
+    if (a === "phonics-wrong-del") { phWrongDel(act.dataset.w || ""); render(); return; }
+    if (a === "card-pron") {
+      const w = cur();
+      if (w && w.en) pronStart(w.en, "read_sentence");
+      return;
+    }
+    if (a === "pron-stop") { pronStop(); return; }
+    if (a === "pron-say") {
+      const ww = String(act.dataset.w || "").trim();
+      if (ww) sayWord(ww);
+      return;
+    }
+    if (a === "pron-close") { pronClose(); return; }
+    if (a === "apk-ready-open") { showApkReadyDialog(); return; }
+    if (a === "apk-ready-install") { launchStagedApk(); return; }
+    if (a === "apk-ready-later") { closeApkReadyDialog(); return; }
+    if (a === "pron-again") { if (pronLast) pronStart(pronLast.text, pronLast.cat); return; }
+    if (a === "pron-ai-explain") { pronAiExplain(); return; }
+    if (a === "phonics-quiz") { phStartQuiz(); if (phMode === "quiz") render(); return; }
+    if (a === "phonics-cards") { phMode = "cards"; phQuiz = null; stopIpaAudio(); render(); return; }
+    if (a === "phonics-quiz-play") {
+      const q = phQuiz && phQuiz.qs && phQuiz.qs[phQuiz.i];
+      if (q && q.target) phWordSound(q.target.w);
+      return;
+    }
+    if (a === "phonics-pick") {
+      const q = phQuiz && phQuiz.qs && phQuiz.qs[phQuiz.i];
+      if (!q || q.picked >= 0) return;
+      const kk = Math.max(0, Math.min(q.opts.length - 1, Number(act.dataset.i) || 0));
+      q.picked = kk;
+      if (q.opts[kk] && q.opts[kk].w === q.target.w) { phQuiz.score++; phWordSound(q.target.w); }
+      else phWrongAdd(q.target.w);
+      render();
+      return;
+    }
+    if (a === "phonics-quiz-next") {
+      if (!phQuiz) return;
+      if (phQuiz.i >= phQuiz.qs.length - 1) {
+        phQuiz.done = true;
+        const L = phLevelData();
+        if (L && phQuiz.score > (phBest[L.id] || 0)) { phBest[L.id] = phQuiz.score; phSaveState(); }
+      } else phQuiz.i++;
+      render();
+      return;
+    }
+    if (a === "phonics-quiz-again") { phStartQuiz(); if (phMode === "quiz") render(); return; }
+    if (a === "ipa-play") {
+      ipaPlayOne(act.dataset.ph || "", act);
+      return;
+    }
+    if (a === "ipa-syl") {
+      const phs = String(act.dataset.phs || "").split(",").filter(Boolean);
+      if (phs.length) ipaPlaySeq(phs, act);
+      return;
+    }
+    if (a === "ipa-voice") {
+      setIpaVoice(act.dataset.v);
+      return;
+    }
+    if (a === "ipa-table") { openIpaTable(); return; }
+    if (a === "ipa-close") {
+      const im = document.getElementById("ipaMask");
+      if (im) im.remove();
+      stopIpaAudio();
+      return;
+    }
+    if (a === "wsound-open") {
+      openWordSound(cur());
+      return;
+    }
+    if (a === "wsound-close") {
+      closeWordSound();
+      return;
+    }
+    if (a === "wsound-word") {
+      stopIpaAudio();
+      try { stopSaying(); } catch (e) { /* ignore */ }
+      var wsq = String(act.dataset.w || "").trim();
+      if (wsq) sayWord(wsq);
+      return;
+    }
+    if (a === "wsound-phonemes") {
+      var wsp = String(act.dataset.phs || "").split(",").filter(Boolean);
+      if (wsp.length) ipaPlaySeq(wsp, act);
+      return;
+    }
+    if (a === "wsound-fetch") {
+      var wsf = String(act.dataset.w || "").trim();
+      if (!wsf) return;
+      toast("正在查音标…");
+      fillPopIpa(wsf, wsf, true, function (res) {
+        if (!res || !res.ipa) { toast("这个词的音标暂时没查到"); return; }
+        if (!document.getElementById("wordSoundMask")) return;
+        openWordSound({ en: wsf, ipa: res.ipa, pos: "" });
+      });
+      return;
+    }
+    if (a === "landing-card") {
+      mode = "card"; wordLanding = false; phonicsOpen = false; phMode = "cards"; phQuiz = null; stopSaying(); render();
+      try { faWindowScrollLinear(0); const stg = document.getElementById("stage"); if (stg) faLinearScroll(stg, 0); } catch (e) { /* ignore */ }
+      buzz("tap"); return;
+    }
+    if (a === "landing-bank") { switchArea("bank", false); return; }
+    if (a === "landing-week") { openFeedback(); return; }
+    if (a === "hear-types") {
+      hearType = "types"; hearLanding = true; render();
+      try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
+      return;
+    }
+    if (a === "hear-type") {
+      const ht = act.dataset.t || "";
+      if (ht === "dialogue") { hearType = "dialogue"; hearLanding = true; render(); try { faWindowScrollLinear(0); } catch (e) { /* ignore */ } return; }
+      toast("这个题型还没录材料（先记在目录里）");
+      return;
+    }
+    if (a === "landing-hear") {
+      hearType = "dialogue";
+      const hi = Math.max(0, Math.min(hearBooks().length - 1, Number(act.dataset.i) || 0));
+      hearLanding = false; hearCh = hi; hearIdx = 0;
+      saveModPos("audio"); markModSeen("audio");
+      stopSaying(); render();
+      try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
+      buzz("tap"); return;
+    }
+    if (a === "landing-exam") {
+      const E = examData();
+      const ei = Math.max(0, Math.min(((E && E.sections) ? E.sections.length : 1) - 1, Number(act.dataset.i) || 0));
+      examLanding = false; examCh = ei; examIdx = 0; examSavePos();
+      stopSaying(); render(); try { const ml = document.querySelector(".mt-list"); if (ml) faLinearScroll(ml, 0); } catch (e) { /* ignore */ } examAutoSpeak();
+      try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
+      buzz("tap"); return;
+    }
+    if (a === "ai") { openAiForWord(cur()); return; }
       if (a === "aihub-home") { aiChatOpen = false; aiPendingTool = null; aiFreeErr = ""; render(); return; }
       if (a === "aihub-open-chat") { aiChatOpen = true; aiPendingTool = null; render(); window.setTimeout(aiFreeScroll, 40); return; }
       if (a === "aihub-cancel-tool") {
@@ -18422,11 +23517,11 @@
           talkCh = Math.max(0, Math.min(books.length - 1, p.ch || 0));
           talkIdx = Math.max(0, p.idx || 0);
           render();
-          try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+          try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
         } else {
           area = "exam";
           render();
-          try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+          try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
         }
         buzz("tap");
         return;
@@ -18447,9 +23542,54 @@
         aiFreeSend(); return;
       }
       if (a === "aichat-clear") { aiFreeClear(); return; }
+      if (a === "aichat-new") { aiChatNew(); return; }
+      if (a === "aichat-rename") { aiChatRename(); return; }
+      if (a === "aichat-del") { aiChatDelete(act); return; }
+      if (a === "aichat-stop") { aiStopNow(); return; }
+      if (a === "aichat-retry") { aiRegenerate(); return; }
+      if (a === "aichat-speak") {
+        const sm = aiFreeLoad()[Number(act.dataset.i)];
+        if (sm && sm.content) { stopSaying(); sayPlain(sm.content); }
+        return;
+      }
+      if (a === "aichat-save") { aiSaveMsg(Number(act.dataset.i)); return; }
+      if (a === "aichat-jump") {
+        const jm = aiFreeLoad()[Number(act.dataset.i)];
+        const js = jm && jm.localSrc && jm.localSrc[Number(act.dataset.k)];
+        if (js) aiJumpLocal(js, false);
+        return;
+      }
+      if (a === "aichat-hideans") {
+        const hm = aiFreeLoad()[Number(act.dataset.i)];
+        const hs = hm && hm.localSrc && hm.localSrc.filter(function (x) { return x.mod === "qa"; })[0];
+        if (hs) aiJumpLocal(hs, true);
+        return;
+      }
+      if (a === "aichat-quiz") { aiQuickFromSrc(Number(act.dataset.i), "quiz"); return; }
+      if (a === "aichat-again") { aiQuickFromSrc(Number(act.dataset.i), "again"); return; }
+      if (a === "aihub-saved") { aiOpenSavedPanel(); return; }
+      if (a === "aichat-voice") {
+        if (aiFreeBusy) { toast("AI 还在回，等它说完再语音"); return; }
+        askSpeech(function (txt) {
+          const s = String(txt || "").trim();
+          if (!s) return;
+          const ta = document.getElementById("aiPageIn");
+          const draft = ta ? String(ta.value || "").trim() : "";
+          const say = draft ? draft + " " + s : s;
+          if (!aiChatOpen) {
+            aiChatOpen = true;
+            aiPendingTool = null;
+            render();
+          }
+          const ta2 = document.getElementById("aiPageIn");
+          if (ta2) ta2.value = say;
+          aiFreeSend();
+        });
+        return;
+      }
       if (a === "aichat-chip") {
         const tool = act.dataset.tool || "";
-        if (tool === "translate" || tool === "synonyms" || tool === "correct") {
+        if (tool === "translate" || tool === "synonyms" || tool === "correct" || tool === "oral") {
           /* 先让用户填自己的句子 / 两个词，再生成提问，不再塞固定例句 */
           aiPendingTool = tool;
           aiChatOpen = true;
@@ -18486,12 +23626,13 @@
         return;
       }
       if (a === "aichat-img-clear") {
-        aiFreeImg = "";
+        const ci = Number(act.dataset.i);
+        if (isNaN(ci)) aiFreeImgs = [];
+        else aiFreeImgs.splice(ci, 1);
         aiFreeImgPaint();
         return;
       }
       if (a === "ai-word") { aiWordExplainWrong(cur(), act.dataset.kind || mode); return; }
-      if (a === "ai-mne") { aiMneTask(cur()); return; }
       if (a === "exam-ai") { aiExamExplain(); return; }
       if (a === "exam-variants") { aiExamVariants(); return; }
       if (a === "ai-hear-brief") { aiHearBrief(); return; }
@@ -18544,7 +23685,12 @@
       if (a === "area-word") { area = "word"; render(); return; }
     }
 
-    if (t.closest("#searchTop")) { openSearch(""); return; }
+    if (t.closest("#topNotify")) { openNotifyCenter(); return; }
+  if (t.closest("#wordSetBtn")) { openWordSettings(); return; }
+  if (t.closest("#wordSettingsClose")) { closeWordSettings(); return; }
+  if (t.id === "wordSettingsMask") { closeWordSettings(); return; }
+  if (t.closest("#topSearch")) { openSearch(""); return; }
+  if (t.closest("#searchTop")) { openSearch(""); return; }
     if (t.closest("#foldTopBtn")) { toggleTopFold(); return; }
     if (t.closest("#fbQuick")) {
       const os = document.getElementById("openSet");
@@ -18556,7 +23702,7 @@
           const det = document.getElementById("foldFeedback"); if (det) det.open = true;
           const ta = document.getElementById("fbText");
           const kb = document.querySelector('#fbKinds [data-fb="问题"]'); if (kb) kb.click();
-          if (det) det.scrollIntoView({ block: "center" });
+          if (det) faScrollIntoViewLinear(det);
           if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
         } catch (e) { /* ignore */ }
       }, 100);
@@ -18991,6 +24137,36 @@
     ].join("\n");
   }
 
+  /* 正式版也给用户一份可复制的排查信息：只读，用户点复制才带走，不自动上传。 */
+  function issueDiagText() {
+    const d = deviceInfo();
+    let apk = "", cv = "";
+    try { apk = safeAppVersion(); } catch (e) { apk = ""; }
+    try { cv = safeContentVersion(); } catch (e) { cv = ""; }
+    let bytes = 0;
+    try { bytes = JSON.stringify(st).length; } catch (e) { bytes = 0; }
+    const vv = window.visualViewport;
+    const bodyCls = document.body ? document.body.className : "";
+    const devName = [d.brand, d.model].filter(Boolean).join(" ");
+    const sysName = devName ? "Android " + (d.rel || d.sdk || "?") : (apk ? "Android 设备" : "网页版");
+    return [
+      "页面版本：" + APP_VERSION + " / 构建 " + APP_BUILD,
+      "壳版本：" + (apk || "网页版"),
+      "热更页版本：" + (cv || "（没有）") + (hotUpdated() ? "（当前就是热更页）" : "（当前是内置页）"),
+      "通道：" + (LJ_CH_NAME || "正式版"),
+      "机型：" + (devName ? devName + " · " + sysName : sysName),
+      "屏幕：" + (window.screen ? window.screen.width + "×" + window.screen.height : "?") + " · DPR " + (window.devicePixelRatio || 1),
+      "视口：" + window.innerWidth + "×" + window.innerHeight + (vv ? " · 可视 " + Math.round(vv.width) + "×" + Math.round(vv.height) : ""),
+      "布局：" + (bodyCls || "—"),
+      "本地数据：" + bytes + " 字符",
+      "更新：" + (updPending && updPending.version ? updPending.version : "（没有）") + " · " + (pendingUpdate() ? "待处理" : "已是最新")
+    ].join("\n");
+  }
+
+  function issueErrText() {
+    return betaLog.length ? betaLog.slice(-20).join("\n") : "（没有）";
+  }
+
   function setBetaUpdBase(u) {
     if (!LJ_BETA) return false;
     st.updateUrl = String(u || "").trim().replace(/\/+$/, "") || UPD_DEFAULT;
@@ -19117,6 +24293,57 @@
   let refreshTts = function () {};
   let refreshNotify = function () {};
 
+  function screenAdaptDiagText() {
+    const root = document.documentElement;
+    const cs = root ? getComputedStyle(root) : null;
+    const vv = window.visualViewport;
+    let corners = "—", insets = "—", metrics = "—";
+    try {
+      if (window.AndroidBars) {
+        if (typeof window.AndroidBars.corners === "function") corners = window.AndroidBars.corners();
+        if (typeof window.AndroidBars.insets === "function") insets = window.AndroidBars.insets();
+        if (typeof window.AndroidBars.metrics === "function") metrics = window.AndroidBars.metrics();
+      }
+    } catch (e) { /* ignore */ }
+    const rect = function (el) {
+      if (!el) return "—";
+      const r = el.getBoundingClientRect();
+      return Math.round(r.x) + "," + Math.round(r.y) + " " + Math.round(r.width) + "×" + Math.round(r.height);
+    };
+    const hd = document.querySelector(".hd");
+    const mt = document.getElementById("mainTabs");
+    const mtc = mt ? getComputedStyle(mt) : null;
+    return [
+      "窗口 " + window.innerWidth + "×" + window.innerHeight + " · dpr " + window.devicePixelRatio,
+      "visual " + (vv ? Math.round(vv.width) + "×" + Math.round(vv.height) : "—"),
+      "适配档位 " + (window.__faLayoutInfo
+        ? (window.__faLayoutInfo.fit + " · " + window.__faLayoutInfo.vw + "×" + window.__faLayoutInfo.vh
+          + " · 比例 " + window.__faLayoutInfo.aspect
+          + " · App字号 " + window.__faLayoutInfo.fsGlobal + "/" + window.__faLayoutInfo.fsStudy
+          + " · 系统字体缩放 " + (window.__faLayoutInfo.systemFontScale == null ? "—" : window.__faLayoutInfo.systemFontScale)
+          + " · 密度 " + (window.__faLayoutInfo.density == null ? "—" : window.__faLayoutInfo.density))
+        : "—"),
+      "原生圆角 " + corners,
+      "原生安全区 " + insets,
+      "CSS圆角 " + (cs ? cs.getPropertyValue("--screen-corner-top").trim() + " / " + cs.getPropertyValue("--screen-corner-bottom").trim() : "—"),
+      "corner-safe " + (cs ? cs.getPropertyValue("--corner-safe").trim() : "—"),
+      "screen " + screen.width + "×" + screen.height + " · avail " + screen.availWidth + "×" + screen.availHeight,
+      "orientation " + (screen.orientation ? screen.orientation.type : (window.orientation !== undefined ? window.orientation : "—")),
+      "matchMedia≤719 " + (window.matchMedia ? window.matchMedia("(max-width:719px)").matches : "—"),
+      "body class " + (document.body ? document.body.className : ""),
+      "html zoom " + (root ? getComputedStyle(root).zoom : "—"),
+      "body padding " + (document.body ? getComputedStyle(document.body).padding : "—"),
+      "CSS 变量 safe " + (cs ? cs.getPropertyValue("--safe-top").trim() + "/" + cs.getPropertyValue("--safe-bottom").trim() + "/" + cs.getPropertyValue("--safe-left").trim() + "/" + cs.getPropertyValue("--safe-right").trim() : "—"),
+      "CSS 变量 dock " + (cs ? cs.getPropertyValue("--fa-dock-r").trim() + " / " + cs.getPropertyValue("--fa-dock-inset").trim() : "—"),
+      "hd padding/radius " + (hd ? getComputedStyle(hd).padding + " / " + getComputedStyle(hd).borderRadius : "—"),
+      "dock margin/radius " + (mtc ? mtc.marginLeft + " / " + mtc.marginBottom + " / " + mtc.borderRadius : "—"),
+      "supports squircle " + (window.CSS && CSS.supports ? CSS.supports("corner-shape", "squircle") : "—"),
+      "顶栏 " + rect(hd),
+      "底栏 " + rect(mt),
+      "原生指标 " + metrics
+    ].join("\n");
+  }
+
   function initSettings() {
     const mask = document.createElement("div");
     mask.className = "mask";
@@ -19124,6 +24351,7 @@
     mask.innerHTML =
       '<div class="sheet set-sheet">'
       + '<h3 class="set-head"><span>设置</span><span class="set-head-sub">常用在前 · 高级收起</span><button class="x" id="closeSet">✕</button></h3>'
+      + (LJ_BETA ? '<div class="set-card adapt-diag"><div class="set-row" style="display:block"><div class="lab">屏幕适配诊断<small>仅测试版 · 点刷新后截图发回</small></div><pre class="dev-box" id="adaptDiagText">—</pre><div class="mini-btns"><button class="mini" id="adaptDiagRefresh">刷新</button><button class="mini" id="adaptDiagCopy">复制</button></div></div></div>' : '')
       + webNoticeCardHtml()
       + channelCardHtml()
       + syncCardHtml()
@@ -19305,7 +24533,20 @@
       + '<div class="mini-btns"><button class="mini primary" id="fbSend">发出去</button>'
       + '<button class="mini" id="fbQueue">重试未发送</button></div>'
       + '<div class="hint" id="fbState" style="margin-top:6px"></div><div id="fbReplyBox" class="fb-replies"></div></div>'
-      + "</div></details>"
+      + "</div>"
+      + '<details class="set-fold set-fold-sub" id="issueFold">'
+      + '<summary><b>问题诊断</b><span class="set-fold-note">反馈时复制 · 只读</span></summary>'
+      + '<div class="set-card">'
+      + '<div class="set-row" style="display:block"><div class="lab">诊断信息<small>点「复制诊断」才会带走，不会自动上传；不包含账号和设备编号</small></div>'
+      + '<pre class="dev-box" id="issueDiagText">—</pre>'
+      + '<div class="mini-btns">'
+      + '<button class="mini" id="issueDiagRefresh">刷新</button>'
+      + '<button class="mini primary" id="issueDiagCopy">复制诊断</button>'
+      + '<button class="mini" id="issueLogCopy">复制错误日志</button>'
+      + '<button class="mini" id="issueScreenCopy">复制屏幕信息</button>'
+      + '<button class="mini" id="issueReload">刷新页面</button>'
+      + "</div></div></div></details>"
+      + "</details>"
 
       + '<div class="set-sec set-sec-mini">关于</div>'
       + '<div class="set-card">'
@@ -19325,6 +24566,30 @@
       + "</details>"
       + "</div>";
     document.body.appendChild(mask);
+    try {
+      const diagBox = mask.querySelector("#adaptDiagText");
+      const diagRefresh = mask.querySelector("#adaptDiagRefresh");
+      const diagCopy = mask.querySelector("#adaptDiagCopy");
+      const paintDiag = function () { if (diagBox) diagBox.textContent = screenAdaptDiagText(); };
+      paintDiag();
+      if (diagRefresh) diagRefresh.addEventListener("click", paintDiag);
+      if (diagCopy) diagCopy.addEventListener("click", function () { copyPlain(screenAdaptDiagText(), "诊断信息复制好了"); });
+    } catch (e) { /* 诊断卡只给测试排查用 */ }
+    try {
+      const issueBox = mask.querySelector("#issueDiagText");
+      const paintIssue = function () { if (issueBox) issueBox.textContent = issueDiagText(); };
+      paintIssue();
+      const issueRefresh = mask.querySelector("#issueDiagRefresh");
+      if (issueRefresh) issueRefresh.addEventListener("click", paintIssue);
+      const issueCopy = mask.querySelector("#issueDiagCopy");
+      if (issueCopy) issueCopy.addEventListener("click", function () { copyPlain(issueDiagText(), "诊断信息复制好了"); });
+      const logCopy = mask.querySelector("#issueLogCopy");
+      if (logCopy) logCopy.addEventListener("click", function () { copyPlain(issueErrText(), "错误日志复制好了"); });
+      const screenCopy = mask.querySelector("#issueScreenCopy");
+      if (screenCopy) screenCopy.addEventListener("click", function () { copyPlain(screenAdaptDiagText(), "屏幕信息复制好了"); });
+      const reloadBtn = mask.querySelector("#issueReload");
+      if (reloadBtn) reloadBtn.addEventListener("click", function () { armConfirm(reloadBtn, "刷新页面", function () { location.reload(); }); });
+    } catch (e2) { /* 问题诊断失败不影响设置 */ }
 
     const pd = mask.querySelector("#setPerDay");
     const sd = mask.querySelector("#setSound");
@@ -20802,7 +26067,7 @@
     const q = String(text || "").trim().toLowerCase();
     if (q.length < 2) { box.innerHTML = ""; return; }
     const hits = WORDS.filter(function (w) {
-      return String(w.en || "").toLowerCase().indexOf(q) >= 0;
+      return looseHas(w.en, q);
     }).slice(0, 4);
     if (!hits.length) { box.innerHTML = ""; return; }
     box.innerHTML = '<div class="lh">词库里已经有了 —— 点一下填进第 ' + (idx + 1) + " 行：</div>"
@@ -21091,6 +26356,12 @@
   function startCardRead() {
     const w = cur();
     if (!w || mode !== "card") return;
+    /* 6.0.68：装了新壳就点「跟读」直接走讯飞真发音评测（原来那套音量/节奏跟读只在没有评测桥时兜底） */
+    if (!rd.rec && pronReady && pronReady() && pronQuotaLeft() > 0) {
+      if (pronState.phase === "rec") { pronStop(); return; }
+      pronStart(w.en, "read_sentence");
+      return;
+    }
     if (rd.rec) { stopRead(); return; }        // 再点一下 = 停
     rd.inline = true;
     rd.closing = false;
@@ -21529,7 +26800,11 @@
       const el = document.getElementById(id);
       return !!(el && el.classList.contains("show"));
     };
-    if (shown("wnMask")) { closeWhatsNew(); return 1; }
+    try { if (ncOpen) { if (ncDetail) { ncDetail = ""; ncRender(); } else closeNotifyCenter(); return 1; } } catch (e) { /* ignore */ }
+  const searchMask = document.getElementById("searchMask");
+  if (searchMask && searchMask.classList.contains("show")) { const sc = document.getElementById("searchClose"); if (sc) sc.click(); else searchMask.classList.remove("show"); return 1; }
+  if (shown("wordSettingsMask")) { closeWordSettings(); return 1; }
+  if (shown("wnMask")) { closeWhatsNew(); return 1; }
     if (shown("feedbackPanel")) { closeFeedback(); return 1; }
     if (shown("leaguePanel")) { closeLeague(); return 1; }
     if (shown("statPanel")) { closeStat(); return 1; }
@@ -21559,7 +26834,12 @@
     if (unitSheetOpen()) { closeUnitSheet(); return 1; }
     if (startChooserEl) return 1;       // 先选从哪儿开始，返回键别把选择页跳掉
     if (splashEl) { closeSplash(); showStartChooser(); return 1; }
-    if (area !== "word") { area = "word"; render(); return 1; }
+    const smallBacks = ["bank-back", "phonics-exit", "aihub-home", "mt-home", "talk-home", "tools-back"];
+  for (let bi = 0; bi < smallBacks.length; bi++) {
+    const bb = document.querySelector('[data-act="' + smallBacks[bi] + '"]');
+    if (bb && (bb.offsetWidth || bb.offsetHeight || bb.getClientRects().length)) { bb.click(); return 1; }
+  }
+  if (area !== "word") { area = "word"; render(); return 1; }
     if (filter !== "all") { filter = "all"; buildQueue(); render(); return 1; }
     return 0;
   }
@@ -21650,6 +26930,7 @@
   }
   /* 主界面 / 开屏已经接管画面，移除静态启动页 */
   hideBootScreen();
+  try { showPrivacyGateIfNeeded(); } catch (e) { /* ignore */ }
   /* v5.0.2：大版本第一次打开，弹一张「这次改了什么」（开屏页在的时候它自己会等，
      见 closeSplash / maybeWhatsNew；热更静默重开没有开屏页，这条兜住） */
   setTimeout(function () { try { maybeWhatsNew(); } catch (e) { /* 弹不出来不影响用 */ } }, 1500);
@@ -21700,7 +26981,8 @@
   };
 
   /* 安卓壳子里：安静地看一眼有没有新版内容，有就提示一句，不自动换 */
-  armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会自检（没壳也挂上，只是不查）
+  bindMainTabs();              // 6.0.39：底部学习 / 工具 / 我的
+armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会自检（没壳也挂上，只是不查）
   if (updHasApp()) {
     /* v5.4.7：以前要等 2.2 秒才开查，壳那条网络又慢，体感就是「进软件半天没反应」。
        现在页面自己 300 毫秒就并行敲三个源（github.io / jsDelivr / raw），谁先回用谁；
@@ -21725,6 +27007,8 @@
       }
     } catch (e) { /* ignore */ }
     setTimeout(checkNotice, 3200);
+    setTimeout(function () { try { ntSync(); } catch (e) { /* ignore */ } }, 1100);
+    try { setInterval(function () { try { if (!document.hidden) ntSync(); } catch (e) { /* ignore */ } }, 5000); } catch (e) { /* ignore */ }
   /* 6.0.60：开着 App 时每 60 秒也查一次公告（只查 ntfy 增量，不反复拉 notice.json） */
   window.setInterval(function () {
     try { if (document.visibilityState === "hidden") return; } catch (e) { /* ignore */ }
@@ -21790,20 +27074,18 @@
   window.addEventListener("orientationchange", function () { applyWide(); });
   applyWide();
 
-  /* 测试版：把页面里没接住的错误记进测试台的「错误日志」 */
-  if (LJ_BETA) {
-    try {
-      window.addEventListener("error", function (e) {
-        betaNote("JS 错误：" + (e && e.message ? e.message : e) + (e && e.filename ? " @ " + String(e.filename).split("/").pop() + ":" + (e.lineno || 0) : ""));
-      });
-    } catch (e) { /* ignore */ }
-    try {
-      window.addEventListener("unhandledrejection", function (e) {
-        const r = e && e.reason;
-        betaNote("Promise：" + (r && r.message ? r.message : r));
-      });
-    } catch (e) { /* ignore */ }
-  }
+  /* 所有通道都记最近错误，供设置里的「问题诊断」只读复制；测试版测试台继续沿用同一份日志 */
+  try {
+    window.addEventListener("error", function (e) {
+      betaNote("JS 错误：" + (e && e.message ? e.message : e) + (e && e.filename ? " @ " + String(e.filename).split("/").pop() + ":" + (e.lineno || 0) : ""));
+    });
+  } catch (e) { /* ignore */ }
+  try {
+    window.addEventListener("unhandledrejection", function (e) {
+      const r = e && e.reason;
+      betaNote("Promise：" + (r && r.message ? r.message : r));
+    });
+  } catch (e) { /* ignore */ }
 
   window.__se = {
     aiPrompt: aiPrompt,
@@ -21870,7 +27152,7 @@
       go: examGo,
       onlyWrong: function (v) { if (typeof v === "boolean") examOnlyWrong = v; return examOnlyWrong; },
       resetOne: examResetOne,
-      resetSection: function () { examArmAt = 0; examResetSection(null); },
+      resetSection: function () { closeExamResetDialog(); examResetSection(); },
       key: examKey,
       /* 出声（v3.4.0）：三条路各自一个口子，回归里验「念的是哪一条音轨」 */
       say: { all: examSayAll, q: examSayQ, opt: examSayOpt, current: examSayQ },
@@ -21878,7 +27160,11 @@
       /* 位置记忆（v3.5.0）：saved() 看存了啥，restore() 按存的恢复 */
       saved: function () { return JSON.parse(JSON.stringify(examPosBox())); },
       restore: examRestorePos,
-      savePos: examSavePos
+      savePos: examSavePos,
+      passageOpen: function (v) { if (typeof v === "boolean") examPassageOpen = v; return examPassageOpen; },
+      pager: function () { return { mode: examPagerMode, reading: examIsReadingSection(examSection(examCh)), passages: examReadingSections().length }; },
+      jumpAnswer: examJumpToAnswer,
+      syncPager: syncExamPagerMode
     },
     /* 页码面板（v3.6.0）：open / close / 直接跳 / 面板里那几行数字 */
     page: {
@@ -21909,6 +27195,8 @@
     build: APP_BUILD,
     theme: themeNow, setTheme: setTheme, sunTimes: sunTimes,
     get area() { return area; }, setArea: function (a) { area = a || "word"; render(); },
+    writing: { all: wrAll, list: wrList, state: wrEnsure, lesson: function () { return writeLesson; }, limit: function () { return writeLimit; } },
+    search: { global: globalSearch, jump: searchJump, open: openSearch },
     card: card, get scope() { return scope; },
     /* 开屏页那 18 句（v3.0.2）：测试里拿它对 _t/quotes.txt，两边顺序必须一致 */
     quotes: QUOTES, sayQuote: sayQuote,
@@ -22023,7 +27311,8 @@
       forget: function () { st.whatsNew = ""; save(); }
     },
     /* 壳 4.13.0：设备信息 · 上报的测试口子 */
-    device: {
+notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntReply, remove: ntRemove, list: Notify.list, state: Notify.state },
+      device: {
       id: ensureDevId,
       /* v5.4.3：编号合不合法的判断（小米空白名片会回一串 0） */
       badId: badDevId,
@@ -22066,6 +27355,30 @@
       setDrawer: setLandDrawer,
       label: landAreaLabel
     },
+    land: {
+      areaTap: onAreaTap,
+      switchArea: switchArea,
+      atHome: areaAtHome,
+      ipaHtml: ipaHtml,
+      flags: function () { return { word: wordLanding, hear: hearLanding, exam: examLanding, talk: talkLanding, aiChat: aiChatOpen }; }
+    },
+    pron: {
+      parse: pronParseXml,
+      diag: function (xml) { return pronDiagnose(pronParseXml(xml)); },
+      html: function (xml) { return pronDiagHtml(pronParseXml(xml)); },
+      start: pronStart,
+      quotaLeft: pronQuotaLeft,
+      aiState: function () { return pronAiInfo; }
+    },
+    aiTest: {
+      localLookup: aiLocalLookup,
+      jump: aiJumpLocal,
+      send: aiFreeSend,
+      regenerate: aiRegenerate,
+      stop: aiStopNow,
+      sessions: aiChatsLoad,
+      chatNew: aiChatNew
+    },
     first: function () { if (queue.length) { qpos = 0; cardFlipped = false; render(); } },
     /* 拍照加词的测试口子：headless 里没法真开相机，就从这里塞图 */
     add: {
@@ -22085,5 +27398,465 @@
   window.addEventListener("pagehide", saveResumeNow);
   window.addEventListener("beforeunload", saveResumeNow);
   window.addEventListener("blur", saveResumeNow);
+  /* ══════════ 6.0.90 · 本词自然拼读：字母组合 → 音素（高置信度才展示） ══════════ */
+  var WS_G2P = null;
+  function wsG2pMap() {
+    if (WS_G2P) return WS_G2P;
+    var m = {};
+    function addWs(g, raw) {
+      var seq = String(raw || "").split(/\s+/).filter(Boolean);
+      if (!m[g]) m[g] = [];
+      if (!m[g].some(function (x) { return x.join("|") === seq.join("|"); })) m[g].push(seq);
+    }
+    var single = {
+      a: ["æ", "eɪ", "ə", "ɑː", "ɔː", "e"], b: ["b"], c: ["k", "s"], d: ["d"],
+      e: ["e", "iː", "ɪ", "ə", "", "i"], f: ["f"], g: ["ɡ", "dʒ"], h: ["h"],
+      i: ["ɪ", "aɪ", "iː", "ə", "i"], j: ["dʒ"], k: ["k"], l: ["l"], m: ["m"], n: ["n"],
+      o: ["ɒ", "oʊ", "ʌ", "ə", "ɔː", "uː", "ɑː"], p: ["p"], q: ["k"], r: ["r"],
+      s: ["s", "z", "ʃ", "ʒ"], t: ["t", "ʃ"], u: ["ʌ", "uː", "ʊ", "ə", "u", "j uː", "j ə", "j ʊ"],
+      v: ["v"], w: ["w"], x: ["k s", "ɡ z", "z"], y: ["j", "ɪ", "aɪ", "i"], z: ["z"]
+    };
+    Object.keys(single).forEach(function (g) { single[g].forEach(function (x) { addWs(g, x); }); });
+    var multi = "sh=ʃ;ch=tʃ|ʃ|k;th=θ|ð;ph=f;wh=w;ng=ŋ;nk=ŋ k;ck=k;qu=k w;gh=f|ɡ|;kn=n;wr=r;mb=m;mn=m;ps=s;gn=n;tch=tʃ;dge=dʒ;"
+      + "ee=iː;ea=iː|e|eɪ|ɪ|ə|iə;ai=eɪ|ə|ɪ;ay=eɪ;ei=eɪ|aɪ|iː;ey=eɪ|i;oa=oʊ;oe=oʊ;oo=uː|ʊ|ʌ;ou=aʊ|ʌ|uː|oʊ|ɔː|ə;ow=aʊ|oʊ;oi=ɔɪ;oy=ɔɪ;au=ɔː|ɒ|eɪ;aw=ɔː;ew=uː|j uː;ui=uː;ue=uː;ie=iː|aɪ|ɪ;igh=aɪ;eigh=eɪ;"
+      + "ar=ɑː|ɑː r|ə|ə r;or=ɔː|ɔː r|ə|ə r;er=ɜːr|ɜː|ə|ə r;ir=ɜːr|ɜː|ə;ur=ɜːr|ɜː|ə;ear=ɪ r|ɪ ə r|e r|ɜːr|ɜː|iː r|ɪ ə;eer=ɪ r|ɪ ə;air=e ə|e r;our=ɔː r|aʊ r|ə r|ɔː;ure=j ʊ r|ʊ r|ə r;"
+      + "ss=s;tt=t;ff=f;ll=l;pp=p;rr=r;nn=n;mm=m;cc=k;dd=d;gg=ɡ;bb=b;"
+      + "tion=ʃ n|ʃ ə n|tʃ ə n|tʃ n;ssion=ʃ ə n|ʃ n;sion=ʒ ə n|ʃ ə n|ʒ n|ʃ n;cian=ʃ n;ture=tʃ ə r|tʃ ʊ r|tʃ ə;sure=ʒ ə r|ʃ ə r|ʒ ʊ r;cial=ʃ ə l;tial=ʃ ə l;tious=ʃ ə s;cious=ʃ ə s;"
+      + "ing=ɪ ŋ;ed=d|t|ɪ d;es=z|ɪ z;est=ɪ s t;ly=l i;ness=n ə s;ment=m ə n t;ful=f ə l;less=l ə s;ous=ə s;ive=ɪ v;able=ə b l;ible=ə b l;ical=ɪ k ə l;le=ə l|l;al=ə l;ity=ə t i;ize=aɪ z;ise=aɪ z;ist=ɪ s t;ism=ɪ z ə m;ance=ə n s;ence=ə n s;ant=ə n t;ent=ə n t;age=ɪ dʒ|ə dʒ;ency=n s i|ə n s i;ary=e r i|ə r i;ery=ə r i|e r i;ory=ɔː r i|ə r i;"
+      + "alf=æ f;gu=ɡ;gue=ɡ;ti=ʃ;ci=ʃ;si=ʒ|ʃ;ight=aɪ t;ought=ɔː t;all=ɔː l;alk=ɔː k;wa=w ɒ|w ɔː;wor=w ɜː r;du=dʒ ə|dʒ uː;tu=tʃ ə|tʃ uː;ough=ɔː|aʊ|uː|ʌ f|oʊ";
+    multi.split(";").forEach(function (pair) {
+      var k = pair.indexOf("="); if (k < 0) return;
+      var g = pair.slice(0, k), opts = pair.slice(k + 1).split("|");
+      opts.forEach(function (x) { addWs(g, x); });
+    });
+    WS_G2P = m; return m;
+  }
+  function wsAlignPhs(ipa) {
+    var s = String(ipa || "").replace(/[()]/g, "").replace(/g/g, "ɡ").replace(/əʊ/g, "oʊ");
+    return ipaTokensOf(s).filter(function (t) { return t.t === "ph"; }).map(function (t) { return t.k; });
+  }
+  function wsAlignWord(letters, phs) {
+    var w = String(letters || "").toLowerCase().replace(/[^a-z]/g, "");
+    var map = wsG2pMap(), n = w.length, m = phs.length;
+    if (!n || !m) return null;
+    var dp = [];
+    for (var a = 0; a <= n; a++) { dp.push([]); for (var b = 0; b <= m; b++) dp[a].push(null); }
+    dp[0][0] = { cost: 0, prev: null, g: "", seq: [] };
+    var lengths = [1, 2, 3, 4, 5];
+    for (var i = 0; i < n; i++) {
+      for (var j = 0; j <= m; j++) {
+        if (!dp[i][j]) continue;
+        for (var li = 0; li < lengths.length; li++) {
+          var l = lengths[li]; if (i + l > n) continue;
+          var g = w.slice(i, i + l), opts = map[g]; if (!opts) continue;
+          var seen = {};
+          for (var oi = 0; oi < opts.length; oi++) {
+            var seq = opts[oi], sk = seq.join("|");
+            if (seen[sk]) continue; seen[sk] = 1;
+            if (j + seq.length > m) continue;
+            var ok = true;
+            for (var k = 0; k < seq.length; k++) if (phs[j + k] !== seq[k]) { ok = false; break; }
+            if (!ok) continue;
+            var cost = dp[i][j].cost + (5 - l) + (seq.length ? seq.length * .1 : 1.5);
+            if (!dp[i + l][j + seq.length] || cost < dp[i + l][j + seq.length].cost) {
+              dp[i + l][j + seq.length] = { cost: cost, prev: [i, j], g: g, seq: seq };
+            }
+          }
+        }
+      }
+    }
+    if (!dp[n][m]) return null;
+    var out = [], x = n, y = m;
+    while (x > 0 || y > 0) {
+      var d = dp[x][y]; if (!d || !d.prev) return null;
+      out.push({ g: d.g, ph: d.seq });
+      var p = d.prev; x = p[0]; y = p[1];
+    }
+    out.reverse(); return out;
+  }
+  function wsPhonicsChunksFor(en, ipa) {
+    var exact = phonicsPartsFor(en);
+    if (exact && exact.parts) {
+      return exact.parts.map(function (p) { return { g: p.g || "", ph: (p.ph || []).slice() }; });
+    }
+    var words = String(en || "").trim().split(/\s+/).filter(Boolean);
+    var ipaBody = String(ipa || "").trim();
+    var m = /^\/(.*)\/$/.exec(ipaBody); if (m) ipaBody = m[1];
+    var ipaWords = ipaBody.split(/\s+/).filter(Boolean);
+    var chunks = [];
+    if (words.length === ipaWords.length) {
+      for (var i = 0; i < words.length; i++) {
+        var part = wsAlignWord(words[i], wsAlignPhs(ipaWords[i]));
+        if (!part) return null;
+        chunks = chunks.concat(part);
+      }
+      return chunks;
+    }
+    var letters = words.join("").replace(/[^a-zA-Z]/g, "");
+    var phs = wsAlignPhs(ipaBody);
+    return wsAlignWord(letters, phs);
+  }
+  /* ══════════ 6.0.89 · 本词拆音（卡片上的逐词音素 / 音节面板） ══════════ */
+  function wordSoundGroups(ipa) {
+    var raw = String(ipa || "").trim();
+    if (!raw) return [];
+    var m = /^\/(.*)\/$/.exec(raw);
+    var body = m ? m[1] : raw;
+    var words = body.split(/\s+/).filter(Boolean);
+    var out = [];
+    words.forEach(function (wd) {
+      try { ipaSyllsOf(wd).forEach(function (g) { out.push(g); }); } catch (e) { /* ignore */ }
+    });
+    return out;
+  }
+  function wordSoundGroupHtml(g, idx) {
+    var phs = [], inner = "";
+    (g || []).forEach(function (t) {
+      if (t.t === "ph") {
+        phs.push(t.k);
+        inner += '<button type="button" class="wsound-ph" data-act="ipa-play" data-ph="' + esc(t.k) + '" aria-label="音标 ' + esc(t.k) + '">' + esc(t.text) + "</button>";
+      } else if (t.t === "mark" && (t.text === "ˈ" || t.text === "ˌ")) {
+        inner += '<span class="wsound-stress">' + esc(t.text) + "</span>";
+      } else if (t.t === "txt") {
+        inner += '<span class="wsound-txt">' + esc(t.text) + "</span>";
+      }
+    });
+    if (!inner) inner = '<span class="wsound-txt">—</span>';
+    var data = phs.length ? ' data-act="ipa-syl" data-phs="' + esc(phs.join(",")) + '"' : "";
+    return '<div class="wsound-syl"' + data + '><span class="wsound-idx">' + (idx + 1) + "</span>" + inner + "</div>";
+  }
+  /* 6.0.92：整音节入口。按 IPA 音节数，把自然拼读的字母块归并成 lo / ca / ted，
+     点一下整块听这个音节，不再只让用户自己逐音素拼。 */
+  function wsGroupPhones(g) {
+    var out = [];
+    (g || []).forEach(function (t) { if (t && t.t === "ph" && t.k) out.push(t.k); });
+    return out;
+  }
+  function wsGroupIpaText(g) {
+    var out = "";
+    (g || []).forEach(function (t) {
+      if (t && (t.t === "ph" || t.t === "txt")) out += String(t.text || t.k || "");
+    });
+    return out.replace(/[ˈˌ]/g, "");
+  }
+  function wsSyllableSpellings(en, groups, parts) {
+    if (!parts || !parts.length || !groups || !groups.length) return null;
+    var words = String(en || "").trim().split(/\s+/).filter(Boolean);
+    if (words.length !== 1) return null;
+    var letters = words[0].replace(/[^A-Za-z]/g, "");
+    var spelled = parts.map(function (p) { return String((p && p.g) || ""); }).join("").replace(/[^A-Za-z]/g, "");
+    if (!letters || spelled.toLowerCase() !== letters.toLowerCase()) return null;
+    var counts = groups.map(function (g) { return wsGroupPhones(g).length; });
+    var out = [], cur = "", have = 0, si = 0;
+    for (var i = 0; i < parts.length; i++) {
+      if (si >= counts.length) return null;
+      var p = parts[i] || {};
+      cur += String(p.g || "");
+      have += (p.ph || []).filter(Boolean).length;
+      if (have > counts[si]) return null;
+      if (have === counts[si]) { out.push(cur); cur = ""; have = 0; si++; }
+    }
+    if (si !== counts.length || cur || have) return null;
+    if (!out.length || out.join("").replace(/[^A-Za-z]/g, "").toLowerCase() !== letters.toLowerCase()) return null;
+    return out;
+  }
+  function wsSyllableUnitsHtml(en, groups, parts) {
+    if (!groups || !groups.length) return "";
+    var spellings = wsSyllableSpellings(en, groups, parts);
+    var units = "";
+    groups.forEach(function (g, i) {
+      var phs = wsGroupPhones(g);
+      var ipaText = wsGroupIpaText(g);
+      var spell = (spellings && spellings[i]) || "";
+      var main = spell || ipaText || ("音节 " + (i + 1));
+      var sub = (spell && ipaText) ? "/" + ipaText + "/" : "";
+      var inner = '<span class="wsound-sylnum">' + (i + 1) + "</span>"
+        + '<span class="wsound-syltext"><b class="wsound-sylword">' + esc(main) + "</b>"
+        + (sub ? '<small class="wsound-sylipa">' + esc(sub) + "</small>" : "")
+        + "</span>"
+        + (phs.length ? '<span class="wsound-sylgo" aria-hidden="true">🔊</span>' : "");
+      if (phs.length) {
+        units += '<button type="button" class="wsound-sylu" data-act="ipa-syl" data-phs="' + esc(phs.join(","))
+          + '" aria-label="听音节 ' + esc(main) + '">' + inner + "</button>";
+      } else {
+        units += '<span class="wsound-sylu is-off">' + inner + "</span>";
+      }
+    });
+    if (!units) return "";
+    return '<div class="wsound-sec"><div class="wsound-sec-title">音节发音</div>'
+      + '<div class="wsound-sylunits">' + units + "</div>"
+      + '<div class="wsound-subhint">点一个音节块，听这个音节连起来怎么读；下面再拆单个音素和字母组合。</div></div>';
+  }
+  function phonicsPartsFor(en) {
+    var key = String(en || "").toLowerCase().trim();
+    if (!key) return null;
+    var levels = window.PHONICS_LEVELS || [];
+    for (var i = 0; i < levels.length; i++) {
+      var items = levels[i].items || [];
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j] || {};
+        if (String(it.w || "").toLowerCase().trim() === key && it.parts && it.parts.length) return it;
+      }
+    }
+    return null;
+  }
+  function openWordSound(w) {
+    if (!w) return;
+    var ipa = String(w.ipa || "").trim();
+    closeWordSound();
+    stopIpaAudio();
+    var groups = ipa ? wordSoundGroups(ipa) : [];
+    var allPhs = [];
+    groups.forEach(function (g) { (g || []).forEach(function (t) { if (t.t === "ph") allPhs.push(t.k); }); });
+    var parts = ipa ? wsPhonicsChunksFor(w.en, ipa) : null;
+    var sylUnits = ipa ? wsSyllableUnitsHtml(w.en, groups, parts) : "";
+    var h = '<div class="sheet wsound-sheet" role="dialog" aria-modal="true" aria-label="本词拆音">'
+      + '<div class="wsound-head"><div class="wsound-title-wrap"><div class="wsound-kicker">本词拆音</div>'
+      + '<div class="wsound-word">' + esc(w.en) + "</div>"
+      + (w.pos ? '<div class="wsound-pos">' + esc(w.pos) + "</div>" : "")
+      + "</div>"
+      + '<button class="x" type="button" data-act="wsound-close" aria-label="关闭">✕</button></div>'
+      + '<div class="wsound-ipa-line"><span class="wsound-ipa">' + esc(ipa || "音标待补") + "</span></div>"
+      + '<div class="wsound-actions"><button class="mini primary wsound-play" type="button" data-act="wsound-word" data-w="' + esc(w.en || "") + '">读整词</button>'
+      + (allPhs.length ? '<button class="mini wsound-play" type="button" data-act="wsound-phonemes" data-phs="' + esc(allPhs.join(",")) + '">听音素</button>' : "")
+      + (!ipa ? '<button class="mini wsound-play" type="button" data-act="wsound-fetch" data-w="' + esc(w.en || "") + '">查音标</button>' : "")
+      + "</div>"
+      + (ipa
+        ? '<div class="wsound-hint">点「音节发音」里的整块听音节；点单个音素听单音；点「听音素」连续听。</div>'
+        : '<div class="wsound-hint">还没拿到音标；点「查音标」重试。查到了这里会自动展开音素和音节。</div>');
+    if (sylUnits) h += sylUnits;
+    if (groups.length) {
+      h += '<div class="wsound-sec"><div class="wsound-sec-title">音素 · 音节</div><div class="wsound-syls">';
+      groups.forEach(function (g, i) { h += wordSoundGroupHtml(g, i); });
+      h += "</div></div>";
+    } else {
+      h += '<div class="wsound-empty">' + (ipa ? "这个词的音标暂时拆不出可点的单音。" : "还没有音标，拆音暂时不可用。") + "</div>";
+    }
+    if (parts && parts.length) {
+      h += '<div class="wsound-sec"><div class="wsound-sec-head"><div class="wsound-sec-title">自然拼读</div>'
+        + (allPhs.length ? '<button class="mini wsound-mini-play" type="button" data-act="wsound-phonemes" data-phs="' + esc(allPhs.join(",")) + '">拼读连读</button>' : "")
+        + '</div><div class="wsound-parts">';
+      parts.forEach(function (p) {
+        var phs = (p.ph || []).filter(Boolean);
+        h += '<' + (phs.length ? 'button type="button"' : 'span') + ' class="wsound-part wsound-chunk"' + (phs.length ? ' data-act="ipa-syl" data-phs="' + esc(phs.join(",")) + '"' : '') + '>'
+          + '<b class="wsound-g">' + esc(p.g || "") + '</b>'
+          + '<small class="wsound-chunk-ph">' + (phs.length ? '/' + esc(phs.join(" ")) + '/' : '不发音') + '</small></' + (phs.length ? 'button' : 'span') + '>';
+      });
+      h += '</div><div class="wsound-subhint">点字母组合听这个音，再点「拼读连读」把整词拼起来；没有可靠切分的词不会硬拼。</div></div>';
+    } else {
+      h += '<div class="wsound-sec"><div class="wsound-sec-title">自然拼读</div><div class="wsound-empty">'
+        + (ipa ? "这个词的字母组合暂时没有可靠切分，先按上面的音素和音节练。" : "自然拼读需要先拿到音标。")
+        + "</div></div>";
+    }
+    var d = document.createElement("div");
+    d.className = "mask show";
+    d.id = "wordSoundMask";
+    d.innerHTML = h;
+    document.body.appendChild(d);
+    d.addEventListener("click", function (e) { if (e.target === d) closeWordSound(); });
+  }
+  function closeWordSound() {
+    var d = document.getElementById("wordSoundMask");
+    if (!d) return;
+    stopIpaAudio();
+    try { stopSaying(); } catch (e) { /* ignore */ }
+    try { faGhostOut(d); } catch (e) { /* ignore */ }
+    d.remove();
+  }
+
 })();
 
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.83 · 全局适配：可视视口高度、普通输入键盘避让、低性能设备回退
+   不影响 AI 对话和全局搜索：它们已有自己的 visualViewport 适配。
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  if (window.__faAdapt683) return;
+  window.__faAdapt683 = true;
+  const root = document.documentElement;
+  function isTyping() {
+    const el = document.activeElement;
+    if (!el) return false;
+    const tag = (el.tagName || "").toUpperCase();
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || !!el.isContentEditable;
+  }
+  function isSpecialInput() {
+    const el = document.activeElement;
+    if (!el || !el.closest) return false;
+    return !!el.closest("#aiView, .search-sheet, .word-pop, #wordPop");
+  }
+  function syncViewport() {
+    try {
+      const vv = window.visualViewport;
+      const vw = vv ? vv.width : window.innerWidth;
+      const vh = vv ? vv.height : window.innerHeight;
+      const kbInset = Math.max(0, Math.round(window.innerHeight - vh));
+      root.style.setProperty("--fa-vvw", Math.round(vw) + "px");
+      root.style.setProperty("--fa-vvh", Math.round(vh) + "px");
+      root.style.setProperty("--fa-kb-inset", kbInset + "px");
+      const typing = isTyping() && !isSpecialInput();
+      const keyboardOpen = typing && kbInset > 110;
+      root.classList.toggle("fa-kb-open", keyboardOpen);
+    } catch (e) { /* 视口不可用时保持默认布局 */ }
+  }
+  let timer = 0;
+  function schedule(delay) {
+    clearTimeout(timer);
+    timer = setTimeout(syncViewport, typeof delay === "number" ? delay : 60);
+  }
+  window.addEventListener("resize", function () { schedule(40); }, { passive: true });
+  window.addEventListener("orientationchange", function () { schedule(160); }, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () { schedule(40); }, { passive: true });
+    window.visualViewport.addEventListener("scroll", function () { schedule(40); }, { passive: true });
+  }
+  document.addEventListener("focusin", function (e) {
+    const t = e.target;
+    if (!t) return;
+    if (t.matches && t.matches("input, textarea, select, [contenteditable='true']")) {
+      schedule(80);
+      setTimeout(syncViewport, 260);
+    }
+  }, true);
+  document.addEventListener("focusout", function () { schedule(120); }, true);
+  // 低内存/双核设备不跑内容卡实时模糊，避免滚动掉帧；正常设备不受影响
+  try {
+    const cores = Number(navigator.hardwareConcurrency || 8);
+    const mem = Number(navigator.deviceMemory || 8);
+    if (cores <= 2 || mem <= 2) root.classList.add("fa-lite");
+  } catch (e) { /* 读不到设备信息就按正常设备处理 */ }
+  syncViewport();
+
+})();
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.92 · 实时机型适配
+   - 页面自己读可视视口、DPR、App 字号；安卓壳补 fontScale / density / 窗口尺寸
+   - 按“可用高度 ÷ 有效缩放”分宽松 / 紧凑 / 极紧凑三档，不改内容，只调排布密度
+   - 同时量底部导航和翻页条，写 CSS 变量，给翻页条 / 列表留真实空间
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  if (window.__faLayoutFit) return;
+  window.__faLayoutFit = true;
+  const root = document.documentElement;
+  let native = null;
+  let raf = 0;
+
+  function readNative() {
+    try {
+      if (window.AndroidLayout && typeof window.AndroidLayout.metrics === "function") {
+        const raw = window.AndroidLayout.metrics();
+        if (raw) {
+          const o = JSON.parse(String(raw));
+          if (o && typeof o === "object") native = o;
+        }
+      }
+    } catch (e) { /* 老壳或网页版：用页面自己能读到的数据 */ }
+  }
+  window.__layoutMetrics = function (m) {
+    if (m && typeof m === "object") native = m;
+    schedule();
+  };
+  function num(v, d) {
+    const n = parseFloat(v);
+    return isFinite(n) ? n : d;
+  }
+  function refresh() {
+    raf = 0;
+    readNative();
+    const cs = getComputedStyle(root);
+    const fsG = Math.max(0.8, num(cs.getPropertyValue("--fs-global"), 1) || 1);
+    const fsS = Math.max(0.8, num(cs.getPropertyValue("--fs-study"), 1) || 1);
+    root.style.setProperty("--fa-fit-inv", String(1 / fsG));
+    const vv = window.visualViewport;
+    const vw = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
+    const vh = Math.max(1, Math.round(window.innerHeight));
+    const stage = document.getElementById("stage");
+    const scale = Math.max(0.8, fsG * fsS);
+    const effectiveH = vh / scale;
+    let stageH = effectiveH;
+    if (stage) {
+      const sr = stage.getBoundingClientRect();
+      if (sr.height > 0) stageH = sr.height / scale;
+    }
+    let fit = "roomy";
+    if (effectiveH < 620 || stageH < 330) fit = "tight";
+    else if (effectiveH < 700 || stageH < 392) fit = "compact";
+    if (vw < 350 && fit === "roomy") fit = "compact";
+    root.setAttribute("data-fit", fit);
+
+    /* 底部浮层：翻页条要压在导航栏上方，列表要给两者留出完整的滚动余量 */
+    const dock = document.getElementById("mainTabs");
+    const pager = document.querySelector(".mod-nav");
+    const list = document.querySelector(".read-wrap > .mt-list");
+    let pagerBottom = "";
+    let contentClear = "";
+    if (dock) {
+      const dr = dock.getBoundingClientRect();
+      if (dr.height > 0) {
+        const gap = 10, extra = 14;
+        const desiredBottom = Math.max(0, vh - dr.top + gap);
+        const pr = pager ? pager.getBoundingClientRect() : null;
+        const pRaw = pager ? pager.offsetHeight : 0;
+        const pagerOk = !!(pr && pr.height > 0 && pRaw > 0);
+        const pScale = pagerOk ? Math.max(0.5, pr.height / pRaw) : scale;
+        const pagerCss = desiredBottom / pScale;
+        root.style.setProperty("--fa-pager-bottom", pagerCss.toFixed(2) + "px");
+        pagerBottom = pagerCss.toFixed(2) + "px";
+        if (list) {
+          const lr = list.getBoundingClientRect();
+          const lRaw = list.offsetWidth;
+          if (lr.width > 0 && lRaw > 0) {
+            const lScale = Math.max(0.5, lr.width / lRaw);
+            const pagerTop = pagerOk ? (vh - desiredBottom - pr.height) : dr.top;
+            const clearVis = Math.max(12, lr.bottom - pagerTop + extra);
+            const clearCss = clearVis / lScale;
+            root.style.setProperty("--fa-content-clear", clearCss.toFixed(2) + "px");
+            contentClear = clearCss.toFixed(2) + "px";
+          }
+        }
+      }
+    }
+
+    const n = native && typeof native === "object" ? native : {};
+    window.__faLayoutInfo = {
+      vw: vw,
+      vh: vh,
+      aspect: vw && vh ? Number((vw / vh).toFixed(4)) : 0,
+      dpr: Number(window.devicePixelRatio || 1),
+      fit: fit,
+      fsGlobal: fsG,
+      fsStudy: fsS,
+      effectiveHeight: Math.round(effectiveH),
+      stageHeight: Math.round(stageH),
+      systemFontScale: typeof n.fontScale === "number" ? n.fontScale : null,
+      density: typeof n.density === "number" ? n.density : null,
+      densityDpi: typeof n.densityDpi === "number" ? n.densityDpi : null,
+      nativeW: typeof n.wPx === "number" ? n.wPx : null,
+      nativeH: typeof n.hPx === "number" ? n.hPx : null,
+      pagerBottom: pagerBottom,
+      contentClear: contentClear
+    };
+  }
+  function schedule() {
+    if (raf) return;
+    const run = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 16); };
+    raf = run(function () { raf = 0; refresh(); });
+  }
+  window.__faRefreshChrome = schedule;
+  window.addEventListener("resize", function () { schedule(); }, { passive: true });
+  window.addEventListener("orientationchange", function () { schedule(); }, { passive: true });
+  window.addEventListener("load", function () { schedule(); });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { schedule(); }, { passive: true });
+  try {
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(function () { schedule(); });
+      const dock = document.getElementById("mainTabs");
+      const stage = document.getElementById("stage");
+      if (dock) ro.observe(dock);
+      if (stage) ro.observe(stage);
+    }
+  } catch (e) { /* ignore */ }
+  refresh();
+})();
