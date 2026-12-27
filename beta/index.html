@@ -10070,6 +10070,118 @@ html body .wsound-g{font-size:15px;font-weight:700;color:var(--txt);}
 html body .wsound-arrow{font-size:10px;color:var(--dim2);}
 html body .wsound-part-ph{min-width:26px;height:28px;padding:0 6px;font-size:14px;border-radius:9px;}
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.90 · 本词拆音：整词 / 音素 / 音节 / 自然拼读
+   ══════════════════════════════════════════════════════════════════ */
+html body .wsound-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+html body .wsound-play{min-height:36px;padding:0 15px !important;border-radius:999px !important;}
+html body .wsound-play.on{border-color:rgba(var(--acc-rgb),.6) !important;background:rgba(var(--acc-rgb),.18) !important;color:var(--acc) !important;}
+html body .wsound-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+html body .wsound-sec-head .wsound-sec-title{margin-bottom:0;}
+html body .wsound-mini-play{min-height:28px;padding:0 9px !important;border-radius:999px !important;font-size:11px;}
+html body .wsound-chunk{
+  flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:50px;
+  padding:6px 10px;border:1px solid var(--line) !important;border-radius:14px !important;
+  background:var(--glass-btn) !important;color:var(--txt) !important;font:inherit;cursor:pointer;
+  corner-shape:squircle;
+}
+html body .wsound-chunk:active{transform:scale(.97);}
+html body .wsound-chunk .wsound-g{font-size:17px;line-height:1.1;}
+html body .wsound-chunk-ph{font-size:11px;line-height:1.25;color:var(--acc2);font-weight:500;}
+html body .wsound-chunk.on{border-color:rgba(var(--acc-rgb),.55) !important;background:rgba(var(--acc-rgb),.12) !important;}
+html body .wsound-subhint{margin-top:7px;font-size:10.5px;line-height:1.5;color:var(--dim2);}
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.90 · 重做本节确认弹窗
+   ══════════════════════════════════════════════════════════════════ */
+html body .mask.exam-reset-mask{
+  align-items:center !important;justify-content:center !important;
+  padding:24px !important;z-index:80 !important;
+}
+html body .exam-reset-dialog{
+  width:min(360px,100%);padding:20px 18px 16px;border:1px solid var(--line);
+  border-radius:26px;background:var(--sheet-bg);color:var(--txt);
+  box-shadow:0 24px 70px var(--shadowdeep),0 2px 0 rgba(255,255,255,.18) inset;
+  animation:examResetIn .18s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes examResetIn{from{transform:translateY(8px) scale(.98);opacity:.55;}to{transform:none;opacity:1;}}
+html body .exam-reset-top{display:flex;align-items:flex-start;gap:11px;}
+html body .exam-reset-ico{
+  flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:14px;
+  background:rgba(197,109,104,.12);color:var(--bad);font-size:21px;line-height:1;font-weight:700;
+}
+html body .exam-reset-title{margin:1px 0 5px;font-size:17px;line-height:1.25;color:var(--txt);}
+html body .exam-reset-desc{margin:0;font-size:12.5px;line-height:1.65;color:var(--dim);word-break:break-word;}
+html body .exam-reset-acts{display:flex;gap:9px;margin-top:18px;}
+html body .exam-reset-acts button{
+  flex:1;min-height:43px;padding:0 10px;border-radius:15px;font:inherit;font-size:14px;
+  font-weight:600;cursor:pointer;transition:transform .12s ease,background .12s ease;
+}
+html body .exam-reset-acts button:active{transform:scale(.97);}
+html body .exam-reset-cancel{border:1px solid var(--line);background:var(--panel);color:var(--dim);}
+html body .exam-reset-ok{border:1px solid rgba(197,109,104,.4);background:rgba(197,109,104,.12);color:var(--bad);}
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.90 · 第六章阅读理解：长原文滚动区 / 折叠 / 答案待补
+   ══════════════════════════════════════════════════════════════════ */
+html body .ex-passage{
+  flex:none;margin:0 0 12px;border:1px solid var(--line);border-radius:18px;background:var(--panel);
+  overflow:hidden;box-shadow:0 8px 24px -22px var(--shadowdeep);
+}
+html body .ex-passage-head{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;
+}
+html body .ex-passage.open .ex-passage-head{border-bottom:1px solid var(--line2);}
+html body .ex-passage-title{
+  flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;
+}
+html body .ex-passage-title b{font-size:15px;line-height:1.25;color:var(--txt);}
+html body .ex-passage-title span{font-size:11px;color:var(--dim);}
+html body .ex-passage-pending{
+  font-style:normal;font-size:10px;line-height:1.3;color:var(--warn);
+  border:1px solid rgba(184,137,62,.35);background:rgba(184,137,62,.1);
+  border-radius:999px;padding:1px 6px;
+}
+html body .ex-passage-toggle{flex:none;min-height:30px;padding:0 10px !important;border-radius:999px !important;font-size:11px;}
+html body .ex-passage-body{
+  display:none;padding:12px 14px 10px;max-height:min(34vh,280px);overflow-y:auto;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+}
+html body .ex-passage.open .ex-passage-body{display:block;}
+html body .ex-passage-body p{
+  margin:0 0 10px;font-size:13px;line-height:1.68;color:var(--txt);
+  white-space:normal;word-break:break-word;text-align:left;
+}
+html body .ex-passage-body p:last-child{margin-bottom:0;}
+html body .ex-pending{
+  display:inline-flex;align-items:center;flex:none;font-size:10px;line-height:1.3;color:var(--warn);
+  border:1px solid rgba(184,137,62,.35);background:rgba(184,137,62,.1);
+  border-radius:999px;padding:1px 6px;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.90 · 参考答案目录：按节列出题号 + 选项
+   ══════════════════════════════════════════════════════════════════ */
+html body .exam-answer-sheet{display:flex;flex-direction:column;gap:10px;flex:none;width:100%;}
+html body .exam-answer-group{
+  flex:none;width:100%;border:1px solid var(--line);border-radius:18px;background:var(--panel);
+  padding:12px 13px 11px;box-shadow:0 8px 24px -22px var(--shadowdeep);
+}
+html body .exam-answer-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-bottom:8px;margin-bottom:9px;border-bottom:1px solid var(--line2);
+}
+html body .exam-answer-head h4{margin:0;font-size:13.5px;line-height:1.35;color:var(--txt);font-weight:700;}
+html body .exam-answer-head span{flex:none;font-size:10.5px;line-height:1.3;color:var(--dim);font-variant-numeric:tabular-nums;}
+html body .exam-answer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:5px 4px;}
+html body .exam-answer-item{
+  display:inline-flex;align-items:baseline;justify-content:center;gap:2px;
+  min-height:26px;padding:3px 4px;border:1px solid var(--line2);border-radius:7px;background:var(--glass-btn);
+  font-size:11.5px;line-height:1.45;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+html body .exam-answer-item b{font-weight:500;color:var(--dim);}
+html body .exam-answer-item i{font-style:normal;font-weight:750;color:var(--acc);}
+
   </style>
 </head>
 <body>
@@ -13750,10 +13862,63 @@ window.WORDS = [
 window.EXAM = {
   book: "轮机英语（二／三管轮）第 2 版",
   note: "第一章 船舶主推进装置 · 教材选择题",
+  chapters: [
+    { id: 1, name: "第一章 船舶主推进装置", page: 1 },
+    { id: 2, name: "第二章 船舶辅助机械", page: 89 },
+    { id: 3, name: "第三章 船舶电气和自动化", page: 150 },
+    { id: 4, name: "第四章 船舶轮机管理", page: 174 },
+    { id: 5, name: "第五章 国际公约及规则", page: 208 },
+    { id: 6, name: "第六章 关联题", page: 237 }
+  ],
   sections: [
-    { id: 1, name: "第一节 船舶动力装置概述", ch: "第一章 船舶主推进装置", page: 1 },
-    { id: 2, name: "第二节 船舶柴油机", ch: "第一章 船舶主推进装置", page: 5 },
-    { id: 3, name: "第三节 船舶推进装置", ch: "第一章 船舶主推进装置", page: 83 }
+    { id: 1, name: "第一节 船舶动力装置概述", ch: "第一章 船舶主推进装置", page: 1, kind: "choice" },
+    { id: 2, name: "第二节 船舶柴油机", ch: "第一章 船舶主推进装置", page: 5, kind: "choice" },
+    { id: 3, name: "第三节 船舶推进装置", ch: "第一章 船舶主推进装置", page: 83, kind: "choice" },
+    { id: 4, name: "第一节 船用锅炉", ch: "第二章 船舶辅助机械", page: 89, kind: "choice" },
+    { id: 5, name: "第二节 船用泵", ch: "第二章 船舶辅助机械", page: 102, kind: "choice" },
+    { id: 6, name: "第三节 船舶制冷和空调装置", ch: "第二章 船舶辅助机械", page: 110, kind: "choice" },
+    { id: 7, name: "第四节 船舶防污染设备", ch: "第二章 船舶辅助机械", page: 119, kind: "choice" },
+    { id: 8, name: "第五节 分油机、空压机和海水淡化装置", ch: "第二章 船舶辅助机械", page: 124, kind: "choice" },
+    { id: 9, name: "第六节 船舶甲板机械", ch: "第二章 船舶辅助机械", page: 133, kind: "choice" },
+    { id: 10, name: "第一节 船用发电机", ch: "第三章 船舶电气和自动化", page: 150, kind: "choice" },
+    { id: 11, name: "第二节 船用配电板", ch: "第三章 船舶电气和自动化", page: 154, kind: "choice" },
+    { id: 12, name: "第三节 船舶电气设备", ch: "第三章 船舶电气和自动化", page: 158, kind: "choice" },
+    { id: 13, name: "第四节 船舶自动化", ch: "第三章 船舶电气和自动化", page: 166, kind: "choice" },
+    { id: 14, name: "第一节 操作规程", ch: "第四章 船舶轮机管理", page: 174, kind: "choice" },
+    { id: 15, name: "第二节 安全管理知识", ch: "第四章 船舶轮机管理", page: 179, kind: "choice" },
+    { id: 16, name: "第三节 油、物料和备件的管理", ch: "第四章 船舶轮机管理", page: 191, kind: "choice" },
+    { id: 17, name: "第四节 船舶修理和检验", ch: "第四章 船舶轮机管理", page: 197, kind: "choice" },
+    { id: 18, name: "第五节 防污染管理及 PSC 检查", ch: "第四章 船舶轮机管理", page: 199, kind: "choice" },
+    { id: 19, name: "第六节 机舱资源管理的基本知识", ch: "第四章 船舶轮机管理", page: 206, kind: "choice" },
+    { id: 20, name: "第一节 STCW 公约", ch: "第五章 国际公约及规则", page: 208, kind: "choice" },
+    { id: 21, name: "第二节 MARPOL 公约", ch: "第五章 国际公约及规则", page: 214, kind: "choice" },
+    { id: 22, name: "第三节 SOLAS 公约", ch: "第五章 国际公约及规则", page: 223, kind: "choice" },
+    { id: 23, name: "第四节 ISM、ISPS 等规则和公约", ch: "第五章 国际公约及规则", page: 227, kind: "choice" },
+    { id: 24, name: "Passage 35", ch: "第六章 关联题", page: 273, kind: "reading", passageTitle: "Passage 35", from: 137, to: 140, passage: "Sufficient potable water may be taken on in port to meet crew and passenger requirements but the quality of this water will be too poor for use in water tube boilers and will require further distillation. It is common practice to take on only a minimal supply of potable water and make up the rest by distillation of sea water. Even in vessels which carry sufficient potable water for normal requirements it is a statutory requirement that such ships, when ocean-going, should carry distillation plant for emergency use. The main object of distillation is to produce water essentially free of salts. Potable water should contain less than 500 mg/L of suspended solids. Good quality boiler feed will contain less than 2.5 mg/L." },
+    { id: 25, name: "Passage 36", ch: "第六章 关联题", page: 274, kind: "reading", passageTitle: "Passage 36", from: 141, to: 144, passage: "Basically, these units incorporate an evaporating section beneath a condensing or distilling section in a common vessel of appropriate shape. A controlled flow of filtered feed, taken preferably from a salt circulating outlet, enters the evaporating section and ascends through a battery of vertical tubes, surrounded by steam or hot water, vaporizing as it goes, to the condensing section through a labyrinth or screen (generally called a demister) which ensures that no droplets of salt water enter the condenser with the vapor. The vapor, directed by suitably placed baffles, passes over the condenser tubes and falls as water to an outlet duct, from which it is removed by a distillate pump, via a salinometer." },
+    { id: 26, name: "Passage 37", ch: "第六章 关联题", page: 274, kind: "reading", passageTitle: "Passage 37", from: 145, to: 148, passage: "The evaporator-distiller vessel may be of cupro-nickel or other non-corrodible material or again, more usually, of mild steel lined with a protective coating. The heating element tubes may be circular in section, of aluminum brass, expanded top and bottom into RNB tube-plates, alternatively, they may be thin-walled ellipse in section (to facilitate scale shedding by cold water shocking) of monel metal, welded into similar tube plates. The distiller tubes are U-form, made of aluminum brass and expanded into RNB tube plates.\n\nThe heating medium may be live steam or preferably and more commonly, exhaust or bleed steam or again, in motor ships, hot fresh water, taken from the cooling main between the engine and the f.w. coolers. The distilling unit may be circulated by salt water or, depending upon the heat recovery attainable in the boiler feed system, by main or auxiliary condensate. Sub-atmospheric pressure is produced in the units by water-operated air ejectors; the brine density in the evaporating section is maintained at 0.062 g/mL." },
+    { id: 27, name: "Passage 38", ch: "第六章 关联题", page: 275, kind: "reading", passageTitle: "Passage 38", from: 149, to: 152, passage: "The windlass is the usual anchor-handling device where one machine may be used to handle both anchors. A more recent development, particularly on larger vessels, is the split windlass where one machine is used for each anchor. The rotating units of a split windlass consist of a cable lifter with shaped snug to grip the anchor cable, a mooring drum for paying out or letting go of mooring wires and a warp end for warping duties. Each of these units may be separately engaged or disengaged by means of a dog clutch, although the warp end is often driven in association with the mooring drum. A spur gear assembly transmits the motor drive to the shaft where the various dog clutches enable the power take-off. Separate band brakes are fitted to hold the cable lifter and the mooring drum when the power is switched off. The cable lifter unit is mounted so as to raise and lower the cable from the spurling pipe, which is at the top end of the chain or cable locker. Anchor capstans are used in some installations where the cable lifter rotates about a vertical axis. Only the cable lifter unit is located on deck, the driving machinery being on the deck below." },
+    { id: 28, name: "Passage 39", ch: "第六章 关联题", page: 276, kind: "reading", passageTitle: "Passage 39", from: 153, to: 156, passage: "Most deck machinery is idle during much of its life and due to this intermittent duty requirement, gears and drives are normally designed to a limited rating of one half to one hour. Despite long periods of idleness, often in severe weather conditions, the machinery must operate immediately, when required.\n\nThe most important thing about any hydraulic system is to make sure that the hydraulic oil remains clean (regular inspection of filters). Any protective boots fitted over rams, etc. should be periodically examined as also should flexible hoses. Hydraulic hoses should have their date of manufacture printed on them and can be expected to have a life of about five years." },
+    { id: 29, name: "Passage 40", ch: "第六章 关联题", page: 277, kind: "reading", passageTitle: "Passage 40", from: 157, to: 160, passage: "A steam trap is a special type of valve which prevents the passage of steam but allows condensate to pass. It works automatically and is put into drain lines so that these drain off condensate automatically without passing any steam. There are three main types, namely mechanical, thermostatic and thermodynamic.\n\nA defective trap wastes steam. To aid detection a sight glass or test cock should be fitted after each trap so that its performance can be observed. If these are not provided then the only alternative is to open up traps regularly for inspection. The only exception is the thermodynamic type. When operating correctly this gives a characteristic \"click\", usually at intervals of between 20 and 30 s so that its performance can be checked simply by listening." },
+    { id: 30, name: "Passage 41", ch: "第六章 关联题", page: 278, kind: "reading", passageTitle: "Passage 41", from: 161, to: 164, passage: "A centrifugal feed pump must not be operated unless it is fully primed. The pump casing should be filled before starting, the suction pipe and pipe branch to the discharge stop valve must also be full. If the water enters the pump suction by gravity, priming is unnecessary and the pump will remain full of water when shut down. To fill the pump, open the small air-valve on the top of the pump casing until water commences to flow, then shut the air-valve. If the pump is operating with a suction lift, it may be primed either from an independent water supply or from the discharge line, or by means of a vent connection or exhauster which will evacuate the pump and suction piping of air. \"A foot valve\" must, of course, be fitted in these cases. The discharge valve and air-valves should be kept closed during the priming of the pump if done by the latter methods." },
+    { id: 31, name: "Passage 42", ch: "第六章 关联题", page: 279, kind: "reading", passageTitle: "Passage 42", from: 165, to: 168, passage: "Severe damage has been caused by \"water hammer\" when steam has been admitted to pipes containing water, especially when the run of the pipe, e.g., being inclined only slightly from the horizontal, allowed the water to have a large free surface area; \"this\" is the important point. On steam being admitted, condensation occurs on the cool water surface, a partial vacuum develops and the water moves along the pipe at great speed; if arrested by a bend or a closed valve, very large hydraulic forces are generated and fracture follows. It should be apparent that little or nothing is gained by opening a drain at the same time as or after admitting steam. It is thus imperative that steam pipes be left draining when not in use and that master valves be first eased off their seats or \"cracked\" when a line is being brought into use until the pipe is thoroughly warmed. Only then should the valve be opened fully." },
+    { id: 32, name: "Passage 43", ch: "第六章 关联题", page: 280, kind: "reading", passageTitle: "Passage 43", from: 169, to: 172, passage: "A variety of valve actuators to control the opening and closing of globe, gate and butterfly valves may be found. In some types, an electric motor, fitted with limit switches is used to turn a threaded stem through a yoke, purely substituting the action of a handwheel. In most instances, however, pneumatic or hydraulic actuators are used. These give linear motion to a piston which in the case of a globe or gate valve merely pushes or pulls the valve stem although in the case of the former the valve disc is given a slight turn on landing so that the seat is kept cleaned. In the case of a butterfly valve the 90° motion through which the disc needs to be turned can be had from a suitable scroll cam." },
+    { id: 33, name: "Passage 44", ch: "第六章 关联题", page: 281, kind: "reading", passageTitle: "Passage 44", from: 173, to: 176, passage: "Due to the large amount of heat picked up by the air in boiler and engine rooms, it would be impracticable to maintain ambient conditions within the comfort zone by air conditioning or any other means. The normal practice is to provide copious mechanical ventilation; in boiler rooms, the quantity is equated to the combustion requirements, while in a motor ship engine room the supply may be 25%~50% in excess of the requirements of the engines. The axial flow fan is particularly suited to handle these large air volumes at the moderate pressures required, while of course the \"straight-through\" flow feature places it at an advantage over the centrifugal fan. The increasing adoption of automation, with the provision of a separate control room makes less significant the fact that comfort conditions cannot be maintained in the engine room all the time." },
+    { id: 40, name: "Passage 45", ch: "第六章 关联题", page: 282, kind: "reading", passageTitle: "Passage 45", from: 177, to: 180, passage: "The construction of watertube boilers, which use small-diameter tubes and have a small steam drum, enables the generation or production of steam at high temperatures and pressures. The weight of the boiler is much less than an equivalent firetube boiler and the steam raising process is much quicker. Design is flexible, efficiency is high and the feedwater has a good natural circulation. These are some of the many reasons why the watertube boiler has replaced the firetube boiler as the major steam producer.\n\nEarly watertube boilers used a single drum. Headers were connected to the drum by short, bent pipes with straight tubes between the headers. The hot gases from the furnace passed over the tubes, often in a single pass.\n\nA later development was the bent tube design. This boiler has two drums, an integral furnace and is often referred to as the \"D\" type because of its shape. The furnace is at the side of the two drums and is surrounded on all sides by walls of tubes. These waterwall tubes are connected either to upper and lower headers or a lower header and the steam drum. Upper headers are connected by return tubes to the steam drum. Between the steam drum and the smaller water drum below, large numbers of smaller-diameter generating tubes are fitted." },
+    { id: 41, name: "Passage 46", ch: "第六章 关联题", page: 283, kind: "reading", passageTitle: "Passage 46", from: 181, to: 184, passage: "Safety valves are fitted in pairs, usually on a single valve chest. Each valve must be able to release all the steam the boiler can produce without the pressure rising by more than 10% over a set period.\n\nSpring-loaded valves are always fitted on board ship because of their positive action at any inclination. They are positioned on the boiler drum in the steam space. The valve is held closed by the helical spring whose pressure is set by the compression nut at the top. The spring pressure, once set, is fixed and sealed by a surveyor. When the steam exceeds this pressure the valve is opened and the spring compressed. The escaping steam is then led through a waste pipe up the funnel and out to atmosphere. The compression of the spring by the initial valve opening results in more pressure being necessary to compress the spring and open the valve further. To some extent this is countered by a lip arrangement on the valve lid which gives a greater area for the steam to act on once the valve is open. A manually operated easing gear enables the valve to be opened in an emergency. Various refinements to the ordinary spring-loaded safety valve have been designed to give a higher lift to the valve." },
+    { id: 42, name: "Passage 47", ch: "第六章 关联题", page: 284, kind: "reading", passageTitle: "Passage 47", from: 185, to: 188, passage: "The field current supply in older \"machines\" comes from a lower voltage direct current generator or exciter on the same shaft as the alternator. Modern machines however are either statically excited or of the high speed brushless type. The exciter is required to operate to counter the effects of power factor for a given load. The power factor is a measure of the phase difference between voltage and current and is expressed as the cosine of the phase angle. With a purely resistance load the voltage and the current are in phase, giving a power factor of one. The power consumed is therefore the product of voltage and current. Inductive or capacitive loads, combined with resistance loads, produce lagging or leading power factors which have a value less than one. The power consumed is therefore the product of current, voltage and power factor. The alternating current generator supplying a load has a voltage drop resulting from the load. When the load has a lagging power factor this voltage drop is considerable. Therefore the exciter, in maintaining the alternator voltage, must vary with load current and also the power factor. The speed change of the prime mover must also be taken into account." },
+    { id: 43, name: "Passage 48", ch: "第六章 关联题", page: 285, kind: "reading", passageTitle: "Passage 48", from: 189, to: 192, passage: "An automatic system usually consists of a control system and an information system. A control system is a system which measures the condition of some entity and, with the information, governs the state of a variable; i.e. speed, temperature, pressure, position, etc. The open-loop system is the simplest form a control system may assume. It is distinguished from the closed-loop system by the lack of an input which measures the state of the controlled variable; such an input is called a feedback. In modern ships the open-loop system has practically disappeared and the closed-loop system which operates with a feedback is extensively used. An information system serves the parallel function of monitoring system or plant performance. The monitoring function may serve a number of purposes; specifically it may indicate values of controlled variables to guide remote control operations, warn of \"off-limit\" conditions and provide record of performance. In many cases a visual and audible alarm may be provided to warn of \"off-limit\" conditions on board ship and, associated with this, the important variables will be recorded on demand. The automatic control system can be more sophisticated by incorporating digital-processing equipment, that is a computer. This computer is usually fed with signals from all sensors. It scans the values of the sensors and generates alarm signals for \"off-limit\" conditions, acting as a super-supervisor. Sometimes, it can even take necessary action to optimize performance without human intervention." },
+    { id: 44, name: "Passage 49", ch: "第六章 关联题", page: 286, kind: "reading", passageTitle: "Passage 49", from: 193, to: 196, passage: "The engine performance is usually evaluated by comparing them with the corresponding observations from when the ship was new. The best and most simple method of summarizing and obtaining a clear picture of the parameter changes is to use the synopsis diagram, which includes a model curve and an actual service curve. These curves illustrate the functional relationship between the measured data and the parameter they are most dependent on or related to. A deviation curve can also be drawn based on the above-mentioned two curves. From the deviation curve, it is possible to easily follow the development and to determine which engine components should be overhauled, and also, from the slope of the curve, to determine approximately when the overhaul should be carried out. The mean indicated pressure is a very important parameter, and it, to a certain extent, represents the engine output, therefore the data of many other important parameters are analyzed as the function of the mean indicated pressure. In a synopsis diagram of the engine revolution, deviations from the model curve show whether the propeller is light or heavy, i.e. whether the torque on the propeller is small or large for a specified engine revolution. It is possible to judge whether the alterations are due to the draught, or an increase in the propulsion resistance, for instance due to fouling of the hull. Valuable information is hereby obtained for determining a suitable docking schedule." },
+    { id: 45, name: "Passage 50", ch: "第六章 关联题", page: 287, kind: "reading", passageTitle: "Passage 50", from: 197, to: 200, passage: "The electrical remote control system is commonly used in modern steering installations since it uses a small control unit as transmitter on the bridge and is simple and reliable in operation. The control box assembly is mounted on the steering gear. Movement of the bridge transmitter results in electrical imbalance and current flow to the motor in the control box. The motor drives, through a flexible coupling, a screw shaft, causing it to turn. A screw block on the shaft is moved and in turn moves the floating lever to which a control rod is attached. The control rod operates the slipper ring or swash plate of the variable delivery pump. A cut-off lever connected to the moving tiller will bring the floating lever pivot and the lever into line at right angles to the screw shaft axis. At this point the rudder angle will match the bridge lever angle and the pumping action will stop. For local manual control, the electrical control is switched off and a small hand-wheel is connected to the screw shaft. Rotation of the hand-wheel will move the floating lever and bring about rudder movement as desired." },
+    { id: 46, name: "Passage 51", ch: "第六章 关联题", page: 288, kind: "reading", passageTitle: "Passage 51", from: 201, to: 204, passage: "It is usual in AC installations to fit the ammeter to the secondary circuit of a current transformer. This avoids heavy current connections to the meter and allows an ammeter switch to be fitted to read the current in each phase. The same current transformer can be used for the wattmeter and the reverse power relay. Voltage transformers are also normally provided for use with voltmeters, wattmeters, synchroscopes and reverse power relays.\n\nThe secondary circuit of a current transformer must never be opened or left open under load. The large voltage induced (due to high flux density produced in the core with no \"back\" ampere turns from the secondary coil) will cause the transformer to overheat. The secondary circuit must be such that short circuit conditions will not cause damage.\n\nIn the event of breakdown of insulation between primary and secondary windings it is a requirement that one end of the secondary winding of the current transformer and the voltage transformer and the metal cases of the instruments shall be earthed.\n\nThe principle of the current transformer is that the primary winding carries the full load current and as such is made of large diameter low resistance wire. The secondary winding steps up the small volt drop that occurs over the length of the primary wire." },
+    { id: 47, name: "Passage 52", ch: "第六章 关联题", page: 289, kind: "reading", passageTitle: "Passage 52", from: 205, to: 208, passage: "At every dry-docking, propellers should be carefully examined and the slightest defect at once rectified. Similarly, any unusual vibration or noise whilst at sea should be investigated immediately and, if the cause cannot be found inboard, then the first opportunity must be taken of an under-water inspection. The expert examination and repair of propellers is a service provided by the leading manufacturers. Whenever possible, use should be made of this service because, first, it is not always easy to detect slight damage and, secondly, inexpert work can quite easily cause irreparable harm. Cracks formed at or near blade edges, no matter how small, are potentially dangerous. If a crack should be found close to the boss (within 0.45 of the propeller radius) the makers should be consulted as any repair in this region involving heating can leave very high residual stresses which can only be removed by annealing the complete propeller. Small cracks can be temporarily stopped from spreading by drilling a hole of at least 1 mm in diameter at the extremity of the crack. The hole should be plugged to avoid any risk of cavitation." },
+    { id: 48, name: "Passage 53", ch: "第六章 关联题", page: 290, kind: "reading", passageTitle: "Passage 53", from: 209, to: 212, passage: "The CO2 fire extinguishing installation may incorporate a smoke sampling system so that fire can be detected in the early stage at the smoke detecting cabinet, which is situated in the wheelhouse. Each cargo compartment is individually connected to the smoke detecting cabinet with small bore piping and, by a suction fan mounted on the wheelhouse roof, samples of the air in each cargo space are continually drawn up to the smoke detecting cabinet and discharged into the wheelhouse or the atmosphere through a diverting valve. Thus smoke from a fire in any cargo space can be immediately detected." },
+    { id: 34, name: "第一章 参考答案", ch: "参考答案", page: 86, kind: "answers" },
+    { id: 35, name: "第二章 参考答案", ch: "参考答案", page: 147, kind: "answers" },
+    { id: 36, name: "第三章 参考答案", ch: "参考答案", page: 172, kind: "answers" },
+    { id: 37, name: "第四章 参考答案", ch: "参考答案", page: 208, kind: "answers" },
+    { id: 38, name: "第五章 参考答案", ch: "参考答案", page: 235, kind: "answers" },
+    { id: 39, name: "第六章 参考答案", ch: "参考答案", page: 322, kind: "answers" }
   ],
   items: [
     /* ── 第一节 船舶动力装置概述（p1–p5，40 题） ── */
@@ -14347,8 +14512,85 @@ window.EXAM = {
     { s: 3, n: 19, q: "A Controllable Pitch Propeller is fitted with adjustable blades that can be put in a position that will change ____. ①ship's speed; ②ship's sailing direction", o: ["① and ②","②","①","neither ① nor ②"], a: "A", qZh: "可调螺距螺旋桨装有可调桨叶，调到某一位置可改变 ____。①船速；②船舶航行方向", oZh: ["①和②","②","①","①和②都不是"] },
     { s: 3, n: 20, q: "A propeller, in order to operate efficiently, must rotate at a relatively ____ speed.", o: ["high","low","fast","lowly"], a: "B", qZh: "螺旋桨要高效工作，必须以相对 ____ 的转速旋转。", oZh: ["高","低","快","低（副词）"] },
     { s: 3, n: 21, q: "The output shaft of the engine is coupled to the gearbox. The output shaft of ____ drives the CPP through a clutch arrangement.", o: ["the gearbox","the engine","the crankshaft","the immediate shaft"], a: "A", qZh: "发动机输出轴与齿轮箱相连。____ 的输出轴通过离合器装置驱动可调螺距螺旋桨。", oZh: ["齿轮箱","发动机","曲轴","中间轴"] },
-    { s: 3, n: 22, q: "The transmission system is made up of ____. ①shafts; ②bearings; ③propeller; ④crankshaft", o: ["①②③④","①②③","①②","②③④"], a: "B", qZh: "传动系统由 ____ 组成。①轴；②轴承；③螺旋桨；④曲轴", oZh: ["①②③④","①②③","①②","②③④"] }
-  ]
+    { s: 3, n: 22, q: "The transmission system is made up of ____. ①shafts; ②bearings; ③propeller; ④crankshaft", o: ["①②③④","①②③","①②","②③④"], a: "B", qZh: "传动系统由 ____ 组成。①轴；②轴承；③螺旋桨；④曲轴", oZh: ["①②③④","①②③","①②","②③④"] },
+    { s: 24, n: 137, q: "The potable water means ____.", o: ["waste water","that the quality is too poor to drink","the feed water for boilers","drinking water"], a: "D" },
+    { s: 24, n: 138, q: "In common practice, when ocean-going every time, ships should take on ____.", o: ["sufficient potable water","minimal quantity potable water at least","a distillation plant","sufficient sea water"], a: "B" },
+    { s: 24, n: 139, q: "Suspended solids of the boiler feed will be ____.", o: ["less than 500 mg/L","more than 500 mg/L","less than 2.5 mg/L","more than 2.5 mg/L"], a: "C" },
+    { s: 24, n: 140, q: "Which of the following statements is NOT true?", o: ["Potable water used as feed should be treated to meet boilers.","The distillation plant can generate the fresh water.","The quality of potable water is better than distilled water.","A partial drink water can be made up by distillation of sea water."], a: "C" },
+    { s: 25, n: 141, q: "The main idea of this passage described ____.", o: ["a boiler","a fresh water generator","a refrigerator","an atmosphere condensing system"], a: "B" },
+    { s: 25, n: 142, q: "Which of the following parts is NOT mentioned?", o: ["Evaporator.","Condenser.","Circulating pump.","Salinometer."], a: "C" },
+    { s: 25, n: 143, q: "The function of a labyrinth or screen ____.", o: ["directs the vapor flow","prevents the droplets through","transfer the heat to the feed","measures the salinity of distillate water"], a: "B" },
+    { s: 25, n: 144, q: "We can infer that ____.", o: ["the feed passes around the tubes","the hot water passes around the tubes","the feed flows beneath the hot water","the vertical tubes are heated by the battery"], a: "B" },
+    { s: 26, n: 145, q: "Which of the following heating mediums is NOT mentioned?", o: ["Live steam.","Exhaust gas.","Bled steam.","Cooling water for main engine."], a: "B" },
+    { s: 26, n: 146, q: "The underlined sentence \"The distilling unit may...\" means that ____.", o: ["the vapor is cooled by salt water","the salt water vaporizes in the distilling unit","the salt water is feed water","the salt water is condensate"], a: "A" },
+    { s: 26, n: 147, q: "The phrase \"sub-atmospheric pressure\" probably means ____.", o: ["the primary air","the secondary air","vacuum pressure","absolute pressure"], a: "C" },
+    { s: 26, n: 148, q: "Which of the following materials is NOT mentioned to make the evaporator-distiller shell?", o: ["Cupro-nickel.","Non-corrodible material.","Mild steel.","Aluminum brass."], a: "D" },
+    { s: 27, n: 149, q: "According to the passage, the rotating units of a split windlass don't include ____.", o: ["a cable lifter","a mooring drum","a chain locker","a warp end"], a: "C" },
+    { s: 27, n: 150, q: "The word \"assembly\" in the sentence \"A spur gear assembly transmits the motor drive to the shaft where the various dog clutches enable the power take-off\" is the same meaning as ____.", o: ["unit","shaft","dog clutch","spurling pipe"], a: "A" },
+    { s: 27, n: 151, q: "One of the functions of a dog clutch is ____.", o: ["to transmit the motor drive to the shaft","to hold the cable lifter and the mooring drum when the power is switched off","to engage or disengage the rotating units of a split windlass separately","to handle both anchors"], a: "C" },
+    { s: 27, n: 152, q: "Which of the following statements is correct?", o: ["A more recently development, particularly on larger vessels, is the split windlass where one machine is used to handle both anchors.","The word \"machine\" in the passage refers to the windlass.","Anchor capstans are used in some installations where the cable lifter rotates about a horizontal axis.","Both the cable lifter unit and the driving machinery are located on deck."], a: "B" },
+    { s: 28, n: 153, q: "The word \"idle\" in the first line means ____.", o: ["not available","slowly running","broken down","not in use"], a: "D" },
+    { s: 28, n: 154, q: "Which of the following statements is TRUE?", o: ["Most deck machinery work intermittently.","In general, a deck machine works continually for more than one hour.","The deck machinery must operate in extreme weather conditions.","When required, the deck machinery could run for long period of time."], a: "A" },
+    { s: 28, n: 155, q: "We can infer from the second paragraph that it is important ____.", o: ["to keep the oil clean","to inspect the filters","to fit the protective sleeves","to examine the hoses"], a: "A" },
+    { s: 28, n: 156, q: "Which of the following statements is NOT true?", o: ["The filters should be cleaned regularly.","Not only should the boots be inspected, but also the hoses.","It spend five years to manufacture the flexible hoses.","We can generally find the date of production in the hydraulic hoses."], a: "C" },
+    { s: 29, n: 157, q: "A steam trap is ____.", o: ["an auxiliary steam stop valve","a feed water valve","a drain valve which prevents steam passing","a type of blow down valve"], a: "C" },
+    { s: 29, n: 158, q: "A steam trap is fitted in the ____.", o: ["drain pipe line","blow down line","soot blow line","supply steam line"], a: "A" },
+    { s: 29, n: 159, q: "If the steam trap is out of order, ____.", o: ["there is no steam in the drain lines","condensate will flow in a sight glass","it works with sounding \"click\"","the steam pressure will decrease"], a: "D" },
+    { s: 29, n: 160, q: "How do you judge the thermodynamic type of steam trap operating normally?", o: ["To observe the sight glass fitted in the drain lines.","To open the test cock regularly.","To open up the trap regularly.","To listen to the sound."], a: "D" },
+    { s: 30, n: 161, q: "Which of the followings should not be done before the centrifugal pump is started?", o: ["Priming.","Opening the vent.","Closing the discharge stop valve.","Opening the suction stop valve."], a: "C" },
+    { s: 30, n: 162, q: "Which of the following statements is NOT true?", o: ["If the pump is running with a gravity, priming is important.","To fill the pump casing it is necessary to open the air vent.","When the water flows from the air vent, it means priming has accomplished.","The suction pipe, the pump casing and the pipe to the discharge stop valve must be primed."], a: "A" },
+    { s: 30, n: 163, q: "According to this passage, we can infer that \"A foot valve\" is most probably ____.", o: ["a stop valve","a check valve","an air valve","a suction valve"], a: "B" },
+    { s: 30, n: 164, q: "The phrase \"the latter methods\" in the last sentence means ____.", o: ["an independent water supply system","a gravity priming system","an exhauster system","a discharge line priming system"], a: "C" },
+    { s: 31, n: 165, q: "The phrase \"water hammer\" means ____.", o: ["the hammer is made of water","the drainage water","the steam condensed water in the pipes","the high speed in the pipe the steam condensate flows"], a: "D" },
+    { s: 31, n: 166, q: "The word \"this\" in line 3 of the passage probably refers to ____.", o: ["water hammer","steam entering piping","the situation described in the first sentence","the water having a large free surface area"], a: "C" },
+    { s: 31, n: 167, q: "According to this passage, we cannot infer that ____.", o: ["the water in the pipe has very high pressure","steam that meets the cool water surface will condense","the bend or a closed valve will prevent the water from moving","it is necessary to drain the water in the piping when admitting the steam"], a: "A" },
+    { s: 31, n: 168, q: "The underlined word \"cracked\" in the passage probably means ____.", o: ["the master valves have been fractured","the seats of the valves have been broken down","the pipes and the valves have defects","the master valves should have a slight opening"], a: "D" },
+    { s: 32, n: 169, q: "Which of the following mediums used in actuators is NOT mentioned?", o: ["Electricity.","Compressed air.","Hydraulic oil.","Spring."], a: "D" },
+    { s: 32, n: 170, q: "The underlined words \"the former\" means ____.", o: ["an electric motor","an actuator","a globe valve","a gate valve"], a: "C" },
+    { s: 32, n: 171, q: "The underlined word \"which\" refers to ____.", o: ["a linear motion","a 90° motion","a globe","a valve stem"], a: "B" },
+    { s: 32, n: 172, q: "Which of the following statements is NOT true?", o: ["The valve actuators are used to open and close the valves.","Electric actuators can be stopped automatically when they move to the limit position.","The valve discs of the globe or gate valves can only be pushed or pulled in linear motion.","The disc of the butterfly valve can be turned 90°."], a: "C" },
+    { s: 33, n: 173, q: "Which of the following devices should be taken to maintain ambient conditions of the boiler and machinery space?", o: ["Air compressor.","Air cooler.","Air-conditioning plant.","Mechanical ventilation plant."], a: "D" },
+    { s: 33, n: 174, q: "In a motor vessel, the air quantity which the engine room needs is ____ of the requirements of the engines.", o: ["less than 25%~50%","more than 125%~150%","more than 25%~50%","less than 125%~150%"], a: "D" },
+    { s: 33, n: 175, q: "At the middle pressure and large air quantity, ____ is more suitable.", o: ["an axial flow fan","a radial flow blower","a centrifugal fan","an auxiliary blower"], a: "A" },
+    { s: 33, n: 176, q: "According to this passage, which of the following statements is TRUE?", o: ["In boiler and machinery spaces, there is the air conditioning.","In the boiler rooms the requirement of air volume should meet 25%~50% of combustion requirement.","To maintain the comfort zone in the separate control room the air conditioning plant should be fitted.","The comfort conditions can be maintained in the engine room all the time."], a: "C" },
+    { s: 40, n: 177, q: "Which is NOT the reason why the watertube boiler has replaced the firetube boiler as the major steam producer?", o: ["The steam raising process is much quicker.","Efficiency is high.","Low water quality demand.","The feedwater has a good natural circulation."], a: "C" },
+    { s: 40, n: 178, q: "Early watertube boilers used a single drum. Headers were connected to the ____ by short, bent pipes with straight tubes between the headers.", o: ["furnace","economizer","drum","superheater"], a: "C" },
+    { s: 40, n: 179, q: "What is located at the side of the two drums and is surrounded on all sides by walls of tubes?", o: ["Furnace.","Economizer.","Drum.","Superheater."], a: "A" },
+    { s: 40, n: 180, q: "Between the steam drum and the smaller water drum below, large numbers of ____ are fitted.", o: ["smaller-diameter generating tubes","lower headers","steam drum","upper header"], a: "A" },
+    { s: 41, n: 181, q: "Safety valves are fitted in pairs. Each valve must be able to release all the steam the boiler can produce without the pressure rising by more than ____ over a set period.", o: ["5%","10%","3%","15%"], a: "B" },
+    { s: 41, n: 182, q: "Why are spring-loaded valves always fitted on board ships?", o: ["Their positive action at any inclination.","The spring-loaded valves are cheap.","The spring-loaded valves are reliable.","The spring-loaded valves' displacement is small."], a: "A" },
+    { s: 41, n: 183, q: "The compression of the spring by the initial valve opening results in more pressure being necessary to compress the spring and open the valve further, which of the following measurements is needed?", o: ["Lip arrangement on the valve lid.","Helical spring used.","Spring-loaded valves.","Compression nut at the top."], a: "A" },
+    { s: 41, n: 184, q: "The safety valve is held closed by the helical spring whose pressure is set by the compression nut at the top. The spring pressure, once set, is fixed and sealed by the ____.", o: ["master","surveyor","chief engineer","fourth engineer"], a: "B" },
+    { s: 42, n: 185, q: "The underlined word \"machines\" in the passage refers to ____.", o: ["the direct current generator","the alternating current generator","the exciter","the prime mover"], a: "B" },
+    { s: 42, n: 186, q: "Which of the following statements is TRUE according to the passage?", o: ["With a purely resistance load, the power factor is zero.","Inductive loads combined with resistance loads produce leading power factors.","Capacitive loads combined with resistance loads produce lagging power factors.","With a purely resistance load, the phase angle is zero."], a: "D" },
+    { s: 42, n: 187, q: "When the load has a lagging power factor this voltage drop is considerable. This sentence means that ____.", o: ["with a purely resistance load, the voltage drops too much","there is a considerable voltage drop in the capacitive load combined with resistance load","when the load is the capacitive load combined with resistance load, the voltage drops to zero","when the load is the inductive load combined with resistance load, the voltage drop is fairly large"], a: "D" },
+    { s: 42, n: 188, q: "The exciter must vary with ____. ① load current; ② the power factor; ③ speed change of the prime mover", o: ["only ①","only ②","① and ②","①, ② and ③"], a: "D" },
+    { s: 43, n: 189, q: "The closed-loop system differs from the open-loop system by ____.", o: ["the lack of a feedback","the presence of a feedback","the lack of a computer","the presence of a computer"], a: "B" },
+    { s: 43, n: 190, q: "A feedback is an input ____.", o: ["which governs the state of a variable","which provides a visual and audible alarm","which indicates values of controlled variables","which measures the state of the controlled variable"], a: "D" },
+    { s: 43, n: 191, q: "The monitoring function may serve all of the following purposes EXCEPT ____.", o: ["instigating corrective action","indicating values of controlled variables","warning of off-limit conditions","providing record of performance"], a: "A" },
+    { s: 43, n: 192, q: "The word \"off-limit\" in the passage may mean ____.", o: ["off-set","off-state","within limits","beyond the limit"], a: "D" },
+    { s: 44, n: 193, q: "By which curve can we determine some engine components should be overhauled?", o: ["A model curve.","An actual curve.","A MIP curve.","A deviation curve."], a: "D" },
+    { s: 44, n: 194, q: "According to the passage, to a certain extent, the engine output may be indicated by ____.", o: ["the torque on the propeller","the fouling of the hull","the RPM of the engine","the MIP of the engine"], a: "D" },
+    { s: 44, n: 195, q: "The word \"deviation\" in this passage means ____.", o: ["the synopsis diagram","the model value","the actual value","the difference between the model value and the actual value"], a: "D" },
+    { s: 44, n: 196, q: "The torque on the propeller may not vary with ____.", o: ["changes in the ship's draught","an increase in the propulsion resistance","fouling of the ship's hull","the alternator power"], a: "D" },
+    { s: 45, n: 197, q: "This passage is mainly on ____.", o: ["the electrical remote control of main engines","the electrical control equipment for steering gears","the bridge remote control of main engines","the control box assembly in steering gear compartment"], a: "B" },
+    { s: 45, n: 198, q: "The advantage of the control equipment is ____.", o: ["that the transmitter is on the bridge","that local manual control can be achieved","that remote control can be achieved","simple in construction and reliable in operation"], a: "D" },
+    { s: 45, n: 199, q: "The function of the cut-off lever is ____.", o: ["to provide electrical signal","to provide feedback","to provide local manual control","to provide right rudder angle"], a: "B" },
+    { s: 45, n: 200, q: "Another name for the \"swash plate\" in the variable delivery pump is ____.", o: ["tiltable disc","gravity disc","distributing disc","catch plate"], a: "A" },
+    { s: 46, n: 201, q: "In usual AC installations, the reverse power relay use ____ to function properly.", o: ["the current transformer only","the voltage transformer only","both the current transformer and the voltage transformer","either the current transformer or the voltage transformer"], a: "C" },
+    { s: 46, n: 202, q: "Which of the following cases will damage a current transformer?", o: ["Open the primary circuit.","Open the secondary circuit.","Short the secondary circuit.","Short the primary circuit."], a: "B" },
+    { s: 46, n: 203, q: "Safety first, so ____ shall be earthed.", o: ["one primary winding end of a current transformer","one secondary winding end of a voltage transformer","two primary winding ends of a current transformer","two secondary winding ends of a voltage transformer"], a: "B" },
+    { s: 46, n: 204, q: "In a current transformer, the secondary wire diameter is ____ the primary one. ① smaller than; ② larger than; ③ as same as", o: ["①","②","③","none of ①②③"], a: "A" },
+    { s: 47, n: 205, q: "An under-water inspection should be taken ____.", o: ["whenever any unusual vibration occurs","whenever any abnormal noise occurs","whenever the cause for any unusual vibration or noise while at sea cannot be found inboard","whenever every dry docking is carried out"], a: "C" },
+    { s: 47, n: 206, q: "Why should the service provided by the leading manufacturers be used wherever possible?", o: ["Only because the service is free of charge.","Only because it is not easy to detect slight damage.","Only because inexpert work can quite easily cause irreparable harm.","Because it is difficult to find slight damage and inexpert work can result in irreparable harm."], a: "D" },
+    { s: 47, n: 207, q: "If a crack should be found near the boss (within 0.45 of the propeller radius), which action should be taken first?", o: ["Repairing this region.","Annealing the complete propeller.","Consulting the makers.","Drilling a hole with diameter less than 1 mm."], a: "C" },
+    { s: 47, n: 208, q: "Which of the following statements is TRUE?", o: ["If cracks formed near blade edges are very small, no care should be taken.","Only by annealing the complete propeller can the high residual stresses be removed.","Small cracks can be permanently stopped from spreading by drilling a hole.","The hole should be drilled at the middle of the crack."], a: "B" },
+    { s: 48, n: 209, q: "The CO2 fire extinguishing system may combine with ____ to detect fire in the early stage of fire development.", o: ["a smoke detecting system","a wheelhouse","a cargo compartment","a crew's cabin"], a: "A" },
+    { s: 48, n: 210, q: "The function of the smoke sampling system is ____.", o: ["to analyze smoke components","to detect fire in the early stage","to prevent the wheelhouse from catching fire","to ventilate each cargo compartment"], a: "B" },
+    { s: 48, n: 211, q: "According to this passage, which of the following statements is TRUE?", o: ["The smoke sampling system consists of the CO2 fire extinguishing installation and smoke detecting cabinet.","The smoke detecting cabinet is located on the wheelhouse roof.","The suction fan draws samples of the air from cargo spaces.","Samples of the air flow into the detecting cabinet at regular intervals."], a: "C" },
+    { s: 48, n: 212, q: "Which of the following devices does the smoke sampling system consist of? ① Fire extinguishing installation; ② Smoke detecting chamber; ③ Wheelhouse; ④ Cargo compartment; ⑤ Suction fan; ⑥ Diverting valve.", o: ["①②⑤","②④⑤","③④⑥","②⑤⑥"], a: "D" }
+  ],
+  answerKeys: {"第一章 参考答案":[{"name":"第一节 船舶动力装置概述","rows":["1.B","2.A","3.C","4.B","5.B","6.D","7.A","8.C","9.B","10.B","11.B","12.B","13.B","14.A","15.A","16.A","17.A","18.A","19.D","20.C","21.B","22.B","23.A","24.D","25.A","26.D","27.D","28.A","29.A","30.C","31.D","32.A","33.D","34.A","35.C","36.D","37.D","38.C","39.C","40.A"]},{"name":"第二节 船舶柴油机","rows":["1.B","2.A","3.B","4.D","5.B","6.A","7.B","8.C","9.B","10.D","11.D","12.A","13.B","14.D","15.A","16.C","17.B","18.B","19.B","20.B","21.D","22.B","23.A","24.C","25.A","26.D","27.C","28.B","29.A","30.C","31.C","32.C","33.D","34.A","35.A","36.D","37.B","38.B","39.D","40.A","41.B","42.C","43.C","44.C","45.B","46.C","47.C","48.A","49.D","50.D","51.C","52.C","53.B","54.C","55.B","56.C","57.A","58.A","59.A","60.B","61.C","62.B","63.A","64.D","65.D","66.B","67.C","68.D","69.D","70.C","71.C","72.B","73.B","74.C","75.B","76.C","77.C","78.B","79.A","80.B","81.B","82.B","83.A","84.D","85.C","86.C","87.D","88.C","89.A","90.A","91.C","92.B","93.A","94.D","95.D","96.C","97.A","98.C","99.A","100.D","101.A","102.C","103.D","104.D","105.B","106.D","107.C","108.A","109.C","110.B","111.D","112.A","113.A","114.C","115.A","116.B","117.A","118.B","119.D","120.A","121.B","122.A","123.B","124.B","125.C","126.A","127.D","128.C","129.D","130.C","131.A","132.D","133.D","134.D","135.B","136.A","137.A","138.A","139.D","140.A","141.A","142.A","143.D","144.C","145.D","146.A","147.D","148.D","149.D","150.B","151.C","152.C","153.D","154.D","155.B","156.B","157.C","158.C","159.C","160.B","161.C","162.D","163.B","164.C","165.D","166.C","167.A","168.A","169.B","170.C","171.A","172.B","173.B","174.B","175.D","176.A","177.B","178.A","179.C","180.B","181.D","182.A","183.D","184.B","185.A","186.B","187.C","188.C","189.A","190.C","191.B","192.C","193.D","194.B","195.C","196.C","197.C","198.A","199.C","200.A","201.B","202.B","203.C","204.B","205.D","206.D","207.B","208.B","209.A","210.B","211.B","212.D","213.D","214.D","215.A","216.B","217.B","218.B","219.C","220.B","221.D","222.A","223.A","224.D","225.D","226.D","227.D","228.A","229.C","230.A","231.B","232.D","233.C","234.B","235.A","236.A","237.A","238.A","239.B","240.B","241.D","242.B","243.D","244.B","245.A","246.D","247.C","248.B","249.B","250.B","251.A","252.D","253.D","254.C","255.A","256.A","257.D","258.B","259.B","260.A","261.C","262.C","263.C","264.A","265.B","266.C","267.D","268.C","269.C","270.B","271.A","272.B","273.A","274.C","275.C","276.B","277.B","278.C","279.A","280.B","281.C","282.A","283.B","284.A","285.A","286.D","287.C","288.B","289.D","290.B","291.D","292.B","293.D","294.A","295.A","296.A","297.D","298.D","299.D","300.A","301.B","302.D","303.C","304.D","305.D","306.D","307.D","308.D","309.D","310.D","311.D","312.D","313.C","314.B","315.A","316.B","317.A","318.C","319.A","320.C","321.B","322.A","323.B","324.D","325.A","326.C","327.A","328.A","329.C","330.C","331.C","332.C","333.D","334.A","335.B","336.C","337.B","338.A","339.B","340.D","341.D","342.B","343.B","344.B","345.B","346.D","347.D","348.A","349.A","350.C","351.C","352.C","353.C","354.A","355.C","356.D","357.D","358.A","359.A","360.D","361.B","362.B","363.C","364.C","365.A","366.B","367.B","368.A","369.A","370.D","371.C","372.A","373.B","374.A","375.B","376.A","377.D","378.B","379.C","380.B","381.D","382.D","383.C","384.C","385.C","386.A","387.B","388.D","389.C","390.C","391.D","392.A","393.B","394.A","395.A","396.D","397.D","398.C","399.B","400.D","401.B","402.C","403.A","404.C","405.C","406.B","407.C","408.C","409.A","410.A","411.C","412.B","413.B","414.C","415.B","416.A","417.B","418.B","419.A","420.A","421.C","422.A","423.D","424.C","425.B","426.C","427.C","428.B","429.B","430.A","431.A","432.A","433.B","434.D","435.A","436.C","437.A","438.D","439.A","440.A","441.A","442.A","443.A","444.D","445.D","446.B","447.C","448.B","449.C","450.A","451.C","452.C","453.D","454.B","455.C","456.A","457.D","458.D","459.A","460.B","461.D","462.B","463.B","464.A","465.C","466.D","467.A","468.D","469.C","470.B","471.D","472.D","473.C","474.A","475.D","476.D","477.C","478.B","479.B","480.D","481.B","482.B","483.B","484.C","485.B","486.B","487.C","488.D","489.D","490.D","491.A","492.A","493.B","494.A","495.A","496.A","497.B","498.B","499.A","500.C","501.B","502.D","503.A","504.B","505.B","506.C","507.A","508.C","509.A","510.A","511.C","512.C","513.C","514.D","515.A","516.C","517.B","518.A","519.B","520.D","521.A"]},{"name":"第三节 船舶推进装置","rows":["1.A","2.C","3.C","4.B","5.C","6.C","7.C","8.D","9.B","10.A","11.B","12.A","13.B","14.D","15.A","16.D","17.A","18.C","19.A","20.B","21.A","22.B"]}],"第二章 参考答案":[{"name":"第一节 船用锅炉","rows":["1.B","2.B","3.C","4.A","5.B","6.B","7.A","8.C","9.A","10.C","11.C","12.D","13.B","14.A","15.D","16.D","17.D","18.A","19.C","20.D","21.A","22.C","23.C","24.D","25.B","26.D","27.C","28.C","29.A","30.D","31.A","32.B","33.B","34.A","35.C","36.C","37.C","38.A","39.D","40.C","41.A","42.D","43.A","44.A","45.A","46.B","47.C","48.D","49.A","50.D","51.A","52.D","53.B","54.A","55.B","56.B","57.C","58.A","59.C","60.D","61.B","62.C","63.B","64.A","65.B","66.C","67.A","68.B","69.D","70.C","71.C","72.A","73.C","74.B","75.A","76.B","77.B","78.D","79.B","80.A","81.C","82.C","83.B","84.B","85.D","86.A","87.B","88.D","89.D","90.D","91.A","92.A","93.D","94.A","95.C","96.C","97.B","98.D","99.B","100.A","101.D","102.D","103.B","104.A","105.A","106.B","107.D","108.D","109.A","110.A","111.C","112.D"]},{"name":"第二节 船用泵","rows":["1.C","2.C","3.B","4.A","5.A","6.C","7.B","8.B","9.A","10.B","11.B","12.A","13.D","14.C","15.C","16.C","17.D","18.A","19.C","20.D","21.C","22.D","23.B","24.B","25.B","26.A","27.A","28.B","29.C","30.A","31.A","32.A","33.C","34.B","35.D","36.B","37.B","38.D","39.D","40.C","41.A","42.B","43.C","44.D","45.B","46.C","47.C","48.B","49.A","50.B","51.B","52.B","53.A","54.D","55.B","56.B","57.D","58.A","59.C"]},{"name":"第三节 船舶制冷和空调装置","rows":["1.A","2.A","3.A","4.B","5.C","6.B","7.C","8.B","9.A","10.A","11.C","12.D","13.B","14.D","15.D","16.B","17.A","18.D","19.D","20.B","21.B","22.B","23.A","24.A","25.B","26.B","27.C","28.A","29.A","30.A","31.A","32.A","33.D","34.B","35.B","36.B","37.B","38.D","39.A","40.A","41.B","42.A","43.A","44.D","45.D","46.A","47.A","48.A","49.A","50.A","51.A","52.D","53.D","54.B","55.B","56.C","57.D","58.B","59.C","60.D","61.C","62.B","63.C","64.B","65.B","66.C","67.D","68.C","69.B","70.C","71.D","72.A","73.A","74.B","75.C","76.D","77.D","78.D","79.A","80.C","81.A","82.B","83.B","84.C","85.C","86.C"]},{"name":"第四节 船舶防污染设备","rows":["1.C","2.D","3.C","4.C","5.A","6.C","7.C","8.D","9.B","10.A","11.D","12.B","13.A","14.B","15.A","16.C","17.A","18.B","19.A","20.B","21.D","22.C","23.A","24.A","25.B","26.B","27.D","28.C","29.C","30.D","31.C","32.B","33.A","34.D","35.D","36.D","37.B","38.D","39.C","40.C","41.D","42.A","43.C","44.C"]},{"name":"第五节 分油机、空压机和海水淡化装置","rows":["1.A","2.B","3.C","4.C","5.A","6.C","7.A","8.A","9.C","10.D","11.C","12.A","13.B","14.B","15.A","16.A","17.A","18.D","19.C","20.C","21.C","22.C","23.D","24.D","25.A","26.A","27.B","28.C","29.B","30.B","31.C","32.D","33.B","34.D","35.B","36.D","37.A","38.B","39.C","40.C","41.C","42.C","43.C","44.D","45.D","46.A","47.C","48.A","49.B","50.D","51.C","52.D","53.C","54.D","55.C","56.B","57.A","58.D","59.B","60.B","61.D","62.D","63.D","64.B","65.C","66.A","67.B","68.B","69.A","70.C","71.B","72.D","73.C","74.B","75.B","76.B"]},{"name":"第六节 船舶甲板机械","rows":["1.B","2.D","3.B","4.D","5.D","6.B","7.D","8.B","9.A","10.A","11.B","12.D","13.C","14.D","15.C","16.D","17.A","18.C","19.B","20.A","21.A","22.C","23.D","24.C","25.D","26.C","27.C","28.A","29.A","30.A","31.B","32.B","33.D","34.A","35.C","36.A","37.D","38.D","39.C","40.C","41.B","42.B","43.C","44.B","45.A","46.B","47.B","48.A","49.A","50.B","51.D","52.B","53.C","54.C","55.D","56.B","57.B","58.C","59.A","60.D","61.B","62.C","63.A","64.A","65.C","66.B","67.B","68.C","69.A","70.B","71.D","72.B","73.D","74.C","75.D","76.B","77.B","78.B","79.B","80.D","81.A","82.D","83.C","84.C","85.D","86.B","87.B","88.A","89.C","90.D","91.D","92.B","93.D","94.C","95.B","96.C","97.B","98.D","99.A","100.C","101.D","102.A","103.C","104.B","105.D"]}],"第三章 参考答案":[{"name":"第一节 船用发电机","rows":["1.C","2.B","3.A","4.D","5.B","6.A","7.D","8.D","9.A","10.D","11.A","12.C","13.C","14.D","15.B","16.A","17.D","18.A","19.B","20.C","21.C","22.C","23.D","24.D","25.D","26.C","27.B","28.C","29.B","30.D","31.B","32.C","33.C","34.A","35.B"]},{"name":"第二节 船用配电板","rows":["1.D","2.C","3.C","4.D","5.B","6.D","7.B","8.A","9.D","10.C","11.B","12.A","13.D","14.C","15.D","16.B","17.D","18.D","19.C","20.A","21.B","22.B","23.A","24.D","25.D","26.D","27.C","28.A","29.D","30.C","31.B","32.C","33.A","34.A","35.C","36.B","37.B","38.C"]},{"name":"第三节 船舶电气设备","rows":["1.B","2.B","3.C","4.A","5.C","6.D","7.B","8.C","9.C","10.B","11.D","12.C","13.A","14.A","15.A","16.B","17.B","18.C","19.B","20.C","21.B","22.B","23.B","24.C","25.B","26.D","27.B","28.D","29.B","30.B","31.B","32.B","33.A","34.D","35.D","36.D","37.C","38.C","39.C","40.C","41.B","42.A","43.C","44.B","45.D","46.C","47.C","48.A","49.C"]},{"name":"第四节 船舶自动化","rows":["1.B","2.C","3.C","4.D","5.C","6.C","7.B","8.D","9.D","10.B","11.C","12.D","13.A","14.C","15.C","16.D","17.B","18.D","19.A","20.B","21.C","22.A","23.D","24.B","25.A","26.A","27.B","28.B","29.C","30.A","31.D","32.B","33.A","34.C","35.A","36.B","37.B","38.A","39.B","40.B","41.B","42.C","43.A","44.A","45.A","46.C","47.A","48.C","49.C"]}],"第四章 参考答案":[{"name":"第一节 操作规程","rows":["1.C","2.A","3.B","4.C","5.A","6.D","7.B","8.B","9.B","10.C","11.C","12.C","13.A","14.D","15.B","16.C","17.A","18.D","19.A","20.D","21.B","22.A","23.A","24.B","25.A","26.A","27.C","28.B","29.D","30.C","31.A","32.D","33.C","34.B","35.A","36.C","37.A","38.A","39.B","40.D","41.A","42.A"]},{"name":"第二节 安全管理知识","rows":["1.A","2.B","3.D","4.B","5.A","6.B","7.D","8.A","9.C","10.C","11.C","12.D","13.B","14.B","15.D","16.A","17.D","18.C","19.B","20.B","21.B","22.A","23.D","24.D","25.D","26.D","27.D","28.A","29.A","30.A","31.A","32.C","33.D","34.C","35.C","36.B","37.A","38.D","39.D","40.D","41.C","42.D","43.B","44.D","45.B","46.C","47.B","48.C","49.D","50.C","51.A","52.A","53.B","54.C","55.B","56.B","57.B","58.C","59.A","60.C","61.A","62.A","63.B","64.B","65.B","66.D","67.D","68.B","69.B","70.C","71.D","72.B","73.B","74.C","75.B","76.C","77.C","78.C","79.C","80.A","81.B","82.C","83.C","84.C","85.D","86.C","87.A","88.C","89.C","90.D","91.A","92.C","93.C","94.C","95.D","96.B","97.D","98.A"]},{"name":"第三节 油、物料和备件的管理","rows":["1.B","2.A","3.C","4.D","5.C","6.D","7.D","8.B","9.C","10.B","11.B","12.A","13.C","14.D","15.D","16.C","17.D","18.B","19.B","20.B","21.C","22.C","23.A","24.D","25.D","26.C","27.C","28.D","29.C","30.B","31.C","32.C","33.A","34.D","35.B","36.B","37.B","38.B","39.D","40.B","41.B","42.B","43.D","44.D","45.B","46.B","47.A","48.D","49.B","50.C"]},{"name":"第四节 船舶修理和检验","rows":["1.A","2.B","3.C","4.A","5.B","6.C","7.C","8.B","9.D","10.C","11.A","12.A","13.A","14.A","15.A","16.B","17.C","18.C"]},{"name":"第五节 防污染管理及 PSC 检查","rows":["1.B","2.D","3.D","4.D","5.B","6.A","7.D","8.C","9.D","10.A","11.B","12.D","13.C","14.D","15.C","16.B","17.D","18.B","19.D","20.D","21.C","22.C","23.A","24.C","25.C","26.D","27.D","28.C","29.D","30.A","31.A","32.C","33.B","34.C","35.C","36.C","37.D","38.A","39.C","40.B","41.C","42.C","43.A","44.D","45.C","46.D","47.A","48.C","49.B","50.C","51.A","52.A"]},{"name":"第六节 机舱资源管理的基本知识","rows":["1.A","2.D"]}],"第五章 参考答案":[{"name":"第一节 STCW 公约","rows":["1.D","2.C","3.B","4.D","5.B","6.A","7.C","8.A","9.D","10.A","11.B","12.A","13.D","14.A","15.C","16.B","17.B","18.D","19.C","20.A","21.C","22.D","23.B","24.D","25.B","26.B","27.C","28.D","29.B","30.A","31.D","32.C","33.A","34.A","35.A","36.D","37.D","38.B","39.C","40.A","41.B","42.C","43.A","44.B","45.B","46.C","47.A","48.B","49.A","50.A","51.D"]},{"name":"第二节 MARPOL 公约","rows":["1.C","2.B","3.B","4.B","5.A","6.D","7.D","8.A","9.C","10.C","11.D","12.C","13.C","14.B","15.A","16.D","17.D","18.D","19.B","20.C","21.A","22.B","23.C","24.A","25.C","26.A","27.D","28.A","29.D","30.B","31.B","32.D","33.B","34.B","35.A","36.C","37.C","38.A","39.B","40.D","41.B","42.A","43.D","44.D","45.A","46.A","47.B","48.A","49.D","50.C","51.A","52.D","53.A","54.D","55.C","56.C","57.A","58.B","59.C","60.A","61.D","62.A","63.D","64.A","65.B","66.D","67.A","68.A","69.C","70.C","71.B","72.B","73.B","74.C","75.A","76.D","77.B","78.A","79.D","80.C","81.A","82.C"]},{"name":"第三节 SOLAS 公约","rows":["1.A","2.C","3.A","4.B","5.C","6.D","7.B","8.A","9.A","10.C","11.B","12.A","13.B","14.D","15.A","16.A","17.C","18.D","19.A","20.D","21.B","22.D","23.C","24.A","25.B","26.A","27.C","28.A","29.C","30.C","31.D","32.A","33.B","34.A","35.A","36.C"]},{"name":"第四节 ISM、ISPS 等规则和公约","rows":["1.C","2.D","3.C","4.D","5.D","6.C","7.A","8.D","9.C","10.A","11.B","12.C","13.A","14.D","15.B","16.A","17.D","18.D","19.B","20.A","21.D","22.A","23.B","24.A","25.C","26.A","27.B","28.C","29.B","30.D","31.D","32.B","33.B","34.D","35.C","36.B","37.C","38.C","39.B","40.A","41.D","42.A","43.C","44.B","45.A","46.A","47.D","48.B","49.B","50.A","51.A","52.B","53.A","54.C","55.A","56.B","57.D","58.A","59.C","60.C","61.C","62.A","63.D","64.B","65.D","66.C","67.A"]}],"第六章 参考答案":[{"name":"关联题","rows":["1.A","2.A","3.C","4.C","5.A","6.C","7.C","8.B","9.B","10.B","11.C","12.D","13.C","14.D","15.D","16.D","17.D","18.A","19.B","20.A","21.A","22.C","23.B","24.C","25.D","26.D","27.C","28.B","29.C","30.A","31.C","32.D","33.D","34.B","35.D","36.C","37.D","38.B","39.A","40.B","41.D","42.C","43.B","44.B","45.B","46.C","47.B","48.C","49.B","50.C","51.C","52.B","53.C","54.C","55.C","56.A","57.D","58.D","59.C","60.B","61.B","62.C","63.B","64.D","65.C","66.B","67.C","68.D","69.A","70.D","71.D","72.A","73.C","74.B","75.A","76.A","77.D","78.C","79.B","80.A","81.B","82.B","83.C","84.D","85.C","86.D","87.A","88.A","89.D","90.C","91.A","92.A","93.A","94.C","95.C","96.B","97.C","98.C","99.B","100.D","101.B","102.C","103.A","104.A","105.D","106.B","107.C","108.D","109.D","110.D","111.B","112.A","113.B","114.C","115.A","116.C","117.D","118.C","119.D","120.C","121.B","122.B","123.D","124.D","125.A","126.C","127.A","128.C","129.B","130.C","131.A","132.C","133.A","134.C","135.B","136.C","137.D","138.B","139.C","140.C","141.B","142.C","143.B","144.B","145.B","146.A","147.C","148.D","149.C","150.A","151.C","152.B","153.D","154.A","155.A","156.C","157.C","158.A","159.D","160.D","161.C","162.A","163.B","164.C","165.D","166.C","167.A","168.D","169.D","170.C","171.B","172.C","173.D","174.D","175.A","176.C","177.C","178.C","179.A","180.A","181.B","182.A","183.A","184.B","185.B","186.D","187.D","188.D","189.B","190.D","191.A","192.D","193.D","194.D","195.D","196.D","197.B","198.D","199.B","200.A","201.C","202.B","203.B","204.A","205.C","206.D","207.C","208.B","209.A","210.B","211.C","212.D","213.A","214.B","215.A","216.A","217.D","218.C","219.C","220.B","221.D","222.C","223.B","224.B","225.A","226.C","227.D","228.A","229.D","230.A","231.C","232.B","233.C","234.A","235.C","236.B","237.D","238.A","239.D","240.C","241.C","242.A","243.A","244.D","245.B","246.C","247.A","248.C","249.B","250.C","251.D","252.B","253.B","254.A","255.C","256.C","257.D","258.C","259.A","260.A","261.B","262.D","263.C","264.A","265.B","266.A","267.D","268.A","269.D","270.B","271.D","272.D","273.B","274.A","275.B","276.C","277.A","278.C","279.C","280.A","281.D","282.C","283.A","284.B","285.C","286.C","287.B","288.D","289.C","290.D","291.D","292.D","293.D","294.B","295.D","296.A","297.D","298.A","299.B","300.D","301.B","302.A","303.C","304.D","305.C","306.D","307.D","308.B","309.B","310.C","311.A","312.B","313.D","314.B","315.C","316.D","317.B","318.C","319.C","320.B","321.B","322.C","323.B","324.A","325.D","326.A","327.C","328.B","329.D","330.A","331.B","332.C"]}]}
 };
 
   </script>
@@ -19041,8 +19283,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.89";         /* 外显版本 */
-  const APP_BUILD = "6.0.89";           /* 内部构建号 */
+  const APP_VERSION = "6.0.90";         /* 外显版本 */
+  const APP_BUILD = "6.0.90";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -31326,6 +31568,7 @@ function fbOpenFeedback() {
   let examCh = 0;
   let examIdx = 0;
   let examOnlyWrong = false;
+  let examPassageOpen = true;
   /* v4.4.2：这一次打开 App 里进过练习题没有 —— 决定右下角那颗「📝 练习题 N / M」浮不浮。
      用户原话：「刚才并没有做练习题，他提示我回到练习题」：那颗按钮的语义是「回到你刚才那儿」，
      没去过就别摆；位置本身还存着（顶栏「⋯」→ 练习题 一直在，随时能接着做）。 */
@@ -31393,6 +31636,35 @@ function fbOpenFeedback() {
     if (!examOnlyWrong) return all;
     return all.filter(function (it) { const p = examPicked(it); return !!p && p !== it.a; });
   }
+  /* 参考答案：按节列出题号和选项，只读展示；数据在 EXAM.answerKeys[答案节名]. */
+  function examAnswerGroups(sec) {
+    const E = examData();
+    if (!E || !sec || sec.kind !== "answers" || !E.answerKeys) return [];
+    const rows = E.answerKeys[sec.name];
+    return Array.isArray(rows) ? rows : [];
+  }
+  function examAnswerCount(sec) {
+    return examAnswerGroups(sec).reduce(function (n, g) { return n + ((g.rows && g.rows.length) || 0); }, 0);
+  }
+  function examAnswerHtml(sec) {
+    const groups = examAnswerGroups(sec);
+    if (!groups.length) return "";
+    let html = '<div class="exam-answer-sheet">';
+    groups.forEach(function (g) {
+      const rows = g.rows || [];
+      html += '<section class="exam-answer-group"><div class="exam-answer-head"><h4>' + esc(g.name || "") + '</h4><span>' + rows.length + " 题</span></div>"
+        + '<div class="exam-answer-grid">';
+      rows.forEach(function (row) {
+        const m = /^(\d+)\.\s*([A-D])$/.exec(String(row));
+        html += m
+          ? '<span class="exam-answer-item"><b>' + m[1] + '</b><i>' + m[2] + "</i></span>"
+          : '<span class="exam-answer-item">' + esc(row) + "</span>";
+      });
+      html += "</div></section>";
+    });
+    return html + "</div>";
+  }
+
   function examStats(secId) {
     const all = examAllOf(secId);
     let done = 0, right = 0;
@@ -31409,6 +31681,7 @@ function fbOpenFeedback() {
     const list = examList();
     const it = list[examIdx];
     if (!it) return;
+    if (!/^[A-D]$/.test(String(it.a || ""))) { toast("这篇阅读的答案还没录入，先看原文"); buzz("warn"); return; }
     if (examPicked(it)) { toast("这题答过了 —— 想重来点「重做这一题」"); return; }
     st.exam.pick[examKey(it)] = letter;
     save();
@@ -31481,21 +31754,8 @@ function fbOpenFeedback() {
     buzz("tap");
     render();
   }
-  /* 「重做这一节」：第一下只问，第二下才清（WebView 里 confirm() 是哑的，只能这么办） */
-  let examArmAt = 0;
-  function examResetSection(btn) {
-    if (now() - examArmAt > 2600) {
-      examArmAt = now();
-      if (btn) btn.textContent = "真清掉？（再点一下）";
-      buzz("warn");
-      setTimeout(function () {
-        if (now() - examArmAt < 2600) return;
-        const b = document.querySelector("[data-exreset='sec']");
-        if (b) b.textContent = "重做这一节";
-      }, 2700);
-      return;
-    }
-    examArmAt = 0;
+    /* 「重做这一节」：先弹独立确认框；点按钮本身不再进入确认态，避免快速连点误触 */
+  function examResetSection() {
     const sec = examSection(examCh);
     if (sec) {
       examAllOf(sec.id).forEach(function (it) { delete st.exam.pick[examKey(it)]; });
@@ -31506,11 +31766,58 @@ function fbOpenFeedback() {
     render();
     toast("这一节的记录清掉了，从头再来");
   }
-
+  function closeExamResetDialog() {
+    const d = document.getElementById("examResetMask");
+    if (d) d.remove();
+  }
+  function examAskResetSection() {
+    const sec = examSection(examCh);
+    if (!sec) return;
+    const all = examAllOf(sec.id);
+    if (!all.length) {
+      toast(sec.kind === "answers" ? "这一章答案还没有录入" : "这一节还没有录题");
+      return;
+    }
+    closeExamResetDialog();
+    const total = all.length;
+    const done = all.filter(function (it) { return !!examPicked(it); }).length;
+    const desc = done
+      ? "会清掉「" + esc(sec.name) + "」已答的 " + done + " / " + total + " 题记录，再从头开始。"
+      : "「" + esc(sec.name) + "」还没有答过题，确认后会回到第 1 题。";
+    const d = document.createElement("div");
+    d.className = "mask show exam-reset-mask";
+    d.id = "examResetMask";
+    d.innerHTML = '<div class="exam-reset-dialog" role="alertdialog" aria-modal="true" aria-labelledby="examResetTitle" aria-describedby="examResetDesc">'
+      + '<div class="exam-reset-top"><span class="exam-reset-ico">↺</span><div><h3 class="exam-reset-title" id="examResetTitle">重做这一节？</h3>'
+      + '<p class="exam-reset-desc" id="examResetDesc">' + desc + '</p></div></div>'
+      + '<div class="exam-reset-acts"><button type="button" class="exam-reset-cancel" data-exreset-cancel="1">取消</button>'
+      + '<button type="button" class="exam-reset-ok" data-exreset-confirm="1">重做这一节</button></div></div>';
+    document.body.appendChild(d);
+    const cancel = d.querySelector("[data-exreset-cancel]");
+    if (cancel) { try { cancel.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    d.addEventListener("click", function (ev) {
+      if (ev.target === d) { closeExamResetDialog(); return; }
+      if (ev.target.closest && ev.target.closest("[data-exreset-cancel]")) { closeExamResetDialog(); return; }
+      if (ev.target.closest && ev.target.closest("[data-exreset-confirm]")) {
+        try { ev.preventDefault(); } catch (e) { /* ignore */ }
+        closeExamResetDialog();
+        examResetSection();
+      }
+    });
+    d.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") {
+        try { ev.preventDefault(); } catch (e) { /* ignore */ }
+        closeExamResetDialog();
+      }
+    });
+    buzz("tap");
+  }
   function examItemHtml(sec, it, i, total) {
     const picked = examPicked(it);
     /* v3.12.2：中文对照跟朗读一个规矩 —— 默认开，点一下关掉只看英文（题干 + 四个选项各自的译文） */
     const zhOn = st.examZh !== false;
+    const hasAns = /^[A-D]$/.test(String(it.a || ""));
+    const hasZh = !!(it.qZh || (it.oZh && it.oZh.length));
     const oZh = (zhOn && it.oZh) ? it.oZh : [];
     const done = !!picked;
     const ok = done && picked === it.a;
@@ -31559,8 +31866,9 @@ function fbOpenFeedback() {
     return '<div class="ex-item">'
       + '<div class="ex-head"><span class="mt-n">' + it.n + "</span>"
       + '<span class="ex-sec">' + esc(sec ? sec.name : "") + "</span>"
-      + '<button class="mini' + (zhOn ? " primary" : "") + '" data-act="exam-zh" title="题干和选项各带一句中文，看惯了英文就关掉">'
-      + "中文 " + (zhOn ? "开" : "关") + "</button>"
+      + (hasAns ? "" : '<span class="ex-pending">答案待补</span>')
+      + (hasZh ? '<button class="mini' + (zhOn ? " primary" : "") + '" data-act="exam-zh" title="题干和选项各带一句中文，看惯了英文就关掉">'
+        + "中文 " + (zhOn ? "开" : "关") + "</button>" : "")
       + '<button class="mini" data-exsay="1" title="只念题干">🔊 念题</button></div>'
       + lampRow
       + '<div class="ex-q">' + wordsHtml(it.q || "") + "</div>"
@@ -31568,6 +31876,25 @@ function fbOpenFeedback() {
       + '<div class="ex-opts">' + opts + "</div>"
       + res
       + "</div>";
+  }
+
+  function examPassageHtml(sec) {
+    if (!sec || !sec.passage) return "";
+    const items = examAllOf(sec.id);
+    const nums = items.map(function (it) { return Number(it.n) || 0; }).filter(Boolean);
+    if (!nums.length) return "";
+    const from = sec.from || Math.min.apply(null, nums);
+    const to = sec.to || Math.max.apply(null, nums);
+    const pending = items.every(function (it) { return !/^[A-D]$/.test(String(it.a || "")); });
+    const paras = String(sec.passage).split(/\n{2,}/).map(function (p) {
+      return "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>";
+    }).join("");
+    return '<section class="ex-passage' + (examPassageOpen ? " open" : "") + '">'
+      + '<div class="ex-passage-head"><div class="ex-passage-title"><b>' + esc(sec.passageTitle || sec.name || "阅读原文") + "</b>"
+      + '<span>第 ' + esc(from) + "–" + esc(to) + " 题</span>"
+      + (pending ? '<em class="ex-passage-pending">答案待补</em>' : "")
+      + '</div><button type="button" class="mini ex-passage-toggle" data-expassage="toggle">' + (examPassageOpen ? "收起原文" : "展开原文") + "</button></div>"
+      + '<div class="ex-passage-body">' + paras + "</div></section>";
   }
 
   function examPagerHtml(total) {
@@ -31590,6 +31917,8 @@ function fbOpenFeedback() {
     }
     const sec = examSection(examCh);
     const list = examList();
+    const secHasQ = examAllOf(sec.id).length > 0;
+    const passageHtml = examPassageHtml(sec);
     if (examIdx >= list.length) examIdx = Math.max(0, list.length - 1);
     if (examIdx < 0) examIdx = 0;
     /* 目录按「章 → 节」排：sections[].ch 是章，sections[].name 是节。
@@ -31605,9 +31934,12 @@ function fbOpenFeedback() {
     const currentGroup = chapterGroups.filter(function (g) { return g.name === currentChapter; })[0] || chapterGroups[0];
     const chapterHtml = chapterGroups.length > 1
       ? '<div class="chips exam-chapters" id="examChapters">' + chapterGroups.map(function (g) {
-          const total = g.sections.reduce(function (n, i) { return n + (examStats(E.sections[i].id).total || 0); }, 0);
+          const total = g.sections.reduce(function (n, i) {
+            const secItem = E.sections[i];
+            return n + ((examStats(secItem.id).total || 0) || (secItem.kind === "answers" ? examAnswerCount(secItem) : 0));
+          }, 0);
           return '<button class="chip' + (g.name === currentGroup.name ? " on" : "") + '" data-exchapter="' + g.first + '">'
-            + esc(g.name) + '<span class="n">' + total + " 题</span></button>";
+            + esc(g.name) + '<span class="n">' + (total ? total + (g.name === "参考答案" ? " 个答案" : " 题") : "待录入") + "</span></button>";
         }).join("") + "</div>"
       : '<div class="exam-chapter-now"><span>章</span><b>' + esc(currentGroup.name) + "</b><em>"
         + currentGroup.sections.length + " 节</em></div>";
@@ -31615,28 +31947,42 @@ function fbOpenFeedback() {
       const s = E.sections[i];
       const k = examStats(s.id);
       const kRate = k.done ? Math.round((k.right / k.done) * 100) : 0;
+      const ansTotal = s.kind === "answers" ? examAnswerCount(s) : 0;
+      const chipCount = k.total
+        ? (i === examCh ? "已答 " + k.done + "/" + k.total + " · 正确率 " + kRate + "%" : k.done + "/" + k.total)
+        : (s.kind === "answers" ? (ansTotal ? ansTotal + " 个答案" : "待录答案") : "待录题");
       return '<button class="chip' + (i === examCh ? " on" : "") + '" data-exch="' + i + '">'
-        + esc(s.name)
-        + '<span class="n">' + (i === examCh
-          ? "已答 " + k.done + "/" + k.total + " · 正确率 " + kRate + "%"
-          : k.done + "/" + k.total) + "</span></button>";
+        + esc(s.name) + '<span class="n">' + chipCount + "</span></button>";
     }).join("");
     const dirHtml = '<div class="exam-dir">' + chapterHtml
       + '<div class="chips" id="examChips">' + chips + "</div></div>";
+    const isAnswer = sec.kind === "answers";
+    const answerGroupsHtml = isAnswer ? examAnswerHtml(sec) : "";
     const body = list.length
-      ? examItemHtml(sec, list[examIdx], examIdx, list.length)
-      : '<div class="done-card"><div class="big">✅</div><h2>没有做错的题</h2>'
-        + "<p>这一节要么还没答，要么全对 —— 关掉「只看错题」接着做。</p></div>";
+      ? (sec.passage ? passageHtml : "") + examItemHtml(sec, list[examIdx], examIdx, list.length)
+      : (answerGroupsHtml ? answerGroupsHtml : (!secHasQ
+        ? '<div class="done-card"><div class="big">' + (isAnswer ? "📖" : "📝") + '</div><h2>' + (isAnswer ? "这一章答案还没有录入" : "这一节还没有录题") + '</h2>'
+          + '<p>' + (isAnswer ? "参考答案目录已经留好，后期每章的答案会放在这里。" : "目录已经录好；题目补齐后可以直接做，也可以重做。") + '</p></div>'
+        : '<div class="done-card"><div class="big">✅</div><h2>没有做错的题</h2>'
+          + "<p>这一节要么还没答，要么全对 —— 关掉「只看错题」接着做。</p></div>"));
+    const barHtml = secHasQ
+      ? '<div class="mod-bar ex-bar"><button class="mini" data-act="open-log" data-mod="exam">📋 学习记录</button>'
+        + '<button class="mini" data-exwhole="1" title="题干 + 四个选项，一句一句分开念">🔊 整题</button>'
+        + '<button class="mini' + (examOnlyWrong ? " primary" : "") + '" data-exmode="1" title="只走做错的题">只看错题</button>'
+        + '<button class="mini" data-exreset="sec" title="清掉这一节答过的记录">重做本节</button>'
+        + '<button class="mini" data-exfirst="1" title="回到这一节的第一题">⤒ 第 1 题</button></div>'
+      : '<div class="mod-bar ex-bar"><button class="mini" data-act="open-log" data-mod="exam">📋 学习记录</button></div>';
+    const introText = sec.kind === "answers"
+      ? "参考答案 · 按节列出题号和选项，点上面的章 / 节可以切换。"
+      : sec.kind === "reading"
+        ? "阅读理解 · 原文可收起 / 展开；点一个选项当场判对错。"
+        : "教材选择题 · 已录 " + E.items.length + " 道：点一个选项当场判对错，英文词能点开查。";
     return '<div class="read-wrap rd-exam-page">'
-      + '<div class="lib-intro">教材选择题 · 已录 ' + E.items.length + " 道：点一个选项当场判对错，英文词能点开查。</div>"
-      + '<div class="mod-bar ex-bar"><button class="mini" data-act="open-log" data-mod="exam">📋 学习记录</button>'
-      + '<button class="mini" data-exwhole="1" title="题干 + 四个选项，一句一句分开念">🔊 整题</button>'
-      + '<button class="mini' + (examOnlyWrong ? " primary" : "") + '" data-exmode="1" title="只走做错的题">只看错题</button>'
-      + '<button class="mini" data-exreset="sec" title="清掉这一节答过的记录">重做本节</button>'
-      + '<button class="mini" data-exfirst="1" title="回到这一节的第一题">⤒ 第 1 题</button></div>'
+      + '<div class="lib-intro">' + introText + "</div>"
+      + barHtml
       + dirHtml
       + '<div class="mt-list">' + body + "</div>"
-      + examPagerHtml(list.length)
+      + (secHasQ ? examPagerHtml(list.length) : "")
       + "</div>";
   }
 
@@ -35790,21 +36136,25 @@ function fbOpenFeedback() {
     }
     const sec = examSection(examCh);
     const label = sec ? (sec.name + " · 第 " + ((examIdx || 0) + 1) + " 题") : "选一节开始";
+    const contentCount = E.sections.filter(function (s) { return s.kind !== "answers"; }).length;
+    const answerCount = E.sections.length - contentCount;
     let cards = "";
     E.sections.forEach(function (s, i) {
       const k = examStats(s.id);
       const total = k.total || 0, done = k.done || 0;
       const rate = done ? Math.round((k.right || 0) / done * 100) : 0;
+      const isAnswer = s.kind === "answers";
+      const ansTotal = isAnswer ? examAnswerCount(s) : 0;
       cards += '<button class="rd-talk-card panel' + (i === examCh ? " on" : "") + '" data-act="landing-exam" data-i="' + i + '">'
         + '<span class="rtc-top"><span class="rtc-ico">' + TALK_ICO.book + '</span><span class="rtc-tag">' + esc(s.ch || "题库") + '</span></span>'
         + '<b class="rtc-title">' + esc(s.name) + '</b>'
-        + '<span class="rtc-desc">已答 ' + done + ' / ' + total + ' · 正确率 ' + rate + '%</span>'
-        + '<span class="rtc-bottom"><span class="rtc-count"><i></i>' + total + ' 题</span><span class="rtc-arrow">' + TALK_ICO.arrow + '</span></span>'
+        + '<span class="rtc-desc">' + (total ? '已答 ' + done + ' / ' + total + ' · 正确率 ' + rate + '%' : (isAnswer ? (ansTotal ? '共 ' + ansTotal + ' 个答案' : '这一章答案还没有录入') : '这一节还没有录题')) + '</span>'
+        + '<span class="rtc-bottom"><span class="rtc-count"><i></i>' + (total ? total + ' 题' : (isAnswer && ansTotal ? ansTotal + ' 个答案' : '待录入')) + '</span><span class="rtc-arrow">' + TALK_ICO.arrow + '</span></span>'
         + '</button>';
     });
     return '<div class="read-wrap rd-wrap land-page">'
       + '<div class="rd-modbar"><div class="rd-modico talk">' + TALK_ICO.chat + '</div>'
-      + '<div class="rd-modbar-txt"><b>题库</b><span>共 ' + E.items.length + ' 题 · ' + E.sections.length + ' 节</span></div>'
+      + '<div class="rd-modbar-txt"><b>题库</b><span>共 ' + E.items.length + ' 题 · ' + contentCount + ' 节内容 · ' + answerCount + ' 章答案</span></div>'
       + '<button class="mini rd-log-btn" data-act="open-log" data-mod="exam">学习记录</button></div>'
       + landResumeHtml(label)
       + '<div class="rd-talk-cards">' + cards + '</div></div>';
@@ -40327,16 +40677,18 @@ function openSharePanel() {
     const exCh = t.closest("[data-exch], [data-exchapter]");
     if (exCh) {
       const to = Number(exCh.dataset.exch !== undefined ? exCh.dataset.exch : exCh.dataset.exchapter) || 0;
-      if (to !== examCh) stopSaying();
+      if (to !== examCh) { stopSaying(); examPassageOpen = true; }
       examCh = to;
       /* v3.5.0：切节回到这一节自己上次的位置，不再一律第 1 题 */
       examIdx = examPosOf(examSection(examCh));
       examSavePos();
       buzz("tap");
       render();
+      try { const ml = document.querySelector(".mt-list"); if (ml) ml.scrollTop = 0; } catch (e) { /* ignore */ }
       examAutoSpeak();
       return;
     }
+    if (t.closest("[data-expassage]")) { examPassageOpen = !examPassageOpen; buzz("tap"); render(); try { const ml = document.querySelector(".mt-list"); if (ml) ml.scrollTop = 0; } catch (e) { /* ignore */ } return; }
     const exPg = t.closest("[data-expg]");
     if (exPg) { examGo(exPg.dataset.expg === "prev" ? -1 : 1); return; }
     if (t.closest("[data-exmode]")) {
@@ -40348,7 +40700,7 @@ function openSharePanel() {
     }
     const exRst = t.closest("[data-exreset]");
     if (exRst) {
-      if (exRst.dataset.exreset === "sec") examResetSection(exRst);
+      if (exRst.dataset.exreset === "sec") examAskResetSection();
       else examResetOne();
       return;
     }
@@ -40980,6 +41332,11 @@ function openSharePanel() {
       if (wsq) sayWord(wsq);
       return;
     }
+    if (a === "wsound-phonemes") {
+      var wsp = String(act.dataset.phs || "").split(",").filter(Boolean);
+      if (wsp.length) ipaPlaySeq(wsp, act);
+      return;
+    }
     if (a === "landing-card") {
       mode = "card"; wordLanding = false; phonicsOpen = false; phMode = "cards"; phQuiz = null; stopSaying(); render();
       try { window.scrollTo(0, 0); const stg = document.getElementById("stage"); if (stg) stg.scrollTop = 0; } catch (e) { /* ignore */ }
@@ -41011,7 +41368,7 @@ function openSharePanel() {
       const E = examData();
       const ei = Math.max(0, Math.min(((E && E.sections) ? E.sections.length : 1) - 1, Number(act.dataset.i) || 0));
       examLanding = false; examCh = ei; examIdx = 0; examSavePos();
-      stopSaying(); render(); examAutoSpeak();
+      stopSaying(); render(); try { const ml = document.querySelector(".mt-list"); if (ml) ml.scrollTop = 0; } catch (e) { /* ignore */ } examAutoSpeak();
       try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
       buzz("tap"); return;
     }
@@ -44631,7 +44988,7 @@ armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会�
       go: examGo,
       onlyWrong: function (v) { if (typeof v === "boolean") examOnlyWrong = v; return examOnlyWrong; },
       resetOne: examResetOne,
-      resetSection: function () { examArmAt = 0; examResetSection(null); },
+      resetSection: function () { closeExamResetDialog(); examResetSection(); },
       key: examKey,
       /* 出声（v3.4.0）：三条路各自一个口子，回归里验「念的是哪一条音轨」 */
       say: { all: examSayAll, q: examSayQ, opt: examSayOpt, current: examSayQ },
@@ -44870,6 +45227,104 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
   window.addEventListener("pagehide", saveResumeNow);
   window.addEventListener("beforeunload", saveResumeNow);
   window.addEventListener("blur", saveResumeNow);
+  /* ══════════ 6.0.90 · 本词自然拼读：字母组合 → 音素（高置信度才展示） ══════════ */
+  var WS_G2P = null;
+  function wsG2pMap() {
+    if (WS_G2P) return WS_G2P;
+    var m = {};
+    function addWs(g, raw) {
+      var seq = String(raw || "").split(/\s+/).filter(Boolean);
+      if (!m[g]) m[g] = [];
+      if (!m[g].some(function (x) { return x.join("|") === seq.join("|"); })) m[g].push(seq);
+    }
+    var single = {
+      a: ["æ", "eɪ", "ə", "ɑː", "ɔː", "e"], b: ["b"], c: ["k", "s"], d: ["d"],
+      e: ["e", "iː", "ɪ", "ə", "", "i"], f: ["f"], g: ["ɡ", "dʒ"], h: ["h"],
+      i: ["ɪ", "aɪ", "iː", "ə", "i"], j: ["dʒ"], k: ["k"], l: ["l"], m: ["m"], n: ["n"],
+      o: ["ɒ", "oʊ", "ʌ", "ə", "ɔː", "uː", "ɑː"], p: ["p"], q: ["k"], r: ["r"],
+      s: ["s", "z", "ʃ", "ʒ"], t: ["t", "ʃ"], u: ["ʌ", "uː", "ʊ", "ə", "u", "j uː", "j ə", "j ʊ"],
+      v: ["v"], w: ["w"], x: ["k s", "ɡ z", "z"], y: ["j", "ɪ", "aɪ", "i"], z: ["z"]
+    };
+    Object.keys(single).forEach(function (g) { single[g].forEach(function (x) { addWs(g, x); }); });
+    var multi = "sh=ʃ;ch=tʃ|ʃ|k;th=θ|ð;ph=f;wh=w;ng=ŋ;nk=ŋ k;ck=k;qu=k w;gh=f|ɡ|;kn=n;wr=r;mb=m;mn=m;ps=s;gn=n;tch=tʃ;dge=dʒ;"
+      + "ee=iː;ea=iː|e|eɪ|ɪ|ə|iə;ai=eɪ|ə|ɪ;ay=eɪ;ei=eɪ|aɪ|iː;ey=eɪ|i;oa=oʊ;oe=oʊ;oo=uː|ʊ|ʌ;ou=aʊ|ʌ|uː|oʊ|ɔː|ə;ow=aʊ|oʊ;oi=ɔɪ;oy=ɔɪ;au=ɔː|ɒ|eɪ;aw=ɔː;ew=uː|j uː;ui=uː;ue=uː;ie=iː|aɪ|ɪ;igh=aɪ;eigh=eɪ;"
+      + "ar=ɑː|ɑː r|ə|ə r;or=ɔː|ɔː r|ə|ə r;er=ɜːr|ɜː|ə|ə r;ir=ɜːr|ɜː|ə;ur=ɜːr|ɜː|ə;ear=ɪ r|ɪ ə r|e r|ɜːr|ɜː|iː r|ɪ ə;eer=ɪ r|ɪ ə;air=e ə|e r;our=ɔː r|aʊ r|ə r|ɔː;ure=j ʊ r|ʊ r|ə r;"
+      + "ss=s;tt=t;ff=f;ll=l;pp=p;rr=r;nn=n;mm=m;cc=k;dd=d;gg=ɡ;bb=b;"
+      + "tion=ʃ n|ʃ ə n|tʃ ə n|tʃ n;ssion=ʃ ə n|ʃ n;sion=ʒ ə n|ʃ ə n|ʒ n|ʃ n;cian=ʃ n;ture=tʃ ə r|tʃ ʊ r|tʃ ə;sure=ʒ ə r|ʃ ə r|ʒ ʊ r;cial=ʃ ə l;tial=ʃ ə l;tious=ʃ ə s;cious=ʃ ə s;"
+      + "ing=ɪ ŋ;ed=d|t|ɪ d;es=z|ɪ z;est=ɪ s t;ly=l i;ness=n ə s;ment=m ə n t;ful=f ə l;less=l ə s;ous=ə s;ive=ɪ v;able=ə b l;ible=ə b l;ical=ɪ k ə l;le=ə l|l;al=ə l;ity=ə t i;ize=aɪ z;ise=aɪ z;ist=ɪ s t;ism=ɪ z ə m;ance=ə n s;ence=ə n s;ant=ə n t;ent=ə n t;age=ɪ dʒ|ə dʒ;ency=n s i|ə n s i;ary=e r i|ə r i;ery=ə r i|e r i;ory=ɔː r i|ə r i;"
+      + "alf=æ f;gu=ɡ;gue=ɡ;ti=ʃ;ci=ʃ;si=ʒ|ʃ;ight=aɪ t;ought=ɔː t;all=ɔː l;alk=ɔː k;wa=w ɒ|w ɔː;wor=w ɜː r;du=dʒ ə|dʒ uː;tu=tʃ ə|tʃ uː;ough=ɔː|aʊ|uː|ʌ f|oʊ";
+    multi.split(";").forEach(function (pair) {
+      var k = pair.indexOf("="); if (k < 0) return;
+      var g = pair.slice(0, k), opts = pair.slice(k + 1).split("|");
+      opts.forEach(function (x) { addWs(g, x); });
+    });
+    WS_G2P = m; return m;
+  }
+  function wsAlignPhs(ipa) {
+    var s = String(ipa || "").replace(/[()]/g, "").replace(/g/g, "ɡ").replace(/əʊ/g, "oʊ");
+    return ipaTokensOf(s).filter(function (t) { return t.t === "ph"; }).map(function (t) { return t.k; });
+  }
+  function wsAlignWord(letters, phs) {
+    var w = String(letters || "").toLowerCase().replace(/[^a-z]/g, "");
+    var map = wsG2pMap(), n = w.length, m = phs.length;
+    if (!n || !m) return null;
+    var dp = [];
+    for (var a = 0; a <= n; a++) { dp.push([]); for (var b = 0; b <= m; b++) dp[a].push(null); }
+    dp[0][0] = { cost: 0, prev: null, g: "", seq: [] };
+    var lengths = [1, 2, 3, 4, 5];
+    for (var i = 0; i < n; i++) {
+      for (var j = 0; j <= m; j++) {
+        if (!dp[i][j]) continue;
+        for (var li = 0; li < lengths.length; li++) {
+          var l = lengths[li]; if (i + l > n) continue;
+          var g = w.slice(i, i + l), opts = map[g]; if (!opts) continue;
+          var seen = {};
+          for (var oi = 0; oi < opts.length; oi++) {
+            var seq = opts[oi], sk = seq.join("|");
+            if (seen[sk]) continue; seen[sk] = 1;
+            if (j + seq.length > m) continue;
+            var ok = true;
+            for (var k = 0; k < seq.length; k++) if (phs[j + k] !== seq[k]) { ok = false; break; }
+            if (!ok) continue;
+            var cost = dp[i][j].cost + (5 - l) + (seq.length ? seq.length * .1 : 1.5);
+            if (!dp[i + l][j + seq.length] || cost < dp[i + l][j + seq.length].cost) {
+              dp[i + l][j + seq.length] = { cost: cost, prev: [i, j], g: g, seq: seq };
+            }
+          }
+        }
+      }
+    }
+    if (!dp[n][m]) return null;
+    var out = [], x = n, y = m;
+    while (x > 0 || y > 0) {
+      var d = dp[x][y]; if (!d || !d.prev) return null;
+      out.push({ g: d.g, ph: d.seq });
+      var p = d.prev; x = p[0]; y = p[1];
+    }
+    out.reverse(); return out;
+  }
+  function wsPhonicsChunksFor(en, ipa) {
+    var exact = phonicsPartsFor(en);
+    if (exact && exact.parts) {
+      return exact.parts.map(function (p) { return { g: p.g || "", ph: (p.ph || []).slice() }; });
+    }
+    var words = String(en || "").trim().split(/\s+/).filter(Boolean);
+    var ipaBody = String(ipa || "").trim();
+    var m = /^\/(.*)\/$/.exec(ipaBody); if (m) ipaBody = m[1];
+    var ipaWords = ipaBody.split(/\s+/).filter(Boolean);
+    var chunks = [];
+    if (words.length === ipaWords.length) {
+      for (var i = 0; i < words.length; i++) {
+        var part = wsAlignWord(words[i], wsAlignPhs(ipaWords[i]));
+        if (!part) return null;
+        chunks = chunks.concat(part);
+      }
+      return chunks;
+    }
+    var letters = words.join("").replace(/[^a-zA-Z]/g, "");
+    var phs = wsAlignPhs(ipaBody);
+    return wsAlignWord(letters, phs);
+  }
   /* ══════════ 6.0.89 · 本词拆音（卡片上的逐词音素 / 音节面板） ══════════ */
   function wordSoundGroups(ipa) {
     var raw = String(ipa || "").trim();
@@ -44919,16 +45374,20 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
     closeWordSound();
     stopIpaAudio();
     var groups = wordSoundGroups(ipa);
-    var parts = phonicsPartsFor(w.en);
+    var allPhs = [];
+    groups.forEach(function (g) { (g || []).forEach(function (t) { if (t.t === "ph") allPhs.push(t.k); }); });
+    var parts = wsPhonicsChunksFor(w.en, ipa);
     var h = '<div class="sheet wsound-sheet" role="dialog" aria-modal="true" aria-label="本词拆音">'
       + '<div class="wsound-head"><div class="wsound-title-wrap"><div class="wsound-kicker">本词拆音</div>'
       + '<div class="wsound-word">' + esc(w.en) + "</div>"
       + (w.pos ? '<div class="wsound-pos">' + esc(w.pos) + "</div>" : "")
       + "</div>"
       + '<button class="x" type="button" data-act="wsound-close" aria-label="关闭">✕</button></div>'
-      + '<div class="wsound-ipa-line"><span class="wsound-ipa">' + esc(ipa) + "</span>"
-      + '<button class="mini primary wsound-play" type="button" data-act="wsound-word" data-w="' + esc(w.en) + '">读整词</button></div>'
-      + '<div class="wsound-hint">点一个音素听单音；点一整块，按顺序听这个音节。</div>';
+      + '<div class="wsound-ipa-line"><span class="wsound-ipa">' + esc(ipa) + "</span></div>"
+      + '<div class="wsound-actions"><button class="mini primary wsound-play" type="button" data-act="wsound-word" data-w="' + esc(w.en) + '">读整词</button>'
+      + (allPhs.length ? '<button class="mini wsound-play" type="button" data-act="wsound-phonemes" data-phs="' + esc(allPhs.join(",")) + '">听音素</button>' : "")
+      + "</div>"
+      + '<div class="wsound-hint">点一个音素听单音；点一整块，按顺序听这个音节；也可以点「听音素」连续听。</div>';
     if (groups.length) {
       h += '<div class="wsound-sec"><div class="wsound-sec-title">音素 · 音节</div><div class="wsound-syls">';
       groups.forEach(function (g, i) { h += wordSoundGroupHtml(g, i); });
@@ -44936,16 +45395,19 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
     } else {
       h += '<div class="wsound-empty">这个词的音标暂时拆不出可点的单音。</div>';
     }
-    if (parts) {
-      h += '<div class="wsound-sec"><div class="wsound-sec-title">拼读 · 字母对应</div><div class="wsound-parts">';
-      parts.parts.forEach(function (p) {
-        h += '<span class="wsound-part"><b class="wsound-g">' + esc(p.g || "") + '</b><span class="wsound-arrow">→</span>';
-        (p.ph || []).forEach(function (k) {
-          h += '<button type="button" class="wsound-ph wsound-part-ph" data-act="ipa-play" data-ph="' + esc(k) + '">' + esc(k) + "</button>";
-        });
-        h += "</span>";
+    if (parts && parts.length) {
+      h += '<div class="wsound-sec"><div class="wsound-sec-head"><div class="wsound-sec-title">自然拼读</div>'
+        + (allPhs.length ? '<button class="mini wsound-mini-play" type="button" data-act="wsound-phonemes" data-phs="' + esc(allPhs.join(",")) + '">拼读连读</button>' : "")
+        + '</div><div class="wsound-parts">';
+      parts.forEach(function (p) {
+        var phs = (p.ph || []).filter(Boolean);
+        h += '<' + (phs.length ? 'button type="button"' : 'span') + ' class="wsound-part wsound-chunk"' + (phs.length ? ' data-act="ipa-syl" data-phs="' + esc(phs.join(",")) + '"' : '') + '>'
+          + '<b class="wsound-g">' + esc(p.g || "") + '</b>'
+          + '<small class="wsound-chunk-ph">' + (phs.length ? '/' + esc(phs.join(" ")) + '/' : '不发音') + '</small></' + (phs.length ? 'button' : 'span') + '>';
       });
-      h += "</div></div>";
+      h += '</div><div class="wsound-subhint">点字母组合听这个音，再点「拼读连读」把整词拼起来；没有可靠切分的词不会硬拼。</div></div>';
+    } else {
+      h += '<div class="wsound-sec"><div class="wsound-sec-title">自然拼读</div><div class="wsound-empty">这个词的字母组合暂时没有可靠切分，先按上面的音素和音节练。</div></div>';
     }
     var d = document.createElement("div");
     d.className = "mask show";
