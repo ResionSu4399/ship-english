@@ -10577,6 +10577,11 @@ html body *, html body *::before, html body *::after{
 
 /* 全局搜索稳定渲染：去掉多层毛玻璃 + 只保留结果区一个滚动容器，避免 Android WebView 白卡和错位 */
 .mask.search-mask{
+  padding:
+    calc((8px + max(var(--safe-top,0px), var(--corner-safe,0px))) * var(--fa-fit-inv,1))
+    calc((8px + max(var(--safe-right,0px), var(--corner-safe,0px))) * var(--fa-fit-inv,1))
+    calc((8px + max(var(--safe-bottom,0px), var(--corner-safe,0px))) * var(--fa-fit-inv,1))
+    calc((8px + max(var(--safe-left,0px), var(--corner-safe,0px))) * var(--fa-fit-inv,1))!important;
   background:rgba(4,12,20,.60)!important;
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
@@ -10585,6 +10590,7 @@ html body *, html body *::before, html body *::after{
   display:flex!important;
   flex-direction:column;
   overflow:hidden!important;
+  border-radius:calc(var(--fa-r-sheet,32px) * var(--fa-fit-inv,1)) calc(var(--fa-r-sheet,32px) * var(--fa-fit-inv,1)) calc(var(--fa-sheet-bottom-r,32px) * var(--fa-fit-inv,1)) calc(var(--fa-sheet-bottom-r,32px) * var(--fa-fit-inv,1))!important;
   background:#0f2233!important;
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
@@ -26314,8 +26320,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.101";         /* 外显版本 */
-  const APP_BUILD = "6.0.101";           /* 内部构建号 */
+  const APP_VERSION = "6.0.102";         /* 外显版本 */
+  const APP_BUILD = "6.0.102";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -45610,7 +45616,22 @@ function fbOpenFeedback() {
     if (!searchOpenEl) return;
     const vv = window.visualViewport;
     const vh = (vv && vv.height) ? vv.height : window.innerHeight;
-    searchOpenEl.style.setProperty("--search-avail", Math.max(260, Math.floor(vh - 26)) + "px");
+    let pad = 26;
+    let inv = 1;
+    try {
+      const cs = window.getComputedStyle ? window.getComputedStyle(searchOpenEl) : null;
+      if (cs) {
+        const pt = parseFloat(cs.paddingTop) || 0;
+        const pb = parseFloat(cs.paddingBottom) || 0;
+        if (pt + pb > 0) pad = pt + pb;
+      }
+      const roots = window.getComputedStyle ? window.getComputedStyle(document.documentElement) : null;
+      const iv = roots ? parseFloat(roots.getPropertyValue("--fa-fit-inv")) : 1;
+      if (iv > 0.5 && iv < 2) inv = iv;
+    } catch (e) { /* ignore */ }
+    /* html 上有 --fs-global 的 zoom：视觉视口高度要先乘 fa-fit-inv 折回 CSS 像素，
+       否则搜索面板会被放大到超出屏幕，WebView 出现裁切和空白图块。 */
+    searchOpenEl.style.setProperty("--search-avail", Math.max(260, Math.floor(vh * inv - pad)) + "px");
   }
   function ensureSearchPanel() {
     if (searchOpenEl) return searchOpenEl;
