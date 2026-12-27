@@ -10182,6 +10182,208 @@ html body .exam-answer-item{
 html body .exam-answer-item b{font-weight:500;color:var(--dim);}
 html body .exam-answer-item i{font-style:normal;font-weight:750;color:var(--acc);}
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.92 · 底部浮层 / 阅读原文 / 实时适配 / 背词卡防重叠
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 参考答案：点一下先提示，双击才跳题；保持原格子的克制外观 */
+html body .exam-answer-item[data-ans-n]{
+  cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  transition:background-color .12s ease, border-color .12s ease, transform .12s ease;
+}
+html body .exam-answer-item[data-ans-n]:active{
+  transform:scale(.96); border-color:rgba(var(--acc-rgb),.45); background:var(--acc-soft);
+}
+
+/* 阅读理解原文：可点词、可朗读，但仍是一整块原文，不做强制分段卡片 */
+html body .ex-passage-head{flex-wrap:wrap;}
+html body .ex-passage-say{
+  flex:none;min-height:30px;padding:0 10px !important;border-radius:999px !important;
+  font-size:11px;color:var(--acc);white-space:nowrap;
+}
+html body .ex-passage-body .wd{line-height:inherit;}
+
+/* ── 底部：导航栏与翻页条上下分层 ──
+   翻页条的 bottom 由前端按真实导航栏位置算出（--fa-pager-bottom）。
+   三块内容页的导航栏改为浮在正文上，正文可延伸到玻璃下方；列表底部留足可滚动余量。 */
+@media (max-width:719px){
+  html body:not(.wide) .mod-nav{
+    bottom:var(--fa-pager-bottom, calc(var(--safe-bottom,0px) + 104px)) !important;
+  }
+  html[data-ui-area="audio"] body:not(.wide) .app[data-main="learn"] > .main-tabs,
+  html[data-ui-area="talk"] body:not(.wide) .app[data-main="learn"] > .main-tabs,
+  html[data-ui-area="exam"] body:not(.wide) .app[data-main="learn"] > .main-tabs{
+    position:absolute !important;left:0 !important;right:0 !important;bottom:0 !important;
+    z-index:36 !important;pointer-events:auto;
+  }
+  html body:not(.wide) .read-wrap,
+  html body:not(.wide) .read-wrap.rd-talk-view,
+  html body:not(.wide) .read-wrap.rd-hear-page,
+  html body:not(.wide) .read-wrap.rd-exam-page{
+    padding-bottom:0 !important;
+  }
+  html body:not(.wide) .read-wrap > .mt-list{
+    padding-bottom:var(--fa-content-clear, 160px) !important;
+  }
+  /* 听力：底部内容不再被硬切成一小条，滚动内容在玻璃下自然淡出；滚到底最后一项完整露出 */
+  html body:not(.wide) .rd-hear-page > .mt-list{
+    -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 17px),transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 calc(100% - 17px),transparent 100%);
+  }
+}
+
+/* ── 背词卡：把内容放进可安全居中的内层；内容短时居中，内容长时从顶部滚 ──
+   原来熟练度绝对定位、看中文/跟读用负边距压卡片、判定按钮 sticky 盖内容，
+   高度不足（大字号 / 短屏 / 横幅）时就会叠字。这里全部回到正常排版。 */
+html body .stage > .card-wrap .face{
+  justify-content:flex-start !important;
+  align-items:center;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+}
+html body .stage > .card-wrap .face > .face-inner{
+  position:relative;z-index:1;flex:0 0 auto;width:100%;margin:auto 0;
+  display:flex;flex-direction:column;align-items:center;gap:inherit;
+}
+html body .stage > .card-wrap .face > .face-inner > .hint.card-level{
+  position:static !important;left:auto !important;right:auto !important;bottom:auto !important;
+  width:86%;max-width:340px;margin:8px auto 0 !important;padding:0 2px;
+  display:flex !important;align-items:center;justify-content:flex-start;gap:8px;text-align:left;
+}
+html body .stage > .card-wrap .face > .face-inner > .hint.card-level .lv-lab,
+html body .stage > .card-wrap .face > .face-inner > .hint.card-level .lv-num{
+  flex:0 0 auto;font-size:10px;line-height:1;color:var(--dim2);font-variant-numeric:tabular-nums;
+}
+html body .stage > .card-wrap .face > .face-inner > .hint.card-level .lv{
+  flex:1 1 auto;display:flex;gap:5px;width:auto;justify-content:stretch;
+}
+html body .stage > .card-wrap .face > .face-inner > .hint.card-level .lv i{
+  flex:1 1 0;width:auto;height:4px;border-radius:3px;background:var(--lvbg);
+}
+html body .stage > .card-wrap .face > .face-inner > .hint.card-level .lv i.f{
+  background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 10px -2px var(--acc);
+}
+html body:not(.wide) .app .stage:has(> .card-wrap){justify-content:flex-start !important;}
+html body:not(.wide) .app .stage > .card-wrap{
+  height:auto !important;min-height:0 !important;flex:1 1 0 !important;
+}
+html body:not(.wide) .app .stage > .card-wrap .card{
+  min-height:0 !important;height:100% !important;
+}
+html body:not(.wide) .app .stage > .card-wrap .face{
+  padding:54px 18px 18px !important;
+}
+html body:not(.wide) .app .stage > .card-wrap .face > .face-inner{gap:9px;}
+html body:not(.wide) .stage > .card-acts{
+  margin:6px auto !important;height:44px !important;
+}
+html body:not(.wide) .stage > .actions{
+  position:static !important;bottom:auto !important;margin-top:8px !important;
+  padding:0 0 2px !important;background:transparent !important;
+}
+
+/* 实时适配档位：只压缩排布，不丢内容；真正的兜底仍是卡内滚动和正常留白 */
+html[data-fit="compact"] body:not(.wide) .app .stage > .card-wrap .face{
+  padding:48px 16px 14px !important;
+}
+html[data-fit="compact"] body:not(.wide) .stage > .card-wrap .face > .face-inner{gap:8px;}
+html[data-fit="compact"] body:not(.wide) .stage > .card-wrap .face .word{
+  font-size:clamp(32px,8vw,46px) !important;
+}
+html[data-fit="compact"] body:not(.wide) .stage > .card-wrap .face .zh.zhword{
+  font-size:clamp(24px,5.2vw,32px) !important;
+}
+html[data-fit="compact"] body:not(.wide) .stage > .card-acts{
+  height:42px !important;margin:4px auto !important;
+}
+html[data-fit="tight"] body:not(.wide) .app .stage > .card-wrap .face{
+  padding:46px 14px 12px !important;
+}
+html[data-fit="tight"] body:not(.wide) .stage > .card-wrap .face > .face-inner{gap:6px;}
+html[data-fit="tight"] body:not(.wide) .stage > .card-wrap .face .word{
+  font-size:clamp(28px,7vw,40px) !important;
+}
+html[data-fit="tight"] body:not(.wide) .stage > .card-wrap .face .zh.zhword{
+  font-size:clamp(22px,4.8vw,28px) !important;
+}
+html[data-fit="tight"] body:not(.wide) .stage > .card-acts{
+  height:40px !important;margin:2px auto !important;
+}
+html[data-fit="tight"] body:not(.wide) .stage > .actions{margin-top:6px !important;}
+html[data-ui-area="word"] body:not(.wide) .app .stage > .card-wrap .face:has(.face-inner){
+  justify-content:flex-start !important;
+}
+
+/* 大字号 / 字体缩放时，body 的 100dvh 也会被 root zoom 放大，底栏和底部按钮被顶出屏幕。
+   先把高度按全局字号折回去，再交给 flex + 卡内滚动。 */
+html body,
+html.fa-kb-open body{
+  height:calc(var(--fa-vvh, 100dvh) * var(--fa-fit-inv, 1)) !important;
+  max-height:calc(var(--fa-vvh, 100dvh) * var(--fa-fit-inv, 1)) !important;
+  min-height:0 !important;
+}
+
+/* 翻页条也是玻璃：只留很低的白色/深色底，让文字和选项能透过模糊看见；
+   不覆盖内容区的整块白底。 */
+html[data-theme="light"] body:not(.wide) .mod-nav .nav-n,
+html[data-theme="light"] body:not(.wide) .mod-nav .nav-btn{
+  background:rgba(255,255,255,.12) !important;
+  border-color:rgba(255,255,255,.44) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34), 0 8px 22px -18px rgba(0,0,0,.28) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.22) !important;
+  backdrop-filter:blur(16px) saturate(1.22) !important;
+}
+html[data-theme="light"] body:not(.wide) .mod-nav .nav-n{background:rgba(255,255,255,.16) !important;}
+html:not([data-theme="light"]) body:not(.wide) .mod-nav .nav-n,
+html:not([data-theme="light"]) body:not(.wide) .mod-nav .nav-btn{
+  background:rgba(8,24,34,.20) !important;
+  border-color:rgba(255,255,255,.24) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20), 0 8px 22px -18px rgba(0,0,0,.36) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.22) !important;
+  backdrop-filter:blur(16px) saturate(1.22) !important;
+}
+html:not([data-theme="light"]) body:not(.wide) .mod-nav .nav-n{background:rgba(8,24,34,.28) !important;}
+
+/* 6.0.92 · 全局单词详情面板（本地词 / 在线词 / 缩写都走同一张） */
+html body #wordDetailMask,
+html body #wordSoundMask{z-index:74 !important;}
+html body .word-detail-sheet{
+  max-width:560px !important;
+  padding:18px 18px calc(22px + max(var(--safe-bottom,0px),var(--corner-safe,0px))) !important;
+  overflow-y:auto !important;
+}
+html body .word-detail-sheet .wd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+html body .word-detail-sheet .wd-title-wrap{min-width:0;}
+html body .word-detail-sheet .wd-kicker{font-size:10.5px;letter-spacing:.14em;color:var(--dim2);}
+html body .word-detail-sheet .wd-word{font-size:26px;font-weight:700;line-height:1.15;margin-top:4px;color:var(--txt);word-break:break-word;}
+html body .word-detail-sheet .wd-pos{font-size:13px;color:var(--dim2);margin-top:2px;}
+html body .word-detail-sheet .wd-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:13px;color:var(--acc2);line-height:1.5;}
+html body .word-detail-sheet .wd-meta span{min-width:0;word-break:break-word;}
+html body .word-detail-sheet .wd-body{display:flex;flex-direction:column;gap:13px;margin-top:13px;}
+html body .word-detail-sheet .wd-sec{max-width:100%;min-width:0;}
+html body .word-detail-sheet .wd-lab{margin-bottom:5px;font-size:11px;letter-spacing:.08em;color:var(--dim2);}
+html body .word-detail-sheet .wd-lab-hint{margin-left:5px;letter-spacing:0;opacity:.7;}
+html body .word-detail-sheet .wd-zh{font-size:13px;line-height:1.65;color:var(--txt);word-break:break-word;}
+html body .word-detail-sheet .wd-dim{font-size:12px;line-height:1.5;color:var(--dim2);}
+html body .word-detail-sheet .wd-tags{display:flex;flex-wrap:wrap;gap:6px;}
+html body .word-detail-sheet .wd-tag{display:inline-flex;align-items:center;min-height:24px;padding:2px 8px;border:1px solid var(--line2);border-radius:999px;background:var(--glass-btn);font-size:11px;color:var(--dim2);}
+html body .word-detail-sheet .wd-syls{display:flex;flex-wrap:wrap;gap:8px;}
+html body .word-detail-sheet .wd-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px;padding-top:12px;border-top:1px solid var(--line2);}
+html body .word-detail-sheet .wd-actions .mini{min-height:36px;padding:0 14px !important;border-radius:999px !important;}
+
+/* 6.0.92 · 滑动统一线性
+   - 所有可滚动区域：平滑滚动 + 惯性，保留原生触摸手势
+   - 所有过渡 / 关键帧：线性缓动，去掉 ease / ease-out / cubic-bezier 的快慢差
+   - 程序化滚动（列表定位、聊天到底、答案跳题、搜索结果居中）走 app.js 的 rAF 线性插值 */
+html, body, *, *::before, *::after{
+  scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+}
+html body *, html body *::before, html body *::after{
+  animation-timing-function:linear !important;
+  transition-timing-function:linear !important;
+}
+
   </style>
 </head>
 <body>
@@ -13922,6 +14124,27 @@ window.EXAM = {
     { id: 55, name: "Passage 60", ch: "第六章 关联题", page: 296, kind: "reading", passageTitle: "Passage 60", from: 237, to: 240, passage: "(1) Every ship of 400 gross tonnage and above shall be provided with a tank or tanks of adequate capacity, having regard to the type of machinery and length of voyage, to receive the oil residues (sludge) which cannot be dealt with otherwise in accordance with the requirements of this Annex, such as those resulting from the purification of fuel and lubricating oils and oil leakages in the machinery spaces.\n\n(2) In new ships, such tanks shall be designed and constructed so as to facilitate their cleaning and the discharge of residues to reception facilities. Existing ships shall comply with this requirement as far as it is reasonable and practicable.\n\n(3) Piping to and from sludge tanks shall have no direct connection overboard, other than the standard discharge connection referred to in regulation 19." },
     { id: 56, name: "Passage 61", ch: "第六章 关联题", page: 297, kind: "reading", passageTitle: "Passage 61", from: 241, to: 244, passage: "DIESELITE is a multi-functional fuel treatment containing combustion catalysts and ash modifiers. It is intended for use in diesel engines and boilers burning residual fuels. Carbon residue formation during combustion is inhibited by catalysts that lower the ignition temperature of heavy asphaltenic particles. Combustion time is consequently increased, leading to a reduction of tarry deposits and carbonaceous fire-scale.\n\nAsh modifiers combine with fuel combustion ash to raise the sinter and melting points of the ash above the engine or boiler normal operating temperatures. High temperature corrosion is minimized, reducing maintenance and extending service life. The majority of ash formed is ejected with the exhaust gases in a fine, solid state, and any ash remaining in the exhaust system is easily removed by light brushing. The conversion of fuel sulphur to potentially corrosive sulphur trioxide gas is also inhibited. Sulphur trioxide reacts with condensed steam in the exhaust trunking, funnel uptakes and other cooler zones to form sulphuric acid. DIESELITE is a wide spectrum additive intended for continuous use." },
     { id: 57, name: "Passage 62", ch: "第六章 关联题", page: 298, kind: "reading", passageTitle: "Passage 62", from: 245, to: 248, passage: "Port State Control (PSC) is the inspection of foreign ships in national ports for the purpose of verifying that the condition of the ship and its equipment comply with the requirements of international conventions and that the ship is manned and operated in compliance with applicable international laws. The primary responsibility for ensuring that a ship maintains a standard at least equivalent to that specified in international conventions rests with the Flag State and if all Flag States performed their duties satisfactorily there would be no need for Port State Control. Unfortunately this is not the case as evidenced by the many marine accidents around the world—hence the need for additional control. The authority for exercising PSC is the national law based on relevant conventions. It is therefore necessary for a Port State to be Party to those conventions and to have promulgated the necessary legislation before exercising PSC. In accordance with the provisions of the applicable conventions, Parties may conduct inspections of foreign ships in their ports through Port State Control Officers (PSCOs)." },
+    { id: 58, name: "Passage 63", ch: "第六章 关联题", page: 299, kind: "reading", passageTitle: "Passage 63", from: 249, to: 252, passage: "An engine breakdown is phenomenon which occurs either through human error or machine failure. Hence the necessity of a well organized, continuous maintenance programme. A total lack of power, or \"black-out\" could be serious, especially if the ship is in congested waters, or encountering heavy weather. A black-out would entail loss of steering and propulsion, with all the consequent dangers of not being able to maneuver.\n\nWhen the Engine Room alarm sounds, all engineers report to the Engine Room in order to help in the emergency, for a number of auxiliaries have to be started in sequence. Total black-outs are rare, as engineers are often able to act quickly to avoid a total plant failure. However, if it did occur, it could take a few hours for the engine to be ready to start up again." },
+    { id: 59, name: "Passage 64", ch: "第六章 关联题", page: 300, kind: "reading", passageTitle: "Passage 64", from: 253, to: 256, passage: "Incidents in Australian waters, such as the grounding of the Shen Neng 1, heighten concerns about the causal effect fatigue may have in relation to accidents and incidents, particularly where human error is identified as a possible factor. Port State Control inspections incorporate checks for compliance with the hours of rest requirements of the International Convention on Standards of Training, Certification and Watchkeeping 78/95 (STCW 78/95). During a routine PSC inspection these checks would normally be limited to checks of the records of hours of rest/work but recent incidents in Australian waters, where fatigue appears to have been a factor, have led AMSA to carry out more focused examination on hours of rest as part of the initial PSC inspection. This may include an examination of other evidence, such as log books (including cargo and other operational records), and verbal confirmation with watchkeepers during the inspection. It should be noted that where there is evidence that hours of rest are not in accordance with the STCW Convention, AMSA will require corrective action and may consider detaining the vessel under the International Safety Management (ISM) Code where there is evidence that the non-compliance is of a repeated and systematic nature." },
+    { id: 60, name: "Passage 65", ch: "第六章 关联题", page: 301, kind: "reading", passageTitle: "Passage 65", from: 257, to: 260, passage: "Wood, paints, spirits, tins of oil and rags or waste should not be kept in boiler rooms or/and machinery spaces, secure stowage in the tunnel or steering gear flat being suitable for such items, whilst dirty oil and oily rags should not be allowed to accumulate. All electric wiring should be permanent, well maintained and kept clean and dry, and not overloaded by the gradual addition of extra appliances.\n\nThe question of smoking in the machinery spaces is a vexed one. It seems evident however that even in places where the danger is greater than in ship's engine and boiler rooms, it is impossible to make certain that a no smoking rule can be enforced, so that it is better to admit that people will smoke, and to provide suitable receptacles for the disposal of the cigarette stubs. Certain ships, e.g. tankers and certain bulk dangerous goods carriers will of course have to restrict the places where smoking may be allowed. But it seems wise to ensure that any person wishing to smoke should have the opportunity of doing so in a safe place at reasonable intervals." },
+    { id: 61, name: "Passage 66", ch: "第六章 关联题", page: 302, kind: "reading", passageTitle: "Passage 66", from: 261, to: 264, passage: "Several categories of ship repair work can be identified, as well as conversion to prepare a ship for some new service.\n\nVoyage repair\nIf the ship sustains damage when making a voyage, she will need to undergo voyage repair, which is temporary in nature and is therefore also known as temporary repair. It is emergency work necessary to enable a ship to continue on its mission and which can be accomplished without requiring a change in the ship's voyage schedule. Voyage repairs are carried out with a ship in service, often during a stay in port.\n\nAnnual repair\nIf, according to requirements of Registration Bureau, the ship is to be overhauled once a year, such overhauling is known as minor repair or annual repair.\n\nOverhaul repair\nIn order to keep up her rating once in every so many years, the vessel needs to enter dock to undergo thorough overhaul and major repair.\n\nBesides these three kinds of repair, there are other kinds as follows.\nDamage repairs, where extensive work, particularly to the ship's structure, may be required. These are the result of groundings, collisions and other accidents.\n\nConversion, where a ship is refitted for a different use." },
+    { id: 62, name: "Passage 67", ch: "第六章 关联题", page: 303, kind: "reading", passageTitle: "Passage 67", from: 265, to: 268, passage: "Fuel Oils\n\nLow-temperature properties are measured in terms of pour point and cloud point. The pour point is slightly above the temperature at which the fuel just flows under its own weight. It is the lowest temperature at which the fuel can be easily handled. At the cloud point waxes will form in the fuel. Below the cloud point temperature, pipe or filter blocking may occur.\n\nThe carbon residue forming property of a fuel is usually measured by the Conradson method. Controlled burning of a fuel sample gives a measure of the residual carbon and other remains. Sulphur content is of importance since it is considered a cause of engine wear. A maximum limit, expressed as a percentage by weight, is usually included in specifications.\n\nThe calorific value of a fuel is the heat energy released during combustion. Two values are used, the more common being the Higher Calorific Value, which is the heat energy resulting from combustion. The Lower Calorific Value is a measure of the heat energy available and does not include the heat energy contained in steam produced during combustion but passing away as exhaust. The measurement is obtained from a bomb calorimeter test where a small fuel quantity is burnt under controlled conditions." },
+    { id: 63, name: "Passage 68", ch: "第六章 关联题", page: 304, kind: "reading", passageTitle: "Passage 68", from: 269, to: 272, passage: "Fuel Oils\n\nThe various fuel properties have different effects on performance of the engine and the storage and handling requirements of the system. Blending and the use of various additives will also influence both the engine and the system.\n\nViscosity will affect jerk-type injector pumps and injection operation since the liquid fuel is the operating medium. The pump mechanism is lubricated by the fuel which, if it is of low viscosity, will cause wear.\n\nCloud point and pour point values are important when considering the lowest system operating temperatures. Wax deposited in filters and fuel lines will cause blockages and may restrict fuel flow to the engine.\n\nThe cetane number or diesel index will determine injection timing and also influences the combustion noise and production of black smoke. The temperature in a fuel system should be progressively increased in order to deliver fuel at the correct viscosity to the injectors or burners. Fuel system cleanliness is also very important to reduce wear on the many finely machined parts in the fuel injection equipment. Regular attention to filters and general system cleanliness is essential. Various additives are used to, for instance, remove lacquer from metal surfaces, reduce wear and prevent rust." },
+    { id: 64, name: "Passage 69", ch: "第六章 关联题", page: 305, kind: "reading", passageTitle: "Passage 69", from: 273, to: 276, passage: "Voyage repair\nIf the ship sustains damage when making a voyage, she will need to undergo voyage repair, which is temporary in nature and is therefore also known as temporary repair. It is emergency work necessary to enable a ship to continue on its mission and which can be accomplished without requiring a change in the ship's voyage schedule. Voyage repairs are carried out with a ship in service, often during a stay in port.\n\nAnnual repair\nIf, according to requirements of Registration Bureau, the ship is to be overhauled once a year, such overhauling is known as minor repair or annual repair.\n\nOverhaul repair\nIn order to keep up her rating once in every so many years, the vessel needs to enter dock to undergo thorough overhaul and major repair.\n\nBesides these three kinds of repair, there are other kinds as follows.\nDamage repairs, where extensive work, particularly to the ship's structure, may be required. These are the result of groundings, collisions and other accidents.\n\nConversion, where a ship is refitted for a different use." },
+    { id: 65, name: "Passage 70", ch: "第六章 关联题", page: 306, kind: "reading", passageTitle: "Passage 70", from: 277, to: 280, passage: "A piston consists of a lower part—piston skirt of cast iron and an upper part or crown made of a special heat-resistant steel. They are bolted together and fixed to the piston rod. The position of the piston parts in relation to each other is secured by means of machine-turned recesses and a dowel pin in the crown. Each piston is provided with five or six piston rings fitted in chromium-plated grooves in the crown. The two or three topmost rings are narrow rings having diagonal cuts, while the next two are broad and are provided with overlapping end joints. The lowest ring is an oil distributor ring. All the rings are slightly rounded on the external top and bottom edges to keep the oil film on the cylinder liner during the running-in period for new piston rings.\n\n[Fig. Typical marine piston]\n\nIn order to control thermal stresses, thin-wall intensively cooled pistons are used for some types of modern engines. In this case, the piston has an internal insert in the piston crown, which serves only to direct the cooling liquid flow and, thereby, to intensify the conventional \"cocktail shaker\" effect.\n\nThe piston rods are bored from the top flange to a point opposite the centre of the crosshead. Through this bore, a long pipe is inserted which goes nearly to the bottom of the bore. The outside diameter of the pipe is less than the diameter of the bore, the result being that an annular space is formed between the piston rod and the pipe.\n\nThe lower end of the piston rod is reduced in diameter to fit a bore in the crosshead, this being secured to the piston rod by a nut. The piston rods are provided with dowel pins to ensure the correct assembly of the components." },
+    { id: 66, name: "Passage 71", ch: "第六章 关联题", page: 308, kind: "reading", passageTitle: "Passage 71", from: 281, to: 284, passage: "The introduction of invasive marine species into new environments by ships' ballast water, attached to ships' hulls and via other vectors has been identified by the GEF as one of the four greatest threats to the world's oceans. The other three are land-based sources of marine pollution, over exploitation of living marine resources and physical alteration/destruction of marine habitat. The International Convention for the Control and Management of Ships' Ballast Water and Sediments was adopted at an IMO Diplomatic Conference held 9–13 February 2004. Australia signed the Convention, subject to ratification, on 29 May 2005. The Convention will enter in force 12 months after 30 States with combined merchant fleets constituting 35% of the gross tonnage of the world's merchant shipping have signed the Convention. The Australian Maritime Safety Authority (AMSA) and other responsible agencies have commenced detailed discussions with a view to reaching agreement on how each provision of the new Convention is to be implemented. Work will then commence on the formal consultation process and development of a Regulatory Impact Statement. It is likely that AMSA will play a key role in implementing the Convention, primarily through Port State Control and survey requirements." },
+    { id: 67, name: "Passage 72", ch: "第六章 关联题", page: 309, kind: "reading", passageTitle: "Passage 72", from: 285, to: 288, passage: "Current regulations with respect to the discharge of oily water set limits of concentration 15 parts per million. A monitor is required to measure these values and provide both continuous records and an alarm where the permitted level is exceeded. The principle used is that of ultra-violet fluorescence. This is the emission of light by a molecule that has absorbed light. During the short interval between absorption and emission, energy is lost and light of a longer wavelength is emitted. Oil fluoresces more readily than water and this provides the means for its detection. A sample is drawn off from the overboard discharge and passes through a sample cell. An ultra-violet light is directed at the sample and the fluorescence is monitored by a photoelectric cell. Where an excessive level of contamination is detected an alarm is sounded and diverting valves are operated. The discharging liquid is then passed to a stop tank." },
+    { id: 68, name: "Passage 73", ch: "第六章 关联题", page: 310, kind: "reading", passageTitle: "Passage 73", from: 289, to: 292, passage: "The following table is abstracted from a PSC inspection report. It shows the deficiencies relating to the engine room department.\n\nCode | Nature of deficiency\n0230 | 2ND ENGINEER ONLY LICENSED AS 3RD ENGINEER\n0740 | EMERGENCY FIRE PUMP CANNOT BE DEMONSTRATED\n0945 | EMERGENCY BATTERIES: SOME DRY CELLS\n     | —SEALING OF CELLS BROKEN\n     | —PARTLY NOT ADEQUATELY CHARGED\n     | —NOT PROPERLY SECURED\n     | —DOOR NOT MARKED\n     | —CHARGEROOM: NAKED LIGHT\n0945 | EMERGENCY GENERATOR CANNOT BE STARTED + STARTING BATTERIES NOT MAINTAINED\n0950 | REFRIGERATION COMPRESSOR NEAR ELEVATOR IN ER; BAD ELECTRIC CONNECTIONS ON E-MOTOR AND BULKHEAD\n1420 | ER: VERY DIRTY WITH OIL RESIDUES: BILGES, AUX. ENGINES FLAT, ENGINES, STEERING GEAR ROOM SEVERAL WATER LEAKAGES AROUND\n1430 | AUX. ENGINES: DIRTY FROM LEAKAGES + BADLY LEAKING OF EXHAUST GASES\n1466 | VISUAL ALARM FOR OILY WATER SEPARATOR NOT OPERABLE\n1499 | BOILER PUMPS: —1 DEFECT; —2 OTHER \"REPAIRED\" WITH CLAMP" },
+    { id: 69, name: "Passage 74", ch: "第六章 关联题", page: 311, kind: "reading", passageTitle: "Passage 74", from: 293, to: 296, passage: "The International Convention for the Control and Management of Ships' Ballast Water & Sediments was adopted by consensus at a Diplomatic Conference at IMO in London on Friday 13 February 2004. The main features of the Convention are outlined below (selected). Regulation D-1 Ballast Water Exchange Standard—Ships performing Ballast Water exchange shall do so with an efficiency of 95 percent volumetric exchange of Ballast Water. For ships exchanging ballast water by the pumping-through method, pumping through three times the volume of each ballast water tank shall be considered to meet the standard described.\n\nPumping through less than three times the volume may be accepted provided the ship can demonstrate that at least 95 percent volumetric exchange is met. Regulation D-2 Ballast Water Performance Standard—Ships conducting ballast water management shall discharge less than 10 viable organisms per cubic meter greater than or equal to 50 micrometers in minimum dimension and less than 10 viable organisms per milliliter less than 50 micrometers in minimum dimension and greater than or equal to 10 micrometers in minimum dimension; and discharge of the indicator microbes shall not exceed the specified concentrations." },
+    { id: 70, name: "Passage 75", ch: "第六章 关联题", page: 312, kind: "reading", passageTitle: "Passage 75", from: 297, to: 300, passage: "(1) The Company should establish procedures to ensure that the ship is maintained in conformity with the provisions of the relevant rules and regulations and with any additional requirements which may be established by the Company.\n\n(2) In meeting these requirements the Company should ensure that:\n(2.1) inspections are held at appropriate intervals;\n(2.2) any non-conformity is reported, with its possible cause, if known;\n(2.3) appropriate corrective action is taken; and\n(2.4) records of these activities are maintained.\n\n(3) The Company should establish procedures in its safety management system to identify equipment and technical systems the sudden operational failure of which may result in hazardous situations. The safety management system should provide for specific measures aimed at promoting the reliability of such equipment or systems. These measures should include the regular testing of stand-by arrangements and equipment or technical systems that are not in continuous use." },
+    { id: 71, name: "Passage 76", ch: "第六章 关联题", page: 313, kind: "reading", passageTitle: "Passage 76", from: 301, to: 304, passage: "In view of the damage to the environment, and the cleaning-up costs which could arise as a result of a major oil spillage, it is important that all officers be aware of the consequences of oil pollution, and of the measures necessary to prevent it. Spills of oil on board need not result in pollution of the sea if simple safeguards are observed. Included in the various Company and Government anti-pollution measures are a series of checks which the United States Coast Guard require to be carried out when handling oil cargos in the United States. These include plugging of scuppers, inspection of the line connections at the manifold, as well as sealing off the overboard discharge valves. The United States Coast Guard use a check-list to ensure that no precaution is overlooked, and a similar check-list should always be used by ships' personnel at any port. Another important aspect of pollution precaution is good communication between ship and shore. It is essential that there be complete understanding between the shore operatives and the ship's officers over every aspect of the planned operation." },
+    { id: 72, name: "Passage 77", ch: "第六章 关联题", page: 314, kind: "reading", passageTitle: "Passage 77", from: 305, to: 308, passage: "Under the terms of the ISPS Code, shipping companies are required to designate a Company Security Officer (CSO) for the company and a Ship Security Officer (SSO) for each of its ships. The CSO's responsibilities include ensuring that a Ship Security Assessment (SSA) is properly carried out, that Ship Security Plans (SSPs) are prepared and submitted for approval by the Administration and thereafter that the plan is implemented on board each ship.\n\nThe Ship Security Plan should indicate the minimum operational and physical security measures that the ship itself should implement at all times (i.e. security level 1) unless required to operate at a higher security level. The plan should also indicate the additional, or intensified, security measures the ship can take to move to and operate at security level 2 when instructed to do so. Furthermore, the plan should indicate the possible preparatory actions the ship could take to allow prompt response to instructions that may be issued to the ship at security level 3." },
+    { id: 73, name: "Passage 78", ch: "第六章 关联题", page: 315, kind: "reading", passageTitle: "Passage 78", from: 309, to: 312, passage: "SOLAS, Chapter IX, and the ISM Code apply to ships, regardless of the date of construction, as follows: Passenger ships, including passenger high speed craft, not later than 1 July 1998; Oil tankers, chemical tankers, gas carriers, bulk carriers and cargo high speed craft of 500 gross tonnage or more, not later than 1 July 1998. Other cargo ships and mobile offshore drilling units (MODUs) of 500 gross tonnage or more, not later than 1 July 2002.\n\nThe Code's origins can be traced back to the late 1980s, when concern was growing about poor management standards in the shipping industry. In 1989, IMO adopted Guidelines on management for the safe operation of ships and for pollution prevention \"to provide those responsible for the operation of ships with a framework for the proper development, implementation and assessment of safety and pollution prevention management in accordance with good practice\".\n\nThese guidelines were revised in November 1991 and the ISM Code itself was adopted as a recommendation in 1993. However, after several years of practical experience, it was felt that the Code was so important that it should be mandatory.\n\nIt was decided that the best way of achieving this would be through the International Convention for the Safety of Life at Sea, 1974 (SOLAS). This was done by means of amendments adopted on 24 May 1994, which added a new Chapter IX to the Convention entitled Management for the safe operation of ships. The Code itself is not actually included in the Convention, but is made mandatory by means of a reference in Chapter IX." },
+    { id: 74, name: "Passage 79", ch: "第六章 关联题", page: 316, kind: "reading", passageTitle: "Passage 79", from: 313, to: 316, passage: "The control officer may determine if all operational requirements of Annex I of MARPOL 73/78 have been met, taking into account:\n1. the quantity of oil residues generate;\n2. the capacity of sludge and bilge water holding tank(s); and\n3. the capacity of the oily water separator.\n\nThe control officer may determine if reception facilities have been used and note any alleged inadequacy of such facilities.\n\nThe control officer may determine whether the responsible officer is familiar with the handling of sludge and bilge water. The relevant items from the guidelines for systems for handling oily wastes in machinery spaces of ships may be used as guidance. Taking into account the above, the control officer may determine if the ullage of the sludge tank is sufficient for the expected generated sludge during the next intended voyage. The control officer may verify that, in respect of ships for which the Administration has waived the requirements of regulation 16(1) and (2), all oily bilge water is retained on board for subsequent discharge to a reception facility.\n\nWhen reception facilities in other ports have not been used because of inadequacy, the control officer should advise the master to report the inadequacy of the reception facility to his own Flag State, in conformity with MEPC/Circ.215 of April 1989." },
+    { id: 75, name: "Passage 80", ch: "第六章 关联题", page: 317, kind: "reading", passageTitle: "Passage 80", from: 317, to: 320, passage: "Shipboard maintenance is traditionally divided between deck and engine departments according to function. The following is the scope of involvement of the ship's administration in maintenance activities.\n\nIn coordination with the chief engineer, the master ensures that the ship's planned maintenance program is carried out properly and sustains a safe and efficient ship operation with minimum cost and minimum downtime.\n\nThe chief engineer coordinates and supervises the performance of the maintenance program for all machinery and equipment assigned to the engineering department. The engineer also provides assistance to the deck department team when certain maintenance actions and repairs are beyond their capability.\n\nThe first assistant engineer carries out the maintenance work according to the schedule, reports the completion and related data to the chief engineer, and holds responsibility for the spare parts inventory management.\n\nThe chief mate coordinates and supervises the performance of the maintenance program for all machinery and equipment assigned to the deck department except major actions that are beyond the capability of the department." },
+    { id: 76, name: "Passage 81", ch: "第六章 关联题", page: 319, kind: "reading", passageTitle: "Passage 81", from: 321, to: 324, passage: "Chapter I: General provisions\nChapter II: Master and deck department\nChapter III: Engine department\nChapter IV: Radio communication and radio personnel\nChapter V: Special training requirements for personnel on certain types of ships\nChapter VI: Emergency, occupational safety, medical care and survival functions\nChapter VII: Alternative certification\nChapter VIII: Watchkeeping\n\nThe regulations contained in the Convention are supported by sections in the STCW Code. Generally speaking, the Convention contains basic requirements which are then enlarged upon and explained in the Code. Part A of the Code is mandatory. The minimum standards of competence required for seagoing personnel are given in detail in a series of tables. Part B of the Code contains recommended guidance which is intended to help Parties implement the Convention. The measures recommended are not mandatory; however, the recommendations in general represent an approach that has been harmonized by discussions within IMO and consultation with other international organizations." },
+    { id: 77, name: "Passage 82", ch: "第六章 关联题", page: 320, kind: "reading", passageTitle: "Passage 82", from: 325, to: 328, passage: "To prevent transfers of invasive marine species to other sea areas, the Convention requires the introduction of mandatory ballast water management from 2009, but not later than 2016, in order to eliminate the common practice of vessels loading or discharging untreated ballast water. In future, ballast water will have to be treated on board.\n\nThe Convention also contains regulations concerning the sea areas where ships are allowed to exchange ballast water during the transition period, until treatment facilities are available on board the ships: the area must be at least 200 nautical miles from the nearest land and have a water depth of at least 200 meters. Where that is not possible, the ships should stay at least 50 nautical miles from the nearest land, at a water depth of 200 meters. Special areas for ballast water exchange may be designated jointly by neighboring states.\n\nTechnology for ballast water treatment is being developed. The Conference decided to review the agreed standards within IMO before they enter into force in order to be able to take into account technological progress that has been made in the meantime and in order to review whether the technology required under the Convention will be available on the market by 2009." },
+    { id: 78, name: "Passage 83", ch: "第六章 关联题", page: 321, kind: "reading", passageTitle: "Passage 83", from: 329, to: 332, passage: "Exhaust gas emissions from marine diesel engines largely comprise nitrogen, oxygen, carbon dioxide and water vapor, with smaller quantities of carbon monoxide, oxides of sulphur and nitrogen, partially reacted and non-combusted hydrocarbons and particulate material.\n\nNitrogen oxides (NOx)—generated thermally from nitrogen and oxygen at high combustion temperatures in the cylinder—are of special concern since they are believed to be carcinogenic and contribute to photochemical smog formation over cities and acid rain (and hence excess acidification of the soil). Internal combustion engines primarily generate nitrogen oxide but less than 10 percent of that oxidizes to nitrogen dioxide the moment it escapes as exhaust gas.\n\nSulphur oxides (SOx)—produced by oxidation of the sulphur in the fuel—have an unpleasant odor, irritate the mucus membrane and are a major source of acid rain (reacting with water to form sulphuric acid). Acid deposition is a trans-boundary pollution problem: once emitted, SOx can be carried over hundreds of miles in the atmosphere before being deposited in lakes and streams, reducing their alkalinity." },
     { id: 34, name: "第一章 参考答案", ch: "参考答案", page: 86, kind: "answers" },
     { id: 35, name: "第二章 参考答案", ch: "参考答案", page: 147, kind: "answers" },
     { id: 36, name: "第三章 参考答案", ch: "参考答案", page: 172, kind: "answers" },
@@ -14633,7 +14856,91 @@ window.EXAM = {
     { s: 57, n: 245, q: "The purpose of PSC is ____. ① to check and inspect foreign ships; ② to verify the condition of a ship in compliance with requirements of international conventions; ③ to make sure that the ship is manned and operated well; ④ to detain ships", o: ["①②","②③","①③","①②③④"], a: "B" },
     { s: 57, n: 246, q: "Who will be responsible for ensuring that a ship maintains a standard at least equivalent to that specified in international conventions?", o: ["PSCOs.","Shipowners.","Flag States.","Port States."], a: "C" },
     { s: 57, n: 247, q: "Before exercising PSC, a Port State should ____.", o: ["become a contracting Party and promulgate regulations for implementing PSC","inform shipowners","establish procedures","inform shipping companies"], a: "A" },
-    { s: 57, n: 248, q: "PSC inspection is implemented by ____ through ____.", o: ["Flag States; PSCOs","Flag States; shipowners","Port States; PSCOs","Port States; shipowners"], a: "C" }
+    { s: 57, n: 248, q: "PSC inspection is implemented by ____ through ____.", o: ["Flag States; PSCOs","Flag States; shipowners","Port States; PSCOs","Port States; shipowners"], a: "C" },
+    { s: 58, n: 249, q: "Which of the followings would be the best title for the passage?", o: ["Black-out.","Engine Breakdown.","Engine Phenomenon.","Engine Room."], a: "B" },
+    { s: 58, n: 250, q: "In the event of an engine breakdown, what is the first action according to this passage?", o: ["\"Black-out\" has to be avoided.","A well organized, continuous maintenance programme is made up.","All engineers are present at the engine room.","The alarm must be sounded."], a: "C" },
+    { s: 58, n: 251, q: "When will \"black-out\" result in the serious consequence?", o: ["Moving in rush-hour waters.","The engine being restarted.","Navigating in bad weather.","Moving in rush-hour waters and navigating in bad weather."], a: "D" },
+    { s: 58, n: 252, q: "Why do total black-outs seldom happen?", o: ["Because within several hours the engine can be started up again.","As engineers can take rapid actions to prevent a total plant failure.","Because all engineers can report to the engine room quickly.","As a number of auxiliaries can be started in sequence."], a: "B" },
+    { s: 59, n: 253, q: "This passage is mainly on ____.", o: ["incidents in Australian waters","hours of rest and fatigue","Port State Control inspections","STCW 78/95 & ISM Code"], a: "B" },
+    { s: 59, n: 254, q: "According to the passage, Port State Control inspections incorporate checks for compliance with the hours of rest requirements of ____.", o: ["STCW 78/95","the Manila Amendments to STCW","ISM Code","AMSA Regulations"], a: "A" },
+    { s: 59, n: 255, q: "What have led AMSA to carry out more focused examination on hours of rest as part of the initial PSC inspection?", o: ["Compliances with the hours of rest requirements of the STCW 78/95.","Compliances with the Manila Amendments to STCW.","Recent incidents in Australian waters, where fatigue appears to have been a factor.","Log books (including cargo and other operational records)."], a: "C" },
+    { s: 59, n: 256, q: "According to the passage, which of the followings is CORRECT?", o: ["Nowadays, during a routine PSC inspection, AMSA checks the records of hours of rest/work only.","If there is evidence that hours of rest are not in accordance with the STCW Convention AMSA will only require corrective action.","Where there is evidence that hours of rest are not in accordance with the STCW Convention PSCO may consider detaining the vessel.","AMSA may consider detaining the vessel under the Regulations of Australian waters."], a: "C" },
+    { s: 60, n: 257, q: "Which of the followings is a correct way to keep the oily rags?", o: ["To keep them in a pile.","To scatter them around.","To accumulate them in a container.","To handle them in time to avoid accumulating."], a: "D" },
+    { s: 60, n: 258, q: "What is NOT mentioned as a proper way to keep the electric wires?", o: ["They should be kept clean.","They should be kept dry.","They should be in sufficient length.","They should not be overloaded."], a: "C" },
+    { s: 60, n: 259, q: "Why is suitable receptacles for the disposal of the cigarette stubs advised to be provided?", o: ["Because people will smoke despite the no smoking rules.","Because there are not no smoking rules available.","Because people do not think smoking is dangerous.","Because smoking in the machinery spaces is allowed."], a: "A" },
+    { s: 60, n: 260, q: "What does \"doing so\" in the last sentence most probably mean?", o: ["Smoking.","Providing receptacles.","Restricting the places.","Enforcing no smoking rules."], a: "A" },
+    { s: 61, n: 261, q: "What is TRUE about voyage repair?", o: ["Voyage repair is a major repair work.","Voyage repair is a temporary repair.","Voyage repair is carried out in a dock.","Voyage repair can lead to voyage schedule breakdown."], a: "B" },
+    { s: 61, n: 262, q: "What is NOT true about annual repair?", o: ["It is carried out once a year.","It is a minor repair.","It is done according to the requirements of Registration Bureau.","It is carried out during a stay in a port of call."], a: "D" },
+    { s: 61, n: 263, q: "What is NOT mentioned about overhaul repair?", o: ["Overhaul repair is a major repair.","Overhaul repair is carried out in a dock.","Overhaul repair is carried out once a year.","Overhaul repair is done for the purpose of rating."], a: "C" },
+    { s: 61, n: 264, q: "What statement is TRUE according to this passage?", o: ["Voyage repair is carried out in the event of emergency.","Voyage repair is also known as overhaul repair.","Annual repair is the most important for the ship's safe operation.","Damage repair together with annual repair is a minor repair."], a: "A" },
+    { s: 62, n: 265, q: "What property can indicate the heat energy released by combustion?", o: ["Pour point.","Calorific value.","Sulphur content.","Cetane number."], a: "B" },
+    { s: 62, n: 266, q: "What property indicates the lowest temperature at which fuel can be easily handled?", o: ["Pour point.","Calorific value.","Sulphur content.","Cetane number."], a: "A" },
+    { s: 62, n: 267, q: "The difference between pour point and cloud point lies in ____.", o: ["pour point is of low-temperature property while cloud point is of high-temperature property","pour point is measure by the Conradson method while cloud point is obtained form a bomb calorimeter test","fuel fails to flow at pour point while at cloud point, fuel can possibly flow only with waxes forming in it","fuel is able to flow at pour point while it is unable to do it at cloud point"], a: "D" },
+    { s: 62, n: 268, q: "What property of fuel is NOT mentioned in this part of the passage?", o: ["Ash content.","Cloud point.","Carbon residue.","Calorific value."], a: "A" },
+    { s: 63, n: 269, q: "What will happen to an injector pump if fuel oil is of low viscosity?", o: ["The fuel lines are likely to be blocked.","The filters will be fouled.","The injection timing will be delayed.","The pump will cause wear."], a: "D" },
+    { s: 63, n: 270, q: "Why is cloud point considered as important when at the lowest operation temperature?", o: ["Because fuel stops flowing at cloud point.","Because waxes form and cause blockages of filters and lines.","Because cloud point causes poor combustion with black smoke.","Because cloud point affects lubrication of fuel oil."], a: "B" },
+    { s: 63, n: 271, q: "What is NOT mentioned in this part of the passage?", o: ["It is important to keep system clean for the sake of wear.","Fuel properties affect the performance of fuel oil.","Waxes forming at pour point may facilitate fuel flow to the engine.","The temperature of fuel system should be slowly increased in order to deliver fuel oil of correct viscosity."], a: "D" },
+    { s: 63, n: 272, q: "Why is it necessary to apply various additives?", o: ["To remove lacquer.","To reduce wear.","To prevent rust.","All of the others."], a: "D" },
+    { s: 64, n: 273, q: "What is TRUE of voyage repair?", o: ["Voyage repair is a major repair work.","Voyage repair is of temporary repair.","Voyage repair is carried out in a dock.","Voyage repair can lead to voyage schedule breakdown."], a: "B" },
+    { s: 64, n: 274, q: "What statement is TRUE according to this part of the passage?", o: ["Voyage repair is carried out in the event of emergency.","Voyage repair is also known as overhaul repair.","Annual repair is the most important for the ship's safe operation.","Damage repair together with annual repair is a minor repair."], a: "A" },
+    { s: 64, n: 275, q: "Several categories of ship repair work are mentioned here EXCEPT ____.", o: ["voyage repair","insurance repair","damage repair","annual repair"], a: "B" },
+    { s: 64, n: 276, q: "What is NOT mentioned about overhaul repair?", o: ["Overhaul repair is a major repair.","Overhaul repair is carried out in a dock.","Overhaul repair is carried out once a year.","Overhaul repair is done for the purpose of rating."], a: "C" },
+    { s: 65, n: 277, q: "All the rings are slightly rounded on their external top and bottom edges to keep the oil film on the cylinder liner during ____ for new piston rings.", o: ["the running-in period","the running process","gas exchange process","the boiler firing"], a: "A" },
+    { s: 65, n: 278, q: "The position of the piston parts in relation to each other is secured by means of ____ in the crown.", o: ["a mark","a bolt","a dowel pin","a measuring tool"], a: "C" },
+    { s: 65, n: 279, q: "The lowest ring of a piston is ____.", o: ["a coil spring","a sealing ring","an oil distributor ring","main seal ring"], a: "C" },
+    { s: 65, n: 280, q: "The lower end of the piston rod is reduced in diameter to fit a bore in the crosshead, this being secured to the piston rod by ____.", o: ["a nut","a bolt","a dowel pin","a spring"], a: "A" },
+    { s: 66, n: 281, q: "The introduction of invasive marine species into new environments by ships' ballast water was identified as one of the four greatest threats to the world's oceans. Because ____.", o: ["ships' ballast water causes serious problems in ecosystem","ships' ballast water pollute the ocean","ships' ballast water is very harmful to human health","the reason was not given in the passage"], a: "D" },
+    { s: 66, n: 282, q: "The International Convention for the Control and Management of Ships' Ballast Water will enter into force in Australia ____.", o: ["in February 2004","on 29 May 2005","12 months after 30 States with combined merchant fleets constituting 35% of the gross tonnage of the world's merchant shipping have signed the Convention","after the signed documents approved by IMO"], a: "C" },
+    { s: 66, n: 283, q: "The AMSA begin ____.", o: ["to discuss on how to implement the new Convention","to ask other agencies to meet the requirements","to make Regulatory rules","to carry out Port State Control according to the new Convention"], a: "A" },
+    { s: 66, n: 284, q: "The author implies that ____.", o: ["the AMSA will play a more important role than the Port State Control Officer in implementing the new Convention","the AMSA will undertake the task to implement the new Convention via Port State Control and ship survey","other responsible agencies will implement the new Convention","it is not mentioned that who will implement the new Convention"], a: "B" },
+    { s: 67, n: 285, q: "The passage is mainly about ____.", o: ["oil pollution","current regulations related to oil pollution","oil content monitor","the principle of ultra-violet fluorescence"], a: "C" },
+    { s: 67, n: 286, q: "A monitor can obtain all of the following functions EXCEPT ____.", o: ["measuring oil content values","providing continuous records","lowering the oil content below 15 ppm","providing an alarm unit warning of levels of discharge in excess of 15 ppm"], a: "C" },
+    { s: 67, n: 287, q: "From the passage, we can learn that the ultra-violet fluorescence is a kind of ____.", o: ["oil sample","light","photoelectric cell","alarm unit"], a: "B" },
+    { s: 67, n: 288, q: "A sample is drawn off from ____ and passes through a sample cell.", o: ["bilge water","discharge of oil separator","slop tank","discharge of oily water separator"], a: "D" },
+    { s: 68, n: 289, q: "The deficiency for which Code 0230 stands is that ____.", o: ["the chief engineer has only got a second engineer's certificate","the second engineer has not got any certificate","the second engineer has only got a third engineer's certificate","the third engineer has got a second engineer's certificate"], a: "C" },
+    { s: 68, n: 290, q: "The deficiency for which Code 0740 stands is that ____.", o: ["there is not any emergency fire pump on board ship","there is a shortage in emergency fire pump","there is a shortage in emergency power supply","the emergency fire pump is abnormal"], a: "D" },
+    { s: 68, n: 291, q: "From the table, we can see that the item with its code beginning with \"09\" is probably related to ____.", o: ["auxiliary engines","boiler pumps","refrigeration plant","electricity"], a: "D" },
+    { s: 68, n: 292, q: "What is wrong with the boiler pumps?", o: ["One set is defective while the other is in good condition.","One set is new while the other is being repaired.","One set is under repair while the other has been repaired.","Both sets have some troubles."], a: "D" },
+    { s: 69, n: 293, q: "The International Convention for the Control and Management of Ships' Ballast Water & Sediments ____ on 13 February 2004.", o: ["was effected officially","came into force","was effective","was voiced and accepted"], a: "D" },
+    { s: 69, n: 294, q: "Which statement is TRUE about regulation D-1?", o: ["At least three times the volume of each ballast water tank should be exchanged.","At least 95 percent volumetric exchange of Ballast Water would be accepted.","Pumping-through method has to be used.","Even the volumetric exchange is less than 95 percent, the ship has other ways to meet the standard."], a: "B" },
+    { s: 69, n: 295, q: "For organisms less than 10 micrometers in minimum dimension, what is the specific requirement?", o: ["Less than 10 viable organisms per cubic meter.","Less than 10 viable organisms per milliliter.","No any in the discharged ballast water.","It is not specified in the regulation."], a: "D" },
+    { s: 69, n: 296, q: "For organisms greater than 50 micrometers in minimum dimension, what is the specific requirement?", o: ["Less than 10 viable organisms per cubic meter.","Less than 10 viable organisms per milliliter.","No any in the discharged ballast water.","It is not specified in the regulation."], a: "A" },
+    { s: 70, n: 297, q: "This passage concerns ____.", o: ["the inspections of the ship and equipment","the reports of non-conformities","the corrective actions","the maintenance of the ship and equipment"], a: "D" },
+    { s: 70, n: 298, q: "In (2.4) of this passage, \"these activities\" refers to the following activities EXCEPT ____.", o: ["the establishment of any additional requirement","the corrective action taken","the inspections held","the reporting of any non-conformity"], a: "A" },
+    { s: 70, n: 299, q: "According to this passage, some particular equipment should have specific measures to promote its reliability, because ____.", o: ["it is not in continuous use","its sudden failure may result in hazardous situations","its stand-by arrangements may not be regularly tested","it may not be identified by the Company's safety management system"], a: "B" },
+    { s: 70, n: 300, q: "This passage is probably taken from ____.", o: ["the MARPOL Convention","the STCW Convention","the ISPS Code","the ISM Code"], a: "D" },
+    { s: 71, n: 301, q: "What does the passage mainly talk about?", o: ["The consequences of oil pollution.","Oil pollution prevention measures.","The United States Coast Guard inspection.","A major oil spillage."], a: "B" },
+    { s: 71, n: 302, q: "Which is not mentioned in the Company and Government anti-prevention measures?", o: ["Good communication between Company and its ship.","Inspecting the line connections at the manifold.","Covering the overboard discharge valves tightly.","Closing scuppers."], a: "A" },
+    { s: 71, n: 303, q: "The USCG use a check-list so that ____.", o: ["they can inspect the ships one by one according to the list of ships","they can have a good understanding with the ship's officers","they will not miss any item to be inspected","ships' personnel may have a similar copy"], a: "C" },
+    { s: 71, n: 304, q: "There is no serious consequences of pollution caused by oil spillage if ____.", o: ["the cleaning-up costs are not too large","a good communication between ship and shore is kept","everyone is aware of the consequences","oil pollution precautions are taken"], a: "D" },
+    { s: 72, n: 305, q: "Under the terms of the ISPS Code, a shipping company is required to designate ____.", o: ["SCO","SSO","CSO and SSO","SSP and SSA"], a: "C" },
+    { s: 72, n: 306, q: "Which one of CSO's responsibilities is NOT mentioned in the passage?", o: ["Ensuring that the SSA is properly carried out.","Ensuring that SSPs are prepared and submitted for approval.","Ensuring that the SSA is implemented on board each ship.","Performing regular security inspections of the ship."], a: "D" },
+    { s: 72, n: 307, q: "The SSP should contain all of the following items EXCEPT ____.", o: ["minimum operational and physical security measures to be taken at security level 1","additional security measures to be taken at security level 2","intensified security measures to be taken at security level 3","procedures for SSA"], a: "D" },
+    { s: 72, n: 308, q: "In order to respond quickly to instructions that may be issued to the ship at security level 3, besides additional intensified security measures, ____ should be included in the ship's SSP.", o: ["minimum security measures","preparatory actions that could be taken","orders from SSO","orders from CSO"], a: "B" },
+    { s: 73, n: 309, q: "According to the passage, an LNG carrier built in 1996 should comply the ISM Code ____.", o: ["not later than 1 July 1996","not later than 1 July 1998","not later than 1 July 2002","not later than 1 July 2004"], a: "B" },
+    { s: 73, n: 310, q: "The ISM Code's origins can be traced back to ____.", o: ["the year of 2002","the year of 1998","the year of 1989","the year of 1980"], a: "C" },
+    { s: 73, n: 311, q: "The ISM Code became to be mandatory ____.", o: ["through the SOLAS","in 1974","in 1991","in 1993"], a: "A" },
+    { s: 73, n: 312, q: "Which of the followings is TRUE?", o: ["The ISM Code itself is actually included in the SOLAS Convention.","The ISM Code is made mandatory by a reference in Chapter 9 of the SOLAS Convention.","A new Chapter IX to the SOLAS Convention is entitled \"International Safety Management\".","This passage is mainly on the contents of the ISM Code."], a: "B" },
+    { s: 74, n: 313, q: "All of the following factors should be considered by the control officer EXCEPT ____.", o: ["the quantity of oil residues generate","the capacity of sludge holding tanks","the capacity of bilge water holding tanks","the capacity of the oil separator"], a: "D" },
+    { s: 74, n: 314, q: "The control officer may determine if the ullage of the sludge tank is sufficient for the expected generated sludge during the next intended voyage. According to this sentence, which of the following statements is TRUE?", o: ["The control officer has known that the sludge tank is too small.","The next voyage has been decided.","The sludge generated during the voyage is too much to be filled into the sludge tank.","The ullage of the sludge tank is enough."], a: "B" },
+    { s: 74, n: 315, q: "MARPOL Convention is formulated by ____.", o: ["the Flag State","the Port State","the IMO","the ILO"], a: "C" },
+    { s: 74, n: 316, q: "The word \"waive\" is closest in meaning to ____.", o: ["wait for willingly","suggest in willingly","insist on willingly","give up willingly"], a: "D" },
+    { s: 75, n: 317, q: "Who ensures that the ship's planned maintenance program is carried out properly and sustains a safe and efficient ship operation with minimum cost and minimum downtime?", o: ["The first assistant engineer.","The master.","The chief engineer.","The chief mate."], a: "B" },
+    { s: 75, n: 318, q: "Who coordinates and supervises the performance of the maintenance program for all machinery and equipment assigned to the engineering department?", o: ["The master.","The first assistant engineer.","The chief engineer.","The chief mate."], a: "C" },
+    { s: 75, n: 319, q: "Who carries out the maintenance work assigned to the engineering department according to the schedule?", o: ["The master.","The chief engineer.","The first assistant engineer.","The chief mate."], a: "C" },
+    { s: 75, n: 320, q: "Who coordinates and supervises the performance of the maintenance program for all machinery and equipment assigned to the deck department?", o: ["The master.","The chief engineer.","The chief mate.","The first assistant engineer."], a: "B" },
+    { s: 76, n: 321, q: "STCW Conventions about engine department is in ____.", o: ["Chapter I","Chapter III","Chapter V","Chapter VII"], a: "B" },
+    { s: 76, n: 322, q: "What is Chapter III mainly about?", o: ["Master and deck department.","Engine department.","Watchkeeping.","Alternative certification."], a: "C" },
+    { s: 76, n: 323, q: "What does part A of STCW Convention contain?", o: ["New certification requirements for able seafarers.","The minimum standards of competence required for seagoing personnel are given in detail in a series of tables.","Recommended guidance which is intended to help Parties implement the Convention.","Illustrate how certain Convention requirements may be complied with."], a: "B" },
+    { s: 76, n: 324, q: "What do you know about part A and part B of the STCW Code?", o: ["Part A of the Code is mandatory while Part B is recommended.","Both Part A and Part B are recommended.","Part A of the Code is recommended while Part B is mandatory.","Both Part A and Part B are mandatory."], a: "A" },
+    { s: 77, n: 325, q: "When does the Ballast Water Convention require the introduction of mandatory ballast water management?", o: ["Before 2009.","After 2009.","After February 2004.","From 2009, but not later than 2016."], a: "D" },
+    { s: 77, n: 326, q: "In future, ballast water will ____.", o: ["have to be treated on board","have no need to be treated","not be allowed used onboard","be allowed exchange during the transition period"], a: "A" },
+    { s: 77, n: 327, q: "The sea areas where ships are allowed to exchange ballast water during the transition period must ____. ① be at least 200 nautical miles from the nearest land; ② have a water depth of at least 200 meters", o: ["①","②","both ① and ②","either ① or ②"], a: "C" },
+    { s: 77, n: 328, q: "Special areas for ballast water exchange may be designated jointly by ____.", o: ["the International Maritime Organization","Neighboring States","the International Labor Organization","Port States"], a: "B" },
+    { s: 78, n: 329, q: "What does exhaust gas emission from marine diesel engines contain? ①Nitrogen; ②Oxygen; ③Carbon dioxide; ④Sulphur oxides; ⑤Water vapor; ⑥Particulate material.", o: ["①③④⑥","②③④⑤⑥","③④⑤⑥","①②③④⑤⑥"], a: "D" },
+    { s: 78, n: 330, q: "____ is/are believed to be carcinogenic and contribute to photochemical smog formation over cities.", o: ["Nitrogen oxides","Sulphur oxides","Carbon monoxide","Hydrocarbons"], a: "A" },
+    { s: 78, n: 331, q: "____ is/are a major source of acid rain.", o: ["Nitrogen oxides","Sulphur oxides","Carbon monoxide","Hydrocarbons"], a: "B" },
+    { s: 78, n: 332, q: "____ contribute(s) to the greenhouse effect (global warming) and hence to changes in the Earth's atmosphere.", o: ["Nitrogen oxides","Carbon monoxide","Carbon dioxide","Hydrocarbons"], a: "C" }
   ],
   answerKeys: {"第一章 参考答案":[{"name":"第一节 船舶动力装置概述","rows":["1.B","2.A","3.C","4.B","5.B","6.D","7.A","8.C","9.B","10.B","11.B","12.B","13.B","14.A","15.A","16.A","17.A","18.A","19.D","20.C","21.B","22.B","23.A","24.D","25.A","26.D","27.D","28.A","29.A","30.C","31.D","32.A","33.D","34.A","35.C","36.D","37.D","38.C","39.C","40.A"]},{"name":"第二节 船舶柴油机","rows":["1.B","2.A","3.B","4.D","5.B","6.A","7.B","8.C","9.B","10.D","11.D","12.A","13.B","14.D","15.A","16.C","17.B","18.B","19.B","20.B","21.D","22.B","23.A","24.C","25.A","26.D","27.C","28.B","29.A","30.C","31.C","32.C","33.D","34.A","35.A","36.D","37.B","38.B","39.D","40.A","41.B","42.C","43.C","44.C","45.B","46.C","47.C","48.A","49.D","50.D","51.C","52.C","53.B","54.C","55.B","56.C","57.A","58.A","59.A","60.B","61.C","62.B","63.A","64.D","65.D","66.B","67.C","68.D","69.D","70.C","71.C","72.B","73.B","74.C","75.B","76.C","77.C","78.B","79.A","80.B","81.B","82.B","83.A","84.D","85.C","86.C","87.D","88.C","89.A","90.A","91.C","92.B","93.A","94.D","95.D","96.C","97.A","98.C","99.A","100.D","101.A","102.C","103.D","104.D","105.B","106.D","107.C","108.A","109.C","110.B","111.D","112.A","113.A","114.C","115.A","116.B","117.A","118.B","119.D","120.A","121.B","122.A","123.B","124.B","125.C","126.A","127.D","128.C","129.D","130.C","131.A","132.D","133.D","134.D","135.B","136.A","137.A","138.A","139.D","140.A","141.A","142.A","143.D","144.C","145.D","146.A","147.D","148.D","149.D","150.B","151.C","152.C","153.D","154.D","155.B","156.B","157.C","158.C","159.C","160.B","161.C","162.D","163.B","164.C","165.D","166.C","167.A","168.A","169.B","170.C","171.A","172.B","173.B","174.B","175.D","176.A","177.B","178.A","179.C","180.B","181.D","182.A","183.D","184.B","185.A","186.B","187.C","188.C","189.A","190.C","191.B","192.C","193.D","194.B","195.C","196.C","197.C","198.A","199.C","200.A","201.B","202.B","203.C","204.B","205.D","206.D","207.B","208.B","209.A","210.B","211.B","212.D","213.D","214.D","215.A","216.B","217.B","218.B","219.C","220.B","221.D","222.A","223.A","224.D","225.D","226.D","227.D","228.A","229.C","230.A","231.B","232.D","233.C","234.B","235.A","236.A","237.A","238.A","239.B","240.B","241.D","242.B","243.D","244.B","245.A","246.D","247.C","248.B","249.B","250.B","251.A","252.D","253.D","254.C","255.A","256.A","257.D","258.B","259.B","260.A","261.C","262.C","263.C","264.A","265.B","266.C","267.D","268.C","269.C","270.B","271.A","272.B","273.A","274.C","275.C","276.B","277.B","278.C","279.A","280.B","281.C","282.A","283.B","284.A","285.A","286.D","287.C","288.B","289.D","290.B","291.D","292.B","293.D","294.A","295.A","296.A","297.D","298.D","299.D","300.A","301.B","302.D","303.C","304.D","305.D","306.D","307.D","308.D","309.D","310.D","311.D","312.D","313.C","314.B","315.A","316.B","317.A","318.C","319.A","320.C","321.B","322.A","323.B","324.D","325.A","326.C","327.A","328.A","329.C","330.C","331.C","332.C","333.D","334.A","335.B","336.C","337.B","338.A","339.B","340.D","341.D","342.B","343.B","344.B","345.B","346.D","347.D","348.A","349.A","350.C","351.C","352.C","353.C","354.A","355.C","356.D","357.D","358.A","359.A","360.D","361.B","362.B","363.C","364.C","365.A","366.B","367.B","368.A","369.A","370.D","371.C","372.A","373.B","374.A","375.B","376.A","377.D","378.B","379.C","380.B","381.D","382.D","383.C","384.C","385.C","386.A","387.B","388.D","389.C","390.C","391.D","392.A","393.B","394.A","395.A","396.D","397.D","398.C","399.B","400.D","401.B","402.C","403.A","404.C","405.C","406.B","407.C","408.C","409.A","410.A","411.C","412.B","413.B","414.C","415.B","416.A","417.B","418.B","419.A","420.A","421.C","422.A","423.D","424.C","425.B","426.C","427.C","428.B","429.B","430.A","431.A","432.A","433.B","434.D","435.A","436.C","437.A","438.D","439.A","440.A","441.A","442.A","443.A","444.D","445.D","446.B","447.C","448.B","449.C","450.A","451.C","452.C","453.D","454.B","455.C","456.A","457.D","458.D","459.A","460.B","461.D","462.B","463.B","464.A","465.C","466.D","467.A","468.D","469.C","470.B","471.D","472.D","473.C","474.A","475.D","476.D","477.C","478.B","479.B","480.D","481.B","482.B","483.B","484.C","485.B","486.B","487.C","488.D","489.D","490.D","491.A","492.A","493.B","494.A","495.A","496.A","497.B","498.B","499.A","500.C","501.B","502.D","503.A","504.B","505.B","506.C","507.A","508.C","509.A","510.A","511.C","512.C","513.C","514.D","515.A","516.C","517.B","518.A","519.B","520.D","521.A"]},{"name":"第三节 船舶推进装置","rows":["1.A","2.C","3.C","4.B","5.C","6.C","7.C","8.D","9.B","10.A","11.B","12.A","13.B","14.D","15.A","16.D","17.A","18.C","19.A","20.B","21.A","22.B"]}],"第二章 参考答案":[{"name":"第一节 船用锅炉","rows":["1.B","2.B","3.C","4.A","5.B","6.B","7.A","8.C","9.A","10.C","11.C","12.D","13.B","14.A","15.D","16.D","17.D","18.A","19.C","20.D","21.A","22.C","23.C","24.D","25.B","26.D","27.C","28.C","29.A","30.D","31.A","32.B","33.B","34.A","35.C","36.C","37.C","38.A","39.D","40.C","41.A","42.D","43.A","44.A","45.A","46.B","47.C","48.D","49.A","50.D","51.A","52.D","53.B","54.A","55.B","56.B","57.C","58.A","59.C","60.D","61.B","62.C","63.B","64.A","65.B","66.C","67.A","68.B","69.D","70.C","71.C","72.A","73.C","74.B","75.A","76.B","77.B","78.D","79.B","80.A","81.C","82.C","83.B","84.B","85.D","86.A","87.B","88.D","89.D","90.D","91.A","92.A","93.D","94.A","95.C","96.C","97.B","98.D","99.B","100.A","101.D","102.D","103.B","104.A","105.A","106.B","107.D","108.D","109.A","110.A","111.C","112.D"]},{"name":"第二节 船用泵","rows":["1.C","2.C","3.B","4.A","5.A","6.C","7.B","8.B","9.A","10.B","11.B","12.A","13.D","14.C","15.C","16.C","17.D","18.A","19.C","20.D","21.C","22.D","23.B","24.B","25.B","26.A","27.A","28.B","29.C","30.A","31.A","32.A","33.C","34.B","35.D","36.B","37.B","38.D","39.D","40.C","41.A","42.B","43.C","44.D","45.B","46.C","47.C","48.B","49.A","50.B","51.B","52.B","53.A","54.D","55.B","56.B","57.D","58.A","59.C"]},{"name":"第三节 船舶制冷和空调装置","rows":["1.A","2.A","3.A","4.B","5.C","6.B","7.C","8.B","9.A","10.A","11.C","12.D","13.B","14.D","15.D","16.B","17.A","18.D","19.D","20.B","21.B","22.B","23.A","24.A","25.B","26.B","27.C","28.A","29.A","30.A","31.A","32.A","33.D","34.B","35.B","36.B","37.B","38.D","39.A","40.A","41.B","42.A","43.A","44.D","45.D","46.A","47.A","48.A","49.A","50.A","51.A","52.D","53.D","54.B","55.B","56.C","57.D","58.B","59.C","60.D","61.C","62.B","63.C","64.B","65.B","66.C","67.D","68.C","69.B","70.C","71.D","72.A","73.A","74.B","75.C","76.D","77.D","78.D","79.A","80.C","81.A","82.B","83.B","84.C","85.C","86.C"]},{"name":"第四节 船舶防污染设备","rows":["1.C","2.D","3.C","4.C","5.A","6.C","7.C","8.D","9.B","10.A","11.D","12.B","13.A","14.B","15.A","16.C","17.A","18.B","19.A","20.B","21.D","22.C","23.A","24.A","25.B","26.B","27.D","28.C","29.C","30.D","31.C","32.B","33.A","34.D","35.D","36.D","37.B","38.D","39.C","40.C","41.D","42.A","43.C","44.C"]},{"name":"第五节 分油机、空压机和海水淡化装置","rows":["1.A","2.B","3.C","4.C","5.A","6.C","7.A","8.A","9.C","10.D","11.C","12.A","13.B","14.B","15.A","16.A","17.A","18.D","19.C","20.C","21.C","22.C","23.D","24.D","25.A","26.A","27.B","28.C","29.B","30.B","31.C","32.D","33.B","34.D","35.B","36.D","37.A","38.B","39.C","40.C","41.C","42.C","43.C","44.D","45.D","46.A","47.C","48.A","49.B","50.D","51.C","52.D","53.C","54.D","55.C","56.B","57.A","58.D","59.B","60.B","61.D","62.D","63.D","64.B","65.C","66.A","67.B","68.B","69.A","70.C","71.B","72.D","73.C","74.B","75.B","76.B"]},{"name":"第六节 船舶甲板机械","rows":["1.B","2.D","3.B","4.D","5.D","6.B","7.D","8.B","9.A","10.A","11.B","12.D","13.C","14.D","15.C","16.D","17.A","18.C","19.B","20.A","21.A","22.C","23.D","24.C","25.D","26.C","27.C","28.A","29.A","30.A","31.B","32.B","33.D","34.A","35.C","36.A","37.D","38.D","39.C","40.C","41.B","42.B","43.C","44.B","45.A","46.B","47.B","48.A","49.A","50.B","51.D","52.B","53.C","54.C","55.D","56.B","57.B","58.C","59.A","60.D","61.B","62.C","63.A","64.A","65.C","66.B","67.B","68.C","69.A","70.B","71.D","72.B","73.D","74.C","75.D","76.B","77.B","78.B","79.B","80.D","81.A","82.D","83.C","84.C","85.D","86.B","87.B","88.A","89.C","90.D","91.D","92.B","93.D","94.C","95.B","96.C","97.B","98.D","99.A","100.C","101.D","102.A","103.C","104.B","105.D"]}],"第三章 参考答案":[{"name":"第一节 船用发电机","rows":["1.C","2.B","3.A","4.D","5.B","6.A","7.D","8.D","9.A","10.D","11.A","12.C","13.C","14.D","15.B","16.A","17.D","18.A","19.B","20.C","21.C","22.C","23.D","24.D","25.D","26.C","27.B","28.C","29.B","30.D","31.B","32.C","33.C","34.A","35.B"]},{"name":"第二节 船用配电板","rows":["1.D","2.C","3.C","4.D","5.B","6.D","7.B","8.A","9.D","10.C","11.B","12.A","13.D","14.C","15.D","16.B","17.D","18.D","19.C","20.A","21.B","22.B","23.A","24.D","25.D","26.D","27.C","28.A","29.D","30.C","31.B","32.C","33.A","34.A","35.C","36.B","37.B","38.C"]},{"name":"第三节 船舶电气设备","rows":["1.B","2.B","3.C","4.A","5.C","6.D","7.B","8.C","9.C","10.B","11.D","12.C","13.A","14.A","15.A","16.B","17.B","18.C","19.B","20.C","21.B","22.B","23.B","24.C","25.B","26.D","27.B","28.D","29.B","30.B","31.B","32.B","33.A","34.D","35.D","36.D","37.C","38.C","39.C","40.C","41.B","42.A","43.C","44.B","45.D","46.C","47.C","48.A","49.C"]},{"name":"第四节 船舶自动化","rows":["1.B","2.C","3.C","4.D","5.C","6.C","7.B","8.D","9.D","10.B","11.C","12.D","13.A","14.C","15.C","16.D","17.B","18.D","19.A","20.B","21.C","22.A","23.D","24.B","25.A","26.A","27.B","28.B","29.C","30.A","31.D","32.B","33.A","34.C","35.A","36.B","37.B","38.A","39.B","40.B","41.B","42.C","43.A","44.A","45.A","46.C","47.A","48.C","49.C"]}],"第四章 参考答案":[{"name":"第一节 操作规程","rows":["1.C","2.A","3.B","4.C","5.A","6.D","7.B","8.B","9.B","10.C","11.C","12.C","13.A","14.D","15.B","16.C","17.A","18.D","19.A","20.D","21.B","22.A","23.A","24.B","25.A","26.A","27.C","28.B","29.D","30.C","31.A","32.D","33.C","34.B","35.A","36.C","37.A","38.A","39.B","40.D","41.A","42.A"]},{"name":"第二节 安全管理知识","rows":["1.A","2.B","3.D","4.B","5.A","6.B","7.D","8.A","9.C","10.C","11.C","12.D","13.B","14.B","15.D","16.A","17.D","18.C","19.B","20.B","21.B","22.A","23.D","24.D","25.D","26.D","27.D","28.A","29.A","30.A","31.A","32.C","33.D","34.C","35.C","36.B","37.A","38.D","39.D","40.D","41.C","42.D","43.B","44.D","45.B","46.C","47.B","48.C","49.D","50.C","51.A","52.A","53.B","54.C","55.B","56.B","57.B","58.C","59.A","60.C","61.A","62.A","63.B","64.B","65.B","66.D","67.D","68.B","69.B","70.C","71.D","72.B","73.B","74.C","75.B","76.C","77.C","78.C","79.C","80.A","81.B","82.C","83.C","84.C","85.D","86.C","87.A","88.C","89.C","90.D","91.A","92.C","93.C","94.C","95.D","96.B","97.D","98.A"]},{"name":"第三节 油、物料和备件的管理","rows":["1.B","2.A","3.C","4.D","5.C","6.D","7.D","8.B","9.C","10.B","11.B","12.A","13.C","14.D","15.D","16.C","17.D","18.B","19.B","20.B","21.C","22.C","23.A","24.D","25.D","26.C","27.C","28.D","29.C","30.B","31.C","32.C","33.A","34.D","35.B","36.B","37.B","38.B","39.D","40.B","41.B","42.B","43.D","44.D","45.B","46.B","47.A","48.D","49.B","50.C"]},{"name":"第四节 船舶修理和检验","rows":["1.A","2.B","3.C","4.A","5.B","6.C","7.C","8.B","9.D","10.C","11.A","12.A","13.A","14.A","15.A","16.B","17.C","18.C"]},{"name":"第五节 防污染管理及 PSC 检查","rows":["1.B","2.D","3.D","4.D","5.B","6.A","7.D","8.C","9.D","10.A","11.B","12.D","13.C","14.D","15.C","16.B","17.D","18.B","19.D","20.D","21.C","22.C","23.A","24.C","25.C","26.D","27.D","28.C","29.D","30.A","31.A","32.C","33.B","34.C","35.C","36.C","37.D","38.A","39.C","40.B","41.C","42.C","43.A","44.D","45.C","46.D","47.A","48.C","49.B","50.C","51.A","52.A"]},{"name":"第六节 机舱资源管理的基本知识","rows":["1.A","2.D"]}],"第五章 参考答案":[{"name":"第一节 STCW 公约","rows":["1.D","2.C","3.B","4.D","5.B","6.A","7.C","8.A","9.D","10.A","11.B","12.A","13.D","14.A","15.C","16.B","17.B","18.D","19.C","20.A","21.C","22.D","23.B","24.D","25.B","26.B","27.C","28.D","29.B","30.A","31.D","32.C","33.A","34.A","35.A","36.D","37.D","38.B","39.C","40.A","41.B","42.C","43.A","44.B","45.B","46.C","47.A","48.B","49.A","50.A","51.D"]},{"name":"第二节 MARPOL 公约","rows":["1.C","2.B","3.B","4.B","5.A","6.D","7.D","8.A","9.C","10.C","11.D","12.C","13.C","14.B","15.A","16.D","17.D","18.D","19.B","20.C","21.A","22.B","23.C","24.A","25.C","26.A","27.D","28.A","29.D","30.B","31.B","32.D","33.B","34.B","35.A","36.C","37.C","38.A","39.B","40.D","41.B","42.A","43.D","44.D","45.A","46.A","47.B","48.A","49.D","50.C","51.A","52.D","53.A","54.D","55.C","56.C","57.A","58.B","59.C","60.A","61.D","62.A","63.D","64.A","65.B","66.D","67.A","68.A","69.C","70.C","71.B","72.B","73.B","74.C","75.A","76.D","77.B","78.A","79.D","80.C","81.A","82.C"]},{"name":"第三节 SOLAS 公约","rows":["1.A","2.C","3.A","4.B","5.C","6.D","7.B","8.A","9.A","10.C","11.B","12.A","13.B","14.D","15.A","16.A","17.C","18.D","19.A","20.D","21.B","22.D","23.C","24.A","25.B","26.A","27.C","28.A","29.C","30.C","31.D","32.A","33.B","34.A","35.A","36.C"]},{"name":"第四节 ISM、ISPS 等规则和公约","rows":["1.C","2.D","3.C","4.D","5.D","6.C","7.A","8.D","9.C","10.A","11.B","12.C","13.A","14.D","15.B","16.A","17.D","18.D","19.B","20.A","21.D","22.A","23.B","24.A","25.C","26.A","27.B","28.C","29.B","30.D","31.D","32.B","33.B","34.D","35.C","36.B","37.C","38.C","39.B","40.A","41.D","42.A","43.C","44.B","45.A","46.A","47.D","48.B","49.B","50.A","51.A","52.B","53.A","54.C","55.A","56.B","57.D","58.A","59.C","60.C","61.C","62.A","63.D","64.B","65.D","66.C","67.A"]}],"第六章 参考答案":[{"name":"关联题","rows":["1.A","2.A","3.C","4.C","5.A","6.C","7.C","8.B","9.B","10.B","11.C","12.D","13.C","14.D","15.D","16.D","17.D","18.A","19.B","20.A","21.A","22.C","23.B","24.C","25.D","26.D","27.C","28.B","29.C","30.A","31.C","32.D","33.D","34.B","35.D","36.C","37.D","38.B","39.A","40.B","41.D","42.C","43.B","44.B","45.B","46.C","47.B","48.C","49.B","50.C","51.C","52.B","53.C","54.C","55.C","56.A","57.D","58.D","59.C","60.B","61.B","62.C","63.B","64.D","65.C","66.B","67.C","68.D","69.A","70.D","71.D","72.A","73.C","74.B","75.A","76.A","77.D","78.C","79.B","80.A","81.B","82.B","83.C","84.D","85.C","86.D","87.A","88.A","89.D","90.C","91.A","92.A","93.A","94.C","95.C","96.B","97.C","98.C","99.B","100.D","101.B","102.C","103.A","104.A","105.D","106.B","107.C","108.D","109.D","110.D","111.B","112.A","113.B","114.C","115.A","116.C","117.D","118.C","119.D","120.C","121.B","122.B","123.D","124.D","125.A","126.C","127.A","128.C","129.B","130.C","131.A","132.C","133.A","134.C","135.B","136.C","137.D","138.B","139.C","140.C","141.B","142.C","143.B","144.B","145.B","146.A","147.C","148.D","149.C","150.A","151.C","152.B","153.D","154.A","155.A","156.C","157.C","158.A","159.D","160.D","161.C","162.A","163.B","164.C","165.D","166.C","167.A","168.D","169.D","170.C","171.B","172.C","173.D","174.D","175.A","176.C","177.C","178.C","179.A","180.A","181.B","182.A","183.A","184.B","185.B","186.D","187.D","188.D","189.B","190.D","191.A","192.D","193.D","194.D","195.D","196.D","197.B","198.D","199.B","200.A","201.C","202.B","203.B","204.A","205.C","206.D","207.C","208.B","209.A","210.B","211.C","212.D","213.A","214.B","215.A","216.A","217.D","218.C","219.C","220.B","221.D","222.C","223.B","224.B","225.A","226.C","227.D","228.A","229.D","230.A","231.C","232.B","233.C","234.A","235.C","236.B","237.D","238.A","239.D","240.C","241.C","242.A","243.A","244.D","245.B","246.C","247.A","248.C","249.B","250.C","251.D","252.B","253.B","254.A","255.C","256.C","257.D","258.C","259.A","260.A","261.B","262.D","263.C","264.A","265.B","266.A","267.D","268.A","269.D","270.B","271.D","272.D","273.B","274.A","275.B","276.C","277.A","278.C","279.C","280.A","281.D","282.C","283.A","284.B","285.C","286.C","287.B","288.D","289.C","290.D","291.D","292.D","293.D","294.B","295.D","296.A","297.D","298.A","299.B","300.D","301.B","302.A","303.C","304.D","305.C","306.D","307.D","308.B","309.B","310.C","311.A","312.B","313.D","314.B","315.C","316.D","317.B","318.C","319.C","320.B","321.B","322.C","323.B","324.A","325.D","326.A","327.C","328.B","329.D","330.A","331.B","332.C"]}]}
 };
@@ -19328,8 +19635,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.91";         /* 外显版本 */
-  const APP_BUILD = "6.0.91";           /* 内部构建号 */
+  const APP_VERSION = "6.0.92";         /* 外显版本 */
+  const APP_BUILD = "6.0.92";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -23521,7 +23828,9 @@ function clearPrivacyConsent() {
       const root = document.documentElement;
       root.style.setProperty("--fs-global", String(fsClamp(st.fsGlobal)));
       root.style.setProperty("--fs-study", String(fsClamp(st.fsStudy)));
+      root.style.setProperty("--fa-fit-inv", String(1 / fsClamp(st.fsGlobal)));
     } catch (e) { /* ignore */ }
+    try { if (window.__faRefreshChrome) window.__faRefreshChrome(); } catch (e) { /* ignore */ }
   }
   function refreshFsSegs(mask) {
     const g = mask.querySelector("#setFsGlobal");
@@ -25120,6 +25429,107 @@ const SCOPE_LABEL = { new: "学新词", old: "复习" };
     document.body.appendChild(d);
     setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 320); }, 1500);
   }
+
+  /* ══════════ 6.0.92 · 全站线性滑动 ══════════
+     所有列表 / 面板 / 横滑条的“程序化滚动”都走这里：线性插值，不加 ease。
+     已经设定过一次的目标位置会被新的目标打断，避免连点越滚越远。 */
+  const faScrollAnims = new WeakMap();
+  function faScrollInstant(el, top, left) {
+    if (!el) return;
+    const t = top == null ? null : Math.max(0, Number(top) || 0);
+    const l = left == null ? null : Math.max(0, Number(left) || 0);
+    try {
+      if (typeof el.scrollTo === "function" && !/jsdom/i.test(String(navigator.userAgent || ""))) {
+        const opt = { behavior: "instant" };
+        if (t != null) opt.top = t;
+        if (l != null) opt.left = l;
+        el.scrollTo(opt);
+        return;
+      }
+    } catch (e) { /* 旧内核退回直接赋值 */ }
+    if (t != null) el.scrollTop = t;
+    if (l != null) el.scrollLeft = l;
+  }
+  function faLinearScroll(el, top, left, ms) {
+    if (!el) return;
+    const maxT = Math.max(0, (el.scrollHeight || 0) - (el.clientHeight || 0));
+    const maxL = Math.max(0, (el.scrollWidth || 0) - (el.clientWidth || 0));
+    const sT = el.scrollTop || 0, sL = el.scrollLeft || 0;
+    const tT = top == null ? sT : Math.max(0, Math.min(maxT, Number(top) || 0));
+    const tL = left == null ? sL : Math.max(0, Math.min(maxL, Number(left) || 0));
+    const dist = Math.max(Math.abs(tT - sT), Math.abs(tL - sL));
+    let reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { /* ignore */ }
+    if (reduce || dist < 1 || (maxT <= 0 && maxL <= 0) || ms === 0) {
+      faScrollInstant(el, tT, tL);
+      return;
+    }
+    const old = faScrollAnims.get(el);
+    if (old && old.raf) { try { cancelAnimationFrame(old.raf); } catch (e) { /* ignore */ } }
+    const dur = Math.max(120, Number(ms) || Math.min(360, Math.max(160, dist * 0.32)));
+    const start = (window.performance && performance.now) ? performance.now() : Date.now();
+    const anim = { raf: 0 };
+    const step = function (now) {
+      const p = Math.min(1, Math.max(0, (now - start) / dur));
+      faScrollInstant(el, sT + (tT - sT) * p, sL + (tL - sL) * p);
+      if (p < 1) anim.raf = requestAnimationFrame(step);
+      else faScrollAnims.delete(el);
+    };
+    faScrollAnims.set(el, anim);
+    const raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(function () { fn(Date.now()); }, 16); };
+    anim.raf = raf(step);
+  }
+  function faWindowScrollInstant(top, left) {
+    const y = Math.max(0, Number(top) || 0);
+    const x = Math.max(0, Number(left) || 0);
+    try {
+      if (!x && !y && !window.scrollX && !window.scrollY) return;
+      if (/jsdom/i.test(String(navigator.userAgent || ""))) return;
+      window.scrollTo({ top: y, left: x, behavior: "instant" });
+    } catch (e) {
+      try { window.scrollTo(x, y); } catch (e2) { /* ignore */ }
+    }
+  }
+  function faWindowScrollLinear(top, left, ms) {
+    const target = Math.max(0, Number(top) || 0);
+    const targetX = Math.max(0, Number(left) || 0);
+    const sY = window.scrollY || 0, sX = window.scrollX || 0;
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (!maxY && !targetX) { faWindowScrollInstant(0, 0); return; }
+    const dist = Math.max(Math.abs(target - sY), Math.abs(targetX - sX));
+    if (dist < 1) { faWindowScrollInstant(target, targetX); return; }
+    const dur = Math.max(120, Number(ms) || Math.min(360, Math.max(160, dist * 0.32)));
+    const start = (window.performance && performance.now) ? performance.now() : Date.now();
+    const step = function (now) {
+      const p = Math.min(1, Math.max(0, (now - start) / dur));
+      faWindowScrollInstant(sY + (target - sY) * p, sX + (targetX - sX) * p);
+      if (p < 1) (window.requestAnimationFrame || function (fn) { return window.setTimeout(function () { fn(Date.now()); }, 16); })(step);
+    };
+    step(start);
+  }
+  function faScrollIntoViewLinear(el) {
+    if (!el) return;
+    let box = null, p = el.parentElement;
+    while (p && p !== document.body && p !== document.documentElement) {
+      try {
+        const cs = getComputedStyle(p);
+        if (/(auto|scroll|overlay)/.test(cs.overflowY) || /(auto|scroll|overlay)/.test(cs.overflowX)) { box = p; break; }
+      } catch (e) { /* ignore */ }
+      p = p.parentElement;
+    }
+    if (box) {
+      const er = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      const br = box.getBoundingClientRect ? box.getBoundingClientRect() : null;
+      if (er && br) {
+        const top = (box.scrollTop || 0) + (er.top - br.top) - (box.clientHeight - er.height) / 2;
+        const left = (box.scrollLeft || 0) + (er.left - br.left) - (box.clientWidth - er.width) / 2;
+        faLinearScroll(box, top, left);
+        return;
+      }
+    }
+    try { el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) { /* ignore */ } }
+  }
+  window.__faLinearScroll = faLinearScroll;
 
   /* 兜底：任何按钮 / chip / 开关点一下都给一个很轻的「按到了」（6ms，几乎只是一下手感）。
      原则是**别吵**：输入框、文本、滚动不震；具体动作自己震过的（判定/收藏/翻面/删词…）这里跳过，
@@ -28136,7 +28546,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       const stopDrag = function () {
         if (!dragging) return;
         dragging = false;
-        needle.style.transition = "transform .55s cubic-bezier(.2,.9,.3,1)";
+        needle.style.transition = "transform .55s linear";
         needle.style.transform = "rotate(" + base + "deg)";
         window.setTimeout(function () {
           needle.style.transition = "";
@@ -29831,6 +30241,9 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   let wordPopEl = null;
   let wordPopMask = null;
   let wordPopRaw = "";
+  let wordPopExp = "";
+  let wordPopPending = false;
+  let wordPopLocal = false;
   const dictCache = {};      // 查过的在线释义（英文原文 → 中文），省得来回请求
 
   /* 词库里没有、在线词典又爱瞎猜的缩写 —— 有道把 CCS 解释成「碳捕集与封存 / 联合参谋部」，
@@ -30592,9 +31005,7 @@ function fbOpenFeedback() {
         }
         paintFbReplies();
         const box = document.getElementById("fbReplyBox") || fold;
-        if (box) {
-          try { box.scrollIntoView({ block: "center" }); } catch (e) { try { box.scrollIntoView(); } catch (e2) { /* ignore */ } }
-        }
+        if (box) faScrollIntoViewLinear(box);
         fbMarkRepliesRead();
       } catch (e) { /* ignore */ }
     }, 220);
@@ -31283,15 +31694,19 @@ function fbOpenFeedback() {
       if (hom) { homEl.textContent = "谐音 " + hom; homEl.removeAttribute("hidden"); }
     }
   }
-  function fillPopIpa(en, enLabel, allowNet) {
+  function fillPopIpa(en, enLabel, allowNet, onDone) {
     const k = String(en || "").toLowerCase().trim();
-    if (!k || !/[a-z]/.test(k)) return;
+    if (!k || !/[a-z]/.test(k)) { if (typeof onDone === "function") onDone(null); return; }
     const seq = popIpaSeq;
     const done = function (res) {
       if (seq !== popIpaSeq) return;    // 已经点别的词了，这条别回填
-      if (!res || !res.ipa) return;
-      popIpaCache[k] = res;
-      popIpaApply(res);
+      if (res && res.ipa) {
+        popIpaCache[k] = res;
+        popIpaApply(res);
+      }
+      if (typeof onDone === "function") {
+        try { onDone(res && res.ipa ? res : null); } catch (e) { /* ignore */ }
+      }
     };
     const go = function () {
       /* 离线包已经躺在内存里就先翻它（2486 个词、不联网）；没到手就直接问在线 ——
@@ -31400,6 +31815,9 @@ function fbOpenFeedback() {
 
   function paintWordPop(raw, exp, pending, local) {
     const hit = lookupWord(raw);
+    wordPopExp = String(exp || "");
+    wordPopPending = !!pending;
+    wordPopLocal = !!local;
     wordPopEl.classList.remove("zh");
     popIpaSeq++;
     const show = function (s) { return esc(s); };
@@ -31435,6 +31853,8 @@ function fbOpenFeedback() {
       + '<button type="button" class="wp-expand" data-wp="expand" hidden>展开全部</button>'
       + '<div class="wp-foot"><div class="wp-btns">'
       + '<button class="mini primary" data-wp="say">🔊 念这个</button>'
+      + '<button class="mini" data-wp="sound">拆音</button>'
+      + '<button class="mini" data-wp="detail">单词详情</button>'
       + (canAdd ? '<button class="mini" data-wp="add">＋ 加入单词表</button>' : "")
       + '</div></div></div>';
     if (!ipa0) fillPopIpa(enNow, hit ? hit.en : raw, !pending);
@@ -31481,6 +31901,8 @@ function fbOpenFeedback() {
           return;
         }
         if (act === "say") { sayWord(wordPopRaw); buzz("tap"); return; }
+        if (act === "sound") { openWordSoundSmart(popWordInfo()); buzz("tap"); return; }
+        if (act === "detail") { openWordDetailFromPop(); buzz("tap"); return; }
         if (act === "add") {
           const hit = lookupWord(wordPopRaw);
           const en = hit ? hit.en : wordPopRaw;
@@ -31508,6 +31930,7 @@ function fbOpenFeedback() {
       if (e.target.closest && e.target.closest("button,.wp-body")) return;
       const sheet = wordPopEl.querySelector(".wp-sheet");
       if (!sheet) return;
+      sheet.style.transition = "none";
       wpDrag = { y: e.touches[0].clientY, x: e.touches[0].clientX, sheet: sheet, dy: 0 };
     }, { passive: true });
     wordPopEl.addEventListener("touchmove", function (e) {
@@ -31521,6 +31944,7 @@ function fbOpenFeedback() {
     const endWpDrag = function () {
       if (!wpDrag) return;
       const dy = wpDrag.dy || 0;
+      wpDrag.sheet.style.transition = "transform .18s linear";
       wpDrag.sheet.style.transform = "";
       wpDrag = null;
       if (dy > 70) closeWordPop();
@@ -31572,6 +31996,168 @@ function fbOpenFeedback() {
     document.body.classList.add("wp-on");
   }
 
+  /* 6.0.92：全局单词统一取一份“当前词条数据”，本地词库 / 在线词 / 缩写共用；
+     拆音和单词详情都从它出发，不再只认背词卡上的词。 */
+  function popWordInfo() {
+    const raw = String(wordPopRaw || "").trim();
+    if (!raw) return null;
+    const hit = lookupWord(raw);
+    const en = hit ? hit.en : raw;
+    const key = en.toLowerCase();
+    const ipaEl = wordPopEl && wordPopEl.querySelector(".wp-ipa");
+    const ipaDom = ipaEl && !ipaEl.hasAttribute("hidden") ? String(ipaEl.textContent || "").trim() : "";
+    const homEl = wordPopEl && wordPopEl.querySelector(".wp-hom");
+    const homDom = homEl && !homEl.hasAttribute("hidden")
+      ? String(homEl.textContent || "").replace(/^\s*谐音\s*/, "").trim() : "";
+    const cache = popIpaCache[key] || {};
+    const loc = (!hit && (ipaLocal(en) || ipaFromPack(en))) || {};
+    const exp = hit ? "" : (wordPopExp || dictCache[raw] || dictCache[key] || "");
+    const zh = hit ? (hit.zh || "") : exp;
+    const ipa = String((hit && hit.ipa) || cache.ipa || loc.ipa || ipaDom || "").trim();
+    const hom = String((hit && hit.hom) || cache.hom || loc.hom || homDom || "").trim();
+    const local = !hit && !!(loc && loc.ipa);
+    const pending = !hit && !exp && !!wordPopPending;
+    return {
+      en: en, ipa: ipa, hom: hom, zh: zh,
+      pos: hit ? (hit.pos || "") : "",
+      note: hit ? (hit.note || "") : "",
+      phrase: hit ? (hit.phrase || "") : "",
+      cat: hit ? (hit.cat || "") : "",
+      hit: hit,
+      place: wordPlaceInfo(hit, local, pending),
+      pending: pending, local: local
+    };
+  }
+
+  /* 音标没到就先把面板打开，再后台补；补到之后如果面板还停在同一个词，就原地升级成可拆音的版本。 */
+  function openWordSoundSmart(info) {
+    if (!info || !info.en) return;
+    closeWordPop();
+    openWordSound({ en: info.en, ipa: info.ipa, pos: info.pos });
+    if (info.ipa) return;
+    const applyRes = function (res) {
+      if (!res || !res.ipa) return;
+      const mask = document.getElementById("wordSoundMask");
+      if (!mask) return;
+      const wEl = mask.querySelector(".wsound-word");
+      if (wEl && String(wEl.textContent || "").trim() !== info.en) return;
+      openWordSound({ en: info.en, ipa: res.ipa, pos: info.pos });
+    };
+    const fetchIpa = function () {
+      const loc = ipaLocal(info.en) || ipaFromPack(info.en);
+      if (loc && loc.ipa) { applyRes(loc); return; }
+      fillPopIpa(info.en, info.hit ? info.hit.en : info.en, true, applyRes);
+    };
+    /* 显式点拆音时才按需翻离线音标包：比直接去在线词典命中率高，且只在用户主动动作里发生。
+       回归里 __noIpaFill 关掉自动补音标时，不抢它的请求时序。 */
+    if (window.__noIpaFill) return;
+    if (ipaPack) fetchIpa();
+    else loadIpaPack(fetchIpa);
+  }
+
+  function addWordFromInfo(info) {
+    if (!info || !info.en) return false;
+    const zh = String(info.zh || "").trim();
+    if (!zh) { toast("没有中文，先查一次再加"); return false; }
+    const en = info.en;
+    const inCustom = st.custom.some(function (w) {
+      return String(w.en).toLowerCase() === String(en).toLowerCase();
+    });
+    if (inCustom) { toast("已经在单词表里了"); return false; }
+    st.custom.push({
+      en: en, pos: info.pos || "n.", zh: zh,
+      phrase: info.phrase || "", cat: "自加", ipa: info.ipa || "", hom: info.hom || ""
+    });
+    rebuildWordlist(); buildQueue(); save(); render();
+    toast("加进单词表了：" + en);
+    buzz("done");
+    return true;
+  }
+
+  /* 单词详情：覆盖本地词库 / 在线词典 / 缩写里所有拿得到的信息；音素也能直接点读。 */
+  function openWordDetail(info) {
+    if (!info || !info.en) return;
+    const old = document.getElementById("wordDetailMask");
+    if (old) old.remove();
+    stopSaying();
+    const groups = info.ipa ? wordSoundGroups(info.ipa) : [];
+    const canAdd = !!(info.hit || info.zh);
+    let tags = "";
+    if (info.place && info.place.tag) tags += '<span class="wd-tag">' + esc(info.place.tag) + "</span>";
+    if (info.cat) tags += '<span class="wd-tag">' + esc(info.cat) + "</span>";
+    if (info.place && info.place.where) tags += '<span class="wd-tag">' + esc(info.place.where) + "</span>";
+    let body = '<div class="wd-sec"><div class="wd-lab">词义</div>'
+      + (info.zh
+        ? '<div class="wd-zh">' + zhHtml(info.zh) + "</div>"
+        : '<div class="wd-dim">' + (info.pending ? "正在查词典…" : "暂时没有查到中文释义") + "</div>")
+      + "</div>";
+    if (info.note) body += '<div class="wd-sec"><div class="wd-lab">说明</div><div class="wd-zh">' + zhHtml(info.note) + "</div></div>";
+    if (info.phrase) body += '<div class="wd-sec"><div class="wd-lab">搭配</div><div class="wd-zh">' + wordsHtml(info.phrase) + "</div></div>";
+    if (groups.length) {
+      let syl = "";
+      groups.forEach(function (g, i) { syl += wordSoundGroupHtml(g, i); });
+      body += '<div class="wd-sec"><div class="wd-lab">音素 · 音节 <span class="wd-lab-hint">点一下听</span></div>'
+        + '<div class="wd-syls">' + syl + "</div></div>";
+    } else {
+      body += '<div class="wd-sec"><div class="wd-lab">音素 · 音节</div>'
+        + '<div class="wd-dim">' + (info.ipa ? "这个词的音标暂时拆不出可点的单音。" : "还没有音标，点下方「拆音」可重试查音标。") + "</div></div>";
+    }
+    if (tags) body += '<div class="wd-sec"><div class="wd-lab">来源</div><div class="wd-tags">' + tags + "</div></div>";
+    const h = '<div class="sheet word-detail-sheet" role="dialog" aria-modal="true" aria-label="单词详情">'
+      + '<div class="wd-head"><div class="wd-title-wrap"><div class="wd-kicker">单词详情</div>'
+      + '<div class="wd-word">' + esc(info.en) + "</div>"
+      + (info.pos ? '<div class="wd-pos">' + esc(info.pos) + "</div>" : "")
+      + "</div><button class=\"x\" type=\"button\" data-wd=\"close\" aria-label=\"关闭\">✕</button></div>"
+      + '<div class="wd-meta"><span>' + (info.ipa ? esc(info.ipa) : "音标待补") + "</span>"
+      + (info.hom ? "<span>谐音 " + esc(info.hom) + "</span>" : "") + "</div>"
+      + '<div class="wd-body">' + body + "</div>"
+      + '<div class="wd-actions">'
+      + '<button class="mini primary" type="button" data-wd="say">🔊 念这个</button>'
+      + '<button class="mini" type="button" data-wd="sound">拆音</button>'
+      + (canAdd ? '<button class="mini" type="button" data-wd="add">＋ 加入单词表</button>' : "")
+      + "</div></div>";
+    const d = document.createElement("div");
+    d.className = "mask show";
+    d.id = "wordDetailMask";
+    d.innerHTML = h;
+    document.body.appendChild(d);
+    if (!info.ipa && !window.__noIpaFill) {
+      const applyIpa = function (res) {
+        if (!res || !res.ipa) return;
+        const now = document.getElementById("wordDetailMask");
+        if (!now) return;
+        info.ipa = String(res.ipa || "");
+        if (!info.hom && res.hom) info.hom = String(res.hom || "");
+        now.remove();
+        openWordDetail(info);
+      };
+      const fetchIpa = function () {
+        const loc = ipaLocal(info.en) || ipaFromPack(info.en);
+        if (loc && loc.ipa) { applyIpa(loc); return; }
+        fillPopIpa(info.en, info.hit ? info.hit.en : info.en, true, applyIpa);
+      };
+      if (ipaPack || window.__noIpaFill) fetchIpa();
+      else loadIpaPack(fetchIpa);
+    }
+    d.addEventListener("click", function (e) {
+      if (e.target === d) { d.remove(); return; }
+      const b = e.target.closest ? e.target.closest("[data-wd]") : null;
+      if (!b) return;
+      const act = b.dataset.wd;
+      if (act === "close") { d.remove(); return; }
+      if (act === "say") { sayWord(info.en); buzz("tap"); return; }
+      if (act === "sound") { d.remove(); openWordSoundSmart(info); return; }
+      if (act === "add") { if (addWordFromInfo(info)) d.remove(); return; }
+    });
+  }
+
+  function openWordDetailFromPop() {
+    const info = popWordInfo();
+    if (!info) return;
+    closeWordPop();
+    openWordDetail(info);
+  }
+
   function handleReadAct(btn) {
     if (btn.dataset.act === "mt-ai") { aiReadCoach(); buzz("tap"); return; }
     if (btn.dataset.act === "mt-home") {
@@ -31579,7 +32165,7 @@ function fbOpenFeedback() {
       area = "talk";
       talkLanding = true;
       render();
-      try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
       buzz("tap");
       return;
     }
@@ -31614,6 +32200,7 @@ function fbOpenFeedback() {
   let examIdx = 0;
   let examOnlyWrong = false;
   let examPassageOpen = true;
+  let examPagerMode = "question";   /* reading: original passage mode or question mode */
   /* v4.4.2：这一次打开 App 里进过练习题没有 —— 决定右下角那颗「📝 练习题 N / M」浮不浮。
      用户原话：「刚才并没有做练习题，他提示我回到练习题」：那颗按钮的语义是「回到你刚才那儿」，
      没去过就别摆；位置本身还存着（顶栏「⋯」→ 练习题 一直在，随时能接着做）。 */
@@ -31694,6 +32281,7 @@ function fbOpenFeedback() {
   function examAnswerHtml(sec) {
     const groups = examAnswerGroups(sec);
     if (!groups.length) return "";
+    const chapterName = String((sec && sec.name) || "").replace(/\s*参考答案\s*$/, "");
     let html = '<div class="exam-answer-sheet">';
     groups.forEach(function (g) {
       const rows = g.rows || [];
@@ -31702,12 +32290,100 @@ function fbOpenFeedback() {
       rows.forEach(function (row) {
         const m = /^(\d+)\.\s*([A-D])$/.exec(String(row));
         html += m
-          ? '<span class="exam-answer-item"><b>' + m[1] + '</b><i>' + m[2] + "</i></span>"
+          ? '<span class="exam-answer-item" role="button" tabindex="0" title="双击跳到第 ' + esc(m[1]) + ' 题"'
+            + ' data-ans-chapter="' + esc(chapterName) + '" data-ans-group="' + esc(g.name || "") + '" data-ans-n="' + esc(m[1]) + '">'
+            + "<b>" + esc(m[1]) + "</b><i>" + esc(m[2]) + "</i></span>"
           : '<span class="exam-answer-item">' + esc(row) + "</span>";
       });
       html += "</div></section>";
     });
     return html + "</div>";
+  }
+
+  /* 参考答案里的一个格子：由答案目录定位到真正的内容节 / 题号。
+     1–5 章的答案分组名和内容节名一致；第六章「关联题」的题号直接落在关联题各节里。 */
+  function examAnswerTarget(chapterName, groupName, n) {
+    const E = examData();
+    if (!E) return null;
+    const chapter = String(chapterName || "");
+    const group = String(groupName || "");
+    const num = Number(n) || 0;
+    if (!chapter || !num) return null;
+    if (chapter === "第六章" || group === "关联题") {
+      for (let i = 0; i < E.sections.length; i++) {
+        const s = E.sections[i];
+        if (!s || s.kind === "answers" || String(s.ch || "").indexOf(chapter) !== 0) continue;
+        const it = E.items.filter(function (x) { return x.s === s.id && Number(x.n) === num; })[0];
+        if (it) return { s: s, i: i, it: it };
+      }
+      return null;
+    }
+    let si = -1;
+    for (let i = 0; i < E.sections.length; i++) {
+      const s = E.sections[i];
+      if (s && s.kind !== "answers" && String(s.ch || "").indexOf(chapter) === 0 && String(s.name || "") === group) { si = i; break; }
+    }
+    if (si < 0) return null;
+    const sec = E.sections[si];
+    const item = E.items.filter(function (x) { return x.s === sec.id && Number(x.n) === num; })[0];
+    return item ? { s: sec, i: si, it: item } : null;
+  }
+
+  function examJumpToAnswer(chapterName, groupName, n) {
+    const hit = examAnswerTarget(chapterName, groupName, n);
+    if (!hit) { toast("这一题还没录进来，暂时跳不过去"); buzz("warn"); return false; }
+    stopSaying();
+    examOnlyWrong = false;
+    examCh = hit.i;
+    examIdx = 0;
+    const list = examAllOf(hit.s.id);
+    for (let i = 0; i < list.length; i++) {
+      if (Number(list[i].n) === Number(hit.it.n)) { examIdx = i; break; }
+    }
+    if (hit.s.kind === "reading" && hit.s.passage) {
+      examPassageOpen = true;
+      examPagerMode = "question";
+    }
+    examSavePos();
+    buzz("tap");
+    render();
+    try {
+      const ml = document.querySelector(".rd-exam-page .mt-list");
+      if (ml) {
+        if (hit.s.kind === "reading" && hit.s.passage) {
+          const q = ml.querySelector(".ex-item");
+          if (q) {
+            const mr = ml.getBoundingClientRect();
+            const qr = q.getBoundingClientRect();
+            faLinearScroll(ml, Math.max(0, ml.scrollTop + qr.top - mr.top - 8));
+          } else faLinearScroll(ml, 0);
+        } else faLinearScroll(ml, 0);
+      }
+      syncExamPagerMode();
+    } catch (e) { /* ignore */ }
+    return true;
+  }
+
+  let answerTap = null;
+  function examAnswerTapHandle(el) {
+    if (!el) return;
+    const t = Date.now();
+    const chapter = el.getAttribute("data-ans-chapter") || "";
+    const group = el.getAttribute("data-ans-group") || "";
+    const n = el.getAttribute("data-ans-n") || "";
+    if (answerTap && answerTap.el === el && t - answerTap.at <= 450) {
+      if (answerTap.timer) { window.clearTimeout(answerTap.timer); answerTap.timer = 0; }
+      answerTap = null;
+      examJumpToAnswer(chapter, group, n);
+      return;
+    }
+    if (answerTap && answerTap.timer) window.clearTimeout(answerTap.timer);
+    const timer = window.setTimeout(function () {
+      if (answerTap && answerTap.el === el && answerTap.timer === timer) answerTap = null;
+    }, 650);
+    answerTap = { el: el, at: t, timer: timer };
+    toast("双击可以跳转该题目");
+    buzz("tap");
   }
 
   function examStats(secId) {
@@ -31722,6 +32398,15 @@ function fbOpenFeedback() {
     return { total: all.length, done: done, right: right, wrong: done - right };
   }
 
+  function examScrollNow() {
+    const ml = document.querySelector(".rd-exam-page .mt-list");
+    return ml ? (ml.scrollTop || 0) : 0;
+  }
+  function examRestoreScroll(y) {
+    const ml = document.querySelector(".rd-exam-page .mt-list");
+    if (ml) faScrollInstant(ml, Math.max(0, Number(y) || 0));
+    try { syncExamPagerMode(); } catch (e) { /* ignore */ }
+  }
   function examChoose(letter) {
     const list = examList();
     const it = list[examIdx];
@@ -31734,7 +32419,9 @@ function fbOpenFeedback() {
     const ok = letter === it.a;
     const sec = examSection(examCh);
     modMark("exam", (sec ? sec.name : "练习题") + "#" + it.n, "act");
+    const keep = examScrollNow();
     render();
+    examRestoreScroll(keep);
     beep(ok ? "ok" : "no");
     buzz(ok ? "judgeOk" : "judgeNo");
   }
@@ -31779,7 +32466,9 @@ function fbOpenFeedback() {
     stopSaying();          // 跟朗读 / 听力 一个规矩：翻题先把上一题在念的掐掉
     examSavePos();         // v3.5.0：翻到第几题就记到第几题
     buzz("tap");
+    const keep = examScrollNow();
     render();
+    examRestoreScroll(keep);
     examAutoSpeak();       // 朗读方式=自动时，翻到新题就把题干念一遍
   }
   /* 跟背单词那边一个意思：只在「自动」模式下念，而且只念题干（选项等你点） */
@@ -31797,7 +32486,9 @@ function fbOpenFeedback() {
     delete st.exam.pick[examKey(it)];
     save();
     buzz("tap");
+    const keep = examScrollNow();
     render();
+    examRestoreScroll(keep);
   }
     /* 「重做这一节」：先弹独立确认框；点按钮本身不再进入确认态，避免快速连点误触 */
   function examResetSection() {
@@ -31923,6 +32614,26 @@ function fbOpenFeedback() {
       + "</div>";
   }
 
+  function examIsReadingSection(sec) {
+    return !!(sec && sec.kind === "reading" && sec.passage);
+  }
+  function examReadingSections() {
+    const E = examData();
+    if (!E) return [];
+    const cur = examSection(examCh);
+    const chName = cur ? String(cur.ch || "") : "";
+    const out = [];
+    E.sections.forEach(function (s, i) {
+      if (examIsReadingSection(s) && (!chName || String(s.ch || "") === chName)) out.push({ s: s, i: i });
+    });
+    return out;
+  }
+  function examReadingIndex() {
+    const list = examReadingSections();
+    for (let i = 0; i < list.length; i++) if (list[i].i === examCh) return i;
+    return -1;
+  }
+
   function examPassageHtml(sec) {
     if (!sec || !sec.passage) return "";
     const items = examAllOf(sec.id);
@@ -31931,26 +32642,123 @@ function fbOpenFeedback() {
     const from = sec.from || Math.min.apply(null, nums);
     const to = sec.to || Math.max.apply(null, nums);
     const pending = items.every(function (it) { return !/^[A-D]$/.test(String(it.a || "")); });
-    const paras = String(sec.passage).split(/\n{2,}/).map(function (p) {
-      return "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>";
+    const paras = String(sec.passage).split(/\n{2,}/).filter(function (p) { return String(p).trim(); }).map(function (p) {
+      const lines = String(p).split(/\n/).map(function (line) { return wordsHtml(line); }).join("<br>");
+      return "<p>" + lines + "</p>";
     }).join("");
     return '<section class="ex-passage' + (examPassageOpen ? " open" : "") + '">'
       + '<div class="ex-passage-head"><div class="ex-passage-title"><b>' + esc(sec.passageTitle || sec.name || "阅读原文") + "</b>"
       + '<span>第 ' + esc(from) + "–" + esc(to) + " 题</span>"
       + (pending ? '<em class="ex-passage-pending">答案待补</em>' : "")
-      + '</div><button type="button" class="mini ex-passage-toggle" data-expassage="toggle">' + (examPassageOpen ? "收起原文" : "展开原文") + "</button></div>"
+      + '</div><button type="button" class="mini ex-passage-say" data-expassageplay="1" title="朗读这篇原文">🔊 朗读</button>'
+      + '<button type="button" class="mini ex-passage-toggle" data-expassage="toggle">' + (examPassageOpen ? "收起原文" : "展开原文") + "</button></div>"
       + '<div class="ex-passage-body">' + paras + "</div></section>";
   }
 
+  function examPassageSpeech(sec) {
+    return String((sec && sec.passage) || "")
+      .replace(/\[[^\]]*\]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function examSayPassage(sec) {
+    if (!examIsReadingSection(sec)) return;
+    const txt = examPassageSpeech(sec);
+    if (!txt) return;
+    stopSaying();
+    sayPlain(txt);
+    buzz("tap");
+  }
+
   function examPagerHtml(total) {
-    const pct = total ? ((examIdx + 1) / total) * 100 : 0;
+    const sec = examSection(examCh);
+    const reading = examIsReadingSection(sec);
+    const mode = reading && examPagerMode === "passage" ? "passage" : "question";
+    const reads = reading ? examReadingSections() : [];
+    let cur = examIdx;
+    let count = total;
+    let pre = "";
+    let pageKind = "exam";
+    let prevLabel = "上一题";
+    let nextLabel = "下一题";
+    if (mode === "passage") {
+      cur = Math.max(0, examReadingIndex());
+      count = reads.length;
+      pre = "原文 ";
+      pageKind = "exam-passage";
+      prevLabel = "上一篇原文";
+      nextLabel = "下一篇原文";
+    } else if (reading) {
+      pre = "题目 ";
+    }
+    cur = Math.max(0, cur);
+    const prevOff = cur <= 0;
+    const nextOff = cur >= Math.max(0, count - 1);
+    const pct = count ? ((cur + 1) / count) * 100 : 0;
     return '<div class="mod-nav">'
-      + '<button class="nav-btn" data-expg="prev"' + (examIdx <= 0 ? " disabled" : "") + ' aria-label="上一题">‹</button>'
-      + '<button class="nav-n" data-pagenum="exam" title="点开：跳到第几题 / 看这一节的正确率">'
-      + (total ? examIdx + 1 : 0) + " / " + total
+      + '<button class="nav-btn" data-expg="prev" data-expager="1"' + (prevOff ? " disabled" : "") + ' aria-label="' + prevLabel + '">‹</button>'
+      + '<button class="nav-n" data-pagenum="' + pageKind + '" title="' + (mode === "passage" ? "点开：跳到第几篇原文" : "点开：跳到第几题 / 看这一节的正确率") + '">'
+      + pre + (count ? cur + 1 : 0) + " / " + count
       + '<i class="nav-bar"><b style="width:' + pct.toFixed(1) + '%"></b></i></button>'
-      + '<button class="nav-btn" data-expg="next"' + (examIdx >= total - 1 ? " disabled" : "") + ' aria-label="下一题">›</button>'
+      + '<button class="nav-btn" data-expg="next" data-expager="1"' + (nextOff ? " disabled" : "") + ' aria-label="' + nextLabel + '">›</button>'
       + "</div>";
+  }
+
+  function examPassageGo(dir) {
+    const list = examReadingSections();
+    if (!list.length) return;
+    const pos = Math.max(0, examReadingIndex());
+    const n = pos + dir;
+    if (n < 0 || n >= list.length) {
+      toast(dir < 0 ? "已经是第一篇了" : "已经是最后一篇了");
+      return;
+    }
+    stopSaying();
+    examCh = list[n].i;
+    examIdx = 0;
+    examPassageOpen = true;
+    examPagerMode = "passage";
+    examSavePos();
+    buzz("tap");
+    render();
+    try { const ml = document.querySelector(".rd-exam-page .mt-list"); if (ml) faLinearScroll(ml, 0); } catch (e) { /* ignore */ }
+  }
+
+  /* 翻页模式看原文卡片在列表里露出的比例：
+     露一半以上进入原文模式；滑到不足三分之一才切回题目模式，留出回差避免抖动。 */
+  function syncExamPagerMode() {
+    const wrap = document.querySelector(".rd-exam-page");
+    if (!wrap) return false;
+    const sec = examSection(examCh);
+    if (!examIsReadingSection(sec)) { examPagerMode = "question"; return false; }
+    const nav = wrap.querySelector(".mod-nav");
+    const list = wrap.querySelector(".mt-list");
+    const card = wrap.querySelector(".ex-passage");
+    let want = "question";
+    if (examPassageOpen && card && list) {
+      const cr = card.getBoundingClientRect();
+      const lr = list.getBoundingClientRect();
+      if (cr.height > 0 && lr.height > 0) {
+        const vis = Math.max(0, Math.min(lr.bottom, cr.bottom) - Math.max(lr.top, cr.top));
+        const ratio = vis / cr.height;
+        const maxScroll = list.scrollHeight - list.clientHeight;
+        const atEnd = maxScroll > 4 && list.scrollTop >= maxScroll - 4;
+        /* 有的屏一屏刚好只装得下原文和一道题：滑到最底原文仍露三分之一以上，
+           再按纯比例会永远切不到题目模式。到底时明确让位给题目。 */
+        if (atEnd) want = "question";
+        else if (examPagerMode === "passage") want = ratio >= 0.4 ? "passage" : "question";
+        else want = ratio >= 0.5 ? "passage" : "question";
+      }
+    }
+    if (want === examPagerMode) return false;
+    examPagerMode = want;
+    if (nav && nav.parentNode) {
+      const holder = document.createElement("div");
+      holder.innerHTML = examPagerHtml(examList().length);
+      const next = holder.firstElementChild;
+      if (next) nav.parentNode.replaceChild(next, nav);
+    }
+    return true;
   }
 
   function renderExam() {
@@ -32053,6 +32861,7 @@ function fbOpenFeedback() {
            这时别再自动展开，不然会来回跳。只有题目还长、用户真的滑回顶部才展开。 */
         wrap.classList.remove("ex-folded");
       }
+      syncExamPagerMode();
     };
     list.addEventListener("scroll", function () {
       if (raf) return;
@@ -33535,7 +34344,7 @@ function fbOpenFeedback() {
         restoreModPos("read");
         markModSeen("read");
         render();
-        try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+        try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
         buzz("tap");
         return;
       }
@@ -33560,7 +34369,7 @@ function fbOpenFeedback() {
       talkLanding = false;
       stopSaying();
       render();
-      try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
       buzz("tap");
       return;
     }
@@ -33575,7 +34384,7 @@ function fbOpenFeedback() {
       talkLanding = true;
       stopSaying();
       render();
-      try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
       buzz("tap");
       return;
     }
@@ -35247,7 +36056,7 @@ function fbOpenFeedback() {
     render();
     restoreAreaScroll(area);
     if (home || prev !== area) {
-      try { window.scrollTo(0, 0); const stg = document.getElementById("stage"); if (stg) stg.scrollTop = 0; } catch (e) { /* ignore */ }
+      try { faWindowScrollLinear(0); const stg = document.getElementById("stage"); if (stg) faLinearScroll(stg, 0); } catch (e) { /* ignore */ }
     }
   }
   function onAreaTap(id, trusted) {
@@ -36353,7 +37162,7 @@ function fbOpenFeedback() {
         ev.stopPropagation();
         area = "word"; mode = "card";
         render();
-        try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+        try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
         buzz("tap");
       });
       document.body.appendChild(el);
@@ -36405,11 +37214,20 @@ function fbOpenFeedback() {
       const s = examSection(examCh);
       return s ? { name: s.name, n: examAllOf(s.id).length } : { name: "", n: 0 };
     }
+    if (mod === "exam-passage") {
+      const list = examReadingSections();
+      const s = examSection(examCh);
+      return { name: (s ? s.ch : "阅读理解") + " · 原文", n: list.length };
+    }
     const ch = modChapter(mod);
     return ch ? { name: ch.name, n: ch.items.length } : { name: "", n: 0 };
   }
-  function pageNowOf(mod) { return mod === "exam" ? examIdx : modIdx(mod); }
-  function pageUnitOf(mod) { return mod === "exam" ? "题" : "条"; }
+  function pageNowOf(mod) {
+    if (mod === "exam") return examIdx;
+    if (mod === "exam-passage") return Math.max(0, examReadingIndex());
+    return modIdx(mod);
+  }
+  function pageUnitOf(mod) { return mod === "exam" ? "题" : (mod === "exam-passage" ? "篇" : "条"); }
   function pageJump(mod, v) {
     const ch = pageChOf(mod);
     if (!ch.n) return;
@@ -36419,6 +37237,18 @@ function fbOpenFeedback() {
       examIdx = i;
       examSavePos();
       render();
+      return;
+    }
+    if (mod === "exam-passage") {
+      const list = examReadingSections();
+      if (!list.length) return;
+      examCh = list[i].i;
+      examIdx = 0;
+      examPassageOpen = true;
+      examPagerMode = "passage";
+      examSavePos();
+      render();
+      try { const ml = document.querySelector(".rd-exam-page .mt-list"); if (ml) faLinearScroll(ml, 0); } catch (e) { /* ignore */ }
       return;
     }
     setModIdx(mod, i);
@@ -36453,7 +37283,28 @@ function fbOpenFeedback() {
         : '<div class="ps-all-done">这一节的题都做过了 ✓</div>');
   }
 
-  function pageStatHtml(mod) {    if (mod === "exam") {
+  function examPassageGridHtml() {
+    const list = examReadingSections();
+    if (!list.length) return "";
+    const cur = Math.max(0, examReadingIndex());
+    const cells = list.map(function (x, i) {
+      const title = String(x.s.passageTitle || x.s.name || ("Passage " + (i + 1)));
+      const m = /(\d+)/.exec(title);
+      const label = m ? m[1] : String(i + 1);
+      return '<button class="exg ' + (i === cur ? "cur" : "todo") + '" data-exg="' + i + '"'
+        + ' title="' + esc(title) + '">' + esc(label) + "</button>";
+    }).join("");
+    return '<div class="ps-grid-head"><span>原文总览</span>'
+      + '<span class="ps-legend">共 ' + list.length + " 篇</span></div>"
+      + '<div class="ex-grid">' + cells + "</div>";
+  }
+
+  function pageStatHtml(mod) {
+    if (mod === "exam-passage") {
+      const list = examReadingSections();
+      return '<div class="ps-stat"><div class="ps-row"><span>原文</span><b>' + list.length + " 篇</b></div></div>";
+    }
+    if (mod === "exam") {
       const s = examSection(examCh);
       const k = s ? examStats(s.id) : { done: 0, total: 0, right: 0, wrong: 0 };
       const rate = k.done ? Math.round((k.right / k.done) * 100) : 0;
@@ -36526,7 +37377,7 @@ function fbOpenFeedback() {
     const ch = pageChOf(mod);
     const i = pageNowOf(mod);
     const unit = pageUnitOf(mod);
-    const label = mod === "exam" ? "练习题" : (MOD_LABEL[mod] || "");
+    const label = mod === "exam" ? "练习题" : (mod === "exam-passage" ? "阅读理解原文" : (MOD_LABEL[mod] || ""));
     return '<div class="ps-head"><b>' + esc(label) + " · " + esc(ch.name) + "</b></div>"
       + '<div class="ps-big"><b>' + (i + 1) + "</b><span> / " + ch.n + " " + unit + "</span></div>"
       + '<input class="ps-range" type="range" min="1" max="' + ch.n + '" step="1" value="' + (i + 1) + '"'
@@ -36537,7 +37388,7 @@ function fbOpenFeedback() {
       + '<button class="mini" data-psgo="' + (i + 2) + '">下一' + unit + " ›</button>"
       + '<button class="mini" data-psgo="' + ch.n + '">最后 ⏭</button>'
       + "</div>"
-      + (mod === "exam" ? examGridHtml() : modGridHtml(mod))
+      + (mod === "exam" ? examGridHtml() : (mod === "exam-passage" ? examPassageGridHtml() : modGridHtml(mod)))
       + pageStatHtml(mod)
       + '<button class="ps-close" id="psClose">关闭</button>';
   }
@@ -36566,7 +37417,7 @@ function fbOpenFeedback() {
       e.stopPropagation();
       /* v4.9.0：题号色块 / 「跳到最前面没做的」—— 点了直接跳到那一题并收起面板 */
       const cell = e.target.closest ? e.target.closest("[data-exg]") : null;
-      if (cell) { pageJump("exam", Number(cell.dataset.exg)); closePageSheet(); return; }
+      if (cell) { pageJump(mod === "exam-passage" ? "exam-passage" : "exam", Number(cell.dataset.exg)); closePageSheet(); return; }
       const ft = e.target.closest ? e.target.closest("[data-exfirsttodo]") : null;
       if (ft) { pageJump("exam", Number(ft.dataset.exfirsttodo)); closePageSheet(); return; }
       /* v5.2.0：朗读 / 听力 / 对话 的条目色块，同一套「点了就跳、跳完收面板」 */
@@ -36840,7 +37691,7 @@ function fbOpenFeedback() {
     el.innerHTML = '<span class="ai-who">' + (role === "user" ? "你" : "AI") + "</span>"
       + '<div class="ai-mtext">' + (wait ? '<span class="ai-dots"><i></i><i></i><i></i></span>' : aiMark(text || "")) + "</div>";
     box.appendChild(el);
-    box.scrollTop = box.scrollHeight;
+    faLinearScroll(box, box.scrollHeight);
     return el;
   }
 
@@ -36867,7 +37718,7 @@ function fbOpenFeedback() {
       aiChatHist.push({ role: "user", content: q }, { role: "assistant", content: txt });
       if (wait) wait.querySelector(".ai-mtext").innerHTML = aiMark(txt);
       const box = document.getElementById("aiChat");
-      if (box) box.scrollTop = box.scrollHeight;
+      if (box) faLinearScroll(box, box.scrollHeight);
     }, function (err) {
       if (turn !== aiTaskTurn) return;
       aiChatBusy = false;
@@ -38135,9 +38986,9 @@ function fbOpenFeedback() {
       const go = function () {
         fitAiChatPage();
         const host = document.getElementById(mainTab === "ai" ? "aiView" : "stage");
-        if (host) host.scrollTop = host.scrollHeight;
+        if (host) faLinearScroll(host, host.scrollHeight);
         const log = document.getElementById("aiLog");
-        if (log) log.scrollTop = log.scrollHeight;
+        if (log) faLinearScroll(log, log.scrollHeight);
       };
       go();
       window.setTimeout(go, 60);
@@ -38393,7 +39244,7 @@ function fbOpenFeedback() {
       if (src.en) { showWordPop(src.en); return; }
     }
     render();
-    try { window.scrollTo(0, 0); const stg = document.getElementById("stage"); if (stg) stg.scrollTop = 0; } catch (e) { /* ignore */ }
+    try { faWindowScrollLinear(0); const stg = document.getElementById("stage"); if (stg) faLinearScroll(stg, 0); } catch (e) { /* ignore */ }
     buzz("tap");
   }
   function aiQuickFromSrc(i, kind) {
@@ -38871,6 +39722,7 @@ function fbOpenFeedback() {
       + '<div class="face front">'
       + tools
       + faceArt
+      + '<div class="face-inner">'
       + (reverse ? '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + zhBlock + hom : '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + enBlock + (frontPhraseBlock ? '<div class="card-line"></div>' + frontPhraseBlock : ""))
       + masteryLine(c.box)
       /* 跟读就地在卡片上录（v2.36.0）：放在正面里面，跟着卡片的排版走，
@@ -38884,8 +39736,10 @@ function fbOpenFeedback() {
       + '<div class="cr-score" id="cardRecScore" hidden></div>'
       + "</div>"
       + "</div>"
+      + "</div>"
       + '<div class="face back">'
       + tools
+      + '<div class="face-inner">'
       + (reverse ? '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + enBlock
         : '<span class="cat-tag">' + esc(w.cat || "") + "</span>"
           + zhBlock
@@ -38894,6 +39748,7 @@ function fbOpenFeedback() {
           + (w.ipa ? '<div class="back-word">' + ipaHtml(w.ipa) + "</div>" : "")
           + (w.hom && st.showHom ? '<div class="hom small"><span class="hom-tag">谐音</span>' + esc(w.hom) + "</div>" : ""))
       + masteryLine(c.box)
+      + "</div>"
       + "</div></div>"
       + (cfx ? '<span class="card-fx fx-' + cfx.cls + '" aria-hidden="true">' + cfx.ico + "</span>" : "")
       + "</div>"
@@ -39217,8 +40072,8 @@ function fbOpenFeedback() {
     const pos = areaScrollMem[a] || { stage: 0, win: 0 };
     const stEl = document.getElementById("stage");
     const apply = function () {
-      if (stEl) stEl.scrollTop = pos.stage || 0;
-      try { window.scrollTo(0, pos.win || 0); } catch (e) { /* ignore */ }
+      if (stEl) faScrollInstant(stEl, pos.stage || 0);
+      try { faWindowScrollInstant(pos.win || 0); } catch (e) { /* ignore */ }
     };
     apply();
     const raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 0); };
@@ -39361,11 +40216,11 @@ function setMainTab(tab) {
   if (tab === "tools") toolsSub = "home";
   render();
   try {
-    window.scrollTo(0, 0);
+    faWindowScrollLinear(0);
     const av = document.getElementById("aiView"), tv = document.getElementById("toolsView"), mv = document.getElementById("mineView");
-    if (av) { av.scrollTop = 0; av.scrollLeft = 0; }
-    if (tv) tv.scrollTop = 0;
-    if (mv) mv.scrollTop = 0;
+    if (av) faLinearScroll(av, 0, 0);
+    if (tv) faLinearScroll(tv, 0);
+    if (mv) faLinearScroll(mv, 0);
   } catch (e) { /* ignore */ }
   buzz("tap");
 }
@@ -39415,6 +40270,7 @@ function render() {
     applyRandBar();          // 「随机词库」那条横条（只在本页有随机批次时插到卡片上面）
     bindLibRows();
     bindExamFold();          // v5.6.49：练习题向上滑时收顶部说明条
+    try { syncExamPagerMode(); } catch (e) { /* ignore */ }
     bindTalkFold();          // v5.6.53：对话正文向上滑时收顶部任务/出题方式条
     bindTopFold();           // 6.0.02：背词 / 朗读 / 听力也收顶部
     bindBankFold();           // 词库列表滚动时连续收起次要功能区
@@ -39444,6 +40300,7 @@ function render() {
     updateBrandMark();
     updateMilestoneStars();
     updateHearPlayUi();
+    try { if (window.__faRefreshChrome) window.__faRefreshChrome(); } catch (e) { /* ignore */ }
     if (!splashEl && !startChooserEl) scheduleResumeSave();
   }
 
@@ -40237,7 +41094,7 @@ function openSharePanel() {
   function fling(visual, move) {
     const wrap = document.querySelector(".card-wrap");
     if (wrap) {
-      wrap.style.transition = "transform .24s ease-out, opacity .24s";
+      wrap.style.transition = "transform .24s linear, opacity .24s linear";
       wrap.style.transform = "translateX(" + visual * 620 + "px) rotate(" + visual * 10 + "deg)";
       wrap.style.opacity = "0";
     }
@@ -40248,7 +41105,7 @@ function openSharePanel() {
         // 到边界了：把卡片拉回来
         const w2 = document.querySelector(".card-wrap");
         if (w2) {
-          w2.style.transition = "transform .26s cubic-bezier(.2,.9,.3,1), opacity .26s";
+          w2.style.transition = "transform .26s linear, opacity .26s linear";
           w2.style.transform = "";
           w2.style.opacity = "";
         }
@@ -40363,7 +41220,7 @@ function openSharePanel() {
     modSwipe = null;
     const el = modCardEl();
     if (el) {
-      el.style.transition = "transform .16s ease-out, opacity .16s";
+      el.style.transition = "transform .16s linear, opacity .16s linear";
       el.style.transform = "";
       el.style.opacity = "";
     }
@@ -40376,7 +41233,7 @@ function openSharePanel() {
   document.addEventListener("pointercancel", function () {
     if (!modSwipe) return;
     const el = modCardEl();
-    if (el) { el.style.transition = "transform .16s ease-out, opacity .16s"; el.style.transform = ""; el.style.opacity = ""; }
+    if (el) { el.style.transition = "transform .16s linear, opacity .16s linear"; el.style.transform = ""; el.style.opacity = ""; }
     modSwipe = null;
   });
 
@@ -40440,8 +41297,7 @@ function openSharePanel() {
   function scrollIntoViewSoft(el, delay) {
     if (!el) return;
     window.setTimeout(function () {
-      try { el.scrollIntoView({ block: "center", behavior: "smooth" }); }
-      catch (e) { try { el.scrollIntoView(); } catch (e2) { } }
+      faScrollIntoViewLinear(el);
     }, delay || 0);
   }
   function keepAnswerVisible(target) {
@@ -40451,9 +41307,7 @@ function openSharePanel() {
       const vv = window.visualViewport;
       const vh = vv ? vv.height : window.innerHeight;
       const r = box.getBoundingClientRect();
-      if (r.bottom > vh - 10 || r.top < 10) {
-        try { box.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { }
-      }
+      if (r.bottom > vh - 10 || r.top < 10) faScrollIntoViewLinear(box);
     }, 320);
   }
   document.addEventListener("focusin", function (e) {
@@ -40709,6 +41563,8 @@ function openSharePanel() {
     /* 朗读材料：换章 / 点一句念一句 */
     /* 听力 / 对话：换章、展开答案、念一句 */
     /* 练习题（v3.3.0）：选选项 / 换节 / 翻题 / 只看错题 / 念题 / 重做 */
+    const ansHit = t.closest ? t.closest(".exam-answer-item[data-ans-n]") : null;
+    if (ansHit) { examAnswerTapHandle(ansHit); return; }
     const exOpt = t.closest("[data-exopt]");
     if (exOpt) {
       /* v3.4.1：点选项**里面的单词**是查翻译，不是选这一项 ——
@@ -40729,13 +41585,34 @@ function openSharePanel() {
       examSavePos();
       buzz("tap");
       render();
-      try { const ml = document.querySelector(".mt-list"); if (ml) ml.scrollTop = 0; } catch (e) { /* ignore */ }
+      try { const ml = document.querySelector(".rd-exam-page .mt-list"); if (ml) faLinearScroll(ml, 0); } catch (e) { /* ignore */ }
       examAutoSpeak();
       return;
     }
-    if (t.closest("[data-expassage]")) { examPassageOpen = !examPassageOpen; buzz("tap"); render(); try { const ml = document.querySelector(".mt-list"); if (ml) ml.scrollTop = 0; } catch (e) { /* ignore */ } return; }
+    if (t.closest("[data-expassageplay]")) {
+      examSayPassage(examSection(examCh));
+      return;
+    }
+    if (t.closest("[data-expassage]")) {
+      stopSaying();
+      examPassageOpen = !examPassageOpen;
+      examPagerMode = examPassageOpen ? "passage" : "question";
+      buzz("tap");
+      render();
+      try { const ml = document.querySelector(".rd-exam-page .mt-list"); if (ml) faLinearScroll(ml, 0); } catch (e) { /* ignore */ }
+      syncExamPagerMode();
+      return;
+    }
     const exPg = t.closest("[data-expg]");
-    if (exPg) { examGo(exPg.dataset.expg === "prev" ? -1 : 1); return; }
+    if (exPg) {
+      const dir = exPg.dataset.expg === "prev" ? -1 : 1;
+      if (exPg.dataset.expager === "1") {
+        const sec = examSection(examCh);
+        if (examIsReadingSection(sec) && examPagerMode === "passage") { examPassageGo(dir); return; }
+      }
+      examGo(dir);
+      return;
+    }
     if (t.closest("[data-exmode]")) {
       examOnlyWrong = !examOnlyWrong;
       examIdx = 0;
@@ -40816,7 +41693,11 @@ function openSharePanel() {
     /* 练习题：题干 + 选项的中文对照开 / 关（v3.12.2，跟朗读那颗一个规矩） */
     if (t.closest('[data-act="exam-zh"]')) {
       st.examZh = st.examZh === false;
-      save(); render(); buzz("tap");
+      save();
+      const keep = examScrollNow();
+      render();
+      examRestoreScroll(keep);
+      buzz("tap");
       toast(st.examZh ? "中文打开：题干和选项各配一句中文" : "中文关掉，只看英文");
       return;
     }
@@ -41145,7 +42026,7 @@ function openSharePanel() {
     if (a === "landing-phonics") {
       phonicsOpen = true; wordLanding = false; phMode = "cards"; phQuiz = null;
       stopIpaAudio(); render();
-      try { window.scrollTo(0, 0); const stg = document.getElementById("stage"); if (stg) stg.scrollTop = 0; } catch (e) { /* ignore */ }
+      try { faWindowScrollLinear(0); const stg = document.getElementById("stage"); if (stg) faLinearScroll(stg, 0); } catch (e) { /* ignore */ }
       buzz("tap");
       return;
     }
@@ -41153,21 +42034,21 @@ function openSharePanel() {
     if (a === "tools-phonics") {
       mainTab = "tools"; toolsSub = "phonics"; phMode = "cards"; phQuiz = null; stopIpaAudio();
       render();
-      try { const tv = document.getElementById("toolsView"); if (tv) tv.scrollTop = 0; } catch (e) { /* ignore */ }
+      try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
       buzz("tap");
       return;
     }
     if (a === "tools-back") {
       if (toolsSub === "bank" || toolsSub === "log") { if (!/^(word|audio|talk|exam|read)$/.test(area)) area = toolsReturnArea || "word"; }
       toolsSub = "home"; stopIpaAudio(); render();
-      try { const tv = document.getElementById("toolsView"); if (tv) tv.scrollTop = 0; } catch (e) { /* ignore */ }
+      try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
       return;
     }
     if (a === "tools-log") {
       toolsReturnArea = /^(word|audio|talk|exam|read)$/.test(area) ? area : (toolsReturnArea || "word");
       mainTab = "tools"; toolsSub = "log"; area = "log"; logTab = "word"; logAll = false;
       render();
-      try { const tv = document.getElementById("toolsView"); if (tv) tv.scrollTop = 0; } catch (e) { /* ignore */ }
+      try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
       buzz("tap"); return;
     }
     if (a === "tools-week") { openFeedback(); return; }
@@ -41177,7 +42058,7 @@ function openSharePanel() {
       toolsReturnArea = /^(word|audio|talk|exam|read)$/.test(area) ? area : (toolsReturnArea || "word");
       mainTab = "tools"; toolsSub = "bank"; area = "bank";
       render();
-      try { const tv = document.getElementById("toolsView"); if (tv) tv.scrollTop = 0; } catch (e) { /* ignore */ }
+      try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
       buzz("tap"); return;
     }
     if (a === "mine-settings") { const b = document.getElementById("openSet"); if (b) b.click(); return; }
@@ -41195,13 +42076,13 @@ function openSharePanel() {
     if (a === "phonics-exit") {
       if (mainTab === "tools") {
         toolsSub = "home"; stopIpaAudio(); render();
-        try { const tv = document.getElementById("toolsView"); if (tv) tv.scrollTop = 0; } catch (e) { /* ignore */ }
+        try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
         buzz("tap");
         return;
       }
       phonicsOpen = false; wordLanding = true; phMode = "cards"; phQuiz = null;
       stopIpaAudio(); render();
-      try { window.scrollTo(0, 0); const stg = document.getElementById("stage"); if (stg) stg.scrollTop = 0; } catch (e) { /* ignore */ }
+      try { faWindowScrollLinear(0); const stg = document.getElementById("stage"); if (stg) faLinearScroll(stg, 0); } catch (e) { /* ignore */ }
       buzz("tap");
       return;
     }
@@ -41382,21 +42263,32 @@ function openSharePanel() {
       if (wsp.length) ipaPlaySeq(wsp, act);
       return;
     }
+    if (a === "wsound-fetch") {
+      var wsf = String(act.dataset.w || "").trim();
+      if (!wsf) return;
+      toast("正在查音标…");
+      fillPopIpa(wsf, wsf, true, function (res) {
+        if (!res || !res.ipa) { toast("这个词的音标暂时没查到"); return; }
+        if (!document.getElementById("wordSoundMask")) return;
+        openWordSound({ en: wsf, ipa: res.ipa, pos: "" });
+      });
+      return;
+    }
     if (a === "landing-card") {
       mode = "card"; wordLanding = false; phonicsOpen = false; phMode = "cards"; phQuiz = null; stopSaying(); render();
-      try { window.scrollTo(0, 0); const stg = document.getElementById("stage"); if (stg) stg.scrollTop = 0; } catch (e) { /* ignore */ }
+      try { faWindowScrollLinear(0); const stg = document.getElementById("stage"); if (stg) faLinearScroll(stg, 0); } catch (e) { /* ignore */ }
       buzz("tap"); return;
     }
     if (a === "landing-bank") { switchArea("bank", false); return; }
     if (a === "landing-week") { openFeedback(); return; }
     if (a === "hear-types") {
       hearType = "types"; hearLanding = true; render();
-      try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
       return;
     }
     if (a === "hear-type") {
       const ht = act.dataset.t || "";
-      if (ht === "dialogue") { hearType = "dialogue"; hearLanding = true; render(); try { window.scrollTo(0, 0); } catch (e) { /* ignore */ } return; }
+      if (ht === "dialogue") { hearType = "dialogue"; hearLanding = true; render(); try { faWindowScrollLinear(0); } catch (e) { /* ignore */ } return; }
       toast("这个题型还没录材料（先记在目录里）");
       return;
     }
@@ -41406,15 +42298,15 @@ function openSharePanel() {
       hearLanding = false; hearCh = hi; hearIdx = 0;
       saveModPos("audio"); markModSeen("audio");
       stopSaying(); render();
-      try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
       buzz("tap"); return;
     }
     if (a === "landing-exam") {
       const E = examData();
       const ei = Math.max(0, Math.min(((E && E.sections) ? E.sections.length : 1) - 1, Number(act.dataset.i) || 0));
       examLanding = false; examCh = ei; examIdx = 0; examSavePos();
-      stopSaying(); render(); try { const ml = document.querySelector(".mt-list"); if (ml) ml.scrollTop = 0; } catch (e) { /* ignore */ } examAutoSpeak();
-      try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      stopSaying(); render(); try { const ml = document.querySelector(".mt-list"); if (ml) faLinearScroll(ml, 0); } catch (e) { /* ignore */ } examAutoSpeak();
+      try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
       buzz("tap"); return;
     }
     if (a === "ai") { openAiForWord(cur()); return; }
@@ -41461,11 +42353,11 @@ function openSharePanel() {
           talkCh = Math.max(0, Math.min(books.length - 1, p.ch || 0));
           talkIdx = Math.max(0, p.idx || 0);
           render();
-          try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+          try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
         } else {
           area = "exam";
           render();
-          try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+          try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
         }
         buzz("tap");
         return;
@@ -41646,7 +42538,7 @@ function openSharePanel() {
           const det = document.getElementById("foldFeedback"); if (det) det.open = true;
           const ta = document.getElementById("fbText");
           const kb = document.querySelector('#fbKinds [data-fb="问题"]'); if (kb) kb.click();
-          if (det) det.scrollIntoView({ block: "center" });
+          if (det) faScrollIntoViewLinear(det);
           if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
         } catch (e) { /* ignore */ }
       }, 100);
@@ -42230,6 +43122,13 @@ function openSharePanel() {
     return [
       "窗口 " + window.innerWidth + "×" + window.innerHeight + " · dpr " + window.devicePixelRatio,
       "visual " + (vv ? Math.round(vv.width) + "×" + Math.round(vv.height) : "—"),
+      "适配档位 " + (window.__faLayoutInfo
+        ? (window.__faLayoutInfo.fit + " · " + window.__faLayoutInfo.vw + "×" + window.__faLayoutInfo.vh
+          + " · 比例 " + window.__faLayoutInfo.aspect
+          + " · App字号 " + window.__faLayoutInfo.fsGlobal + "/" + window.__faLayoutInfo.fsStudy
+          + " · 系统字体缩放 " + (window.__faLayoutInfo.systemFontScale == null ? "—" : window.__faLayoutInfo.systemFontScale)
+          + " · 密度 " + (window.__faLayoutInfo.density == null ? "—" : window.__faLayoutInfo.density))
+        : "—"),
       "原生圆角 " + corners,
       "原生安全区 " + insets,
       "CSS圆角 " + (cs ? cs.getPropertyValue("--screen-corner-top").trim() + " / " + cs.getPropertyValue("--screen-corner-bottom").trim() : "—"),
@@ -45041,7 +45940,11 @@ armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会�
       /* 位置记忆（v3.5.0）：saved() 看存了啥，restore() 按存的恢复 */
       saved: function () { return JSON.parse(JSON.stringify(examPosBox())); },
       restore: examRestorePos,
-      savePos: examSavePos
+      savePos: examSavePos,
+      passageOpen: function (v) { if (typeof v === "boolean") examPassageOpen = v; return examPassageOpen; },
+      pager: function () { return { mode: examPagerMode, reading: examIsReadingSection(examSection(examCh)), passages: examReadingSections().length }; },
+      jumpAnswer: examJumpToAnswer,
+      syncPager: syncExamPagerMode
     },
     /* 页码面板（v3.6.0）：open / close / 直接跳 / 面板里那几行数字 */
     page: {
@@ -45415,30 +46318,32 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
   function openWordSound(w) {
     if (!w) return;
     var ipa = String(w.ipa || "").trim();
-    if (!ipa) { toast("这个词还没有音标"); return; }
     closeWordSound();
     stopIpaAudio();
-    var groups = wordSoundGroups(ipa);
+    var groups = ipa ? wordSoundGroups(ipa) : [];
     var allPhs = [];
     groups.forEach(function (g) { (g || []).forEach(function (t) { if (t.t === "ph") allPhs.push(t.k); }); });
-    var parts = wsPhonicsChunksFor(w.en, ipa);
+    var parts = ipa ? wsPhonicsChunksFor(w.en, ipa) : null;
     var h = '<div class="sheet wsound-sheet" role="dialog" aria-modal="true" aria-label="本词拆音">'
       + '<div class="wsound-head"><div class="wsound-title-wrap"><div class="wsound-kicker">本词拆音</div>'
       + '<div class="wsound-word">' + esc(w.en) + "</div>"
       + (w.pos ? '<div class="wsound-pos">' + esc(w.pos) + "</div>" : "")
       + "</div>"
       + '<button class="x" type="button" data-act="wsound-close" aria-label="关闭">✕</button></div>'
-      + '<div class="wsound-ipa-line"><span class="wsound-ipa">' + esc(ipa) + "</span></div>"
-      + '<div class="wsound-actions"><button class="mini primary wsound-play" type="button" data-act="wsound-word" data-w="' + esc(w.en) + '">读整词</button>'
+      + '<div class="wsound-ipa-line"><span class="wsound-ipa">' + esc(ipa || "音标待补") + "</span></div>"
+      + '<div class="wsound-actions"><button class="mini primary wsound-play" type="button" data-act="wsound-word" data-w="' + esc(w.en || "") + '">读整词</button>'
       + (allPhs.length ? '<button class="mini wsound-play" type="button" data-act="wsound-phonemes" data-phs="' + esc(allPhs.join(",")) + '">听音素</button>' : "")
+      + (!ipa ? '<button class="mini wsound-play" type="button" data-act="wsound-fetch" data-w="' + esc(w.en || "") + '">查音标</button>' : "")
       + "</div>"
-      + '<div class="wsound-hint">点一个音素听单音；点一整块，按顺序听这个音节；也可以点「听音素」连续听。</div>';
+      + (ipa
+        ? '<div class="wsound-hint">点一个音素听单音；点一整块，按顺序听这个音节；也可以点「听音素」连续听。</div>'
+        : '<div class="wsound-hint">还没拿到音标；点「查音标」重试。查到了这里会自动展开音素和音节。</div>');
     if (groups.length) {
       h += '<div class="wsound-sec"><div class="wsound-sec-title">音素 · 音节</div><div class="wsound-syls">';
       groups.forEach(function (g, i) { h += wordSoundGroupHtml(g, i); });
       h += "</div></div>";
     } else {
-      h += '<div class="wsound-empty">这个词的音标暂时拆不出可点的单音。</div>';
+      h += '<div class="wsound-empty">' + (ipa ? "这个词的音标暂时拆不出可点的单音。" : "还没有音标，拆音暂时不可用。") + "</div>";
     }
     if (parts && parts.length) {
       h += '<div class="wsound-sec"><div class="wsound-sec-head"><div class="wsound-sec-title">自然拼读</div>'
@@ -45452,7 +46357,9 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
       });
       h += '</div><div class="wsound-subhint">点字母组合听这个音，再点「拼读连读」把整词拼起来；没有可靠切分的词不会硬拼。</div></div>';
     } else {
-      h += '<div class="wsound-sec"><div class="wsound-sec-title">自然拼读</div><div class="wsound-empty">这个词的字母组合暂时没有可靠切分，先按上面的音素和音节练。</div></div>';
+      h += '<div class="wsound-sec"><div class="wsound-sec-title">自然拼读</div><div class="wsound-empty">'
+        + (ipa ? "这个词的字母组合暂时没有可靠切分，先按上面的音素和音节练。" : "自然拼读需要先拿到音标。")
+        + "</div></div>";
     }
     var d = document.createElement("div");
     d.className = "mask show";
@@ -45534,6 +46441,137 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
   } catch (e) { /* 读不到设备信息就按正常设备处理 */ }
   syncViewport();
 
+})();
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.92 · 实时机型适配
+   - 页面自己读可视视口、DPR、App 字号；安卓壳补 fontScale / density / 窗口尺寸
+   - 按“可用高度 ÷ 有效缩放”分宽松 / 紧凑 / 极紧凑三档，不改内容，只调排布密度
+   - 同时量底部导航和翻页条，写 CSS 变量，给翻页条 / 列表留真实空间
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  if (window.__faLayoutFit) return;
+  window.__faLayoutFit = true;
+  const root = document.documentElement;
+  let native = null;
+  let raf = 0;
+
+  function readNative() {
+    try {
+      if (window.AndroidLayout && typeof window.AndroidLayout.metrics === "function") {
+        const raw = window.AndroidLayout.metrics();
+        if (raw) {
+          const o = JSON.parse(String(raw));
+          if (o && typeof o === "object") native = o;
+        }
+      }
+    } catch (e) { /* 老壳或网页版：用页面自己能读到的数据 */ }
+  }
+  window.__layoutMetrics = function (m) {
+    if (m && typeof m === "object") native = m;
+    schedule();
+  };
+  function num(v, d) {
+    const n = parseFloat(v);
+    return isFinite(n) ? n : d;
+  }
+  function refresh() {
+    raf = 0;
+    readNative();
+    const cs = getComputedStyle(root);
+    const fsG = Math.max(0.8, num(cs.getPropertyValue("--fs-global"), 1) || 1);
+    const fsS = Math.max(0.8, num(cs.getPropertyValue("--fs-study"), 1) || 1);
+    root.style.setProperty("--fa-fit-inv", String(1 / fsG));
+    const vv = window.visualViewport;
+    const vw = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
+    const vh = Math.max(1, Math.round(window.innerHeight));
+    const stage = document.getElementById("stage");
+    const scale = Math.max(0.8, fsG * fsS);
+    const effectiveH = vh / scale;
+    let stageH = effectiveH;
+    if (stage) {
+      const sr = stage.getBoundingClientRect();
+      if (sr.height > 0) stageH = sr.height / scale;
+    }
+    let fit = "roomy";
+    if (effectiveH < 620 || stageH < 330) fit = "tight";
+    else if (effectiveH < 700 || stageH < 392) fit = "compact";
+    if (vw < 350 && fit === "roomy") fit = "compact";
+    root.setAttribute("data-fit", fit);
+
+    /* 底部浮层：翻页条要压在导航栏上方，列表要给两者留出完整的滚动余量 */
+    const dock = document.getElementById("mainTabs");
+    const pager = document.querySelector(".mod-nav");
+    const list = document.querySelector(".read-wrap > .mt-list");
+    let pagerBottom = "";
+    let contentClear = "";
+    if (dock) {
+      const dr = dock.getBoundingClientRect();
+      if (dr.height > 0) {
+        const gap = 10, extra = 14;
+        const desiredBottom = Math.max(0, vh - dr.top + gap);
+        const pr = pager ? pager.getBoundingClientRect() : null;
+        const pRaw = pager ? pager.offsetHeight : 0;
+        const pagerOk = !!(pr && pr.height > 0 && pRaw > 0);
+        const pScale = pagerOk ? Math.max(0.5, pr.height / pRaw) : scale;
+        const pagerCss = desiredBottom / pScale;
+        root.style.setProperty("--fa-pager-bottom", pagerCss.toFixed(2) + "px");
+        pagerBottom = pagerCss.toFixed(2) + "px";
+        if (list) {
+          const lr = list.getBoundingClientRect();
+          const lRaw = list.offsetWidth;
+          if (lr.width > 0 && lRaw > 0) {
+            const lScale = Math.max(0.5, lr.width / lRaw);
+            const pagerTop = pagerOk ? (vh - desiredBottom - pr.height) : dr.top;
+            const clearVis = Math.max(12, lr.bottom - pagerTop + extra);
+            const clearCss = clearVis / lScale;
+            root.style.setProperty("--fa-content-clear", clearCss.toFixed(2) + "px");
+            contentClear = clearCss.toFixed(2) + "px";
+          }
+        }
+      }
+    }
+
+    const n = native && typeof native === "object" ? native : {};
+    window.__faLayoutInfo = {
+      vw: vw,
+      vh: vh,
+      aspect: vw && vh ? Number((vw / vh).toFixed(4)) : 0,
+      dpr: Number(window.devicePixelRatio || 1),
+      fit: fit,
+      fsGlobal: fsG,
+      fsStudy: fsS,
+      effectiveHeight: Math.round(effectiveH),
+      stageHeight: Math.round(stageH),
+      systemFontScale: typeof n.fontScale === "number" ? n.fontScale : null,
+      density: typeof n.density === "number" ? n.density : null,
+      densityDpi: typeof n.densityDpi === "number" ? n.densityDpi : null,
+      nativeW: typeof n.wPx === "number" ? n.wPx : null,
+      nativeH: typeof n.hPx === "number" ? n.hPx : null,
+      pagerBottom: pagerBottom,
+      contentClear: contentClear
+    };
+  }
+  function schedule() {
+    if (raf) return;
+    const run = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 16); };
+    raf = run(function () { raf = 0; refresh(); });
+  }
+  window.__faRefreshChrome = schedule;
+  window.addEventListener("resize", function () { schedule(); }, { passive: true });
+  window.addEventListener("orientationchange", function () { schedule(); }, { passive: true });
+  window.addEventListener("load", function () { schedule(); });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { schedule(); }, { passive: true });
+  try {
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(function () { schedule(); });
+      const dock = document.getElementById("mainTabs");
+      const stage = document.getElementById("stage");
+      if (dock) ro.observe(dock);
+      if (stage) ro.observe(stage);
+    }
+  } catch (e) { /* ignore */ }
+  refresh();
 })();
 
   </script>
