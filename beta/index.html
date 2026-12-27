@@ -10607,6 +10607,10 @@ html.search-open .bg-art{display:none!important;}
   backdrop-filter:none!important;
 }
 html[data-theme="light"] .mask.search-mask{background:#eaf1f7!important;}
+/* 搜索层现在是页面流里的整页，关闭后必须彻底退出布局；
+   否则 html body .mask 的 display:flex 会让它继续占着半个屏幕，把主页面挤成半宽。 */
+html body .mask.search-mask:not(.show),
+html:not(.search-open) .mask.search-mask{display:none!important;}
 .mask.search-mask .search-sheet{
   display:flex!important;
   flex-direction:column;
@@ -26349,8 +26353,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.104";         /* 外显版本 */
-  const APP_BUILD = "6.0.104";           /* 内部构建号 */
+  const APP_VERSION = "6.0.105";         /* 外显版本 */
+  const APP_BUILD = "6.0.105";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
