@@ -9820,6 +9820,177 @@ html body .read-sheet{
   border-radius: 0 !important;
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.86 · 全局圆角靠近屏幕 R + 苹果式悬浮 dock + 浅色开始页
+   - R 由原生屏幕圆角驱动；K80 R=48
+   - 主卡片 32、次级磁贴 24、底部弹层顶部 36/底部 48
+   - dock 留缝 12、圆角 36、高 72：12 + 36 = 48，与屏幕圆角同心
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --fa-screen-r: max(var(--screen-corner-top, 0px), var(--screen-corner-bottom, 0px));
+  --fa-r-lg: clamp(24px, calc(var(--fa-screen-r) * .667), 32px);
+  --fa-r-md: clamp(18px, calc(var(--fa-screen-r) * .5), 24px);
+  --fa-r-sheet: clamp(28px, calc(var(--fa-screen-r) * .75), 36px);
+  --fa-sheet-bottom-r: max(var(--fa-r-sheet, 32px), var(--screen-corner-bottom, 0px));
+}
+/* 主卡片与磁贴：主层级接近系统圆角，次级降一级 */
+html body #mineView .my-tile.my-tile-sm,
+html body #mineView .my-tile.my-tile-wide{border-radius:var(--fa-r-md, 24px) !important;}
+html body #mineView .my-tile{border-radius:var(--fa-r-lg, 32px) !important;}
+html body .app .fa-tool-tile{border-radius:var(--fa-r-md, 24px) !important;}
+html body .start-chooser .sc-box{border-radius:var(--fa-r-lg, 32px) !important;}
+html body .start-chooser .sc-go,
+html body .start-chooser .sc-resume{border-radius:var(--fa-r-md, 24px) !important;}
+html body .privacy-card{border-radius:var(--fa-r-lg, 32px) !important;}
+html body .search-sheet #searchInput{border-radius:var(--fa-r-sm, 12px) !important;}
+
+/* 浅色模式开始页：亮底玻璃，不再把透明玻璃压在深色遮罩上 */
+html[data-theme="light"] .start-chooser{
+  background: rgba(224, 239, 250, .62) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+}
+html[data-theme="light"] .start-chooser .sc-box{
+  background: linear-gradient(150deg, rgba(255, 255, 255, .92), rgba(235, 246, 255, .82)) !important;
+  border-color: rgba(255, 255, 255, .94) !important;
+  color: var(--txt) !important;
+  box-shadow: 0 22px 48px rgba(30, 70, 100, .14), inset 0 1.2px 0 #fff !important;
+}
+html[data-theme="light"] .start-chooser .sc-box h2,
+html[data-theme="light"] .start-chooser .sc-go b,
+html[data-theme="light"] .start-chooser .sc-resume b{color: var(--txt) !important;}
+html[data-theme="light"] .start-chooser .sc-kicker{color: var(--acc) !important;}
+html[data-theme="light"] .start-chooser .sc-go,
+html[data-theme="light"] .start-chooser .sc-resume{
+  background: rgba(255, 255, 255, .64) !important;
+  border-color: rgba(var(--acc-rgb), .24) !important;
+  color: var(--txt) !important;
+}
+html[data-theme="light"] .start-chooser .sc-go span,
+html[data-theme="light"] .start-chooser .sc-sub,
+html[data-theme="light"] .start-chooser .sc-resume small{color: var(--dim) !important;}
+html[data-theme="light"] .start-chooser .sc-resume span{color: var(--acc) !important;}
+
+/* 开屏页多余同心圆不再显示；保留主刻度、指针和方向字 */
+html body .splash .sp-rings{display:none !important;}
+html body .splash .sp-compass .c-ring2{display:none !important;}
+
+/* 苹果式悬浮 dock：手机竖屏保留缝隙，12 + 36 = 屏幕 48 */
+@media (max-width: 719px){
+  html body .app > .main-tabs{
+    --fa-dock-gap: max(10px, var(--safe-bottom, 0px), var(--safe-left, 0px), var(--safe-right, 0px), clamp(10px, calc(var(--screen-corner-bottom, 0px) * .25), 14px));
+    --fa-dock-r: clamp(28px, calc(var(--screen-corner-bottom, 0px) - var(--fa-dock-gap)), 36px);
+    width: auto !important;
+    height: calc(var(--fa-dock-r) * 2) !important;
+    min-height: calc(var(--fa-dock-r) * 2) !important;
+    margin-left: max(0px, calc(var(--fa-dock-gap) - 12px - var(--safe-left, 0px))) !important;
+    margin-right: max(0px, calc(var(--fa-dock-gap) - 12px - var(--safe-right, 0px))) !important;
+    margin-bottom: max(2px, calc(var(--fa-dock-gap) - 6px - var(--safe-bottom, 0px))) !important;
+    padding: 4px 8px !important;
+    border: 1px solid var(--glass-line, rgba(255,255,255,.4)) !important;
+    border-radius: var(--fa-dock-r) !important;
+    align-items: center !important;
+  }
+  html body .app > .main-tabs button{
+    border-radius: calc(var(--fa-dock-r) - 8px) !important;
+    min-height: 46px !important;
+  }
+}
+/* 极矮横屏：不把 dock 撑得过高，保留原紧凑布局 */
+@media (max-height: 500px){
+  html body .app > .main-tabs{height:auto !important; min-height:0 !important; margin-bottom:max(2px, calc(var(--fa-dock-gap, 10px) - 6px - var(--safe-bottom, 0px))) !important; border-radius:28px !important;}
+}
+
+/* dock 修正：旧规则对 --fa-dock-r 用了 !important，底边与左右缝隙按当前 body 内边距换算 */
+@media (max-width: 719px){
+  html body .app > .main-tabs{
+    --fa-dock-gap: clamp(10px, calc(var(--screen-corner-bottom, 0px) * .25), 14px) !important;
+    --fa-dock-r: clamp(28px, calc(var(--screen-corner-bottom, 0px) - var(--fa-dock-gap)), 36px) !important;
+    width: auto !important;
+    height: calc(var(--fa-dock-r) * 2) !important;
+    min-height: calc(var(--fa-dock-r) * 2) !important;
+    margin-left: max(0px, calc(var(--fa-dock-gap) - 10px + var(--safe-left, 0px))) !important;
+    margin-right: max(0px, calc(var(--fa-dock-gap) - 10px + var(--safe-right, 0px))) !important;
+    margin-bottom: max(2px, calc(var(--fa-dock-gap) - 2px + var(--safe-bottom, 0px))) !important;
+    padding: 4px 8px !important;
+    border-radius: var(--fa-dock-r) !important;
+  }
+}
+@media (max-height: 500px){
+  html body .app > .main-tabs{
+    height: auto !important;
+    min-height: 0 !important;
+    border-radius: 28px !important;
+    margin-bottom: max(2px, calc(var(--fa-dock-gap, 10px) - 2px + var(--safe-bottom, 0px))) !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.86 · 开屏页补充层次（航向弧 / 航线 / 航向角度），按钮卡片统一新圆角
+   ══════════════════════════════════════════════════════════════════ */
+html body .splash .sp-hero{width:100%;}
+html body .splash .sp-route{position:absolute;left:0;top:0;width:100%;height:210px;pointer-events:none;color:var(--acc);opacity:.28;z-index:0;}
+html body .splash .sp-route .rt-path{stroke:currentColor;stroke-width:1.1;stroke-dasharray:2 7;stroke-linecap:round;}
+html body .splash .sp-route .rt-arrow{stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;}
+html body .splash .sp-route .rt-node{fill:currentColor;opacity:.75;}
+html body .splash .sp-compass .bearing{fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linecap:round;opacity:.9;}
+html body .splash .sp-compass .bearing-dot{fill:var(--acc);}
+html body .splash .sp-xm{
+  display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 12px;
+  border-radius:999px;border:1px solid rgba(var(--acc-rgb),.22);
+  background:rgba(var(--acc-rgb),.08);font-size:11px;letter-spacing:.12em;text-indent:0;line-height:1.45;
+}
+html body .splash .sp-info-card{
+  border-radius:var(--fa-r-lg, 32px) !important;
+  background:
+    linear-gradient(145deg, rgba(var(--acc-rgb), .10) 0%, transparent 46%),
+    var(--glass-bg-strong) !important;
+  padding:13px !important;
+  box-shadow:0 16px 34px rgba(7, 28, 36, .10), var(--glass-hi) !important;
+}
+html body .splash .sp-info-card .sp-cell{border-radius:var(--fa-r-md, 24px) !important;}
+html body .splash .sp-info-card .sp-cell:nth-child(2n){border-color:rgba(var(--acc-rgb), .24) !important;}
+html body .splash .sp-last{border-radius:var(--fa-r-md, 24px) !important;}
+html body .splash .sp-actions .btn{border-radius:var(--fa-r-md, 24px) !important;}
+html body .splash .sp-actions .btn.primary{
+  background:linear-gradient(145deg, rgba(var(--acc-rgb), .26), rgba(var(--acc-rgb), .12)) !important;
+  box-shadow:inset 0 1px 0 var(--lgx-rim), 0 8px 20px rgba(var(--acc-rgb), .10) !important;
+}
+html body .splash .sp-actions .btn:not(.primary){
+  background:linear-gradient(145deg, rgba(255,255,255,.16), transparent 60%), var(--glass-btn) !important;
+}
+html body .splash .sp-dock{
+  border-radius:var(--fa-r-md, 24px) !important;
+  background:linear-gradient(145deg, rgba(var(--acc-rgb), .07), transparent 58%), var(--glass-bg-soft) !important;
+}
+html body .splash .sp-upd .sp-go{border-radius:16px !important;}
+
+/* dock 的圆角直接等于屏幕物理圆角（K80 为 48px），并保留 12px 缝隙；
+   高度取 2 × 圆角，弧形才不会被 CSS 自动折半 */
+@media (max-width: 719px){
+  html body .app > .main-tabs{
+    --fa-dock-r: clamp(36px, var(--screen-corner-bottom, 0px), 56px) !important;
+    height: calc(var(--fa-dock-r) * 2) !important;
+    min-height: calc(var(--fa-dock-r) * 2) !important;
+    padding: 6px 10px !important;
+    border-radius: var(--fa-dock-r) !important;
+  }
+}
+@media (max-height: 500px){
+  html body .app > .main-tabs{height:auto !important; min-height:0 !important; border-radius:28px !important;}
+}
+
+/* Apple 式 dock 放大后，内部图标和点击区也跟着放大，避免空 */
+@media (max-width: 719px){
+  html body .app > .main-tabs button{min-height:64px !important; gap:4px !important; font-size:12px !important;}
+  html body .app > .main-tabs button svg{width:24px !important; height:24px !important;}
+  html body .app > .main-tabs button.on::before{top:2px;}
+}
+@media (max-height: 500px){
+  html body .app > .main-tabs button{min-height:46px !important; gap:2px !important; font-size:10.5px !important;}
+  html body .app > .main-tabs button svg{width:21px !important; height:21px !important;}
+}
+
   </style>
 </head>
 <body>
@@ -18791,8 +18962,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.85";         /* 外显版本 */
-  const APP_BUILD = "6.0.85";           /* 内部构建号 */
+  const APP_VERSION = "6.0.86";         /* 外显版本 */
+  const APP_BUILD = "6.0.86";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -27270,12 +27441,16 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       ticks += '<line class="' + (major ? "tk-m" : "tk-n") + '" x1="' + x1 + '" y1="' + y1
         + '" x2="' + x2 + '" y2="' + y2 + '"/>';
     }
+    const hdN = ((hd % 360) + 360) % 360;
+    const hr = hdN * Math.PI / 180;
+    const bx = (110 + Math.sin(hr) * 88).toFixed(1);
+    const by = (110 - Math.cos(hr) * 88).toFixed(1);
+    const bearing = '<path class="bearing" d="M110 22 A88 88 0 ' + (hdN > 180 ? 1 : 0) + ' 1 ' + bx + ' ' + by + '"/><circle class="bearing-dot" cx="' + bx + '" cy="' + by + '" r="2.4"/>';
     return '<svg class="sp-compass" viewBox="0 0 220 220" aria-hidden="true" data-heading="' + hd
       + '" style="--sp-heading:' + hd + 'deg">'
       + '<circle class="c-ring" cx="110" cy="110" r="88" stroke-width="1.1"/>'
-      + '<circle class="c-ring2" cx="110" cy="110" r="67" stroke-width="1" stroke-dasharray="1 4"/>'
-      + '<circle class="c-ring2" cx="110" cy="110" r="58" stroke-width="1"/>'
-      + "<g>" + ticks + "</g>"
+      + bearing
+      + + "<g>" + ticks + "</g>"
       + '<text class="sp-card" x="110" y="15" text-anchor="middle">N</text>'
       + '<text class="sp-card" x="208" y="114" text-anchor="middle">E</text>'
       + '<text class="sp-card" x="110" y="211" text-anchor="middle">S</text>'
@@ -27315,6 +27490,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     /* 6.0.68：开屏统一为品牌液态玻璃风格，节日元素不再默认参与 */
     const xmas = false;
     const heading = splashHeading();
+    const headingDeg = ((Math.round(Number(heading.deg) || 0) % 360) + 360) % 360;
+    const headingDegTxt = String(headingDeg).padStart(3, "0") + "°";
     const b = splashNums();
     const all = splashAllNums();
     const mods = splashModTotals();
@@ -27336,17 +27513,20 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     el.id = "splash";
     el.innerHTML =
       '<div class="sp-ripple" aria-hidden="true"></div>'
-      + '<div class="sp-rings" aria-hidden="true"><svg viewBox="0 0 520 520" fill="none">'
-      + '<circle class="r1" cx="260" cy="260" r="170" stroke-width="1"/>'
-      + '<circle class="r2" cx="260" cy="260" r="215" stroke-width="1"/>'
-      + '<circle class="r3" cx="260" cy="260" r="255" stroke-width="1"/>'
-      + '<path class="ax" d="M260 20 V44 M260 476 V500 M20 260 H44 M476 260 H500" stroke-width="1"/></svg></div>'
       + '<div class="sp-stars" aria-hidden="true">' + splashStarsHtml() + "</div>"
       + (xmas ? '<div class="sp-snow" aria-hidden="true">' + xmasSnowHtml() + "</div>" : "")
       + '<button class="sp-x" id="spClose" title="关掉">✕</button>'
       + '<div class="sp-pill" id="spUpdPill" aria-live="polite"></div>'
       + '<div class="sp-box">'
-      + '<div class="sp-hero">' + splashCompassSvg(heading.deg) + '<div class="sp-xm"><span>今日航向 · ' + esc(heading.name) + "</span></div></div>"
+      + '<div class="sp-hero">'
+      + '<div class="sp-route" aria-hidden="true"><svg viewBox="0 0 340 210" fill="none">'
+      + '<path class="rt-path" d="M18 176 C82 152 70 96 146 96 C226 96 242 44 322 34"/>'
+      + '<path class="rt-arrow" d="M310 28 l14 6 -14 6"/>'
+      + '<circle class="rt-node" cx="18" cy="176" r="3.2"/>'
+      + '<circle class="rt-node" cx="322" cy="34" r="3.2"/>'
+      + '</svg></div>'
+      + splashCompassSvg(heading.deg)
+      + '<div class="sp-xm"><span>今日航向 · ' + esc(heading.name) + ' · ' + headingDegTxt + "</span></div></div>"
       + (xmas ? '<div class="sp-xmas-greet">圣诞快乐，愿你的航程一路顺风</div>' : "")
       + (quote
         ? '<div class="sp-quote" id="spQuote" title="点一下念这句">'
