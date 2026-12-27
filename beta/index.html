@@ -9493,6 +9493,44 @@ html body .app .main-tabs{
   backdrop-filter: blur(2.6px) saturate(170%) brightness(1.02) !important;
 }
 
+/* 6.0.92 · 液态玻璃统一配方：所有主页面玻璃面同一填充、同一清晰度；
+   顶栏 / 底栏 / 翻页条 / 卡片不再出现“这里清楚、那里糊成一片”。 */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))){
+html body .app .my-tile,
+html body .app .fa-tool-tile,
+html body .app .fa-voice-card,
+html body .app .rd-talk-card,
+html body .app .rd-ai-tool,
+html body .app .rd-ai-recent,
+html body .app .fa-list,
+html body .app .fa-profile,
+html body .app .panel,
+html body .app .rd-daily,
+html body .app .card .face,
+html body .app .rd-read-page .mt-item,
+html body .app .rd-hear-page .ls-item.rd-hear-card,
+html body .app .rd-exam-page .ex-item,
+html body .app .rd-talk-view .talk-item,
+html body .areas-main,
+html body .banner.show,
+html body #updReadyBar,
+html body #updStrip{
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(2px) saturate(160%) brightness(1.02) !important;
+  backdrop-filter: blur(2px) saturate(160%) brightness(1.02) !important;
+}
+html body .app > .hd,
+html body .app .main-tabs{
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(2px) saturate(160%) brightness(1.02) !important;
+  backdrop-filter: blur(2px) saturate(160%) brightness(1.02) !important;
+}
+html body .app .ai-hub-compose{
+  -webkit-backdrop-filter: blur(2px) saturate(160%) brightness(1.02) !important;
+  backdrop-filter: blur(2px) saturate(160%) brightness(1.02) !important;
+}
+}
+
 /* ══════════════════════════════════════════════════════════════════
    6.0.82 · V2 背景：全局三片叶子 + 各页实体图形/字母 + 贯穿主线
    ══════════════════════════════════════════════════════════════════ */
@@ -10090,6 +10128,22 @@ html body .wsound-chunk .wsound-g{font-size:17px;line-height:1.1;}
 html body .wsound-chunk-ph{font-size:11px;line-height:1.25;color:var(--acc2);font-weight:500;}
 html body .wsound-chunk.on{border-color:rgba(var(--acc-rgb),.55) !important;background:rgba(var(--acc-rgb),.12) !important;}
 html body .wsound-subhint{margin-top:7px;font-size:10.5px;line-height:1.5;color:var(--dim2);}
+html body .wsound-sylunits{display:flex;flex-wrap:wrap;gap:8px;}
+html body .wsound-sylu{
+  display:inline-flex;align-items:center;gap:7px;min-height:52px;padding:6px 12px;
+  border:1px solid var(--line);border-radius:16px;background:var(--glass-btn);
+  color:var(--txt);font:inherit;cursor:pointer;text-align:left;
+  transition:background .14s linear,border-color .14s linear,transform .14s linear;
+  corner-shape:squircle;
+}
+html body .wsound-sylu:active{transform:scale(.97);}
+html body .wsound-sylu.on{border-color:rgba(var(--acc-rgb),.55);background:rgba(var(--acc-rgb),.13);}
+html body .wsound-sylu.is-off{opacity:.62;cursor:default;}
+html body .wsound-sylnum{align-self:flex-start;margin-top:2px;font-size:10px;line-height:1;color:var(--dim2);}
+html body .wsound-syltext{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.08;}
+html body .wsound-sylword{font-size:19px;font-weight:700;letter-spacing:.01em;color:var(--txt);}
+html body .wsound-sylipa{font-size:11px;line-height:1.25;color:var(--acc2);font-weight:500;}
+html body .wsound-sylgo{font-size:12px;line-height:1;color:var(--acc2);opacity:.82;}
 
 /* ══════════════════════════════════════════════════════════════════
    6.0.90 · 重做本节确认弹窗
@@ -10323,26 +10377,70 @@ html.fa-kb-open body{
   min-height:0 !important;
 }
 
-/* 翻页条也是玻璃：只留很低的白色/深色底，让文字和选项能透过模糊看见；
-   不覆盖内容区的整块白底。 */
+/* 翻页条也走全局液态玻璃：和顶栏 / 底栏 / 卡片同一填充、同一清晰度，
+   背景内容能透出来，页码和箭头靠文字阴影保持易读。 */
 html[data-theme="light"] body:not(.wide) .mod-nav .nav-n,
 html[data-theme="light"] body:not(.wide) .mod-nav .nav-btn{
-  background:rgba(255,255,255,.12) !important;
-  border-color:rgba(255,255,255,.44) !important;
+  background:var(--glass-bg) !important;
+  border-color:var(--glass-line) !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.34), 0 8px 22px -18px rgba(0,0,0,.28) !important;
-  -webkit-backdrop-filter:blur(16px) saturate(1.22) !important;
-  backdrop-filter:blur(16px) saturate(1.22) !important;
+  -webkit-backdrop-filter:blur(2px) saturate(160%) brightness(1.02) !important;
+  backdrop-filter:blur(2px) saturate(160%) brightness(1.02) !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
 }
-html[data-theme="light"] body:not(.wide) .mod-nav .nav-n{background:rgba(255,255,255,.16) !important;}
 html:not([data-theme="light"]) body:not(.wide) .mod-nav .nav-n,
 html:not([data-theme="light"]) body:not(.wide) .mod-nav .nav-btn{
-  background:rgba(8,24,34,.20) !important;
-  border-color:rgba(255,255,255,.24) !important;
+  background:var(--glass-bg) !important;
+  border-color:var(--glass-line) !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.20), 0 8px 22px -18px rgba(0,0,0,.36) !important;
-  -webkit-backdrop-filter:blur(16px) saturate(1.22) !important;
-  backdrop-filter:blur(16px) saturate(1.22) !important;
+  -webkit-backdrop-filter:blur(2px) saturate(160%) brightness(1.02) !important;
+  backdrop-filter:blur(2px) saturate(160%) brightness(1.02) !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
 }
-html:not([data-theme="light"]) body:not(.wide) .mod-nav .nav-n{background:rgba(8,24,34,.28) !important;}
+
+/* 横屏的旧翻页条规则同样收进全局配方，避免旋转后深浅/模糊又变一档。 */
+html[data-theme="light"] body .mod-nav .nav-btn,
+html[data-theme="light"] body .mod-nav .nav-n,
+html[data-theme="light"] body .rd-exam-page .nav-btn,
+html[data-theme="light"] body .rd-exam-page .nav-n,
+html[data-theme="light"] body .rd-read-page .nav-btn,
+html[data-theme="light"] body .rd-read-page .nav-n,
+html[data-theme="light"] body .rd-hear-page .nav-btn,
+html[data-theme="light"] body .rd-hear-page .nav-n{
+  background:var(--glass-bg) !important;
+  border-color:var(--glass-line) !important;
+  -webkit-backdrop-filter:blur(2px) saturate(160%) brightness(1.02) !important;
+  backdrop-filter:blur(2px) saturate(160%) brightness(1.02) !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
+}
+html:not([data-theme="light"]) body .mod-nav .nav-btn,
+html:not([data-theme="light"]) body .mod-nav .nav-n,
+html:not([data-theme="light"]) body .rd-exam-page .nav-btn,
+html:not([data-theme="light"]) body .rd-exam-page .nav-n,
+html:not([data-theme="light"]) body .rd-read-page .nav-btn,
+html:not([data-theme="light"]) body .rd-read-page .nav-n,
+html:not([data-theme="light"]) body .rd-hear-page .nav-btn,
+html:not([data-theme="light"]) body .rd-hear-page .nav-n{
+  background:var(--glass-bg) !important;
+  border-color:var(--glass-line) !important;
+  -webkit-backdrop-filter:blur(2px) saturate(160%) brightness(1.02) !important;
+  backdrop-filter:blur(2px) saturate(160%) brightness(1.02) !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+}
+
+/* 6.0.92 · 题库两排目录压缩：保持章 → 节两行结构，只收窄单颗胶囊。
+   标题过长用省略号，完整章名/小节名和统计留在 title 里；不挤动下方题目布局。 */
+body:not(.wide) .exam-dir .chips{gap:6px;}
+body:not(.wide) #examChapters .chip,
+body:not(.wide) #examChips .chip{
+  padding:7px 10px; font-size:11px; line-height:1.22;
+}
+body:not(.wide) .exam-dir .exam-chip-name{
+  display:inline-block; max-width:11.5em; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; vertical-align:bottom;
+}
+body:not(.wide) .exam-dir .chip .n{margin-left:5px; font-size:10px; opacity:.62; vertical-align:bottom;}
+body:not(.wide) .exam-dir .chip.on .n{opacity:.85;}
 
 /* 6.0.92 · 全局单词详情面板（本地词 / 在线词 / 缩写都走同一张） */
 html body #wordDetailMask,
@@ -19635,8 +19733,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.92";         /* 外显版本 */
-  const APP_BUILD = "6.0.92";           /* 内部构建号 */
+  const APP_VERSION = "6.0.93";         /* 外显版本 */
+  const APP_BUILD = "6.0.93";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -32791,8 +32889,11 @@ function fbOpenFeedback() {
             const secItem = E.sections[i];
             return n + ((examStats(secItem.id).total || 0) || (secItem.kind === "answers" ? examAnswerCount(secItem) : 0));
           }, 0);
-          return '<button class="chip' + (g.name === currentGroup.name ? " on" : "") + '" data-exchapter="' + g.first + '">'
-            + esc(g.name) + '<span class="n">' + (total ? total + (g.name === "参考答案" ? " 个答案" : " 题") : "待录入") + "</span></button>";
+          const stat = total ? total + (g.name === "参考答案" ? " 个答案" : " 题") : "待录入";
+          return '<button class="chip' + (g.name === currentGroup.name ? " on" : "") + '" data-exchapter="' + g.first
+            + '" title="' + esc(g.name + " · " + stat) + '">'
+            + '<span class="exam-chip-name">' + esc(g.name) + '</span>'
+            + '<span class="n">' + stat + "</span></button>";
         }).join("") + "</div>"
       : '<div class="exam-chapter-now"><span>章</span><b>' + esc(currentGroup.name) + "</b><em>"
         + currentGroup.sections.length + " 节</em></div>";
@@ -32802,10 +32903,15 @@ function fbOpenFeedback() {
       const kRate = k.done ? Math.round((k.right / k.done) * 100) : 0;
       const ansTotal = s.kind === "answers" ? examAnswerCount(s) : 0;
       const chipCount = k.total
-        ? (i === examCh ? "已答 " + k.done + "/" + k.total + " · 正确率 " + kRate + "%" : k.done + "/" + k.total)
+        ? (i === examCh ? k.done + "/" + k.total + " · " + kRate + "%" : k.done + "/" + k.total)
         : (s.kind === "answers" ? (ansTotal ? ansTotal + " 个答案" : "待录答案") : "待录题");
-      return '<button class="chip' + (i === examCh ? " on" : "") + '" data-exch="' + i + '">'
-        + esc(s.name) + '<span class="n">' + chipCount + "</span></button>";
+      const chipFull = s.name + " · " + (k.total
+        ? (i === examCh ? "已答 " + k.done + "/" + k.total + " · 正确率 " + kRate + "%" : "已答 " + k.done + "/" + k.total)
+        : chipCount);
+      return '<button class="chip' + (i === examCh ? " on" : "") + '" data-exch="' + i
+        + '" title="' + esc(chipFull) + '">'
+        + '<span class="exam-chip-name">' + esc(s.name) + '</span>'
+        + '<span class="n">' + chipCount + "</span></button>";
     }).join("");
     const dirHtml = '<div class="exam-dir">' + chapterHtml
       + '<div class="chips" id="examChips">' + chips + "</div></div>";
@@ -46302,6 +46408,68 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
     var data = phs.length ? ' data-act="ipa-syl" data-phs="' + esc(phs.join(",")) + '"' : "";
     return '<div class="wsound-syl"' + data + '><span class="wsound-idx">' + (idx + 1) + "</span>" + inner + "</div>";
   }
+  /* 6.0.92：整音节入口。按 IPA 音节数，把自然拼读的字母块归并成 lo / ca / ted，
+     点一下整块听这个音节，不再只让用户自己逐音素拼。 */
+  function wsGroupPhones(g) {
+    var out = [];
+    (g || []).forEach(function (t) { if (t && t.t === "ph" && t.k) out.push(t.k); });
+    return out;
+  }
+  function wsGroupIpaText(g) {
+    var out = "";
+    (g || []).forEach(function (t) {
+      if (t && (t.t === "ph" || t.t === "txt")) out += String(t.text || t.k || "");
+    });
+    return out.replace(/[ˈˌ]/g, "");
+  }
+  function wsSyllableSpellings(en, groups, parts) {
+    if (!parts || !parts.length || !groups || !groups.length) return null;
+    var words = String(en || "").trim().split(/\s+/).filter(Boolean);
+    if (words.length !== 1) return null;
+    var letters = words[0].replace(/[^A-Za-z]/g, "");
+    var spelled = parts.map(function (p) { return String((p && p.g) || ""); }).join("").replace(/[^A-Za-z]/g, "");
+    if (!letters || spelled.toLowerCase() !== letters.toLowerCase()) return null;
+    var counts = groups.map(function (g) { return wsGroupPhones(g).length; });
+    var out = [], cur = "", have = 0, si = 0;
+    for (var i = 0; i < parts.length; i++) {
+      if (si >= counts.length) return null;
+      var p = parts[i] || {};
+      cur += String(p.g || "");
+      have += (p.ph || []).filter(Boolean).length;
+      if (have > counts[si]) return null;
+      if (have === counts[si]) { out.push(cur); cur = ""; have = 0; si++; }
+    }
+    if (si !== counts.length || cur || have) return null;
+    if (!out.length || out.join("").replace(/[^A-Za-z]/g, "").toLowerCase() !== letters.toLowerCase()) return null;
+    return out;
+  }
+  function wsSyllableUnitsHtml(en, groups, parts) {
+    if (!groups || !groups.length) return "";
+    var spellings = wsSyllableSpellings(en, groups, parts);
+    var units = "";
+    groups.forEach(function (g, i) {
+      var phs = wsGroupPhones(g);
+      var ipaText = wsGroupIpaText(g);
+      var spell = (spellings && spellings[i]) || "";
+      var main = spell || ipaText || ("音节 " + (i + 1));
+      var sub = (spell && ipaText) ? "/" + ipaText + "/" : "";
+      var inner = '<span class="wsound-sylnum">' + (i + 1) + "</span>"
+        + '<span class="wsound-syltext"><b class="wsound-sylword">' + esc(main) + "</b>"
+        + (sub ? '<small class="wsound-sylipa">' + esc(sub) + "</small>" : "")
+        + "</span>"
+        + (phs.length ? '<span class="wsound-sylgo" aria-hidden="true">🔊</span>' : "");
+      if (phs.length) {
+        units += '<button type="button" class="wsound-sylu" data-act="ipa-syl" data-phs="' + esc(phs.join(","))
+          + '" aria-label="听音节 ' + esc(main) + '">' + inner + "</button>";
+      } else {
+        units += '<span class="wsound-sylu is-off">' + inner + "</span>";
+      }
+    });
+    if (!units) return "";
+    return '<div class="wsound-sec"><div class="wsound-sec-title">音节发音</div>'
+      + '<div class="wsound-sylunits">' + units + "</div>"
+      + '<div class="wsound-subhint">点一个音节块，听这个音节连起来怎么读；下面再拆单个音素和字母组合。</div></div>';
+  }
   function phonicsPartsFor(en) {
     var key = String(en || "").toLowerCase().trim();
     if (!key) return null;
@@ -46324,6 +46492,7 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
     var allPhs = [];
     groups.forEach(function (g) { (g || []).forEach(function (t) { if (t.t === "ph") allPhs.push(t.k); }); });
     var parts = ipa ? wsPhonicsChunksFor(w.en, ipa) : null;
+    var sylUnits = ipa ? wsSyllableUnitsHtml(w.en, groups, parts) : "";
     var h = '<div class="sheet wsound-sheet" role="dialog" aria-modal="true" aria-label="本词拆音">'
       + '<div class="wsound-head"><div class="wsound-title-wrap"><div class="wsound-kicker">本词拆音</div>'
       + '<div class="wsound-word">' + esc(w.en) + "</div>"
@@ -46336,8 +46505,9 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
       + (!ipa ? '<button class="mini wsound-play" type="button" data-act="wsound-fetch" data-w="' + esc(w.en || "") + '">查音标</button>' : "")
       + "</div>"
       + (ipa
-        ? '<div class="wsound-hint">点一个音素听单音；点一整块，按顺序听这个音节；也可以点「听音素」连续听。</div>'
+        ? '<div class="wsound-hint">点「音节发音」里的整块听音节；点单个音素听单音；点「听音素」连续听。</div>'
         : '<div class="wsound-hint">还没拿到音标；点「查音标」重试。查到了这里会自动展开音素和音节。</div>');
+    if (sylUnits) h += sylUnits;
     if (groups.length) {
       h += '<div class="wsound-sec"><div class="wsound-sec-title">音素 · 音节</div><div class="wsound-syls">';
       groups.forEach(function (g, i) { h += wordSoundGroupHtml(g, i); });
