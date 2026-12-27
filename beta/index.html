@@ -10015,6 +10015,16 @@ html body .splash .sp-upd .sp-go{border-radius:16px !important;}
   html body .app > .main-tabs{height:auto !important; min-height:0 !important; border-radius:28px !important;}
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.88 · 英文短语卡恢复纵向居中
+   - 6.0.83 为避开熟练度绝对定位加了 justify-content:flex-start，
+     导致带搭配框的英文面整体偏上；熟练度已回正常排版，不再需要顶对齐
+   ══════════════════════════════════════════════════════════════════ */
+html body .stage > .card-wrap .face:has(.front-phrase){
+  justify-content:center !important;
+  padding-top:26px !important;
+}
+
   </style>
 </head>
 <body>
@@ -18986,8 +18996,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.87";         /* 外显版本 */
-  const APP_BUILD = "6.0.87";           /* 内部构建号 */
+  const APP_VERSION = "6.0.88";         /* 外显版本 */
+  const APP_BUILD = "6.0.88";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -38421,7 +38431,7 @@ function fbOpenFeedback() {
       + '<div class="face front">'
       + tools
       + faceArt
-      + (reverse ? '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + zhBlock + hom : enBlock + frontPhraseBlock)
+      + (reverse ? '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + zhBlock + hom : '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + enBlock + (frontPhraseBlock ? '<div class="card-line"></div>' + frontPhraseBlock : ""))
       + masteryLine(c.box)
       /* 跟读就地在卡片上录（v2.36.0）：放在正面里面，跟着卡片的排版走，
          别甩到卡片外面去 —— 那样会被 stage 裁掉半行（v2.36.1 修的） */
@@ -38436,7 +38446,7 @@ function fbOpenFeedback() {
       + "</div>"
       + '<div class="face back">'
       + tools
-      + (reverse ? enBlock
+      + (reverse ? '<span class="cat-tag">' + esc(w.cat || "") + "</span>" + enBlock
         : '<span class="cat-tag">' + esc(w.cat || "") + "</span>"
           + zhBlock
           + (w.note ? '<div class="wnote">' + zhHtml(w.note) + "</div>" : "")
