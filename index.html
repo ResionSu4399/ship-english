@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f1e7">
-<meta name="description" content="Full Ahead（轮机英语）下载与介绍：背词、朗读、听力、会话、题库与 AI 助教，支持 AI 识图加词、专业词语音识别和分享给好友。提供安卓 APK、Windows 桌面版 exe，以及 iPhone / Windows 可用的网页版。">
-<meta name="keywords" content="Full Ahead,轮机英语,轮机英语背词,轮机英语听力,轮机英语口语,轮机英语题库,二三管轮,船员英语,AI识图,语音识别,拍照加词,iPhone,PWA,Windows">
+<meta name="description" content="Full Ahead（轮机英语）下载与介绍：背词、音标与自然拼读、朗读、听力、会话、题库与 AI 助教，支持 AI 联网、识图答疑、讲词批改、轮机应用写作、全局搜索和分享给好友。提供安卓 APK、Windows 桌面版 exe，以及 iPhone / Windows 可用的网页版。">
+<meta name="keywords" content="Full Ahead,轮机英语,轮机英语背词,轮机英语听力,轮机英语口语,轮机英语题库,轮机英语写作,轮机英语音标,自然拼读,AI助教,AI讲词,AI批改,全局搜索,二三管轮,船员英语,拍照加词,iPhone,PWA,Windows">
 <link rel="canonical" href="https://fullahead.asia/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Full Ahead">
 <meta property="og:title" content="Full Ahead · 轮机英语">
-<meta property="og:description" content="轮机英语背词、听力、会话、题库与 AI 助教。支持安卓 APK、Windows 桌面版和网页版，免费、无需注册。">
+<meta property="og:description" content="轮机英语背词、音标拼读、听力、会话、题库、写作与 AI 助教。支持安卓 APK、Windows 桌面版和网页版，免费、无需注册。">
 <meta property="og:url" content="https://fullahead.asia/">
 <meta property="og:image" content="https://fullahead.asia/og-cover.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Full Ahead · 轮机英语">
-<meta name="twitter:description" content="轮机英语背词、听力、会话、题库与 AI 助教。支持安卓、Windows 和网页版。">
+<meta name="twitter:description" content="轮机英语背词、音标拼读、听力、会话、题库、写作与 AI 助教。支持安卓、Windows 和网页版。">
 <meta name="twitter:image" content="https://fullahead.asia/og-cover.png">
 <title>Full Ahead · 轮机英语</title>
 <link rel="icon" href="icon.png">
@@ -314,7 +314,19 @@ h1 em{font-style:normal;color:var(--sea)}
 .log-list div:last-child{border-bottom:0}
 .log-list b{color:var(--sea);font-size:12px}
 .log-list span{color:var(--muted);font-size:12px;line-height:1.65}
-/* FAQ */
+/* 6.1 新功能 */
+  .newfeatures{padding:78px 0 86px;border-top:1px solid var(--line);background:rgba(255,253,247,.35)}
+  .newfeatures .head{max-width:720px;margin-bottom:24px}
+  .newfeatures h2{font-size:clamp(32px,4.3vw,50px);line-height:1.18;margin-bottom:12px}
+  .newfeatures .head p:last-child{color:var(--muted);font-size:14px;margin-bottom:0}
+  .nf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .nf-card{padding:22px;border:1px solid var(--line);border-radius:22px;background:rgba(255,253,247,.68);box-shadow:0 22px 45px -35px rgba(12,46,45,.55)}
+  .nf-card .nf-tag{color:var(--gold);font-size:11px;font-weight:750;letter-spacing:1.2px}
+  .nf-card h3{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;font-size:22px;line-height:1.3;margin:8px 0 8px}
+  .nf-card p{color:var(--muted);font-size:13px;line-height:1.75;margin:0}
+  @media (max-width:760px){.newfeatures{padding:58px 0 62px}.nf-grid{grid-template-columns:1fr}.nf-card{padding:18px}}
+
+  /* FAQ */
   .faq{padding:0 0 82px}
 .faq-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:60px;align-items:start}
 .faq h2{margin-bottom:8px}
@@ -481,8 +493,8 @@ footer{padding:27px 0}}
   "alternateName":["轮机英语","Full Ahead 轮机英语"],
   "applicationCategory":"EducationalApplication",
   "operatingSystem":"Android 7.0+, Windows 10/11, iOS",
-  "description":"轮机英语二三管轮学习工具：背词、朗读、听力、会话、口述、章节题库与 AI 助教，支持离线学习。",
-  "softwareVersion":"6.0.31",
+  "description":"轮机英语二三管轮学习工具：背词、音标与自然拼读、朗读、听力、会话、口述、章节题库、轮机应用写作、全局搜索与 AI 助教，支持离线学习。",
+  "softwareVersion":"6.1.0",
   "offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},
   "downloadUrl":"https://fullahead.asia/lunji-words.apk",
   "screenshot":[
@@ -618,6 +630,7 @@ footer{padding:27px 0}}
     <nav aria-label="页面导航">
       <a href="#story">体验</a>
       <a href="#features">速览</a>
+      <a href="#whatsnew">新功能</a>
       <a href="#download">下载</a>
       <a href="#faq">问答</a>
     </nav>
@@ -639,7 +652,7 @@ footer{padding:27px 0}}
         <div class="hero-copy">
           <div class="eyebrow">FULL AHEAD · 轮机英语 · 随身学习工具<span class="xmas-edition">圣诞航次</span></div>
           <h1>让轮机英语，<br><em>潜进每一次航行。</em></h1>
-          <p class="hero-lead">从单词卡片到听力、会话和章节题库，还能拍照识图、语音作答和分享给好友——一套安静、能离线用的学习工具。</p>
+          <p class="hero-lead">从背单词、音标拼读、听力和会话，到轮机应用写作、章节题库与 AI 助教——现在还能全局搜索、拍照识图、语音作答，一套安静、能离线用的学习工具。</p>
         </div>
         <div class="hero-3d-visual" aria-label="Full Ahead 背词界面">
           <button type="button" class="xmas-north" id="xmasNorth" aria-label="圣诞星彩蛋" title="圣诞星彩蛋"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="xmas-star-core"><circle cx="24" cy="24" r="3.2" fill="#f7e4b1"/><path d="M24 2.5 27.4 20.6 45.5 24l-18.1 3.4L24 45.5 20.6 27.4 2.5 24l18.1-3.4Z" fill="#e7c27a"/><path d="M11 11l8.8 9.9M37 11l-8.8 9.9M11 37l8.8-9.9M37 37l-8.8-9.9" stroke="#f5dfab" stroke-width="1.1" stroke-linecap="round"/></svg></button>
@@ -647,7 +660,7 @@ footer{padding:27px 0}}
           <div class="hero-phone">
             <div class="hero-notch"></div>
             <div class="hero-screen">
-              <div class="poster-top"><span>背单词</span><span>6.0</span></div>
+              <div class="poster-top"><span>背单词</span><span>6.1</span></div>
               <div class="poster-card">
                 <span class="poster-label">WORD CARD</span>
                 <strong id="heroWord">Full Ahead</strong>
@@ -674,11 +687,12 @@ footer{padding:27px 0}}
         </div>
       </div>
       <div class="hero-bottom">
-        <span><b>卡片背词</b>，认识 / 不认识两键</span><span class="sep"></span>
-        <span><b>朗读 · 听力 · 会话</b>，原文中文随时看</span><span class="sep"></span>
+        <span><b>卡片背词</b>，音标与自然拼读</span><span class="sep"></span>
+        <span><b>朗读 · 听力 · 会话</b>，AI 精听与口语点评</span><span class="sep"></span>
         <span><b>章节题库</b>，点选即判</span><span class="sep"></span>
-        <span><b>AI 识图</b>，拍书页加词</span><span class="sep"></span>
-        <span><b>专业词语音识别</b>，说完可校正</span><span class="sep"></span>
+        <span><b>AI 助教</b>，讲词 · 批改 · 模拟考官</span><span class="sep"></span>
+        <span><b>轮机应用写作</b>，Unit 6 句型</span><span class="sep"></span>
+        <span><b>全局搜索</b>，词、题、听说、写作</span><span class="sep"></span>
         <span><b>分享给好友</b>，链接 / 二维码</span><span class="sep"></span>
         <span><b>离线学习</b>，不用先连网</span>
       </div>
@@ -699,7 +713,7 @@ footer{padding:27px 0}}
             <div class="story-notch"></div>
             <div class="story-screen">
               <div class="story-scene story-scene-0 active" data-scene="0">
-                <div class="ss-top"><span>背单词</span><span>6.0</span></div>
+                <div class="ss-top"><span>背单词</span><span>6.1</span></div>
                 <div class="ss-card">
                   <span class="ss-label">WORD CARD</span>
                   <strong data-normal="Full Ahead" data-xmas="Merry Christmas">Full Ahead</strong>
@@ -763,7 +777,7 @@ footer{padding:27px 0}}
           <article class="story-step active" data-scene="0">
             <span class="step-no">01 / WORDS</span>
             <h3>看见一个词，先听见它。</h3>
-            <p>正面是单词，背面是音标、中文和常见搭配。认识 / 不认识两键判定，不熟的词回到复习里。</p>
+            <p>正面是单词，背面是音标、中文和常见搭配。认识 / 不认识两键判定，不熟的词回到复习里；音标可点读，还能进自然拼读和发音评测。</p>
             <span class="step-tag">卡片背词</span>
           </article>
           <article class="story-step" data-scene="1">
@@ -800,7 +814,7 @@ footer{padding:27px 0}}
       <div class="quick-head">
         <p class="kicker">DETAILS · 更多细节</p>
         <h2>点一下，看看它怎么工作。</h2>
-        <p>三个核心场景，直接点标签切换；不是自动播放，也不是只能看。</p>
+        <p>三个核心场景，直接点标签切换；新版还加入了写作、音标拼读、AI 助教和全局搜索。</p>
       </div>
       <div class="quick-tabs" role="tablist" aria-label="功能演示">
         <button type="button" class="quick-tab on" data-quick="0" role="tab" aria-selected="true">背词</button>
@@ -820,6 +834,38 @@ footer{padding:27px 0}}
           </ul>
           <div class="quick-try" id="quickTry"></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="newfeatures" id="whatsnew">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">6.1 UPDATE · 新功能</p>
+        <h2>这一版，把学习工具补齐了。</h2>
+        <p>AI 助教、音标与自然拼读、轮机应用写作、全局搜索一起上线；开屏和开始页也收口成“背单词 + 会话·问答”双核心，写作保留页面底部的次级入口。</p>
+      </div>
+      <div class="nf-grid">
+        <article class="nf-card">
+          <span class="nf-tag">AI · TUTOR</span>
+          <h3>问到点上，查到出处。</h3>
+          <p>联网搜索、识图答疑、讲词批改、模拟考官；多会话、收藏、朗读、语音输入和口语点评。回答前先查软件内的词库、题库、听说和写作，带出处可跳转。</p>
+        </article>
+        <article class="nf-card">
+          <span class="nf-tag">SOUND · PHONICS</span>
+          <h3>先听清，再读准。</h3>
+          <p>44 个美式音素点读，字母音、短元音、常见字母组合、听写和听音选词；讯飞发音评测按百分制显示准确度、流利度和完整度，标出弱音并给出音标、口型舌位与例词。</p>
+        </article>
+        <article class="nf-card">
+          <span class="nf-tag">WRITING · UNIT 6</span>
+          <h3>写作句型，也能查着学。</h3>
+          <p>新增「轮机应用写作」：Unit 6 Writing 的句型、短语、例句、练习与参考答案；支持点读、中英对照、收藏、已读和搜索，也接入全局搜索与 AI 引用。</p>
+        </article>
+        <article class="nf-card">
+          <span class="nf-tag">SEARCH · ALL</span>
+          <h3>词、题、听说、写作，一搜到底。</h3>
+          <p>搜索覆盖单词、题库、朗读、听力、口述、问答和写作；按标题匹配度排序并统一高亮，支持忽略空格匹配。整页单滚动，去掉毛玻璃，换关键词自动回顶。</p>
+        </article>
       </div>
     </div>
   </section>
@@ -925,6 +971,8 @@ footer{padding:27px 0}}
         <details><summary>iPhone 和 Windows 能用吗？</summary><p>可以。iPhone / iPad 用 Safari 打开网页版，再添加到主屏幕；Windows 可以下载桌面版 exe，也可以直接用网页版或安装成浏览器应用。核心学习与离线页面可用，AI 能力受浏览器支持情况影响。</p></details>
         <details><summary>Windows 桌面版提示不安全怎么办？</summary><p>桌面版目前没有代码签名证书，Windows SmartScreen 可能提示“已保护你的电脑”。点「更多信息 → 仍要运行」即可；如果不想下载，直接用网页版也能学习。</p></details>
         <details><summary>网页版、安卓版、Windows 版进度互通吗？</summary><p>不互通。网页版、安卓 APK、Windows 桌面版各自保存在本机，不会自动同步；换设备或换版本前，请在软件内「设置 → 数据与备份」导出，再在新设备里恢复。</p></details>
+        <details><summary>写作、音标和自然拼读在哪里？</summary><p>「从哪里开始」页底部有写作次级入口；背单词里可进美式音标表和自然拼读，单词卡片上支持音素、音节点读和发音评测。</p></details>
+        <details><summary>AI 助教和全局搜索能做什么？</summary><p>AI 支持联网、识图、讲词、批改、模拟考官和多会话，回答会先查软件内的词库、题库、听说和写作并标出来源；全局搜索覆盖单词、题目、听力、朗读、口述、问答和写作，按标题匹配度排序并高亮。</p></details>
         <details><summary>需要注册账号吗？</summary><p>不需要。学习记录保存在本机；可以在设置里导出、恢复进度。</p></details>
         <details><summary>更新会丢学习进度吗？</summary><p>同包名覆盖安装不会清除本机进度；网页版更新页面也不会清空本地记录。</p></details>
         <details><summary>旧版本的更新通知怎么处理？</summary><p>旧版本会在设置里提示检查更新；安装同包名的新版即可继续保留本机学习记录。</p></details>
@@ -974,6 +1022,7 @@ footer{padding:27px 0}}
     <h3 id="logTitle">更新记录</h3>
     <p class="modal-lead">当前正式版 <b id="logStableVer">最新版</b> · 预览版 <b id="logPreviewVer">最新版</b></p>
     <div class="log-list">
+      <div><b>6.1.0</b><span>AI 助教升级；44 音素、自然拼读与发音评测；轮机应用写作上线；全局搜索重构；开屏改为背单词 + 会话·问答双核心。</span></div>
       <div><b>6.0.31</b><span>AI 识图升级 GLM-4.6V；语音输入新增专业词校正；分享给好友；设置里新增「支持作者」。</span></div>
       <div><b>6.0.30</b><span>6.0 正式版：液态玻璃界面、AI 助教、学习看板和重构后的板块一起上线。</span></div>
       <div><b>6.0.26</b><span>预览版液态玻璃试装，导航、卡片、内容区和弹层统一玻璃外观。</span></div>
@@ -1372,7 +1421,7 @@ footer{padding:27px 0}}
       var sub = xmas ? "圣诞快乐 · 平安航行" : "轮机英语 · 随身学习";
       var zh = xmas ? "平安 · 喜乐" : "全速前进";
       var tags = xmas ? ["peace", "holiday"] : ["review", "progress"];
-      demo.innerHTML = '<div class="qd-top"><span>背单词</span><span>6.0</span></div>'
+      demo.innerHTML = '<div class="qd-top"><span>背单词</span><span>6.1</span></div>'
         + '<div class="qd-card"><span class="qd-label">WORD CARD</span><strong class="qd-word' + (xmas ? ' long' : '') + '">' + word + '</strong><span class="qd-sub">' + sub + '</span><span class="qd-zh">' + zh + '</span><div class="qd-tags"><span class="qd-tag">' + tags[0] + '</span><span class="qd-tag">' + tags[1] + '</span></div></div>'
         + '<div class="qd-actions"><span>不认识</span><span class="primary">认识</span></div>';
     } else if (i === 1) {
