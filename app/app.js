@@ -114,8 +114,8 @@
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.1.0";         /* 外显版本 */
-  const APP_BUILD = "6.1.0";           /* 内部构建号 */
+  const APP_VERSION = "6.1.1";         /* 外显版本 */
+  const APP_BUILD = "6.1.1";           /* 内部构建号 */
   const APP_DATE = "2026-12-28";
   const CHANGELOG = [
   {
@@ -16188,7 +16188,7 @@ function fbOpenFeedback() {
   let unitSheetEl = null;
   let unitSheetUnit = 0;
 
-  /* 教材《轮机英语（二／三管轮）》目录：6 个单元 51 课，长英文课名用中文短名做主标题 */
+  /* 教材《轮机英语（二／三管轮）》词表目录：Unit 1–5 共 47 课；Unit 6 是写作，只在写作模块，不占背词单元 */
   const BOOK_TOC = [
     { u: 1, zh: "主推进装置", en: "Main Propulsion Plant", lessons: [
       [1, "船舶推进系统", "Marine Propulsion System"], [2, "柴油机工作原理", "Working Principle of Marine Diesel Engine"],
@@ -16219,10 +16219,6 @@ function fbOpenFeedback() {
       [42, "国际安全管理规则", "International Safety Management Code"], [43, "国际船舶和港口设施保安规则", "International Ship and Port Facility Security Code"],
       [44, "STCW 公约", "STCW Convention"], [45, "MARPOL 73/78 公约", "MARPOL 73/78 Convention"],
       [46, "2006 年海事劳工公约", "International Maritime Labor Convention 2006"], [47, "压载水管理公约", "Ballast Water Management Convention"]
-    ]},
-    { u: 6, zh: "写作", en: "Writing", lessons: [
-      [48, "机舱日志", "Engine Room Log Book"], [49, "修理单", "Repair List"],
-      [50, "主要设备操作规程", "Operating Instructions for Key Equipment"], [51, "信函与电报", "Letters and Telegrams"]
     ]}
   ];
   function tocUnits() {
@@ -16261,10 +16257,11 @@ function fbOpenFeedback() {
       + '<div class="us-panel" role="dialog" aria-modal="true" aria-labelledby="usTitle">'
       + '<div class="us-head"><div class="us-title" id="usTitle">选择教材单元</div>'
       + '<button type="button" class="us-x" data-unit-close="1" title="关掉">✕</button></div>'
-      + '<div class="us-sub">选一课只背这一课；选「全部单元」按整本 Unit → Lesson 顺序往下走（共 6 单元 51 课）</div>'
+      + '<div class="us-sub">选一课只背这一课；选「全部单元」按整本 Unit → Lesson 顺序往下走（共 5 单元 47 课）</div>'
       + '<div class="us-tabs" id="usTabs"></div>'
       + '<div class="us-grid" id="usGrid"></div>'
       + '<button type="button" class="us-all" id="usAll" data-wordunit="@book"></button>'
+      + '<button type="button" class="us-write-link" data-unit-writing="1">Unit 6 是写作单元，已放到「写作」入口 →</button>'
       + "</div>";
     unitSheetEl = el;
     document.body.appendChild(el);
@@ -21311,6 +21308,7 @@ function renderMineView() {
     + '<button class="my-tile my-tile-sm" data-act="mine-theme"><span class="my-ico">☾</span><span class="my-tx"><b>白天 / 夜间</b><small>跟着系统或手动</small></span><span class="my-arrow">›</span></button>'
     + '<button class="my-tile my-tile-sm" data-act="mine-league"><span class="my-ico">♧</span><span class="my-tx"><b>班级 / 好友榜</b><small>邀请码 · 无需登录</small></span><span class="my-arrow">›</span></button>'
     + '<button class="my-tile my-tile-sm" data-act="mine-feedback"><span class="my-ico">✎</span><span class="my-tx"><b>反馈与建议</b><small>问题反馈 · 后台回复</small></span><span class="my-arrow">›</span></button>'
+    + '<button class="my-tile my-tile-wide" data-act="mine-contact"><span class="my-ico">☏</span><span class="my-tx"><b>联系作者</b><small>加入交流群 · 问题反馈</small></span><span class="my-arrow">›</span></button>'
     + '<button class="my-tile my-tile-wide" data-act="mine-share"><span class="my-ico">↗</span><span class="my-tx"><b>分享给好友</b><small>把 Full Ahead 发给朋友</small></span><span class="my-arrow">›</span></button>'
     + '</div>'
     + '<div class="fa-footer">'
@@ -21803,6 +21801,51 @@ function render() {
   const el = document.getElementById("copyrightMask");
   if (el && el.parentNode) el.parentNode.removeChild(el);
 }
+  /* 联系作者：群号/二维码先留空，等实际信息到了只改这两个值；反馈入口始终可用。 */
+  const CONTACT_INFO = { qqGroup: "", qqQr: "" };
+  let contactEl = null;
+  function closeContactPanel() {
+    if (!contactEl) return;
+    if (contactEl._esc) document.removeEventListener("keydown", contactEl._esc);
+    if (contactEl.parentNode) contactEl.parentNode.removeChild(contactEl);
+    contactEl = null;
+  }
+  function openContactPanel() {
+    closeContactPanel();
+    const el = document.createElement("div");
+    el.className = "mask";
+    el.id = "contactMask";
+    const group = String(CONTACT_INFO.qqGroup || "").trim();
+    const qr = String(CONTACT_INFO.qqQr || "").trim();
+    el.innerHTML = '<div class="sheet wm-sheet contact-sheet" role="dialog" aria-modal="true" aria-labelledby="contactTitle">'
+      + '<h3 id="contactTitle">联系作者 <button class="x" id="contactClose" aria-label="关闭">✕</button></h3>'
+      + '<div class="contact-body">'
+      + '<div class="contact-row"><b>加入交流群</b><span class="contact-group">' + (group ? esc(group) : "群号待补充") + "</span></div>"
+      + '<div class="mini-btns">'
+      + '<button class="mini primary" id="contactCopy" type="button">复制群号</button>'
+      + '<button class="mini" id="contactFeedback" type="button">反馈与建议</button>'
+      + "</div>"
+      + '<div class="contact-qr">' + (qr ? '<img src="' + esc(qr) + '" alt="Full Ahead 交流群二维码">' : "<span>群二维码待补充<br>实际群号与二维码配置后显示在这里</span>") + "</div>"
+      + '<p class="contact-note">' + (group ? "群号或二维码会随版本更新；也可以在「反馈与建议」里直接留言。" : "群号和二维码还在准备中；可以先用「反馈与建议」联系作者。") + "</p>"
+      + "</div></div>";
+    document.body.appendChild(el);
+    window.setTimeout(function () { el.classList.add("show"); }, 10);
+    contactEl = el;
+    el._esc = function (e) { if (e.key === "Escape") closeContactPanel(); };
+    document.addEventListener("keydown", el._esc);
+    el.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (e.target === el || (e.target.closest && e.target.closest("#contactClose"))) { closeContactPanel(); return; }
+      if (e.target.closest && e.target.closest("#contactCopy")) {
+        const g = String(CONTACT_INFO.qqGroup || "").trim();
+        if (!g) { toast("群号待补充，请先用反馈与建议联系作者"); return; }
+        copyPlain(g, "群号复制好了");
+        return;
+      }
+      if (e.target.closest && e.target.closest("#contactFeedback")) { closeContactPanel(); fbOpenFeedback(); }
+    });
+  }
+
 function openCopyrightPanel() {
   closeCopyrightPanel();
   const el = document.createElement("div");
@@ -23023,6 +23066,8 @@ function openSharePanel() {
     }
     const wUnit = t.closest("[data-wordunit]");
     if (wUnit) { applyUnitPick(wUnit.dataset.wordunit || "@book"); return; }
+    const uWrite = t.closest("[data-unit-writing]");
+    if (uWrite) { closeUnitSheet(); switchArea("write", true); return; }
 
     const chip = t.closest(".chip");
     if (chip) {
@@ -23232,6 +23277,7 @@ function openSharePanel() {
     if (a === "mine-week") { openFeedback(); return; }
     if (a === "mine-league") { openLeague(); return; }
     if (a === "mine-feedback") { fbOpenFeedback(); return; }
+    if (a === "mine-contact") { openContactPanel(); buzz("tap"); return; }
     if (a === "mine-share") { openAppSharePanel(); return; }
     if (a === "mine-theme") { toggleTheme(); return; }
     if (a === "mine-donate") { openDonatePanel(); buzz("tap"); return; }
