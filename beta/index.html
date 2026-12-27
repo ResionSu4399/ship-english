@@ -10538,6 +10538,7 @@ html body *, html body *::before, html body *::after{
 }
 
 /* Unit 6 写作首页 */
+.wr-belong{display:inline-flex;align-items:center;margin:0 2px 8px;padding:3px 8px;border:1px solid rgba(var(--acc-rgb),.2);border-radius:999px;background:rgba(var(--acc-rgb),.08);color:var(--acc);font-size:11px;line-height:1.3;}
 .wr-progress{height:6px;background:var(--inset);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:0 2px 4px;}
 .wr-progress i{display:block;height:100%;background:var(--acc);border-radius:inherit;}
 .wr-home-actions{display:flex;flex-direction:column;gap:8px;}
@@ -20694,8 +20695,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.96";         /* 外显版本 */
-  const APP_BUILD = "6.0.96";           /* 内部构建号 */
+  const APP_VERSION = "6.0.97";         /* 外显版本 */
+  const APP_BUILD = "6.0.97";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -38391,6 +38392,7 @@ function fbOpenFeedback() {
       + '<div class="wr-hero">'
       + '<div class="fa-kicker">UNIT 6 · WRITING</div>'
       + '<h1 class="fa-title">轮机应用写作</h1>'
+      + '<div class="wr-belong">隶属于教材第六单元 · Unit 6 Writing</div>'
       + '<p class="fa-sub">轮机日志 · 修理单 · 操作规程 · 信件电报<br>按课进，按节看；先读句，再试着写。</p>'
       + '<div class="wr-stats"><span><b>' + all.length + '</b> 条</span><span>已读 <b>' + doneN + '</b></span><span>收藏 <b>' + favN + '</b></span></div>'
       + '<div class="wr-progress" title="已读进度"><i style="width:' + pct + '%"></i></div>'
