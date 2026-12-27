@@ -10483,6 +10483,96 @@ html body *, html body *::before, html body *::after{
   transition-timing-function:linear !important;
 }
 
+/* ══════════ Unit 6 写作句型（独立于背单词） ══════════ */
+.wr-wrap{display:flex;flex-direction:column;gap:10px;min-width:0;padding-bottom:6px;}
+.wr-hero{padding:2px 2px 0;}
+.wr-stats{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--dim);margin:0 2px 8px;}
+.wr-stats b{color:var(--txt);font-variant-numeric:tabular-nums;}
+.wr-note{font-size:11.5px;line-height:1.55;color:var(--dim2);background:var(--inset);border:1px dashed var(--line);border-radius:10px;padding:7px 9px;margin:0 2px 2px;}
+.wr-search{display:flex;gap:6px;align-items:center;}
+.wr-search .search-input{flex:1;min-width:0;}
+.wr-clear{flex:0 0 auto;min-height:38px;}
+.wr-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+.wr-modes{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--panel);}
+.wr-mode{border:0;background:transparent;color:var(--dim);font:inherit;font-size:12px;padding:6px 9px;border-radius:8px;cursor:pointer;}
+.wr-mode.on{background:rgba(var(--acc-rgb),.12);color:var(--acc);font-weight:600;}
+.wr-favchip{border:1px solid var(--line);background:var(--panel);color:var(--dim);font:inherit;font-size:12px;padding:7px 10px;border-radius:999px;cursor:pointer;}
+.wr-favchip.on{color:var(--acc);border-color:rgba(var(--acc-rgb),.5);background:rgba(var(--acc-rgb),.08);}
+.wr-lessons{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 1px 2px;}
+.wr-lessons::-webkit-scrollbar{display:none;}
+.wr-chip{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--dim);font:inherit;font-size:12px;padding:7px 10px;white-space:nowrap;cursor:pointer;}
+.wr-chip i{font-style:normal;font-size:10.5px;opacity:.65;margin-left:2px;}
+.wr-chip.on{color:var(--acc);border-color:rgba(var(--acc-rgb),.5);background:rgba(var(--acc-rgb),.1);font-weight:600;}
+.wr-list{display:flex;flex-direction:column;gap:8px;min-width:0;}
+.wr-count{font-size:11.5px;color:var(--dim2);padding:0 2px;}
+.wr-count b{color:var(--txt);}
+.wr-lesson-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 8px;margin:6px 2px 1px;padding-top:4px;}
+.wr-lesson-head .wr-lno{color:var(--acc);font-size:10.5px;letter-spacing:.1em;font-weight:600;}
+.wr-lesson-head b{font-size:15px;}
+.wr-lesson-head small{font-size:11px;color:var(--dim2);}
+.wr-sec-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:4px 2px 0;font-size:11.5px;color:var(--dim);}
+.wr-sec-head b{font-weight:600;color:var(--dim);min-width:0;word-break:break-word;}
+.wr-sec-head span{flex:0 0 auto;color:var(--dim3);font-size:10.5px;}
+.wr-card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px 12px;min-width:0;}
+.wr-card.done{border-color:rgba(var(--acc-rgb),.28);}
+.wr-card-top{display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.wr-kind{font-size:10px;letter-spacing:.06em;color:var(--acc);background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.18);border-radius:5px;padding:1px 6px;}
+.wr-page{font-size:10.5px;color:var(--dim3);}
+.wr-star{margin-left:auto;border:0;background:transparent;color:var(--dim3);font-size:22px;line-height:1;padding:0 2px;cursor:pointer;}
+.wr-star.on{color:var(--warn);}
+.wr-en{margin:0;color:var(--txt);font-size:15px;line-height:1.55;word-break:break-word;}
+.wr-zh{margin:4px 0 0;color:var(--dim);font-size:12.5px;line-height:1.6;word-break:break-word;}
+.wr-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+.wr-card-actions .mini{min-height:30px;padding:0 10px;font-size:11.5px;}
+.wr-done.on{color:var(--acc);border-color:rgba(var(--acc-rgb),.4);}
+.wr-reveal{align-self:flex-start;border:1px dashed var(--line);background:var(--inset);color:var(--acc);font:inherit;font-size:12px;border-radius:9px;padding:7px 10px;cursor:pointer;margin-top:3px;}
+.wr-empty{border:1px dashed var(--line);border-radius:14px;padding:22px 14px;text-align:center;color:var(--dim);}
+.wr-empty b{display:block;color:var(--txt);font-size:14px;margin-bottom:4px;}
+.wr-empty small{font-size:11.5px;}
+@media (max-width:390px){
+  .wr-en{font-size:14px;}
+  .wr-card{padding:9px 10px;}
+  .wr-bar{align-items:stretch;}
+  .wr-modes{flex:1;justify-content:space-between;}
+  .wr-mode{flex:1;padding-left:4px;padding-right:4px;}
+}
+
+/* Unit 6 写作首页 */
+.wr-progress{height:6px;background:var(--inset);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:0 2px 4px;}
+.wr-progress i{display:block;height:100%;background:var(--acc);border-radius:inherit;}
+.wr-home-actions{display:flex;flex-direction:column;gap:8px;}
+.wr-mainbtn,.wr-resumebtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:13px 14px;border-radius:16px;font:inherit;cursor:pointer;color:var(--txt);}
+.wr-mainbtn{border:1px solid rgba(var(--acc-rgb),.32);background:linear-gradient(135deg,rgba(var(--acc-rgb),.15),var(--panel));}
+.wr-resumebtn{border:1px solid var(--line);background:var(--panel);}
+.wr-mainbtn > span,.wr-resumebtn > span{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.wr-mainbtn b,.wr-resumebtn b{font-size:15px;}
+.wr-mainbtn small,.wr-resumebtn small{font-size:11.5px;color:var(--dim);}
+.wr-mainbtn em,.wr-resumebtn em{flex:0 0 auto;font-style:normal;font-size:12px;color:var(--acc);white-space:nowrap;}
+.wr-home-extra{display:flex;justify-content:flex-end;}
+.wr-home-n{font-size:10.5px;color:var(--acc);margin-left:2px;}
+.wr-home-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 2px 2px;}
+.wr-home-head b{font-size:14px;}
+.wr-home-head small{font-size:11px;color:var(--dim2);}
+.wr-course-list{display:grid;grid-template-columns:1fr;gap:8px;}
+.wr-course{display:flex;align-items:center;gap:11px;width:100%;min-width:0;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:12px;color:var(--txt);font:inherit;cursor:pointer;}
+.wr-course-l{flex:0 0 auto;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.22);color:var(--acc);font-size:13px;font-weight:700;}
+.wr-course-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.wr-course-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;}
+.wr-course-t b{font-size:14.5px;}
+.wr-course-t small{font-size:11px;color:var(--dim2);}
+.wr-course-d{font-size:11.5px;line-height:1.45;color:var(--dim);}
+.wr-course-p{height:3px;background:var(--inset);border-radius:3px;overflow:hidden;margin-top:2px;}
+.wr-course-p i{display:block;height:100%;background:var(--acc);border-radius:inherit;}
+.wr-course-side{flex:0 0 auto;display:flex;align-items:center;gap:4px;color:var(--dim2);font-size:11px;white-space:nowrap;}
+.wr-course-side em{font-style:normal;}
+.wr-course-go{font-size:19px;line-height:1;color:var(--acc);}
+.wr-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 2px;}
+.wr-nav .mini{min-height:30px;padding:0 10px;font-size:11.5px;}
+.wr-nav > span{font-size:10.5px;letter-spacing:.08em;color:var(--dim2);}
+@media (min-width:700px){
+  .wr-course-list{grid-template-columns:1fr 1fr;}
+}
+
   </style>
 </head>
 <body>
@@ -20125,6 +20215,354 @@ window.TALK = {
 
   </script>
 <script>
+/* Full Ahead · Unit 6 Writing 写作句型库
+   独立于 words.js：不参与背单词、听写、错音本和复习队列。
+   数据先按课/节收常用句型与短语，后续可直接往 sections[].items 里续录。 */
+window.WRITING = {
+  unit: 6,
+  title: "轮机应用写作",
+  source: "《轮机英语（二/三管轮）》Unit 6 Writing · p400–459",
+  note: "先把常用句型、短语和示例接入试学；其余内容和练习答案可继续按课补全。",
+  lessons: [
+    {
+      l: 48,
+      pages: "400–412",
+      desc: "开航、航行、靠离泊、坞修等值班记录句",
+      sections: [
+        {
+          title: "1. Fuel and stores replenishment 燃料和物料补给",
+          page: 400,
+          kind: "log",
+          items: [
+            { en: "300 tons of fuel oil taken (received).", zh: "300 吨燃油收到。", page: 400 },
+            { en: "200 tons of 180 cSt fuel loaded.", zh: "200 吨 180 cSt 燃油装好。", page: 400 },
+            { en: "1,000 liters of system oil received.", zh: "1 000 升系统油收到。", page: 401 },
+            { en: "Bunkering (pumping fuel) started (commenced).", zh: "加油（泵油）开始。", page: 401 }
+          ]
+        },
+        {
+          title: "2. Warming engine 暖机",
+          page: 401,
+          kind: "log",
+          items: [
+            { en: "Warming engine started (commenced).", zh: "暖机开始。", page: 401 },
+            { en: "Navigation watch commenced.", zh: "航行值班开始。", page: 401 },
+            { en: "Warming main engine gradually with the auxiliary engine cooling water commenced.", zh: "用副机冷却水开始逐渐暖机。", page: 401 }
+          ]
+        },
+        {
+          title: "3. Before starting the main engine 启动主机前",
+          page: 401,
+          kind: "log",
+          items: [
+            { en: "The fuel valve primed with fuel oil.", zh: "燃油阀（油头）充油。", page: 401 },
+            { en: "Every part of engine inspected (examined).", zh: "机器各部件已检查。", page: 402 },
+            { en: "Everything found in good order.", zh: "一切正常。", page: 402 },
+            { en: "Turning gear disengaged.", zh: "盘车机已脱开。", page: 402 }
+          ]
+        },
+        {
+          title: "4. Engine trial 机器试车",
+          page: 402,
+          kind: "log",
+          items: [
+            { en: "Main engine tried.", zh: "主机已试车。", page: 402 },
+            { en: "Main engine tried each way several times.", zh: "主机试正车、倒车数次。", page: 402 },
+            { en: "Main engine tried several turns with starting air.", zh: "主机用启动空气冲车几次。", page: 402 }
+          ]
+        },
+        {
+          title: "5. Leaving and entering harbor 离港和进港",
+          page: 403,
+          kind: "log",
+          items: [
+            { en: "Leaving Shanghai, Engine S/B (stand by).", zh: "离开上海，主机备车。", page: 403 },
+            { en: "Arriving at Hongkong, Engine S/B.", zh: "到达香港，主机备车。", page: 403 },
+            { en: "Shifting berth, Engine S/B.", zh: "移泊，备车。", page: 403 },
+            { en: "Pilot departed, engine set at full speed.", zh: "引航员离轮，主机全速航行。", page: 403 }
+          ]
+        },
+        {
+          title: "6. Quarantine 检疫",
+          page: 403,
+          kind: "log",
+          items: [
+            { en: "Anchoring at quarantine anchorage.", zh: "在检疫锚地下锚。", page: 403 },
+            { en: "Quarantine formalities finished, entering harbor.", zh: "检疫手续结束，进港。", page: 404 }
+          ]
+        },
+        {
+          title: "7. Sailing at sea 海上航行",
+          page: 404,
+          kind: "log",
+          items: [
+            { en: "Indicator cards taken at full speed.", zh: "在全速情况下，示功图已测取。", page: 404 },
+            { en: "The IHP (Indication Horse Power) calculated.", zh: "指示马力已计算。", page: 404 },
+            { en: "Main engine stopped.", zh: "主机停车。", page: 404 },
+            { en: "Rounds made, everything found in good order.", zh: "巡回检查，一切正常。", page: 405 }
+          ]
+        },
+        {
+          title: "8. Sailing at sea—Troubles 海上航行——故障",
+          page: 406,
+          kind: "log",
+          items: [
+            { en: "No. 3 piston found heated. Main engine stopped at once and cylinder oil filled in No. 3 cylinder.", zh: "3 号缸活塞发热，主机立即停车，对 3 号缸加入气缸油。", page: 406 },
+            { en: "The oil cooler tubes found leaking.", zh: "油冷却管发现漏泄（漏油）。", page: 406 },
+            { en: "The exhaust valve tappet clearance found too little.", zh: "排气阀顶杆间隙发现太小。", page: 406 }
+          ]
+        },
+        {
+          title: "9. Loading and discharging 装卸货物",
+          page: 407,
+          kind: "log",
+          items: [
+            { en: "Loading (Discharging) started (completed).", zh: "装货（卸货）开始（完成）。", page: 407 },
+            { en: "All cargo winches operated.", zh: "所有起货机均已运转。", page: 407 }
+          ]
+        },
+        {
+          title: "10. Ballast water 压载水",
+          page: 407,
+          kind: "log",
+          items: [
+            { en: "The ballast tanks filled with sea water (fresh water).", zh: "压载水舱注满海水（淡水）。", page: 407 },
+            { en: "Ballast water discharged from No. 2 BWT (Ballast Water Tank).", zh: "压载水从 2 号压载水舱排出。", page: 407 }
+          ]
+        },
+        {
+          title: "11. Dock repair 坞修",
+          page: 408,
+          kind: "log",
+          items: [
+            { en: "Entering the dry dock.", zh: "进干船坞。", page: 408 },
+            { en: "The clearance between stern tube bearing and propeller measured.", zh: "艉轴管轴承和螺旋桨之间的间隙已测量。", page: 408 },
+            { en: "The propeller removed and shaft cone examined.", zh: "螺旋桨拆掉，轴锥形部分进行检查。", page: 408 }
+          ]
+        },
+        {
+          title: "12. Repairing 修理",
+          page: 409,
+          kind: "log",
+          items: [
+            { en: "The impeller shaft of sea water pump sent to shop for repair.", zh: "海水泵叶轮轴送车间修理。", page: 409 },
+            { en: "Scavenging ports cleaned.", zh: "扫气口已清洁。", page: 409 },
+            { en: "All crank pin bearings examined and adjusted.", zh: "所有的曲柄销轴承都进行了检查并调整。", page: 409 }
+          ]
+        },
+        {
+          title: "13. Others 其他",
+          page: 412,
+          kind: "log",
+          items: [
+            { en: "Mr. Wang joined as 2nd Engineer today.", zh: "王先生今日到任，担任大管轮职务。", page: 412 },
+            { en: "Occasional repair telegram sent to technical department of company.", zh: "临时修理电报已送公司船技处。", page: 412 }
+          ]
+        }
+      ]
+    },
+    {
+      l: 49,
+      pages: "415–435",
+      desc: "修理单句型、故障描述、常用动词和术语",
+      sections: [
+        {
+          title: "一、修理单的种类",
+          page: 415,
+          kind: "repair",
+          items: [
+            { en: "Annual Repair", zh: "年度修理（或称岁修）" },
+            { en: "Voyage Repair", zh: "航次修理" },
+            { en: "Occasional Repair", zh: "临时修理" },
+            { en: "Guarantee Repair", zh: "保修" },
+            { en: "Additional Repair", zh: "附加修理" }
+          ]
+        },
+        {
+          title: "二、修理项目的写法",
+          page: 415,
+          kind: "repair",
+          items: [
+            { en: "The piston rings found worn out to be renewed with ship's spares.", zh: "活塞环发现磨损，需用船上的备件换新。", page: 415 },
+            { en: "The cylinder cover to be opened up.", zh: "气缸盖打开检查。", page: 415 },
+            { en: "The cylinder liner found cracked to be metal-locked.", zh: "气缸套发现裂纹，需用金属扣合法修补。", page: 416 },
+            { en: "The crosshead pin to be polished to mirror surface.", zh: "十字头销需抛光至镜面。", page: 416 },
+            { en: "Before and after repair, the crankshaft deflection to be measured.", zh: "修理前后需测量拐挡差。", page: 416 }
+          ]
+        },
+        {
+          title: "三、故障的描述",
+          page: 416,
+          kind: "repair",
+          items: [
+            { en: "found beyond repair", zh: "发现已超过可修复范围", page: 416 },
+            { en: "found out of order", zh: "发现不正常", page: 416 },
+            { en: "found scored", zh: "发现拉痕", page: 416 },
+            { en: "found seized", zh: "发现轧住", page: 416 },
+            { en: "found overheated", zh: "发现过热", page: 416 },
+            { en: "found leaking", zh: "发现漏泄", page: 417 },
+            { en: "found loose", zh: "发现松动", page: 417 }
+          ]
+        },
+        {
+          title: "四、常用动词和例句",
+          page: 417,
+          kind: "repair",
+          items: [
+            { en: "The cooling water space to be cleaned with chemical compounds.", zh: "冷却水空间需用药剂清洁。", page: 418 },
+            { en: "All the pipes to be blown with compressed air after being welded.", zh: "所有管子在焊接后用压缩空气吹清。", page: 418 },
+            { en: "The safety valve to be closed up (sealed up) in the presence of C/E and surveyor.", zh: "安全阀需在轮机长和验船师在场的情况下封闭好。", page: 418 },
+            { en: "The turning gear to be disengaged.", zh: "盘车机需脱开（指与飞轮脱开）。", page: 419 },
+            { en: "Piston rings to be dismantled.", zh: "活塞环需拆卸。", page: 419 },
+            { en: "The plunger to be drawn out from the sleeve.", zh: "柱塞需从导套里拉出。", page: 419 },
+            { en: "The valve disc to be ground to its seat with lapping compound.", zh: "阀盘用研磨剂在阀座上研磨。", page: 420 },
+            { en: "The crankshaft deflection to be measured and recorded before and after repair, the records in three copies to be handed over to Chief Engineer.", zh: "拐挡差在修理前后需测量并记录，记录一式三份交轮机长。", page: 422 }
+          ]
+        },
+        {
+          title: "五、常用介词短语",
+          page: 423,
+          kind: "repair",
+          items: [
+            { en: "About 35 mm in length", zh: "长度约 35 毫米", page: 423 },
+            { en: "In good working order", zh: "至良好工况", page: 423 },
+            { en: "According to the instruction book", zh: "根据说明书", page: 423 },
+            { en: "In two copies (duplicate)", zh: "一式两份", page: 423 },
+            { en: "In three copies (triplicate)", zh: "一式三份", page: 423 }
+          ]
+        },
+        {
+          title: "六、修理单术语",
+          page: 425,
+          kind: "repair",
+          items: [
+            { en: "To be handed over to C/E in duplicate (two copies)", zh: "一式两份交轮机长", page: 425 },
+            { en: "To be handed over to C/E in triplicate (three copies)", zh: "一式三份交轮机长", page: 425 },
+            { en: "To be supplied by yard", zh: "厂供", page: 425 },
+            { en: "To be replaced with ship's spare", zh: "用船上备件替换", page: 425 },
+            { en: "Certificates to be issued", zh: "出具证书", page: 425 },
+            { en: "Survey report to be issued", zh: "出具检验报告", page: 425 }
+          ]
+        }
+      ]
+    },
+    {
+      l: 50,
+      pages: "440–446",
+      desc: "操作动词、面板按钮和设备启动步骤",
+      sections: [
+        {
+          title: "一、常用操作词汇及短语",
+          page: 440,
+          kind: "phrase",
+          items: [
+            { en: "open", zh: "打开", page: 440 },
+            { en: "press", zh: "按下", page: 440 },
+            { en: "button", zh: "按钮", page: 440 },
+            { en: "switch on / turn on", zh: "合上（电源）", page: 440 },
+            { en: "switch off / turn off", zh: "切断（电源）", page: 440 },
+            { en: "turn down", zh: "关小", page: 440 },
+            { en: "adjust", zh: "调节", page: 440 },
+            { en: "regulate", zh: "调整", page: 440 },
+            { en: "align", zh: "对中", page: 440 },
+            { en: "drain", zh: "放残", page: 440 },
+            { en: "flush", zh: "冲洗", page: 440 },
+            { en: "disengage", zh: "脱开", page: 440 },
+            { en: "insert", zh: "插入", page: 440 },
+            { en: "pull out", zh: "拔出", page: 440 },
+            { en: "check / inspect / examine", zh: "检查", page: 441 },
+            { en: "connect", zh: "连接", page: 441 },
+            { en: "cut out", zh: "切断", page: 441 },
+            { en: "remove", zh: "拆卸", page: 441 },
+            { en: "pull", zh: "拉动", page: 441 },
+            { en: "pay attention to", zh: "注意", page: 441 },
+            { en: "as long as", zh: "只要", page: 441 },
+            { en: "on no account", zh: "决不要", page: 441 }
+          ]
+        },
+        {
+          title: "二、书写实例",
+          page: 441,
+          kind: "instruction",
+          items: [
+            { en: "Open all inlet valves of fresh water, compressed air and steam.", zh: "打开淡水、压缩空气、蒸汽等进口阀。", page: 441 },
+            { en: "Switch on the power supplies. Make sure the mode selection switch is on the MANUAL position.", zh: "合上主电源开关，将模式选择开关置于 MANUAL 位置。", page: 441 },
+            { en: "Press the FEED PUMP button to start the fuel feed pump, gradually turn down bypass valves, check oil feed pressure.", zh: "按下 FEED PUMP 按钮启动供油泵，逐渐关小旁通阀，检查供油压力。", page: 441 },
+            { en: "Press the HEATER button to start the fuel heating.", zh: "按下 HEATER 键，开始对燃油加热。", page: 441 },
+            { en: "Turn on the power switch.", zh: "打开电源开关。", page: 442 },
+            { en: "Turn the 3-way valve to clean water position firstly and flush the testing room for a period of time.", zh: "首先将三通阀转至清水位置，冲洗检测室一段时间。", page: 442 },
+            { en: "Turn the 3-way valve to sample water position.", zh: "将三通阀转至样水位置。", page: 442 },
+            { en: "Open the sea water valve WSV6. Prevent pumps from dry running before startup.", zh: "打开海水阀 WSV6，泵启动前避免干运转。", page: 442 }
+          ]
+        }
+      ]
+    },
+    {
+      l: 51,
+      pages: "447–459",
+      desc: "函件格式、开头结尾句式、电报略语",
+      sections: [
+        {
+          title: "一、函件：格式与标题",
+          page: 447,
+          kind: "letter",
+          items: [
+            { en: "Dear Sirs,", zh: "先生：", page: 448 },
+            { en: "Dear Sir,", zh: "先生：", page: 448 },
+            { en: "Re: Bunkering", zh: "关于添加燃油", page: 450 },
+            { en: "Subject: Purchasing Stores", zh: "关于购买物料事宜", page: 451 },
+            { en: "Yours faithfully,", zh: "谨上", page: 448 },
+            { en: "Truly yours,", zh: "谨上", page: 448 }
+          ]
+        },
+        {
+          title: "二、函件：开头与结尾句式",
+          page: 448,
+          kind: "letter",
+          items: [
+            { en: "We are pleased to inform you that...", zh: "我们很高兴地通知你……", page: 448 },
+            { en: "We have the honor to inform you that...", zh: "我们荣幸地通知你……", page: 448 },
+            { en: "We have to inform you that...", zh: "我们必须通知你……", page: 448 },
+            { en: "We regret to inform you that...", zh: "我们遗憾地通知你……", page: 448 },
+            { en: "We are sorry to have to draw your attention to...", zh: "很遗憾我们不得不提醒你注意到……", page: 448 },
+            { en: "We look forward to hearing from you within the next few days.", zh: "我们盼望能在以后几天中听到你的消息。", page: 448 },
+            { en: "Your immediate attention will be appreciated.", zh: "你能立即关注此事，（我们）深表感激。", page: 448 },
+            { en: "It will be greatly appreciated if you will arrange for an engineer to come on board my ship at the earliest.", zh: "你能尽早安排工程师来我轮，（我们）甚为感激。", page: 449 },
+            { en: "Thanking you in advance for your kind co-operation.", zh: "对你的良好合作，谨先致谢。", page: 449 },
+            { en: "Many thanks.", zh: "谢谢。", page: 449 }
+          ]
+        },
+        {
+          title: "三、电报：常用略语",
+          page: 454,
+          kind: "telegram",
+          items: [
+            { en: "ETA", zh: "预计抵港时间" },
+            { en: "ETD", zh: "预计离港时间" },
+            { en: "LTT", zh: "当地时间" },
+            { en: "YRT", zh: "你的来电" },
+            { en: "QUOTE ... UNQUOTE", zh: "引号" },
+            { en: "STOP", zh: "句号" },
+            { en: "WRITING", zh: "函详" },
+            { en: "REVERTING", zh: "容再电告" }
+          ]
+        },
+        {
+          title: "四、电文示例",
+          page: 454,
+          kind: "telegram",
+          items: [
+            { en: "TO SHELL CO SINGAPORE", zh: "致壳牌石油公司新加坡", page: 454 },
+            { en: "TO AB AGENCY HAMBURG", zh: "致 AB 代理行汉堡", page: 454 }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+  </script>
+<script>
 /* 6.0.72 音标表 / 自然拼读一期数据（男/女两套内置 base64 mp3，离线可播）。
    女声：Windows Zira IPA 音素合成（44 个单音，干净无尾音）；男声：eSpeak-NG en-us+m3 音素合成。
    双元音与美音 r 化均为整段自然连读单音，不再两个音拼接；拼读整词见 IPA_WORD_AUDIO。 */
@@ -20256,8 +20694,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.95";         /* 外显版本 */
-  const APP_BUILD = "6.0.95";           /* 内部构建号 */
+  const APP_VERSION = "6.0.96";         /* 外显版本 */
+  const APP_BUILD = "6.0.96";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -23789,6 +24227,8 @@ function clearPrivacyConsent() {
     mod: { read: {}, audio: {}, talk: {}, exam: {} },
     /* 练习题（v3.3.0）：pick = { "节id#题号": 选中的字母 }，答过就有，关掉再开还在 */
     exam: { pick: {} },
+    /* Unit 6 写作句型：收藏 / 已读 / 对照方式。独立于背词数据，但一起备份。 */
+    write: { fav: {}, done: {}, view: "both", last: "" },
     lastAutoUpd: "",          // 上一次自动热更换到的版本（防止清单和页面版本对不上时来回重开）
     noticeSeen: "",
     fbLog: [],
@@ -30027,7 +30467,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     { id: "word", label: "背单词" },
     { id: "audio", label: "听力" },
     { id: "talk", label: "会话" },
-    { id: "exam", label: "题库" }
+    { id: "exam", label: "题库" },
+    { id: "write", label: "写作" }
   ];
   /* 词库是工具，不常驻：收进右边「⋯」 */
   const MORE_AREAS = [
@@ -36730,6 +37171,7 @@ function fbOpenFeedback() {
     if (a === "audio") return hearLanding;
     if (a === "exam") return examLanding;
     if (a === "talk") return talkLanding;
+    if (a === "write") return writeLanding;
     if (a === "ai") return !aiChatOpen;
     return false;
   }
@@ -36740,13 +37182,14 @@ function fbOpenFeedback() {
     stopIpaAudio();
     rememberAreaScroll(area);
     const prev = area;
-    if (id === "ai" && prev !== "ai" && /^(word|audio|talk|exam|read)$/.test(prev)) aiReturnArea = prev;
+    if (id === "ai" && prev !== "ai" && /^(word|audio|talk|exam|read|write)$/.test(prev)) aiReturnArea = prev;
     area = id;
     if (home) {
       if (id === "word") { wordLanding = true; phonicsOpen = false; phMode = "cards"; phQuiz = null; }
       else if (id === "audio") { hearLanding = true; hearType = "types"; }
       else if (id === "exam") examLanding = true;
       else if (id === "talk") talkLanding = true;
+      else if (id === "write") { writeLanding = true; writeLesson = "all"; writeQ = ""; writeOnlyFav = false; writeReveal = {}; }
       else if (id === "ai") { aiChatOpen = false; aiPendingTool = null; aiFreeErr = ""; }
     }
     /* 切回不再强制重置会话 / AI：会话保留上次的 tab、章节、题号；AI 保留对话或工具页 */
@@ -37800,10 +38243,318 @@ function fbOpenFeedback() {
       [mode, rate, say, pop].forEach(function (el) { if (el) hd.insertBefore(el, before); });
     }
   }
+  /* ══════════ Unit 6 写作句型 ══════════
+     跟着课本 Unit 6 Writing 走：按课/节看句型、点读、对照、收藏、标记已读。
+     独立数据在 writing.js，不碰 words.js，也不进入背词队列。 */
+  let writeLesson = "all";
+  let writeQ = "";
+  let writeOnlyFav = false;
+  let writeReveal = {};
+  let writeLanding = true;
+
+  function wrToc() {
+    try {
+      const u = tocUnits().filter(function (x) { return x.unit === 6; })[0];
+      if (u) return u;
+    } catch (e) { /* ignore */ }
+    return { unit: 6, zh: "写作", en: "Writing", lessons: [] };
+  }
+  function wrLessonInfo(l) {
+    const lessons = wrToc().lessons || [];
+    for (let i = 0; i < lessons.length; i++) if (lessons[i].l === Number(l)) return lessons[i];
+    return { l: Number(l), zh: "Lesson " + l, en: "" };
+  }
+  function wrEnsure() {
+    if (!st.write || typeof st.write !== "object") st.write = { fav: {}, done: {}, view: "both", last: "" };
+    if (!st.write.fav) st.write.fav = {};
+    if (!st.write.done) st.write.done = {};
+    if (!st.write.view) st.write.view = "both";
+    if (typeof st.write.last !== "string") st.write.last = "";
+    return st.write;
+  }
+  function wrData() {
+    const d = window.WRITING;
+    return d && Array.isArray(d.lessons) ? d : { lessons: [], note: "" };
+  }
+  function wrAll() {
+    const out = [];
+    (wrData().lessons || []).forEach(function (les) {
+      (les.sections || []).forEach(function (sec) {
+        (sec.items || []).forEach(function (it) {
+          if (!it || !it.en) return;
+          out.push({
+            i: out.length, l: Number(les.l), sec: sec.title || "",
+            secPage: sec.page || "", kind: sec.kind || "sentence",
+            page: it.page || sec.page || les.pages || "",
+            en: String(it.en), zh: String(it.zh || "")
+          });
+        });
+      });
+    });
+    return out;
+  }
+  function wrKey(it) { return it.l + "|" + it.sec + "|" + it.en; }
+  function wrList() {
+    const all = wrAll();
+    const W = wrEnsure();
+    const q = writeQ.trim().toLowerCase();
+    return all.filter(function (it) {
+      if (writeLesson !== "all" && String(it.l) !== String(writeLesson)) return false;
+      if (writeOnlyFav && !W.fav[wrKey(it)]) return false;
+      if (!q) return true;
+      return (it.en + "\n" + it.zh + "\n" + it.sec).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function wrKindZh(k) {
+    return ({ log: "日志", repair: "修理单", instruction: "操作规程", letter: "函件", telegram: "电报", phrase: "短语" }[k] || "句型");
+  }
+  function wrCardHtml(it) {
+    const W = wrEnsure();
+    const key = wrKey(it);
+    const fav = !!W.fav[key];
+    const done = !!W.done[key];
+    const mode = W.view || "both";
+    const showEn = mode !== "zh" || !!writeReveal[it.i];
+    const showZh = mode !== "en" || !!writeReveal[it.i];
+    return '<article class="wr-card' + (done ? " done" : "") + '" data-wr-card="' + it.i + '" data-wr-l="' + it.l + '">'
+      + '<div class="wr-card-top"><span class="wr-kind">' + esc(wrKindZh(it.kind)) + '</span>'
+      + (it.page ? '<span class="wr-page">p' + esc(it.page) + '</span>' : "")
+      + '<button type="button" class="wr-star' + (fav ? " on" : "") + '" data-wr-fav="' + it.i + '" aria-label="' + (fav ? "取消收藏" : "收藏") + '" aria-pressed="' + (fav ? "true" : "false") + '">' + (fav ? "★" : "☆") + '</button></div>'
+      + (showEn ? '<p class="wr-en" lang="en">' + esc(it.en) + '</p>' : '<button type="button" class="wr-reveal" data-wr-reveal="' + it.i + '">点这里看英文</button>')
+      + (showZh ? '<p class="wr-zh">' + esc(it.zh) + '</p>' : '<button type="button" class="wr-reveal" data-wr-reveal="' + it.i + '">点这里看中文</button>')
+      + '<div class="wr-card-actions">'
+      + '<button type="button" class="mini wr-say" data-wr-say="' + it.i + '">▶ 点读</button>'
+      + '<button type="button" class="mini wr-copy" data-wr-copy="' + it.i + '">复制英文</button>'
+      + '<button type="button" class="mini wr-done' + (done ? " on" : "") + '" data-wr-done="' + it.i + '">' + (done ? "✓ 已读" : "标记已读") + '</button>'
+      + '</div></article>';
+  }
+  function wrListHtml(items) {
+    if (!items.length) {
+      return '<div class="wr-empty"><b>没有匹配的句子</b><small>'
+        + (writeOnlyFav ? "先点卡片右上角的 ☆ 收藏几条。" : "换个关键词，或把课次切回「全部」。")
+        + '</small></div>';
+    }
+    const out = [];
+    let lastL = null, lastSec = null;
+    out.push('<div class="wr-count">当前显示 <b>' + items.length + '</b> 条</div>');
+    items.forEach(function (it) {
+      if (it.l !== lastL) {
+        const li = wrLessonInfo(it.l);
+        out.push('<div class="wr-lesson-head"><span class="wr-lno">Unit 6 · Lesson ' + it.l + '</span>'
+          + '<b>' + esc(li.zh) + '</b><small>' + esc(li.en) + '</small></div>');
+        lastL = it.l; lastSec = null;
+      }
+      if (it.sec !== lastSec) {
+        out.push('<div class="wr-sec-head"><b>' + esc(it.sec) + '</b>'
+          + (it.secPage ? '<span>p' + esc(it.secPage) + '</span>' : "") + '</div>');
+        lastSec = it.sec;
+      }
+      out.push(wrCardHtml(it));
+    });
+    return out.join("");
+  }
+  function wrPaintList() {
+    const el = document.getElementById("wrList");
+    if (el) el.innerHTML = wrListHtml(wrList());
+  }
+  function wrLessonDesc(l) {
+    const list = (wrData().lessons || []);
+    for (let i = 0; i < list.length; i++) if (Number(list[i].l) === Number(l)) return list[i].desc || "";
+    return "";
+  }
+  function renderWritingHome() {
+    const all = wrAll();
+    const W = wrEnsure();
+    const lessons = wrData().lessons || [];
+    const doneN = Object.keys(W.done).filter(function (k) { return !!W.done[k]; }).length;
+    const favN = Object.keys(W.fav).filter(function (k) { return !!W.fav[k]; }).length;
+    const pct = all.length ? Math.round(doneN / all.length * 100) : 0;
+    const last = String(W.last || "");
+    const lastOk = !!last && lessons.some(function (les) { return String(les.l) === last; });
+    const lastLi = lastOk ? wrLessonInfo(last) : null;
+    const cards = lessons.map(function (les) {
+      const li = wrLessonInfo(les.l);
+      const n = all.filter(function (it) { return String(it.l) === String(les.l); }).length;
+      const dn = all.filter(function (it) { return String(it.l) === String(les.l) && W.done[wrKey(it)]; }).length;
+      const p = n ? Math.round(dn / n * 100) : 0;
+      return '<button type="button" class="wr-course" data-wr-open-lesson="' + les.l + '">'
+        + '<span class="wr-course-l">L' + les.l + '</span>'
+        + '<span class="wr-course-main">'
+        + '<span class="wr-course-t"><b>' + esc(li.zh) + '</b><small>' + esc(li.en) + '</small></span>'
+        + '<span class="wr-course-d">' + esc(wrLessonDesc(les.l)) + '</span>'
+        + '<span class="wr-course-p"><i style="width:' + p + '%"></i></span>'
+        + '</span>'
+        + '<span class="wr-course-side"><em>' + n + ' 条</em><span class="wr-course-go">›</span></span>'
+        + '</button>';
+    }).join("");
+    return '<div class="fa-page wr-wrap wr-home">'
+      + '<div class="wr-hero">'
+      + '<div class="fa-kicker">UNIT 6 · WRITING</div>'
+      + '<h1 class="fa-title">轮机应用写作</h1>'
+      + '<p class="fa-sub">轮机日志 · 修理单 · 操作规程 · 信件电报<br>按课进，按节看；先读句，再试着写。</p>'
+      + '<div class="wr-stats"><span><b>' + all.length + '</b> 条</span><span>已读 <b>' + doneN + '</b></span><span>收藏 <b>' + favN + '</b></span></div>'
+      + '<div class="wr-progress" title="已读进度"><i style="width:' + pct + '%"></i></div>'
+      + '</div>'
+      + '<div class="wr-home-actions">'
+      + '<button type="button" class="wr-mainbtn" data-wr-home-all><span><b>看全部句型</b><small>Unit 6 · Lesson 48–51</small></span><em>' + all.length + ' ›</em></button>'
+      + (lastOk ? '<button type="button" class="wr-resumebtn" data-wr-resume><span><b>继续上次</b><small>Lesson ' + esc(last) + ' · ' + esc(lastLi.zh) + '</small></span><em>继续 ›</em></button>' : "")
+      + '<div class="wr-home-extra"><button type="button" class="wr-favchip" data-wr-home-fav>★ 只看收藏 <span class="wr-home-n">' + favN + '</span></button></div>'
+      + '</div>'
+      + '<div class="wr-home-head"><b>按课进入</b><small>' + lessons.length + ' 课 · ' + all.length + ' 条</small></div>'
+      + '<div class="wr-course-list">' + cards + '</div>'
+      + (wrData().note ? '<div class="wr-note">' + esc(wrData().note) + '</div>' : "")
+      + '</div>';
+  }
+  function wrOpenLesson(l) {
+    const W = wrEnsure();
+    const target = String(l || "all");
+    if (target === "all") {
+      writeLesson = "all";
+    } else {
+      writeLesson = target;
+      W.last = target;
+    }
+    writeOnlyFav = false;
+    writeQ = "";
+    writeReveal = {};
+    writeLanding = false;
+    save();
+    render();
+    buzz("tap");
+  }
+  function renderWriting() {
+    const all = wrAll();
+    const W = wrEnsure();
+    const lessons = (wrData().lessons || []);
+    const mode = W.view || "both";
+    const favN = Object.keys(W.fav).filter(function (k) { return !!W.fav[k]; }).length;
+    const chips = '<button type="button" class="wr-chip' + (writeLesson === "all" ? " on" : "") + '" data-wr-lesson="all">全部 <i>' + all.length + '</i></button>'
+      + lessons.map(function (les) {
+        const li = wrLessonInfo(les.l);
+        const n = all.filter(function (it) { return String(it.l) === String(les.l); }).length;
+        return '<button type="button" class="wr-chip' + (String(writeLesson) === String(les.l) ? " on" : "") + '" data-wr-lesson="' + les.l + '">L' + les.l + ' ' + esc(li.zh) + ' <i>' + n + '</i></button>';
+      }).join("");
+    const modes = [["both", "中英对照"], ["zh", "看中文"], ["en", "看英文"]].map(function (x) {
+      return '<button type="button" class="wr-mode' + (mode === x[0] ? " on" : "") + '" data-wr-mode="' + x[0] + '">' + x[1] + '</button>';
+    }).join("");
+    const doneN = Object.keys(W.done).filter(function (k) { return !!W.done[k]; }).length;
+    return '<div class="fa-page wr-wrap">'
+      + '<div class="wr-nav"><button type="button" class="mini" data-wr-home>‹ 写作首页</button><span>Unit 6 · Writing</span></div>'
+      + '<div class="wr-hero">'
+      + '<div class="fa-kicker">UNIT 6 · WRITING</div>'
+      + '<h1 class="fa-title">轮机应用写作</h1>'
+      + '<p class="fa-sub">轮机日志 · 修理单 · 操作规程 · 信件电报<br>先看句、点读、对照，再试着看中文写英文。</p>'
+      + '<div class="wr-stats"><span><b>' + all.length + '</b> 条</span><span>已读 <b>' + doneN + '</b></span><span>收藏 <b>' + favN + '</b></span></div>'
+      + (wrData().note ? '<div class="wr-note">' + esc(wrData().note) + '</div>' : "")
+      + '</div>'
+      + '<div class="wr-search"><input id="wrSearch" type="search" class="search-input" placeholder="搜英文 / 中文，如 fuel oil、修理" value="' + esc(writeQ) + '" autocomplete="off" spellcheck="false" aria-label="搜索写作句型">'
+      + '<button type="button" class="mini wr-clear" data-wr-clear' + (writeQ ? "" : " hidden") + '>清空</button></div>'
+      + '<div class="wr-bar"><div class="wr-modes" role="group" aria-label="对照方式">' + modes + '</div>'
+      + '<button type="button" class="wr-favchip' + (writeOnlyFav ? " on" : "") + '" data-wr-onlyfav>★ 只看收藏</button></div>'
+      + '<div class="wr-lessons" aria-label="按课筛选">' + chips + '</div>'
+      + '<div class="wr-list" id="wrList">' + wrListHtml(wrList()) + '</div>'
+      + '</div>';
+  }
+  function wrItemAt(i) {
+    const all = wrAll();
+    return all[Number(i)] || null;
+  }
+  /* 返回 true = 这次点击已经由写作页处理，不要再落到背单词那套事件上。 */
+  function wrHandleClick(t) {
+    if (!t || !t.closest) return false;
+    const card = t.closest(".wr-wrap");
+    if (!card) return false;
+    const btn = function (sel) { return t.closest(sel); };
+    let b;
+    if (btn("[data-wr-home]")) {
+      writeLanding = true;
+      writeLesson = "all";
+      writeQ = "";
+      writeOnlyFav = false;
+      writeReveal = {};
+      render(); buzz("tap"); return true;
+    }
+    if (btn("[data-wr-home-all]")) { wrOpenLesson("all"); return true; }
+    if (btn("[data-wr-home-fav]")) {
+      writeLanding = false;
+      writeLesson = "all";
+      writeOnlyFav = true;
+      writeQ = "";
+      writeReveal = {};
+      render(); buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-open-lesson]"))) { wrOpenLesson(b.getAttribute("data-wr-open-lesson")); return true; }
+    if ((b = btn("[data-wr-resume]"))) { wrOpenLesson(wrEnsure().last || "all"); return true; }
+    if ((b = btn("[data-wr-mode]"))) {
+      const W = wrEnsure();
+      W.view = b.getAttribute("data-wr-mode") || "both";
+      writeReveal = {};
+      save(); render(); buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-lesson]"))) {
+      writeLesson = b.getAttribute("data-wr-lesson") || "all";
+      if (writeLesson !== "all") { wrEnsure().last = writeLesson; save(); }
+      writeReveal = {};
+      render(); buzz("tap"); return true;
+    }
+    if (btn("[data-wr-onlyfav]")) {
+      writeOnlyFav = !writeOnlyFav;
+      render(); buzz("tap"); return true;
+    }
+    if (btn("[data-wr-clear]")) {
+      writeQ = "";
+      render();
+      const inp = document.getElementById("wrSearch");
+      if (inp) { inp.focus(); }
+      buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-fav]"))) {
+      const it = wrItemAt(b.getAttribute("data-wr-fav"));
+      if (!it) return true;
+      const W = wrEnsure();
+      const k = wrKey(it);
+      if (W.fav[k]) delete W.fav[k]; else W.fav[k] = 1;
+      save(); render(); buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-done]"))) {
+      const it = wrItemAt(b.getAttribute("data-wr-done"));
+      if (!it) return true;
+      const W = wrEnsure();
+      const k = wrKey(it);
+      if (W.done[k]) delete W.done[k]; else W.done[k] = 1;
+      save(); render(); buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-reveal]"))) {
+      const i = b.getAttribute("data-wr-reveal");
+      if (writeReveal[i]) delete writeReveal[i]; else writeReveal[i] = 1;
+      wrPaintList(); buzz("tap"); return true;
+    }
+    if ((b = btn("[data-wr-say]"))) {
+      const it = wrItemAt(b.getAttribute("data-wr-say"));
+      if (it) { sayPlain(it.en); buzz("tap"); }
+      return true;
+    }
+    if ((b = btn("[data-wr-copy]"))) {
+      const it = wrItemAt(b.getAttribute("data-wr-copy"));
+      if (it) { copyPlain(it.en, "英文已复制"); buzz("tap"); }
+      return true;
+    }
+    return true;
+  }
+  function wrHandleInput(t) {
+    if (!t || t.id !== "wrSearch") return false;
+    writeQ = t.value || "";
+    const clr = document.querySelector("[data-wr-clear]");
+    if (clr) clr.hidden = !writeQ;
+    wrPaintList();
+    return true;
+  }
+
   function renderStage() {
     const el = $("#stage");
     if (!el) return;
     if (mainTab !== "learn") { el.innerHTML = ""; return; }
+    if (area === "write") { el.innerHTML = writeLanding ? renderWritingHome() : renderWriting(); return; }
     if (area === "bank") { el.innerHTML = renderBank(); return; }
     if (area === "read") { el.innerHTML = renderRead(); return; }
     if (area === "audio") { el.innerHTML = hearLanding ? renderHearLanding() : renderHear(); return; }
@@ -40892,7 +41643,7 @@ function renderMainViews() {
 }
 function setMainTab(tab) {
   if (tab !== "learn" && tab !== "tools" && tab !== "ai" && tab !== "mine") return;
-  const isLearn = function (x) { return x === "word" || x === "audio" || x === "talk" || x === "exam" || x === "read"; };
+  const isLearn = function (x) { return x === "word" || x === "audio" || x === "talk" || x === "exam" || x === "read" || x === "write"; };
   if (tab === mainTab) {
     if (tab === "tools" && toolsSub !== "home") {
       if (toolsSub === "bank" || toolsSub === "log") { if (!isLearn(area)) area = toolsReturnArea || "word"; }
@@ -40911,7 +41662,8 @@ function setMainTab(tab) {
       if (isLearn(area)) aiReturnArea = area;
       area = "ai";
     }
-    aiChatOpen = false; aiPendingTool = null; aiFreeErr = "";
+    /* 从别的导航切回来时保留刚才的对话；第一次进 AI 时 aiChatOpen 默认 false，仍然落到首页。 */
+    aiFreeErr = "";
   }
   if (tab === "learn" && !isLearn(area)) area = toolsReturnArea || aiReturnArea || "word";
   mainTab = tab;
@@ -42065,6 +42817,7 @@ function openSharePanel() {
     if (e.target && e.target.id === "rpRange") { setRateVal(e.target.value); return; }
     const t = e.target;
     if (!t) return;
+    if (wrHandleInput(t)) return;
     if (t.id === "listSearch") {
       searchText = t.value;
       const body = document.getElementById("listBody");
@@ -42180,6 +42933,8 @@ function openSharePanel() {
     if (maskOpen && !(t && maskOpen.contains(t))) return;
     if (suppressClick && now() < suppressClick) return;
     if (libSel && now() < suppressLibClick) return;
+    /* Unit 6 写作页的按钮：点读 / 复制 / 收藏 / 已读 / 对照方式 / 课次筛选 */
+    if (wrHandleClick(t)) return;
 
     // 点别处把查词条收起来
     if (wordPopEl && wordPopEl.classList.contains("show")
@@ -42741,13 +43496,13 @@ function openSharePanel() {
       return;
     }
     if (a === "tools-back") {
-      if (toolsSub === "bank" || toolsSub === "log") { if (!/^(word|audio|talk|exam|read)$/.test(area)) area = toolsReturnArea || "word"; }
+      if (toolsSub === "bank" || toolsSub === "log") { if (!/^(word|audio|talk|exam|read|write)$/.test(area)) area = toolsReturnArea || "word"; }
       toolsSub = "home"; stopIpaAudio(); render();
       try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
       return;
     }
     if (a === "tools-log") {
-      toolsReturnArea = /^(word|audio|talk|exam|read)$/.test(area) ? area : (toolsReturnArea || "word");
+      toolsReturnArea = /^(word|audio|talk|exam|read|write)$/.test(area) ? area : (toolsReturnArea || "word");
       mainTab = "tools"; toolsSub = "log"; area = "log"; logTab = "word"; logAll = false;
       render();
       try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
@@ -42757,7 +43512,7 @@ function openSharePanel() {
     if (a === "tools-search") { openSearch(""); return; }
     if (a === "tools-add") { openAddPanel(); return; }
     if (a === "tools-bank") {
-      toolsReturnArea = /^(word|audio|talk|exam|read)$/.test(area) ? area : (toolsReturnArea || "word");
+      toolsReturnArea = /^(word|audio|talk|exam|read|write)$/.test(area) ? area : (toolsReturnArea || "word");
       mainTab = "tools"; toolsSub = "bank"; area = "bank";
       render();
       try { const tv = document.getElementById("toolsView"); if (tv) faLinearScroll(tv, 0); } catch (e) { /* ignore */ }
@@ -46677,6 +47432,7 @@ armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会�
     build: APP_BUILD,
     theme: themeNow, setTheme: setTheme, sunTimes: sunTimes,
     get area() { return area; }, setArea: function (a) { area = a || "word"; render(); },
+    writing: { all: wrAll, list: wrList, state: wrEnsure, lesson: function () { return writeLesson; } },
     card: card, get scope() { return scope; },
     /* 开屏页那 18 句（v3.0.2）：测试里拿它对 _t/quotes.txt，两边顺序必须一致 */
     quotes: QUOTES, sayQuote: sayQuote,
