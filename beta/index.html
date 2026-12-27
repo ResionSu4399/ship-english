@@ -9681,6 +9681,85 @@ html body #mineView .my-tile.my-tile-wide{border-radius:var(--fa-r-md,16px) !imp
   html body .app .icon-btn{min-width:36px;min-height:36px;}
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.84 · 底部面板与屏幕圆角同心：底边/两侧留出等距，四个角都完整
+   - 面板圆角 r=28；屏幕圆角 R=48 时，内缩 = R - r = 20px
+   - 没有原生圆角数据时至少内缩 20px；有手势条安全区时取更大值
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --fa-sheet-r: var(--fa-r-sheet, 28px);
+  --fa-sheet-inset: max(20px, var(--safe-bottom, 0px), var(--safe-left, 0px), var(--safe-right, 0px), var(--corner-safe, 0px), calc(var(--screen-corner-bottom, 0px) - var(--fa-sheet-r)));
+}
+html body .mask > .sheet,
+html body .mask.privacy-mask > .sheet{
+  width: calc(100% - 2 * var(--fa-sheet-inset)) !important;
+  margin-left: var(--fa-sheet-inset) !important;
+  margin-right: var(--fa-sheet-inset) !important;
+  margin-bottom: var(--fa-sheet-inset) !important;
+  border-radius: var(--fa-sheet-r) !important;
+  border: 1px solid var(--glass-line, var(--line)) !important;
+  box-sizing: border-box !important;
+}
+html body .unit-sheet .us-panel{
+  width: min(calc(100% - 2 * var(--fa-sheet-inset)), 480px) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  margin-bottom: var(--fa-sheet-inset) !important;
+  border-radius: var(--fa-sheet-r) !important;
+  border: 1px solid var(--glass-line, var(--line)) !important;
+  border-bottom: 1px solid var(--glass-line, var(--line)) !important;
+  box-sizing: border-box !important;
+}
+/* 全屏通知中心：铺满屏幕，不再假装有底部圆角 */
+html body .fa-nc-panel{
+  border-radius: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+/* 底部面板的遮罩本身也按圆角安全区留一点底边，避免手势区误触 */
+html body .mask.show{
+  padding-left: var(--safe-left, 0px);
+  padding-right: var(--safe-right, 0px);
+}
+@media (max-height: 500px){
+  /* 横屏/极矮屏：缩一点内缩，避免面板高度不够 */
+  :root{ --fa-sheet-inset: max(10px, var(--safe-bottom, 0px), var(--safe-left, 0px), var(--safe-right, 0px)); }
+  html body .mask > .sheet,
+  html body .mask.privacy-mask > .sheet{ border-radius: 22px !important; }
+  html body .unit-sheet .us-panel{ border-radius: 22px !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.84 定稿 · 底边圆角半径与屏幕物理圆角一致
+   - 底部面板贴屏幕底边，不再靠上移藏角
+   - 底部左右角直接用屏幕物理圆角半径 R（无原生数据时退回 28px）
+   - 这样面板底角的曲率与屏幕圆角完全一致，不会被屏幕切掉
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --fa-sheet-bottom-r: max(var(--fa-r-sheet, 28px), var(--screen-corner-bottom, 0px));
+}
+html body .mask > .sheet,
+html body .mask.privacy-mask > .sheet{
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-bottom: 0 !important;
+  border-radius: var(--fa-r-sheet, 28px) var(--fa-r-sheet, 28px) var(--fa-sheet-bottom-r) var(--fa-sheet-bottom-r) !important;
+}
+html body .unit-sheet .us-panel{
+  width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  margin-bottom: 0 !important;
+  border-radius: var(--fa-r-sheet, 28px) var(--fa-r-sheet, 28px) var(--fa-sheet-bottom-r) var(--fa-sheet-bottom-r) !important;
+}
+/* 底部四栏切换不要整页淡入/模糊过渡，直接换页 */
+html body .fa-switch-in{ animation: none !important; }
+html body .ai-page{ animation: none !important; }
+
+/* 导航切换时背景图形也直接切换，不与旧背景交叉淡入 */
+html body .bg-art .page-art{ transition: none !important; }
+
   </style>
 </head>
 <body>
@@ -18625,6 +18704,7 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     try { document.body.classList.remove("fa-banner-min"); } catch (e) { /* ignore */ }
   }
   function faAnimateSwitch() {
+    return; /* 6.0.84：主视图切换不再淡入，避免底部导航切换时发虚 */
     if (faReduceMotion()) return;
     let el = null;
     try {
@@ -18651,8 +18731,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.83";         /* 外显版本 */
-  const APP_BUILD = "6.0.83";           /* 内部构建号 */
+  const APP_VERSION = "6.0.84";         /* 外显版本 */
+  const APP_BUILD = "6.0.84";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
