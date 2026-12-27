@@ -26288,8 +26288,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.99";         /* 外显版本 */
-  const APP_BUILD = "6.0.99";           /* 内部构建号 */
+  const APP_VERSION = "6.0.100";         /* 外显版本 */
+  const APP_BUILD = "6.0.100";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -44013,6 +44013,17 @@ function fbOpenFeedback() {
       + (wrData().note ? '<div class="wr-note">' + esc(wrData().note) + '</div>' : "")
       + '</div>';
   }
+  /* 全局搜索 / AI 引用跳到写作句：打开对应课并筛到这句英文。 */
+  function wrOpenHit(l, en) {
+    mainTab = "learn";
+    area = "write";
+    writeLanding = false;
+    writeLesson = String(l || "all");
+    writeOnlyFav = false;
+    writeQ = String(en || "");
+    writeReveal = {};
+    writeLimit = 80;
+  }
   function wrOpenLesson(l) {
     const W = wrEnsure();
     const target = String(l || "all");
@@ -45411,6 +45422,20 @@ function fbOpenFeedback() {
         });
       } catch (e) { /* ignore */ }
     });
+    if (typeof wrAll === "function" && typeof wrLessonInfo === "function") {
+      const seenWr = {};
+      wrAll().forEach(function (it) {
+        const li = wrLessonInfo(it.l);
+        if (!hit(it.en, it.zh, it.sec, li.zh, li.en, "Unit 6", "写作", "第六单元")) return;
+        const dk = String(it.en).trim().toLowerCase() + "|" + String(it.zh || "").trim();
+        if (seenWr[dk]) return;
+        seenWr[dk] = 1;
+        add("write", "写作", short(it.en, 100),
+          "Unit 6 · Lesson " + it.l + " " + li.zh + (it.sec ? " · " + it.sec : "") + (it.page ? " · p" + it.page : ""),
+          { type: "write", l: it.l, sec: it.sec, en: it.en, page: it.page },
+          "教材第六单元 · 写作");
+      });
+    }
     /* 拼写模糊匹配：只有英文单词且精确/包含匹配没有命中单词时才补充 */
   let fuzzyInfo = null;
   if (wordExact === 0 && /^[a-z][a-z'\-]{1,}$/i.test(raw)) {
@@ -45484,6 +45509,13 @@ function fbOpenFeedback() {
       if (talkPos && talkPos[talkTab]) { talkPos[talkTab].ch = talkCh; talkPos[talkTab].idx = talkIdx; }
       render(); return;
     }
+    if (j.type === "write") {
+      close();
+      wrOpenHit(j.l, j.en);
+      render();
+      try { faWindowScrollLinear(0); const stg = document.getElementById("stage"); if (stg) faLinearScroll(stg, 0); } catch (e) { /* ignore */ }
+      return;
+    }
   }
 
   function searchRender(q) {
@@ -45492,7 +45524,7 @@ function fbOpenFeedback() {
     if (!res) return;
     const raw = String(q || "").trim();
     SEARCH_HITS = raw ? globalSearch(raw) : [];
-    if (!raw) { res.innerHTML = ""; if (hint) hint.textContent = "搜英文或中文：单词、练习题、朗读、听力、口述、问答。"; return; }
+    if (!raw) { res.innerHTML = ""; if (hint) hint.textContent = "搜英文或中文：单词、练习题、朗读、听力、口述、问答、写作。"; return; }
     if (!SEARCH_HITS.length) {
       res.innerHTML = '<div class="s-empty">没找到相关内容。可以换个关键词，或者点「问 AI」让它帮你找思路。</div>';
       if (hint) hint.textContent = "共 0 条";
@@ -45550,10 +45582,10 @@ function fbOpenFeedback() {
     d.className = "mask search-mask";
     d.id = "searchMask";
     d.innerHTML = '<div class="sheet search-sheet" role="dialog" aria-modal="true">'
-      + '<div class="search-head"><div><b>全局搜索</b><small>单词 / 题目 / 听力 / 对话</small></div><button class="x" id="searchClose" title="关闭">✕</button></div>'
+      + '<div class="search-head"><div><b>全局搜索</b><small>单词 / 题目 / 听力 / 对话 / 写作</small></div><button class="x" id="searchClose" title="关闭">✕</button></div>'
       + '<div class="s-bar"><span class="s-ico" aria-hidden="true">⌕</span><input id="searchIn" autocomplete="off" spellcheck="false" placeholder="英文或中文，比如 boiler / 锅炉 / 滑油">'
       + '<button class="mini primary" id="searchAsk">问 AI</button></div>'
-      + '<div class="hint" id="searchHint">搜英文或中文：单词、练习题、朗读、听力、口述、问答。</div>'
+      + '<div class="hint" id="searchHint">搜英文或中文：单词、练习题、朗读、听力、口述、问答、写作。</div>'
       + '<div class="s-results" id="searchRes"></div></div>';
     document.body.appendChild(d);
     d.addEventListener("click", function (e) {
@@ -46115,6 +46147,7 @@ function fbOpenFeedback() {
     const saysRead = /朗读/.test(raw);
     const saysListen = /听力|短对话/.test(raw);
     const saysExam = /题库|练习题|选择题|测试题/.test(raw);
+    const saysWrite = /写作|句型|Unit\s*6|第六单元|轮机日志|修理单|操作规程|信函|电报/i.test(raw);
     /* 一、按「板块 + 章节 + 序号」精确取 */
     if ((saysQA || saysSpeech) && num) {
       const kind = saysQA ? "qa" : "speech";
@@ -46209,8 +46242,8 @@ function fbOpenFeedback() {
         }
       }
     }
-    /* 三、关键词兜底检索（没有精确命中时） */
-    if (!blocks.length) {
+    /* 三、关键词兜底检索（没有精确命中时；问写作句型时即使命中词库也补查写作库） */
+    if (!blocks.length || saysWrite) {
       const stops = { the: 1, and: 1, what: 1, why: 1, how: 1, who: 1, when: 1, where: 1, which: 1, is: 1, are: 1, was: 1, were: 1, of: 1, in: 1, on: 1, for: 1, from: 1, to: 1, do: 1, does: 1, did: 1, with: 1, about: 1, this: 1, that: 1, can: 1, you: 1, me: 1, my: 1, please: 1, explain: 1, tell: 1, answer: 1, question: 1, chapter: 1, it: 1 };
       const terms = [];
       (low.match(/[a-z][a-z'-]{2,}/g) || []).forEach(function (w) { if (!stops[w]) terms.push(w); });
@@ -46259,6 +46292,18 @@ function fbOpenFeedback() {
           const sc = scoreOf(w.en + " " + w.zh + " " + (w.phrase || ""));
           if (sc >= 3) pool.push({ sc: sc + 1, label: "词库 · " + w.en, data: { mod: "word", en: w.en }, txt: aiWordBlock(w) });
         });
+        if (typeof wrAll === "function" && typeof wrLessonInfo === "function") {
+          wrAll().forEach(function (it) {
+            const li = wrLessonInfo(it.l);
+            const sc = scoreOf("Unit 6 Writing 写作 写作句型 Lesson " + it.l + " " + li.zh + " " + li.en + " " + it.sec + " " + it.en + " " + it.zh);
+            if (sc >= 2) pool.push({
+              sc: sc + (saysWrite ? 2 : 0),
+              label: "写作 · Unit 6 Lesson " + it.l + " " + li.zh + " · " + it.sec,
+              data: { mod: "write", l: it.l, en: it.en, sec: it.sec, ch: it.l, idx: it.i },
+              txt: "【软件内 · 写作句型】Unit 6 Lesson " + it.l + " " + li.zh + " · " + it.sec + "（p" + it.page + "）\n英文：" + it.en + "\n中文：" + it.zh
+            });
+          });
+        }
         pool.sort(function (a, b) { return b.sc - a.sc; });
         pool.slice(0, 3).forEach(function (x) { addBlock(x.txt, x.label, x.data, false); });
         if (pool.length && pool[0].sc >= 4) strong = true;
@@ -46266,7 +46311,7 @@ function fbOpenFeedback() {
     }
     let ctx = "";
     if (blocks.length) {
-      ctx = "\n\n【软件内资料】（直接来自本 App 的题库 / 词库。用户问“软件里第几题 / 某个词 / 某个知识点”时，优先并只依据这里的内容回答，不要说我无法访问教材或题库；用到了就写出处）\n"
+      ctx = "\n\n【软件内资料】（直接来自本 App 的题库 / 词库 / 写作句型。用户问“软件里第几题 / 某个词 / 某个知识点”时，优先并只依据这里的内容回答，不要说我无法访问教材或题库；用到了就写出处）\n"
         + blocks.join("\n\n")
         + "\n\n回答要求：直接、简洁、准确；是问答题就按参考答案回答并解释中文；如果上面没有用户问的内容，就直说软件内资料里没有。";
       if (strong) ctx += "\n本题 / 这个词在软件内已经找到，不需要联网搜索，直接依据上面的资料作答。";
@@ -46313,6 +46358,8 @@ function fbOpenFeedback() {
       const list = examAllOf(sec.id);
       examIdx = Math.max(0, Math.min(list.length - 1, Number(src.idx) || 0));
       examSavePos();
+    } else if (src.mod === "write") {
+      wrOpenHit(src.l, src.en);
     } else if (src.mod === "word") {
       if (src.en) { showWordPop(src.en); return; }
     }
@@ -47188,7 +47235,7 @@ function fbOpenFeedback() {
     + '<div class="fa-tool-grid">'
     + '<button class="fa-tool-tile" data-act="tools-log"><i>▤</i><b>学习记录</b><small>每天背了哪些</small></button>'
     + '<button class="fa-tool-tile" data-act="tools-week"><i>◔</i><b>学习看板</b><small>周报 · 连续天数</small></button>'
-    + '<button class="fa-tool-tile" data-act="tools-search"><i>⌕</i><b>全局搜索</b><small>单词 · 题 · 听力</small></button>'
+    + '<button class="fa-tool-tile" data-act="tools-search"><i>⌕</i><b>全局搜索</b><small>单词 · 题 · 听力 · 写作</small></button>'
     + '<button class="fa-tool-tile" data-act="tools-add"><i>▣</i><b>拍照加词</b><small>拍照识别生词</small></button>'
     + '<button class="fa-tool-tile" data-act="tools-bank"><i>▥</i><b>词库</b><small>全部词表与管理</small></button>'
     + '</div></div>';
@@ -53053,6 +53100,7 @@ armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会�
     theme: themeNow, setTheme: setTheme, sunTimes: sunTimes,
     get area() { return area; }, setArea: function (a) { area = a || "word"; render(); },
     writing: { all: wrAll, list: wrList, state: wrEnsure, lesson: function () { return writeLesson; }, limit: function () { return writeLimit; } },
+    search: { global: globalSearch, jump: searchJump, open: openSearch },
     card: card, get scope() { return scope; },
     /* 开屏页那 18 句（v3.0.2）：测试里拿它对 _t/quotes.txt，两边顺序必须一致 */
     quotes: QUOTES, sayQuote: sayQuote,
@@ -53228,6 +53276,7 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
     },
     aiTest: {
       localLookup: aiLocalLookup,
+      jump: aiJumpLocal,
       send: aiFreeSend,
       regenerate: aiRegenerate,
       stop: aiStopNow,
