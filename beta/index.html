@@ -9462,59 +9462,6 @@ html[data-theme="light"] .app .fa-voice-card::before,
 html[data-theme="light"] .app .rd-ai-tool::before{
   opacity: .24 !important;
 }
-/* 穿过胶囊的线稿提粗提亮；只提线条，不铺色斑 */
-.bg-art .page-art .art-pierce{
-  opacity: .36 !important;
-  stroke-width: 2.0 !important;
-}
-html[data-theme="light"] .bg-art .page-art .art-pierce{
-  opacity: .30 !important;
-}
-.bg-art svg.art-flow{
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--acc);
-  opacity: .78;
-  pointer-events: none;
-}
-html[data-theme="light"] .bg-art svg.art-flow{ opacity: .58; }
-
-/* ══════════════════════════════════════════════════════════════════
-   6.0.80 · 液态折射：用 SVG 位移滤镜扭曲胶囊后面的连续线稿
-   ══════════════════════════════════════════════════════════════════ */
-html body .app .my-tile,
-html body .app .fa-tool-tile,
-html body .app .fa-voice-card,
-html body .app .rd-talk-card,
-html body .app .rd-ai-tool,
-html body .app .ai-hub-compose,
-html body .app .rd-ai-recent,
-html body .app .fa-list,
-html body .app .fa-profile,
-html body .app .panel,
-html body .app .card .face,
-html body .app .rd-hear-page .ls-item.rd-hear-card,
-html body .app .rd-exam-page .ex-item,
-html body .app .rd-talk-view .talk-item{
-  -webkit-backdrop-filter: blur(2px) saturate(155%);
-  backdrop-filter: blur(2px) saturate(155%);
-  -webkit-backdrop-filter: url(#glassLens) blur(1px) saturate(165%) brightness(1.03) !important;
-  backdrop-filter: url(#glassLens) blur(0.7px) saturate(165%) brightness(1.03) !important;
-}
-html body .app > .hd{
-  -webkit-backdrop-filter: blur(4px) saturate(165%);
-  backdrop-filter: blur(4px) saturate(165%);
-  -webkit-backdrop-filter: url(#glassLens) blur(1.2px) saturate(170%) brightness(1.03) !important;
-  backdrop-filter: url(#glassLens) blur(1px) saturate(170%) brightness(1.03) !important;
-}
-html body .app .main-tabs{
-  -webkit-backdrop-filter: blur(5px) saturate(170%);
-  backdrop-filter: blur(5px) saturate(170%);
-  -webkit-backdrop-filter: url(#glassLens) blur(1.4px) saturate(175%) brightness(1.03) !important;
-  backdrop-filter: url(#glassLens) blur(1.2px) saturate(175%) brightness(1.03) !important;
-}
 
 /* ══════════════════════════════════════════════════════════════════
    6.0.81 · 撤掉逐胶囊位移（会导致内外线稿错位），改回连续对齐的透明玻璃
@@ -9557,6 +9504,182 @@ html body .app .main-tabs{
 html[data-theme="light"] .bg-art svg.art-leaves{ opacity: .12; }
 /* AI 页旧的轨道椭圆也去掉，避免又回到满屏圆圈 */
 html[data-ui-area="ai"] .ai-page::before{ display: none !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.83 · 全局收尾：圆角统一、键盘适配、性能回退、状态与可读性
+   ══════════════════════════════════════════════════════════════════ */
+html{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  scroll-padding-bottom:calc(18px + var(--safe-bottom,0px));
+}
+/* 玻璃内容卡统一边缘：内高光只留一道，暗色/亮色分别控制 */
+html body .app .my-tile,
+html body .app .fa-tool-tile,
+html body .app .fa-voice-card,
+html body .app .rd-talk-card,
+html body .app .rd-ai-tool,
+html body .app .rd-ai-recent,
+html body .app .ai-hub-compose,
+html body .app .fa-list,
+html body .app .fa-profile,
+html body .app .panel,
+html body .app .card .face,
+html body .app .rd-hear-page .ls-item.rd-hear-card,
+html body .app .rd-exam-page .ex-item,
+html body .app .rd-talk-view .talk-item{
+  border-color:var(--glass-line, rgba(206,236,255,.38)) !important;
+  box-shadow:inset 0 1.2px 0 rgba(255,255,255,.50), inset 0 -1px 0 rgba(var(--acc-rgb),.16) !important;
+  border-radius:var(--fa-r-lg,22px) !important;
+}
+html[data-theme="light"] body .app .my-tile,
+html[data-theme="light"] body .app .fa-tool-tile,
+html[data-theme="light"] body .app .fa-voice-card,
+html[data-theme="light"] body .app .rd-talk-card,
+html[data-theme="light"] body .app .rd-ai-tool,
+html[data-theme="light"] body .app .rd-ai-recent,
+html[data-theme="light"] body .app .ai-hub-compose,
+html[data-theme="light"] body .app .fa-list,
+html[data-theme="light"] body .app .fa-profile,
+html[data-theme="light"] body .app .panel,
+html[data-theme="light"] body .app .card .face,
+html[data-theme="light"] body .app .rd-hear-page .ls-item.rd-hear-card,
+html[data-theme="light"] body .app .rd-exam-page .ex-item,
+html[data-theme="light"] body .app .rd-talk-view .talk-item{
+  box-shadow:inset 0 1.2px 0 rgba(255,255,255,.82), inset 0 -1px 0 rgba(var(--acc-rgb),.12) !important;
+}
+/* 我的页：普通磁贴和通栏磁贴使用同一套圆角尺度 */
+html body #mineView .my-tile-sm,
+html body #mineView .my-tile-wide{border-radius:var(--fa-r-md,16px) !important;}
+html body #mineView .my-tile{border-radius:var(--fa-r-lg,22px) !important;}
+
+/* 小屏短语卡：熟练度行改为正常排版，不再绝对定位压到搭配框 */
+html body .stage > .card-wrap .face:has(.front-phrase) > .hint.card-level{
+  position:static !important;
+  width:86%;
+  max-width:340px;
+  left:auto !important;
+  right:auto !important;
+  bottom:auto !important;
+  margin:8px auto 0 !important;
+  padding:0 2px;
+  text-align:left;
+}
+html body .stage > .card-wrap .face:has(.front-phrase){
+  justify-content:flex-start !important;
+  padding-top:32px !important;
+}
+html body .stage > .card-wrap .face:has(.front-phrase) > .word{margin-top:8px;}
+
+/* 全局键盘避让：仅普通输入页启用；AI 对话和搜索仍走它们自己的 visualViewport 适配 */
+html.fa-kb-open body{
+  height:var(--fa-vvh,100dvh) !important;
+  max-height:var(--fa-vvh,100dvh) !important;
+  padding-bottom:6px !important;
+}
+html.fa-kb-open body .app{min-height:0 !important;}
+html.fa-kb-open body .app > .main-tabs{display:none !important;}
+html.fa-kb-open body .app > .stage{min-height:0 !important;}
+
+/* 粗指针设备：扩大小按钮和标签的可点区域，不改变视觉布局 */
+@media (pointer:coarse){
+  html body .app .icon-btn{min-width:38px;min-height:38px;}
+  html body .app .chip{min-height:32px;}
+  html body .app .tab, html body .app .area{min-height:36px;}
+  html body .app .my-ico, html body .app .fa-list-row .li{min-width:28px;min-height:28px;}
+}
+/* 很矮的分屏 / 横屏：收一点壳层间隙，把高度让给内容和输入 */
+@media (max-height:700px){
+  html body .app{gap:4px !important;}
+  html body .app > .hd{min-height:42px !important;height:42px !important;}
+  html body .app .main-view, html body .app > .stage{padding-bottom:6px;}
+}
+/* 超大屏 / 平板：别把顶栏和内容拉成超宽横线 */
+@media (min-width:720px){
+  html body .app{max-width:860px;}
+  html body .app > .hd{padding-left:8px !important;padding-right:8px !important;}
+  html body .app .main-view{padding-bottom:18px;}
+}
+/* 焦点：键盘和辅助设备都能看清当前控件 */
+html body .app button:focus-visible,
+html body .app [role="button"]:focus-visible,
+html body .app input:focus-visible,
+html body .app select:focus-visible,
+html body .app textarea:focus-visible,
+html body .sheet button:focus-visible,
+html body .sheet input:focus-visible,
+html body .sheet textarea:focus-visible{
+  outline:2px solid var(--acc) !important;
+  outline-offset:2px !important;
+}
+/* 不浏览器支持毛玻璃：退回可读的实体玻璃底，不让文字糊在背景上 */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))){
+  html body .app .my-tile, html body .app .fa-tool-tile, html body .app .fa-voice-card,
+  html body .app .rd-talk-card, html body .app .rd-ai-tool, html body .app .rd-ai-recent,
+  html body .app .ai-hub-compose, html body .app .fa-list, html body .app .fa-profile,
+  html body .app .panel, html body .app .card .face,
+  html body .app .rd-hear-page .ls-item.rd-hear-card,
+  html body .app .rd-exam-page .ex-item, html body .app .rd-talk-view .talk-item{
+    background:var(--glass-bg-strong, var(--panel)) !important;
+  }
+}
+/* 低性能设备 / 省电设备：内容卡关闭实时模糊，保留实体半透明底；顶栏和 dock 仍保留轻玻璃 */
+html.fa-lite body .app .my-tile, html.fa-lite body .app .fa-tool-tile,
+html.fa-lite body .app .fa-voice-card, html.fa-lite body .app .rd-talk-card,
+html.fa-lite body .app .rd-ai-tool, html.fa-lite body .app .rd-ai-recent,
+html.fa-lite body .app .ai-hub-compose, html.fa-lite body .app .fa-list,
+html.fa-lite body .app .fa-profile, html.fa-lite body .app .panel,
+html.fa-lite body .app .card .face, html.fa-lite body .app .rd-hear-page .ls-item.rd-hear-card,
+html.fa-lite body .app .rd-exam-page .ex-item, html.fa-lite body .app .rd-talk-view .talk-item{
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  background:var(--glass-bg-strong, var(--panel)) !important;
+}
+html.fa-lite body .bg-glow,
+html.fa-lite body .bg-wave,
+html.fa-lite body .bg-art .art-leaves{animation:none !important;}
+html.fa-lite body .app .main-tabs,
+html.fa-lite body .app > .hd{
+  -webkit-backdrop-filter:blur(1.2px) saturate(140%) !important;
+  backdrop-filter:blur(1.2px) saturate(140%) !important;
+}
+@media (prefers-reduced-transparency: reduce){
+  html body .app .my-tile, html body .app .fa-tool-tile, html body .app .fa-voice-card,
+  html body .app .rd-talk-card, html body .app .rd-ai-tool, html body .app .rd-ai-recent,
+  html body .app .ai-hub-compose, html body .app .fa-list, html body .app .fa-profile,
+  html body .app .panel, html body .app .card .face,
+  html body .app .rd-hear-page .ls-item.rd-hear-card,
+  html body .app .rd-exam-page .ex-item, html body .app .rd-talk-view .talk-item{
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+    background:var(--glass-bg-strong, var(--panel)) !important;
+  }
+}
+@media (prefers-contrast: more){
+  html body .app .my-tile, html body .app .fa-tool-tile, html body .app .fa-voice-card,
+  html body .app .rd-talk-card, html body .app .rd-ai-tool, html body .app .rd-ai-recent,
+  html body .app .fa-list, html body .app .fa-profile, html body .app .panel,
+  html body .app .card .face{
+    border-color:var(--acc) !important;
+  }
+  html body .app .chip, html body .app .tab, html body .app .area,
+  html body .app .icon-btn, html body .app .btn{border-color:var(--acc) !important;}
+}
+/* 用户减少动态效果：保留状态，不再做缩放/缓动 */
+@media (prefers-reduced-motion: reduce){
+  html body .app *,
+  html body .app *::before,
+  html body .app *::after{transition-duration:.01ms !important;animation-duration:.01ms !important;}
+  html body .app .my-tile, html body .app .fa-tool-tile, html body .app .fa-voice-card,
+  html body .app .rd-talk-card, html body .app .rd-ai-tool{transform:none !important;}
+}
+
+/* 6.0.83 补充：次级磁贴圆角保持 16px，不与主磁贴 22px 混用；粗指针按钮 36px 不挤出顶栏 */
+html body #mineView .my-tile.my-tile-sm,
+html body #mineView .my-tile.my-tile-wide{border-radius:var(--fa-r-md,16px) !important;}
+@media (pointer:coarse){
+  html body .app .icon-btn{min-width:36px;min-height:36px;}
+}
 
   </style>
 </head>
@@ -18528,8 +18651,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.82";         /* 外显版本 */
-  const APP_BUILD = "6.0.82";           /* 内部构建号 */
+  const APP_VERSION = "6.0.83";         /* 外显版本 */
+  const APP_BUILD = "6.0.83";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -44335,6 +44458,68 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
   window.addEventListener("blur", saveResumeNow);
 })();
 
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.83 · 全局适配：可视视口高度、普通输入键盘避让、低性能设备回退
+   不影响 AI 对话和全局搜索：它们已有自己的 visualViewport 适配。
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  if (window.__faAdapt683) return;
+  window.__faAdapt683 = true;
+  const root = document.documentElement;
+  function isTyping() {
+    const el = document.activeElement;
+    if (!el) return false;
+    const tag = (el.tagName || "").toUpperCase();
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || !!el.isContentEditable;
+  }
+  function isSpecialInput() {
+    const el = document.activeElement;
+    if (!el || !el.closest) return false;
+    return !!el.closest("#aiView, .search-sheet, .word-pop, #wordPop");
+  }
+  function syncViewport() {
+    try {
+      const vv = window.visualViewport;
+      const vw = vv ? vv.width : window.innerWidth;
+      const vh = vv ? vv.height : window.innerHeight;
+      const kbInset = Math.max(0, Math.round(window.innerHeight - vh));
+      root.style.setProperty("--fa-vvw", Math.round(vw) + "px");
+      root.style.setProperty("--fa-vvh", Math.round(vh) + "px");
+      root.style.setProperty("--fa-kb-inset", kbInset + "px");
+      const typing = isTyping() && !isSpecialInput();
+      const keyboardOpen = typing && kbInset > 110;
+      root.classList.toggle("fa-kb-open", keyboardOpen);
+    } catch (e) { /* 视口不可用时保持默认布局 */ }
+  }
+  let timer = 0;
+  function schedule(delay) {
+    clearTimeout(timer);
+    timer = setTimeout(syncViewport, typeof delay === "number" ? delay : 60);
+  }
+  window.addEventListener("resize", function () { schedule(40); }, { passive: true });
+  window.addEventListener("orientationchange", function () { schedule(160); }, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () { schedule(40); }, { passive: true });
+    window.visualViewport.addEventListener("scroll", function () { schedule(40); }, { passive: true });
+  }
+  document.addEventListener("focusin", function (e) {
+    const t = e.target;
+    if (!t) return;
+    if (t.matches && t.matches("input, textarea, select, [contenteditable='true']")) {
+      schedule(80);
+      setTimeout(syncViewport, 260);
+    }
+  }, true);
+  document.addEventListener("focusout", function () { schedule(120); }, true);
+  // 低内存/双核设备不跑内容卡实时模糊，避免滚动掉帧；正常设备不受影响
+  try {
+    const cores = Number(navigator.hardwareConcurrency || 8);
+    const mem = Number(navigator.deviceMemory || 8);
+    if (cores <= 2 || mem <= 2) root.classList.add("fa-lite");
+  } catch (e) { /* 读不到设备信息就按正常设备处理 */ }
+  syncViewport();
+})();
 
   </script>
 <script>
