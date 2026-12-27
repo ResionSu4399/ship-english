@@ -1371,6 +1371,30 @@ textarea.imp {
 .splash .sp-cell b small { font-size: 10px; font-weight: 500; color: var(--dim2); margin-left: 2px; }
 .splash .sp-cell span { font-size: 10px; color: var(--dim); letter-spacing: .02em; white-space: nowrap; }
 
+/* 6.0.107：开屏双核心（背单词 / 会话·问答）+ 次级入口 */
+.splash .sp-grid.sp-focus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+.splash .sp-core {
+  min-width: 0; min-height: 92px; padding: 11px 12px 10px; border-radius: 16px;
+  border: 1px solid rgba(var(--acc-rgb), .30); background: var(--sp-card-bg);
+  color: var(--txt); font: inherit; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+  transition: border-color .18s ease, transform .14s ease;
+}
+.splash .sp-core:hover { border-color: rgba(var(--acc-rgb), .58); }
+.splash .sp-core:active { transform: scale(.98); }
+.splash .sp-core-k { font-size: 10px; letter-spacing: .08em; color: var(--dim2); line-height: 1.3; }
+.splash .sp-core b { font-size: 28px; font-weight: 650; line-height: 1.05; color: var(--txt); font-variant-numeric: tabular-nums; }
+.splash .sp-core b small { font-size: 10px; font-weight: 500; color: var(--dim2); margin-left: 2px; }
+.splash .sp-core-s { max-width: 100%; font-size: 10px; line-height: 1.35; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.splash .sp-minor { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding-top: 1px; }
+.splash .sp-mini {
+  border: 1px solid var(--sp-card-line); background: transparent; color: var(--dim);
+  font: inherit; font-size: 10px; line-height: 1.2; padding: 5px 9px; border-radius: 999px; cursor: pointer;
+  transition: border-color .16s ease, color .16s ease;
+}
+.splash .sp-mini:hover { border-color: rgba(var(--acc-rgb), .45); color: var(--txt); }
+.splash .sp-mini em { font-style: normal; color: var(--acc2); font-variant-numeric: tabular-nums; }
+
 /* 上次学到 */
 .splash .sp-last {
   width: 100%; margin-top: 12px; padding: 9px 14px 9px 16px; border-radius: 15px;
@@ -4992,6 +5016,18 @@ body.wide .orderbar, body.wide .order-units { display: none; }
 .start-chooser .sc-resume span { font-size: 10px; letter-spacing: .12em; color: var(--sea); font-weight: 700; }
 .start-chooser .sc-resume b { max-width: 100%; font-size: 14.5px; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
 .start-chooser .sc-resume small { font-size: 10.5px; color: var(--dim2); line-height: 1.4; }
+.start-chooser .sc-side {
+  width: 100%; margin-top: 10px; padding: 10px 13px; border-radius: 16px;
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  border: 1px dashed var(--line); background: transparent; color: var(--txt);
+  font: inherit; cursor: pointer; transition: .14s;
+}
+.start-chooser .sc-side:active { transform: scale(.985); }
+.start-chooser .sc-side-ico { font-size: 16px; line-height: 1; opacity: .9; }
+.start-chooser .sc-side-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.start-chooser .sc-side-main b { font-size: 13px; font-weight: 600; }
+.start-chooser .sc-side-main small { font-size: 10px; color: var(--dim2); line-height: 1.35; }
+.start-chooser .sc-side-go { font-size: 16px; color: var(--dim2); }
 
 /* ══════════════════════════════════════════════════════════════
    v5.6.53 · 对话正文可滚动 + 顶部菜单更紧凑 / 上滑收起
@@ -8721,8 +8757,12 @@ html body .splash .sp-info-card{width:100%;margin-top:12px;padding:12px;border-r
 html body .splash .sp-info-card .sp-quote{margin:0!important;padding:0 2px 6px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 html body .splash .sp-info-card .sp-sub{margin-top:9px!important;padding-top:9px!important;border-top:1px solid var(--glass-line-soft);font-size:11.5px;color:var(--dim2)}
 html body .splash .sp-info-card .sp-grid{margin-top:9px!important;gap:7px!important}
+html body .splash .sp-info-card .sp-grid.sp-focus{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
 html body .splash .sp-info-card .sp-cell{background:var(--glass-btn)!important;border-color:var(--glass-btn-line)!important;box-shadow:inset 0 1px 0 var(--lgx-rim)!important;border-radius:16px!important;padding:9px 3px 8px!important}
 html body .splash .sp-info-card .sp-cell b{font-size:20px!important}
+html body .splash .sp-info-card .sp-core{background:var(--glass-btn)!important;border-color:var(--glass-btn-line)!important;box-shadow:inset 0 1px 0 var(--lgx-rim)!important;border-radius:16px!important}
+html body .splash .sp-info-card .sp-core:nth-child(2){border-color:rgba(var(--acc-rgb),.24)!important}
+html body .splash .sp-info-card .sp-mini{background:transparent!important;border-color:var(--glass-btn-line)!important;color:var(--dim)!important}
 html body .splash .sp-last{border-radius:20px!important;background:var(--glass-bg-soft)!important;border-color:var(--glass-line-soft)!important}
 html body .splash .sp-actions .btn{border-radius:16px!important}
 html body .splash .sp-actions .btn.primary{background:var(--glass-btn)!important;border-color:rgba(var(--acc-rgb),.62)!important;color:var(--acc)!important;box-shadow:inset 0 1px 0 var(--lgx-rim)!important}
@@ -26368,8 +26408,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.106";         /* 外显版本 */
-  const APP_BUILD = "6.0.106";           /* 内部构建号 */
+  const APP_VERSION = "6.0.107";         /* 外显版本 */
+  const APP_BUILD = "6.0.107";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -30159,6 +30199,13 @@ function clearPrivacyConsent() {
       const m = md[mod] || {};
       ef[mod] = { play: Number(m.play) || 0, act: Number(m.act) || 0 };
     });
+    /* 写作补齐统计：已读 / 收藏 / 总条目数。写作库没有按日记录，先按当前累计口径回传。 */
+    let wr = null;
+    try { wr = wrEnsure(); } catch (e) { wr = null; }
+    const writeDone = wr ? Object.keys(wr.done || {}).filter(function (k) { return !!wr.done[k]; }).length : 0;
+    const writeFav = wr ? Object.keys(wr.fav || {}).filter(function (k) { return !!wr.fav[k]; }).length : 0;
+    let writeTotal = 0;
+    try { writeTotal = wrAll().length; } catch (e) { writeTotal = 0; }
     return {
       d: day,
       vw: usageTopArr(u.views, 5, 24),
@@ -30167,6 +30214,7 @@ function clearPrivacyConsent() {
         nw: Number(s.nw) || 0, od: Number(s.od) || 0, cats: usageTopArr(cats, 4, 20) },
       md: md,
       ef: ef,
+      write: { n: writeDone, fav: writeFav, total: writeTotal },
       se: se
     };
   }
@@ -30194,7 +30242,8 @@ function clearPrivacyConsent() {
         const sig = usageHash(json);
         if (!force && st.usage.sent[day] === sig) return;
         if (!payload.vw.length && !payload.ac.length && !Object.keys(payload.md || {}).length
-          && !payload.sd.n && !payload.sd.nw && !payload.sd.od && !Object.keys(payload.se || {}).length) return;
+          && !payload.sd.n && !payload.sd.nw && !payload.sd.od && !Object.keys(payload.se || {}).length
+          && !(payload.write && (payload.write.n || payload.write.fav))) return;
         const text = "编号 " + id + " | 统计 " + json;
         if (text.length > 3200) return;
         const url = PING_PUBLIC
@@ -34582,6 +34631,26 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     if (mode === "card") autoSpeakCurrent();
   }
 
+  /* 开屏双核心入口：背单词、会话·问答 */
+  function splashOpenWord() {
+    const L = splashLastLearn();
+    if (L && L.mod === "word") { splashResumeWord(L.en || L.key || ""); return; }
+    const b = splashNums();
+    area = "word"; mode = "card";
+    if (b.due > 0) { filter = "@due"; posByFilter[scope + "|@due"] = 0; }
+    buildQueue(); render();
+    if (mode === "card") autoSpeakCurrent();
+  }
+  function splashOpenQA() {
+    area = "talk"; talkTab = "qa"; talkLanding = false;
+    const p = (talkPos && talkPos.qa) || { ch: 0, idx: 0 };
+    const books = talkBooks();
+    talkCh = Math.max(0, Math.min(books.length - 1, p.ch || 0));
+    talkIdx = p.idx || 0;
+    render();
+    try { faWindowScrollLinear(0); } catch (e) { /* ignore */ }
+  }
+
   /* 点四个模块格：有记录就跳到最近那一条，没记录就进模块第一页 */
   function splashOpenMod(mod) {
     if (MOD_KEYS.indexOf(mod) < 0) return;
@@ -35065,16 +35134,21 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     const all = splashAllNums();
     const mods = splashModTotals();
     const last = splashLastLearn();
+    const qaToday = (function () { try { return qaDoneCount(); } catch (e) { return 0; } })();
+    const wordDue = Number(b.due) || 0;
+    const wordToday = Number(b.todayN) || 0;
+    const wordBig = wordDue > 0 ? wordDue : wordToday;
+    const wordMeta = wordDue > 0 ? "待复习" : (wordToday > 0 ? "今日已学" : "开始背词");
     const bits = [];
     if (all.streak >= 1) bits.push("连续学习 " + all.streak + " 天");
-    bits.push("累计 " + all.total + " 项");
-    const mainLabel = "选择从哪里开始";
+    bits.push("累计完成 " + all.total + " 项");
+    const mainLabel = "选择今日起点";
     const quote = pickQuote();
     const goalN = Number(b.goal) || 0;
     const progPct = Math.max(0, Math.min(100, Math.round(all.todayN / Math.max(1, goalN) * 100)));
     const overGoal = goalN > 0 && all.todayN > goalN;
     const progLabel = (goalN > 0 && all.todayN > goalN)
-      ? "今日 " + all.todayN + " 项 · 已超额"
+      ? "今日 " + all.todayN + " 项 · 超额完成"
       : (goalN > 0 ? "今日 " + all.todayN + " / " + goalN + " 项" : "今日 " + all.todayN + " 项");
 
     const el = document.createElement("div");
@@ -35105,15 +35179,26 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
           + "</div>"
         : "")
       + '<div class="sp-sub" id="spSub">' + esc(bits.join(" · ")) + "</div>"
-      + '<div class="sp-grid">'
-      + '<button class="sp-cell" data-spmod="read"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.read + "<small>段</small></b><span>朗读题</span></button>"
-      + '<button class="sp-cell" data-spmod="audio"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.audio + "<small>段</small></b><span>听力</span></button>"
-      + '<button class="sp-cell" data-spmod="talk"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.talk + "<small>段</small></b><span>会话</span></button>"
-      + '<button class="sp-cell" data-spmod="exam"><i class="sp-cell-go" aria-hidden="true">›</i><b>' + mods.exam + "<small>题</small></b><span>题库</span></button>"
-      + "</div>"
+      + '<div class="sp-grid sp-focus">'
+      + '<button type="button" class="sp-core" data-spcore="word">'
+      + '<span class="sp-core-k">背单词</span>'
+      + '<b>' + wordBig + "<small>词</small></b>"
+      + '<span class="sp-core-s">' + wordMeta + ' · 继续上次的词</span>'
+      + "</button>"
+      + '<button type="button" class="sp-core" data-spcore="qa">'
+      + '<span class="sp-core-k">会话 · 问答</span>'
+      + '<b>' + qaToday + "<small>题</small></b>"
+      + '<span class="sp-core-s">今日作答 · 语音 / 参考答案</span>'
+      + "</button>"
+      + '<div class="sp-minor">'
+      + '<button type="button" class="sp-mini" data-spquick="audio">听力 <em>' + mods.audio + "</em></button>"
+      + '<button type="button" class="sp-mini" data-spquick="read">朗读 <em>' + mods.read + "</em></button>"
+      + '<button type="button" class="sp-mini" data-spquick="exam">题库 <em>' + mods.exam + "</em></button>"
+      + '<button type="button" class="sp-mini" data-spquick="write">写作</button>'
+      + "</div></div>"
       + (last ? '<div class="sp-last" id="spLast">'
         + '<span class="sp-last-l">'
-        + '<span class="sp-last-k">上次学到</span>'
+        + '<span class="sp-last-k">上次停在这里</span>'
         + '<span class="sp-last-main"><em class="sp-last-tag">' + esc(last.label) + "</em>"
         + "<b>" + esc(last.title) + "</b>"
         + '<span class="sp-last-zh">' + esc(last.sub || "") + "</span></span>"
@@ -35128,7 +35213,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       + '<div class="sp-xload"><div class="sp-xbar' + (overGoal ? " over" : "") + '"><i style="width:' + progPct + '%"></i></div>'
       + '<div class="sp-xlt" id="spProg">' + esc(progLabel) + "</div></div>"
       + "</div>"
-      + '<div class="sp-hint" id="spHint">双击空白或 ✕ 关掉</div>'
+      + '<div class="sp-hint" id="spHint">双击空白处或 ✕ 关闭</div>'
       + '<button type="button" class="sp-boat" id="spBoat" aria-label="小纸船">'
       + '<svg viewBox="0 0 56 40" aria-hidden="true">'
       + '<path class="sp-boat-hull" d="M5 23h46l-8 10H14z" stroke-width="1.5" stroke-linejoin="round"/>'
@@ -35386,12 +35471,23 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       openLog(L && MOD_KEYS.indexOf(L.mod) >= 0 ? L.mod : "word");
       buzz("tap");
     });
-    /* 四格：朗读 / 听力 / 对话 / 练习题，点一下直接进对应模块 */
-    Array.prototype.forEach.call(el.querySelectorAll("[data-spmod]"), function (cell) {
+    /* 双核心：背单词 / 会话·问答；其他模块收成次级入口 */
+    Array.prototype.forEach.call(el.querySelectorAll("[data-spcore]"), function (cell) {
       cell.addEventListener("click", function (ev) {
         ev.stopPropagation();
         closeSplash();
-        splashOpenMod(cell.dataset.spmod);
+        if (cell.dataset.spcore === "word") splashOpenWord();
+        else splashOpenQA();
+        buzz("tap");
+      });
+    });
+    Array.prototype.forEach.call(el.querySelectorAll("[data-spquick]"), function (cell) {
+      cell.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        closeSplash();
+        const k = cell.dataset.spquick;
+        if (k === "write") switchArea("write", true);
+        else splashOpenMod(k);
         buzz("tap");
       });
     });
@@ -35463,6 +35559,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       restoreModPos("talk");
       markModSeen("talk");
       render();
+    } else if (dest === "write") {
+      switchArea("write", true);
     } else if (dest === "exam" || dest === "read" || dest === "audio") {
       splashOpenMod(dest);
     }
@@ -35472,27 +35570,32 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   function showStartChooser() {
     if (startChooserEl || splashEl) return;
     const items = [
-      ["word", "📖", "背单词", "继续上次的词"],
-      ["audio", "🎧", "听力", "听材料，回答理解题"],
-      ["talk", "💬", "会话", "朗读题 / 口述题 / 问答题"],
-      ["exam", "📝", "题库", "教材选择题"],
-      ["ai", "✨", "AI 助教", "讲讲 · 翻译 · 批改"]
+      ["word", "📖", "背单词", "词汇记忆与复习"],
+      ["talk", "💬", "会话", "问答 · 口述 · 朗读"],
+      ["audio", "🎧", "听力", "原声听力 · 理解训练"],
+      ["exam", "📝", "题库", "教材题库 · 章节练习"],
+      ["ai", "✨", "AI 助教", "讲解 · 翻译 · 批改"]
     ];
     const el = document.createElement("div");
     el.id = "startChooser";
     el.className = "start-chooser";
     el.innerHTML = '<div class="sc-box" role="dialog" aria-modal="true" aria-labelledby="scTitle">'
       + '<div class="sc-kicker">FULL AHEAD</div>'
-      + '<h2 id="scTitle">从哪里开始？</h2>'
-      + '<p class="sc-sub">每次打开先选一次；选完直接进对应模块</p>'
-      + (function () { const R = resumeCardInfo(); return R ? '<button type="button" class="sc-resume" data-start="resume"><span>继续上次学习</span><b>' + esc(R.label) + ' · ' + esc(R.detail) + '</b><small>' + esc(R.time) + ' · 点一下回到上次停下的位置</small></button>' : ''; })()
+      + '<h2 id="scTitle">今天，从哪里开始？</h2>'
+      + '<p class="sc-sub">一次选择，直达今天的学习现场。</p>'
+      + (function () { const R = resumeCardInfo(); return R ? '<button type="button" class="sc-resume" data-start="resume"><span>继续上次学习</span><b>' + esc(R.label) + ' · ' + esc(R.detail) + '</b><small>' + esc(R.time) + ' · 一键接续</small></button>' : ''; })()
       + '<div class="sc-grid">'
       + items.map(function (it) {
         return '<button type="button" class="sc-go" data-start="' + it[0] + '">'
           + '<span class="sc-ico" aria-hidden="true">' + it[1] + "</span>"
           + "<b>" + esc(it[2]) + "</b><span>" + esc(it[3]) + "</span></button>";
       }).join("")
-      + "</div></div>";
+      + "</div>"
+      + '<button type="button" class="sc-side" data-start="write">'
+      + '<span class="sc-side-ico" aria-hidden="true">✍️</span>'
+      + '<span class="sc-side-main"><b>写作</b><small>轮机应用写作 · 句型与表达</small></span>'
+      + '<span class="sc-side-go" aria-hidden="true">›</span></button>'
+      + "</div>";
     startChooserEl = el;
     document.body.appendChild(el);
     el.addEventListener("click", function (ev) {
