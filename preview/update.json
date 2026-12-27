@@ -1,10 +1,9 @@
 {
-  "version": "6.1.1",
-  "apkVersion": "6.1.1",
+  "version": "6.1.2",
+  "apkVersion": "6.1.2",
   "channel": "preview",
   "html": "index.html",
   "apk": "lunji-words-preview.apk",
-  "size": 3662238,
-  "built": "2026-12-27 16:48:45",
-  "brief": "AI 升级、音标与自然拼读、写作上线、搜索重构，首页收口为背单词 + 会话·问答双核心"
+  "size": 3666172,
+  "built": "2026-12-27 23:10:08"
 }
