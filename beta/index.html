@@ -9411,6 +9411,141 @@ html body .app .main-tabs{
 .bg-art .page-art svg{ opacity: 1; }
 html[data-theme="light"] .bg-art .page-art svg{ opacity: .92; }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.79 · 胶囊下面必须能透出连续线稿：减填充、轻模糊、强线稿
+   ══════════════════════════════════════════════════════════════════ */
+html body{
+  --glass-bg: linear-gradient(145deg, rgba(20, 52, 78, .17) 0%, rgba(9, 26, 44, .10) 55%, rgba(6, 18, 32, .055) 100%) !important;
+  --glass-bg-soft: linear-gradient(145deg, rgba(24, 58, 84, .12), rgba(8, 24, 40, .05)) !important;
+  --glass-bg-strong: linear-gradient(160deg, rgba(20, 50, 74, .27), rgba(5, 18, 32, .15)) !important;
+}
+html[data-theme="light"] body{
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .07) 55%, rgba(240, 250, 255, .04) 100%) !important;
+  --glass-bg-soft: linear-gradient(145deg, rgba(255, 255, 255, .10), rgba(236, 248, 255, .04)) !important;
+  --glass-bg-strong: linear-gradient(160deg, rgba(255, 255, 255, .27), rgba(228, 244, 255, .13)) !important;
+}
+html body .app .my-tile,
+html body .app .fa-tool-tile,
+html body .app .fa-voice-card,
+html body .app .rd-talk-card,
+html body .app .rd-ai-tool,
+html body .app .ai-hub-compose,
+html body .app .rd-ai-recent,
+html body .app .fa-list,
+html body .app .fa-profile,
+html body .app .panel,
+html body .app .card .face,
+html body .app .rd-hear-page .ls-item.rd-hear-card,
+html body .app .rd-exam-page .ex-item,
+html body .app .rd-talk-view .talk-item{
+  -webkit-backdrop-filter: blur(4px) saturate(155%) brightness(1.02) !important;
+  backdrop-filter: blur(4px) saturate(155%) brightness(1.02) !important;
+}
+html body .app > .hd{
+  -webkit-backdrop-filter: blur(7px) saturate(165%) brightness(1.02) !important;
+  backdrop-filter: blur(7px) saturate(165%) brightness(1.02) !important;
+}
+html body .app .main-tabs{
+  -webkit-backdrop-filter: blur(9px) saturate(170%) brightness(1.02) !important;
+  backdrop-filter: blur(9px) saturate(170%) brightness(1.02) !important;
+}
+/* 玻璃顶部的反光弱一点，避免把底下的线稿盖白 */
+html body .app .my-tile::before,
+html body .app .fa-tool-tile::before,
+html body .app .fa-voice-card::before,
+html body .app .rd-ai-tool::before{
+  opacity: .18 !important;
+}
+html[data-theme="light"] .app .my-tile::before,
+html[data-theme="light"] .app .fa-tool-tile::before,
+html[data-theme="light"] .app .fa-voice-card::before,
+html[data-theme="light"] .app .rd-ai-tool::before{
+  opacity: .24 !important;
+}
+/* 穿过胶囊的线稿提粗提亮；只提线条，不铺色斑 */
+.bg-art .page-art .art-pierce{
+  opacity: .36 !important;
+  stroke-width: 2.0 !important;
+}
+html[data-theme="light"] .bg-art .page-art .art-pierce{
+  opacity: .30 !important;
+}
+.bg-art svg.art-flow{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--acc);
+  opacity: .78;
+  pointer-events: none;
+}
+html[data-theme="light"] .bg-art svg.art-flow{ opacity: .58; }
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.80 · 液态折射：用 SVG 位移滤镜扭曲胶囊后面的连续线稿
+   ══════════════════════════════════════════════════════════════════ */
+html body .app .my-tile,
+html body .app .fa-tool-tile,
+html body .app .fa-voice-card,
+html body .app .rd-talk-card,
+html body .app .rd-ai-tool,
+html body .app .ai-hub-compose,
+html body .app .rd-ai-recent,
+html body .app .fa-list,
+html body .app .fa-profile,
+html body .app .panel,
+html body .app .card .face,
+html body .app .rd-hear-page .ls-item.rd-hear-card,
+html body .app .rd-exam-page .ex-item,
+html body .app .rd-talk-view .talk-item{
+  -webkit-backdrop-filter: blur(2px) saturate(155%);
+  backdrop-filter: blur(2px) saturate(155%);
+  -webkit-backdrop-filter: url(#glassLens) blur(1px) saturate(165%) brightness(1.03) !important;
+  backdrop-filter: url(#glassLens) blur(0.7px) saturate(165%) brightness(1.03) !important;
+}
+html body .app > .hd{
+  -webkit-backdrop-filter: blur(4px) saturate(165%);
+  backdrop-filter: blur(4px) saturate(165%);
+  -webkit-backdrop-filter: url(#glassLens) blur(1.2px) saturate(170%) brightness(1.03) !important;
+  backdrop-filter: url(#glassLens) blur(1px) saturate(170%) brightness(1.03) !important;
+}
+html body .app .main-tabs{
+  -webkit-backdrop-filter: blur(5px) saturate(170%);
+  backdrop-filter: blur(5px) saturate(170%);
+  -webkit-backdrop-filter: url(#glassLens) blur(1.4px) saturate(175%) brightness(1.03) !important;
+  backdrop-filter: url(#glassLens) blur(1.2px) saturate(175%) brightness(1.03) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.81 · 撤掉逐胶囊位移（会导致内外线稿错位），改回连续对齐的透明玻璃
+   背景线稿保持原位，只被极轻模糊；靠大圆角、亮边、斜向高光和低填充体现玻璃。
+   ══════════════════════════════════════════════════════════════════ */
+html body .app .my-tile,
+html body .app .fa-tool-tile,
+html body .app .fa-voice-card,
+html body .app .rd-talk-card,
+html body .app .rd-ai-tool,
+html body .app .ai-hub-compose,
+html body .app .rd-ai-recent,
+html body .app .fa-list,
+html body .app .fa-profile,
+html body .app .panel,
+html body .app .card .face,
+html body .app .rd-hear-page .ls-item.rd-hear-card,
+html body .app .rd-exam-page .ex-item,
+html body .app .rd-talk-view .talk-item{
+  -webkit-backdrop-filter: blur(1.2px) saturate(155%) brightness(1.02) !important;
+  backdrop-filter: blur(1.2px) saturate(155%) brightness(1.02) !important;
+}
+html body .app > .hd{
+  -webkit-backdrop-filter: blur(2px) saturate(165%) brightness(1.02) !important;
+  backdrop-filter: blur(2px) saturate(165%) brightness(1.02) !important;
+}
+html body .app .main-tabs{
+  -webkit-backdrop-filter: blur(2.6px) saturate(170%) brightness(1.02) !important;
+  backdrop-filter: blur(2.6px) saturate(170%) brightness(1.02) !important;
+}
+
   </style>
 </head>
 <body>
@@ -9548,7 +9683,7 @@ html[data-theme="light"] .bg-art .page-art svg{ opacity: .92; }
         <path d="M302 552l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" opacity=".55"/>
       </g>
     
-      <g transform="translate(322 378)" fill="none" stroke="currentColor" opacity=".20">
+      <g class="art-pierce" transform="translate(322 378)" fill="none" stroke="currentColor" opacity=".20">
         <circle r="112"/><circle r="86" stroke-dasharray="3 8"/><circle r="56" opacity=".7"/>
         <path d="M0 -128V-98M0 128V98M-128 0H-98M128 0H98M-74 -74L-58 -58M74 74L58 58M74 -74L58 -58M-74 74L-58 58"/>
         <path d="M0 -42L8 0 0 42-8 0Z" fill="currentColor" stroke="none" opacity=".5"/>
@@ -9576,7 +9711,7 @@ html[data-theme="light"] .bg-art .page-art svg{ opacity: .92; }
         <rect x="180" y="652" width="5" height="38" rx="2.5"/>
       </g>
     
-      <g transform="translate(84 466)" fill="none" stroke="currentColor" opacity=".22">
+      <g class="art-pierce" transform="translate(84 466)" fill="none" stroke="currentColor" opacity=".22">
         <circle r="86"/><circle r="138" stroke-dasharray="2 8"/><circle r="194" opacity=".65"/>
         <path d="M-232 0H-172M172 0H232M0 232V172M0 -232V-172"/>
       </g>
@@ -9598,7 +9733,7 @@ html[data-theme="light"] .bg-art .page-art svg{ opacity: .92; }
         <circle cx="68" cy="373" r="3"/><circle cx="88" cy="373" r="3"/><circle cx="108" cy="373" r="3"/>
       </g>
     
-      <g transform="translate(306 446)" fill="none" stroke="currentColor" opacity=".22">
+      <g class="art-pierce" transform="translate(306 446)" fill="none" stroke="currentColor" opacity=".22">
         <circle r="82"/><circle r="124" stroke-dasharray="3 8"/><circle r="164" opacity=".65"/>
       </g>
 </svg>
@@ -9620,7 +9755,7 @@ html[data-theme="light"] .bg-art .page-art svg{ opacity: .92; }
       </g>
       <path d="M240 740 C 280 660 330 690 410 640" fill="none" stroke="currentColor" stroke-dasharray="2 8" opacity=".18"/>
     
-      <g transform="translate(286 438)" fill="none" stroke="currentColor" opacity=".20">
+      <g class="art-pierce" transform="translate(286 438)" fill="none" stroke="currentColor" opacity=".20">
         <circle r="94"/><circle r="70" stroke-dasharray="2 8"/><circle r="44" opacity=".7"/>
         <path d="M0 -112V-86M0 112V86M-112 0H-86M112 0H86"/>
       </g>
@@ -9629,7 +9764,7 @@ html[data-theme="light"] .bg-art .page-art svg{ opacity: .92; }
   <div class="page-art" data-art="tools">
     <span class="art-orb orb-tools"></span>
     <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g transform="translate(276 430)" fill="none" stroke="currentColor" opacity=".18">
+      <g class="art-pierce" transform="translate(276 430)" fill="none" stroke="currentColor" opacity=".18">
         <circle r="78"/><circle r="56" stroke-dasharray="3 8"/><circle r="20"/>
         <path d="M0 -96V-70M0 96V70M-96 0H-70M96 0H70M-68 -68L-50 -50M68 68L50 50M68 -68L50 -50M-68 68L-50 50"/>
       </g>
@@ -9643,7 +9778,7 @@ html[data-theme="light"] .bg-art .page-art svg{ opacity: .92; }
   <div class="page-art" data-art="ai">
     <span class="art-orb orb-ai"></span>
     <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g fill="none" stroke="currentColor" opacity=".22">
+      <g class="art-pierce" fill="none" stroke="currentColor" opacity=".22">
         <path d="M20 640L82 580L134 624L198 540L258 590L316 506L382 556"/>
         <path d="M82 580L120 500L198 540M258 590L286 666L358 710M134 624L178 700L286 666"/>
       </g>
@@ -9661,7 +9796,7 @@ html[data-theme="light"] .bg-art .page-art svg{ opacity: .92; }
   <div class="page-art" data-art="mine">
     <span class="art-orb orb-mine"></span>
     <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g transform="translate(108 416)" fill="none" stroke="currentColor" opacity=".22">
+      <g class="art-pierce" transform="translate(108 416)" fill="none" stroke="currentColor" opacity=".22">
         <circle r="88"/><circle r="58"/><circle r="20"/>
         <path d="M0 -104V-66M0 104V66M-104 0H-66M104 0H66M-74 -74L-48 -48M74 74L48 48M74 -74L48 -48M-74 74L-48 48"/>
       </g>
@@ -9669,6 +9804,15 @@ html[data-theme="light"] .bg-art .page-art svg{ opacity: .92; }
       <g fill="currentColor" opacity=".38"><circle cx="201" cy="699" r="3"/><circle cx="292" cy="652" r="3"/></g>
     </svg>
   </div>
+  <svg class="art-flow" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M-30 74 C 70 44 120 116 220 78 S 330 48 420 86" stroke-width="1.7" opacity=".34"/>
+      <path d="M-30 286 C 60 236 150 342 250 284 S 350 224 430 274" stroke-width="2.2" opacity=".38"/>
+      <path d="M-30 520 C 80 470 130 582 240 520 S 340 460 430 512" stroke-width="2.2" opacity=".36"/>
+      <path d="M-30 732 C 70 684 150 790 250 732 S 340 672 430 722" stroke-width="1.8" opacity=".30"/>
+      <path d="M-30 806 C 80 764 160 840 260 806 S 350 770 430 800" stroke-width="1.4" opacity=".24" stroke-dasharray="2 9"/>
+    </g>
+  </svg>
 </div>
 <!-- v4.15.0：横屏沉浸条（竖屏里 display:none；横屏只留这一条 24px 的控制带：
      左「☰ 现在在哪个模块」点开就是原来那三排（顶栏 / 五个入口 / 筛选），右「朗读方式」和「⋯」。
@@ -18421,8 +18565,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.78";         /* 外显版本 */
-  const APP_BUILD = "6.0.78";           /* 内部构建号 */
+  const APP_VERSION = "6.0.81";         /* 外显版本 */
+  const APP_BUILD = "6.0.81";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
