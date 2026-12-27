@@ -10640,6 +10640,21 @@ html body .mask.search-mask .s-typo{
   backdrop-filter:none!important;
 }
 
+/* 搜索命中的字母/文字 */
+.s-res .s-hl{
+  background:rgba(var(--acc-rgb),.22);
+  color:inherit;
+  border-radius:4px;
+  padding:0 1px;
+  font-weight:700;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+}
+html[data-theme="light"] .s-res .s-hl{
+  background:rgba(var(--acc-rgb),.17);
+  color:var(--acc);
+}
+
   </style>
 </head>
 <body>
@@ -26353,8 +26368,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.105";         /* 外显版本 */
-  const APP_BUILD = "6.0.105";           /* 内部构建号 */
+  const APP_VERSION = "6.0.106";         /* 外显版本 */
+  const APP_BUILD = "6.0.106";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -45436,6 +45451,87 @@ function fbOpenFeedback() {
   let SEARCH_HITS = [];
   let searchOpenEl = null;
 
+  /* 搜索排序：标题/词头命中优先，标题里越靠前越优先；只有释义/例句命中的排后面 */
+  function searchTitleScore(title, raw, flatRaw, terms) {
+    const s = String(title == null ? "" : title).toLowerCase().replace(/\s+/g, " ").trim();
+    if (!s) return 0;
+    const flat = s.replace(/\s+/g, "");
+    if (s === raw) return 12000;
+    if (flat && flat === flatRaw) return 11000;
+    if (raw && s.indexOf(raw) === 0) return 10000 - Math.min(s.length - raw.length, 60);
+    const pos = raw ? s.indexOf(raw) : -1;
+    if (pos >= 0) return 9000 - Math.min(pos, 60);
+    const fpos = flatRaw ? flat.indexOf(flatRaw) : -1;
+    if (fpos >= 0) return 8500 - Math.min(fpos, 60);
+    if (terms && terms.length) {
+      let got = 0;
+      terms.forEach(function (t) { if (t && s.indexOf(t) >= 0) got++; });
+      if (got === terms.length) return 7000 - Math.min(s.length, 60);
+      if (got > 0) return 3000 + got * 100 - Math.min(s.length, 60);
+    }
+    return 0;
+  }
+
+  /* 搜索结果里所有显示文本统一高亮：大小写不敏感、所有出现位置、
+     多词分别命中、省略空格也可跨空格命中。 */
+  function searchHi(text, q) {
+    const src = String(text == null ? "" : text);
+    const query = String(q || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (!src || !query) return esc(src);
+    const lower = src.toLowerCase();
+    const terms = query.split(/\s+/).filter(Boolean);
+    const ranges = [];
+    const addRange = function (a, b) { if (a >= 0 && b > a) ranges.push([a, b]); };
+    const findRaw = function (needle) {
+      if (!needle) return;
+      let from = 0;
+      while (from <= lower.length - needle.length) {
+        const at = lower.indexOf(needle, from);
+        if (at < 0) break;
+        addRange(at, at + needle.length);
+        from = at + Math.max(1, needle.length);
+      }
+    };
+    findRaw(query);
+    const flatQ = query.replace(/\s+/g, "");
+    if (flatQ) {
+      let flat = "";
+      const map = [];
+      for (let i = 0; i < lower.length; i++) {
+        if (/\s/.test(lower[i])) continue;
+        flat += lower[i];
+        map.push(i);
+      }
+      if (flat.indexOf(flatQ) >= 0) {
+        let from = 0;
+        while (from <= flat.length - flatQ.length) {
+          const at = flat.indexOf(flatQ, from);
+          if (at < 0) break;
+          addRange(map[at], map[at + flatQ.length - 1] + 1);
+          from = at + Math.max(1, flatQ.length);
+        }
+      }
+    }
+    if (terms.length > 1) terms.forEach(findRaw);
+    if (!ranges.length) return esc(src);
+    ranges.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
+    const merged = [];
+    ranges.forEach(function (r) {
+      const last = merged[merged.length - 1];
+      if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+      else merged.push([r[0], r[1]]);
+    });
+    let out = "";
+    let pos = 0;
+    merged.forEach(function (r) {
+      if (r[0] > pos) out += esc(src.slice(pos, r[0]));
+      out += '<mark class="s-hl">' + esc(src.slice(r[0], r[1])) + "</mark>";
+      pos = r[1];
+    });
+    if (pos < src.length) out += esc(src.slice(pos));
+    return out;
+  }
+
   function globalSearch(q) {
     const raw = String(q || "").trim().toLowerCase();
     if (!raw) return [];
@@ -45450,7 +45546,10 @@ function fbOpenFeedback() {
     const short = function (s, n) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n || 90); };
     const out = [];
     const add = function (type, label, title, sub, jump, place) {
-      out.push({ type: type, label: label, title: title, sub: sub, jump: jump, place: place || "" });
+      out.push({
+        type: type, label: label, title: title, sub: sub, jump: jump, place: place || "",
+        score: searchTitleScore(title, raw, flatRaw, terms)
+      });
     };
     let wordExact = 0;
     (typeof WORDS !== "undefined" ? WORDS : []).forEach(function (w) {
@@ -45534,11 +45633,19 @@ function fbOpenFeedback() {
           type: "word", label: "单词", title: c.w.en,
           sub: [c.w.ipa, c.w.zh, c.w.phrase].filter(Boolean).join(" · "),
           jump: { type: "word", en: c.w.en }, place: wordPlaceText(c.w),
-          fuzzy: true, query: raw, correct: c.w.en, distance: c.d
+          fuzzy: true, query: raw, correct: c.w.en, distance: c.d, score: 0
         });
       });
     }
   }
+  /* 先按相关度排，再每组截 20 条；同样相关度保持词库原顺序 */
+  const typeOrder = { word: 0, exam: 1, read: 2, audio: 3, talk: 4, write: 5 };
+  out.forEach(function (x, i) { x._ord = i; });
+  out.sort(function (a, b) {
+    const ta = Object.prototype.hasOwnProperty.call(typeOrder, a.type) ? typeOrder[a.type] : 99;
+    const tb = Object.prototype.hasOwnProperty.call(typeOrder, b.type) ? typeOrder[b.type] : 99;
+    return ta - tb || (b.score || 0) - (a.score || 0) || (a._ord || 0) - (b._ord || 0);
+  });
   /* 每组最多 20 条，避免一次塞出几百条 */
   const counts = {};
   const filtered = out.filter(function (x) {
@@ -45599,9 +45706,9 @@ function fbOpenFeedback() {
     res.scrollTop = 0;
     const raw = String(q || "").trim();
     SEARCH_HITS = raw ? globalSearch(raw) : [];
-    if (!raw) { res.innerHTML = ""; if (hint) hint.textContent = "搜英文或中文：单词、练习题、朗读、听力、口述、问答、写作。"; return; }
+    if (!raw) { res.innerHTML = ""; if (hint) hint.textContent = "从词条到题源，从原声到表达——一次输入，相关内容按匹配度呈现。"; return; }
     if (!SEARCH_HITS.length) {
-      res.innerHTML = '<div class="s-empty">没找到相关内容。可以换个关键词，或者点「问 AI」让它帮你找思路。</div>';
+      res.innerHTML = '<div class="s-empty">未找到直接匹配。换个关键词，或交给 AI 继续检索。</div>';
       if (hint) hint.textContent = "共 0 条";
       return;
     }
@@ -45617,10 +45724,12 @@ function fbOpenFeedback() {
     }
     SEARCH_HITS.forEach(function (h, i) {
       if (h.type !== last) { if (last) html += "</div>"; html += '<div class="s-group"><div class="s-ghead">' + esc(h.label) + "</div>"; last = h.type; }
-      const titleHtml = h.fuzzy ? typoDiffHtml(fuzzy && fuzzy.query ? fuzzy.query : raw, h.title).correctHtml : esc(fbOneLine(h.title || "").slice(0, 120));
+      const titleHtml = h.fuzzy ? typoDiffHtml(fuzzy && fuzzy.query ? fuzzy.query : raw, h.title).correctHtml : searchHi(fbOneLine(h.title || "").slice(0, 120), raw);
+      const placeHtml = h.place ? searchHi(fbOneLine(h.place).slice(0, 160), raw) : "";
+      const subHtml = h.sub ? searchHi(fbOneLine(h.sub).slice(0, 120), raw) : "";
       html += '<button class="s-res' + (h.fuzzy ? " s-fuzzy" : "") + '" data-si="' + i + '"><b>' + titleHtml + "</b>"
-        + (h.place ? '<span class="s-place">' + esc(fbOneLine(h.place).slice(0, 160)) + "</span>" : "")
-        + (h.sub ? "<small>" + esc(fbOneLine(h.sub).slice(0, 120)) + "</small>" : "") + "</button>";
+        + (h.place ? '<span class="s-place">' + placeHtml + "</span>" : "")
+        + (h.sub ? "<small>" + subHtml + "</small>" : "") + "</button>";
     });
     if (last) html += "</div>";
     res.innerHTML = html;
@@ -45695,10 +45804,10 @@ function fbOpenFeedback() {
     d.className = "mask search-mask";
     d.id = "searchMask";
     d.innerHTML = '<div class="sheet search-sheet" role="dialog" aria-modal="true">'
-      + '<div class="search-head"><div><b>全局搜索</b><small>单词 / 题目 / 听力 / 对话 / 写作</small></div><button class="x" id="searchClose" title="关闭">✕</button></div>'
-      + '<div class="s-bar"><span class="s-ico" aria-hidden="true">⌕</span><input id="searchIn" autocomplete="off" spellcheck="false" placeholder="英文或中文，比如 boiler / 锅炉 / 滑油">'
+      + '<div class="search-head"><div><b>全局搜索</b><small>词汇 · 题库 · 听说 · 写作｜全域检索</small></div><button class="x" id="searchClose" title="关闭">✕</button></div>'
+      + '<div class="s-bar"><span class="s-ico" aria-hidden="true">⌕</span><input id="searchIn" autocomplete="off" spellcheck="false" placeholder="搜词、搜题、搜原句">'
       + '<button class="mini primary" id="searchAsk">问 AI</button></div>'
-      + '<div class="hint" id="searchHint">搜英文或中文：单词、练习题、朗读、听力、口述、问答、写作。</div>'
+      + '<div class="hint" id="searchHint">从词条到题源，从原声到表达——一次输入，相关内容按匹配度呈现。</div>'
       + '<div class="s-results" id="searchRes"></div></div>';
     document.body.appendChild(d);
     d.addEventListener("click", function (e) {
