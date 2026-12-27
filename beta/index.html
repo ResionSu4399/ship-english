@@ -6780,8 +6780,9 @@ html.phonics-on .read-wrap { padding-bottom: 24px; }
 .pron-diag-ipa { font-size: 11.5px; color: var(--dim); margin-top: 3px; }
 
 /* 6.0.76：新版本已就绪弹窗 / 全局提示条 / 更多红点 */
-#apkReadyMask { z-index: 95000; }
+#apkReadyMask, #contentReadyMask { z-index: 95000; }
 .apk-ready-sheet { padding: 16px 16px calc(18px + var(--safe-bottom, 0px)); }
+.content-ready-sheet .apk-ready-body b { white-space: nowrap; }
 .apk-ready-body { margin: 10px 2px 0; font-size: 15px; line-height: 1.6; color: var(--txt); }
 .apk-ready-note { margin: 6px 2px 14px; font-size: 12px; color: var(--dim); }
 .apk-ready-acts { display: flex; gap: 10px; justify-content: flex-end; }
@@ -19733,8 +19734,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.93";         /* 外显版本 */
-  const APP_BUILD = "6.0.93";           /* 内部构建号 */
+  const APP_VERSION = "6.0.94";         /* 外显版本 */
+  const APP_BUILD = "6.0.94";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -26864,6 +26865,59 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       + '<button class="btn primary" data-act="apk-ready-install">立即安装</button></div>'
       + "</div>";
   }
+
+  /* 6.0.93：内容热更下载并验签完成后，不再只能等下次打开。
+     给用户「现在重开页面」和「下次再说」两个选择；选后者时新版已经落盘，下次冷启动照常生效。 */
+  let contentReadyVer = "";
+  function closeContentReadyDialog() {
+    const d = document.getElementById("contentReadyMask");
+    if (d) d.remove();
+    contentReadyVer = "";
+  }
+  function contentReadyLater() {
+    const v = contentReadyVer;
+    closeContentReadyDialog();
+    if (v) showUpdStrip("已下载 v" + v + "，下次打开时自动生效", false);
+  }
+  function showContentReadyDialog(ver) {
+    const v = String(ver || st.afterUpdate || "");
+    if (!v) return;
+    contentReadyVer = v;
+    let d = document.getElementById("contentReadyMask");
+    if (!d) {
+      d = document.createElement("div");
+      d.className = "mask show";
+      d.id = "contentReadyMask";
+      d.setAttribute("role", "dialog");
+      d.setAttribute("aria-modal", "true");
+      document.body.appendChild(d);
+      d.addEventListener("click", function (e) {
+        const b = e.target.closest ? e.target.closest("[data-act]") : null;
+        if (b) {
+          try { e.stopPropagation(); } catch (e2) { /* ignore */ }
+          if (b.dataset.act === "content-ready-now") {
+            closeContentReadyDialog();
+            try { snapshotStudy(); save(); } catch (e2) { /* ignore */ }
+            toast("正在重开页面…");
+            relaunch();
+          } else if (b.dataset.act === "content-ready-later") {
+            contentReadyLater();
+          }
+          return;
+        }
+        if (e.target === d) contentReadyLater();
+      });
+    } else {
+      d.classList.add("show");
+    }
+    d.innerHTML = '<div class="sheet apk-ready-sheet content-ready-sheet" aria-label="新版本已准备好">'
+      + '<div class="row ipa-head"><b>新版本已准备好</b><button class="mini" type="button" data-act="content-ready-later" aria-label="关闭">✕</button></div>'
+      + '<div class="apk-ready-body">新版本 <b>v' + esc(v) + "</b> 已下载并校验完成，现在重开页面立即生效，或者下次打开时自动生效。</div>"
+      + '<div class="apk-ready-note">重开页面不会丢失当前学习进度。</div>'
+      + '<div class="apk-ready-acts"><button class="btn" type="button" data-act="content-ready-later">下次再说</button>'
+      + '<button class="btn primary" type="button" data-act="content-ready-now">现在重开页面</button></div>'
+      + "</div>";
+  }
   function renderUpdReadyBar() {
     try {
       const info = apkReadyInfo();
@@ -27046,7 +27100,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     }
     toast("正在下 v" + o.version + "…");
     const mb = o.size ? (Math.round((Number(o.size) / 1048576) * 10) / 10) + " MB" : "约 1.5 MB";
-    updStripBusy(function () { return "正在下 v" + o.version + "（" + mb + "，下好后下次打开生效）"; });
+    updStripBusy(function () { return "正在下 v" + o.version + "（" + mb + "，下好后会提示你重开）"; });
     try {
       if (!window.AndroidUpdate || typeof window.AndroidUpdate.applyContent !== "function") throw new Error("当前外壳不支持内容热更");
       window.AndroidUpdate.applyContent(url, o.version);
@@ -27164,16 +27218,13 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     buzz("done");
     updStripStop();
     hideUpdStrip();
-    /* 内容更新：后台已落盘并验签，当前会话不打断；下次冷启动自动加载新版。 */
+    /* 内容更新：后台已落盘并验签，给用户「现在重开页面 / 下次再说」。 */
     const uv = ((activeUpd() || {}).version) || "";
     st.afterUpdate = uv;
     st.lastAutoUpd = uv;
     try { snapshotStudy(); save(); } catch (e) { /* ignore */ }
     splashUpdDone(uv);
-    if (!updAuto) {
-      showUpdStrip("已下载 v" + uv + "，下次打开自动生效", true);
-      window.setTimeout(hideUpdStrip, 2600);
-    }
+    showContentReadyDialog(uv);
     updLaunch = "";
     splashAutoVer = "";
     return;
@@ -28903,7 +28954,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   function splashUpdDone(v) {
     if (!splashEl) return;
     const hint = splashEl.querySelector("#spHint");
-    if (hint) hint.textContent = "已下载 v" + v + "，下次打开自动生效";
+    if (hint) hint.textContent = "已下载 v" + v + "，可立即重开或下次打开";
     const go = splashEl.querySelector(".sp-go");
     if (go) { go.textContent = "已下载"; go.disabled = true; }
   }
@@ -33298,12 +33349,14 @@ function fbOpenFeedback() {
     return '<div class="read-wrap rd-hear-page">'
       + '<div class="lib-intro"><span class="hear-ch">◉ CH ' + hearNo + '</span>听整段 = 对话 + Question；每句前有提示音</div>'
       + '<div class="chips hear-chips" id="hearChips">' + chips + "</div>"
-      + '<div class="mt-list">' + item + "</div>"
+      /* 6.0.93：听力工具条放到卡片上方，和题库/朗读工具条一样避开底部悬浮导航；
+         卡片列表仍然单独滚动，底部留白只给翻页条。 */
       + '<div class="mod-bar hear-tools"><button class="mini" data-act="open-log" data-mod="audio">📋 学习记录</button>'
       + '<button class="mini' + (st.hearZh !== false ? " primary" : "") + '" data-act="hear-zh" title="中文可以整条关掉，练纯听">'
       + "中文 " + (st.hearZh !== false ? "开" : "关") + "</button>"
       + '<button class="mini" data-act="ai-hear-brief">AI 小结</button>'
       + '<span class="hint">哪天听了哪几段、答了几题</span></div>'
+      + '<div class="mt-list">' + item + "</div>"
       + pagerHtml("audio", hearIdx, ch.items.length)
       + "</div>";
   }
