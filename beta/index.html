@@ -10627,6 +10627,14 @@ html[data-theme="light"] .mask.search-mask .search-sheet{background:#f7fbff!impo
 }
 .mask.search-mask .s-res{background:#162b3c!important;}
 html[data-theme="light"] .mask.search-mask .s-res{background:#ffffff!important;}
+/* 结果卡片此前每张都带 backdrop-filter: blur(12)，几十上百张叠在一起时
+   Android WebView 会整张漏画。卡片改成实底后，这里必须把卡片自身的模糊也去掉。 */
+html body .mask.search-mask .s-res,
+html body .mask.search-mask .s-res:active,
+html body .mask.search-mask .s-typo{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
 
   </style>
 </head>
@@ -26341,8 +26349,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.103";         /* 外显版本 */
-  const APP_BUILD = "6.0.103";           /* 内部构建号 */
+  const APP_VERSION = "6.0.104";         /* 外显版本 */
+  const APP_BUILD = "6.0.104";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
