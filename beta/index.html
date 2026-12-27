@@ -9546,6 +9546,18 @@ html body .app .main-tabs{
   backdrop-filter: blur(2.6px) saturate(170%) brightness(1.02) !important;
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.82 · V2 背景：全局三片叶子 + 各页实体图形/字母 + 贯穿主线
+   ══════════════════════════════════════════════════════════════════ */
+.bg-art svg.art-leaves{
+  color: var(--acc);
+  opacity: .14;
+  pointer-events: none;
+}
+html[data-theme="light"] .bg-art svg.art-leaves{ opacity: .12; }
+/* AI 页旧的轨道椭圆也去掉，避免又回到满屏圆圈 */
+html[data-ui-area="ai"] .ai-page::before{ display: none !important; }
+
   </style>
 </head>
 <body>
@@ -9640,11 +9652,6 @@ html body .app .main-tabs{
     <rect width="390" height="844" fill="url(#baLg2)"/>
     <path d="M0 748 C 70 706 140 760 215 738 C 290 716 336 702 390 726 L390 844 L0 844Z" fill="url(#baLw)"/>
     <path d="M0 802 C 90 766 170 818 260 794 C 320 778 356 770 390 782 L390 844 L0 844Z" fill="#d3e7f7" opacity=".65"/>
-    <g fill="#a9d0eb" opacity=".5">
-      <path d="M340 92 C 322 80 310 62 306 40 C 327 49 341 66 347 86Z"/>
-      <path d="M347 86 C 349 62 358 45 374 32 C 377 56 366 75 347 86Z"/>
-      <path d="M320 108 C 300 100 288 88 280 70 C 301 73 316 86 324 104Z"/>
-    </g>
   </svg>
   <svg class="art-dark" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
     <defs>
@@ -9662,155 +9669,111 @@ html body .app .main-tabs{
       <circle cx="38" cy="118" r="1"/><circle cx="74" cy="66" r="0.8"/><circle cx="300" cy="168" r="1"/><circle cx="364" cy="96" r="0.9"/>
       <circle cx="248" cy="52" r="0.8"/><circle cx="150" cy="92" r="0.8"/><circle cx="34" cy="300" r="0.9"/><circle cx="372" cy="330" r="0.8"/>
     </g>
-    <g fill="none" stroke="#1b4666" stroke-width="1" opacity=".8">
-      <circle cx="334" cy="112" r="92"/><circle cx="334" cy="112" r="64"/><circle cx="334" cy="112" r="36"/>
-      <path d="M334 14 V210 M242 112 H426" stroke="#163c5a"/>
-    </g>
     <path d="M0 834 C 80 822 160 838 240 830 C 300 824 350 824 390 830 L390 844 L0 844Z" fill="#0b2438" opacity=".85"/>
   </svg>
-  <!-- 6.0.75：每页专属背景元素，放在玻璃卡片后面；只用线稿和柔光，不抢正文 -->
+  <!-- 6.0.82：V2 背景图形：全局三片叶子 + 各页实体图形/字母 + 贯穿主线和细线 -->
   <div class="page-art" data-art="word">
-    <span class="art-orb orb-word"></span>
-    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="1.2">
-        <circle cx="336" cy="150" r="88" opacity=".16"/>
-        <circle cx="336" cy="150" r="62" opacity=".13" stroke-dasharray="2 7"/>
-        <path d="M336 58v32M336 210v32M244 150h32M396 150h32" opacity=".16"/>
-        <path d="M-20 648 C 70 610 108 700 194 654 S 310 590 410 636" opacity=".22" stroke-dasharray="2 9"/>
+    <svg viewBox="0 0 394 853" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M-24 694 C 58 626 102 712 174 628 S 276 494 426 548" stroke-width="1.8" opacity=".34"/>
+        <path d="M-18 752 C 80 694 146 760 240 662 S 328 584 424 616" stroke-width="1.4" stroke-dasharray="3 10" opacity=".24"/>
+        <path d="M328 118v30M313 133h30" stroke-width="1.5" opacity=".26"/>
       </g>
-      <g fill="currentColor" opacity=".34">
-        <circle cx="98" cy="646" r="2.6"/><circle cx="194" cy="654" r="2.6"/><circle cx="292" cy="614" r="2.6"/>
-        <path d="M302 552l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" opacity=".55"/>
-      </g>
-    
-      <g class="art-pierce" transform="translate(322 378)" fill="none" stroke="currentColor" opacity=".20">
-        <circle r="112"/><circle r="86" stroke-dasharray="3 8"/><circle r="56" opacity=".7"/>
-        <path d="M0 -128V-98M0 128V98M-128 0H-98M128 0H98M-74 -74L-58 -58M74 74L58 58M74 -74L58 -58M-74 74L-58 58"/>
-        <path d="M0 -42L8 0 0 42-8 0Z" fill="currentColor" stroke="none" opacity=".5"/>
-      </g>
-</svg>
-    <span class="art-glyph art-glyph-word">Aa</span>
+      <g fill="currentColor" opacity=".46"><circle cx="87" cy="678" r="3"/><circle cx="174" cy="628" r="3.4"/><circle cx="276" cy="522" r="3"/></g>
+      <text x="4" y="824" font-family="Georgia, serif" font-size="190" font-weight="700" fill="currentColor" opacity=".075" letter-spacing="-10">A</text>
+      <text x="112" y="822" font-family="Georgia, serif" font-size="148" font-weight="700" fill="currentColor" opacity=".055">a</text>
+    </svg>
   </div>
   <div class="page-art" data-art="audio">
-    <span class="art-orb orb-audio"></span>
-    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g fill="none" stroke="currentColor">
-        <circle cx="48" cy="248" r="64" opacity=".18"/>
-        <circle cx="48" cy="248" r="104" opacity=".13" stroke-dasharray="2 8"/>
-        <circle cx="48" cy="248" r="144" opacity=".09"/>
-        <path d="M48 104v-26M48 392v26M-96 248h26M192 248h26" opacity=".14"/>
-        <path d="M-20 742 C 80 712 132 760 220 724 S 338 702 410 730" opacity=".18"/>
+    <svg viewBox="0 0 394 853" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="currentColor" opacity=".075">
+        <rect x="22" y="614" width="30" height="150" rx="15"/><rect x="66" y="560" width="30" height="204" rx="15"/>
+        <rect x="110" y="592" width="30" height="172" rx="15"/><rect x="154" y="534" width="30" height="230" rx="15"/>
       </g>
-      <g fill="currentColor" opacity=".24">
-        <rect x="24" y="654" width="5" height="34" rx="2.5"/><rect x="37" y="642" width="5" height="58" rx="2.5"/>
-        <rect x="50" y="650" width="5" height="42" rx="2.5"/><rect x="63" y="630" width="5" height="82" rx="2.5"/>
-        <rect x="76" y="646" width="5" height="50" rx="2.5"/><rect x="89" y="638" width="5" height="66" rx="2.5"/>
-        <rect x="102" y="652" width="5" height="38" rx="2.5"/><rect x="115" y="632" width="5" height="78" rx="2.5"/>
-        <rect x="128" y="644" width="5" height="54" rx="2.5"/><rect x="141" y="650" width="5" height="42" rx="2.5"/>
-        <rect x="154" y="638" width="5" height="66" rx="2.5"/><rect x="167" y="646" width="5" height="50" rx="2.5"/>
-        <rect x="180" y="652" width="5" height="38" rx="2.5"/>
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M-20 442 C 36 398 72 480 130 438 S 214 392 284 438 S 356 492 424 444" stroke-width="2" opacity=".32"/>
+        <path d="M-16 516 C 54 476 96 552 164 512 S 262 462 334 510 S 390 542 424 518" stroke-width="1.5" stroke-dasharray="3 10" opacity=".22"/>
+        <path d="M-20 792 C 70 752 150 820 242 780 S 346 742 424 776" stroke-width="1.2" opacity=".16"/>
       </g>
-    
-      <g class="art-pierce" transform="translate(84 466)" fill="none" stroke="currentColor" opacity=".22">
-        <circle r="86"/><circle r="138" stroke-dasharray="2 8"/><circle r="194" opacity=".65"/>
-        <path d="M-232 0H-172M172 0H232M0 232V172M0 -232V-172"/>
-      </g>
-</svg>
+      <g fill="currentColor" opacity=".32"><rect x="12" y="681" width="4" height="18" rx="2"/><rect x="26" y="673" width="4" height="34" rx="2"/><rect x="40" y="676" width="4" height="28" rx="2"/><rect x="54" y="664" width="4" height="52" rx="2"/><rect x="68" y="678" width="4" height="24" rx="2"/><rect x="82" y="659" width="4" height="62" rx="2"/><rect x="96" y="671" width="4" height="38" rx="2"/><rect x="110" y="654" width="4" height="72" rx="2"/><rect x="124" y="675" width="4" height="30" rx="2"/><rect x="138" y="663" width="4" height="54" rx="2"/><rect x="152" y="679" width="4" height="22" rx="2"/><rect x="166" y="667" width="4" height="46" rx="2"/><rect x="180" y="658" width="4" height="64" rx="2"/><rect x="194" y="673" width="4" height="34" rx="2"/><rect x="208" y="665" width="4" height="50" rx="2"/><rect x="222" y="677" width="4" height="26" rx="2"/><rect x="236" y="661" width="4" height="58" rx="2"/><rect x="250" y="672" width="4" height="36" rx="2"/><rect x="264" y="680" width="4" height="20" rx="2"/><rect x="278" y="666" width="4" height="48" rx="2"/><rect x="292" y="674" width="4" height="32" rx="2"/><rect x="306" y="662" width="4" height="56" rx="2"/><rect x="320" y="678" width="4" height="24" rx="2"/><rect x="334" y="670" width="4" height="40" rx="2"/><rect x="348" y="675" width="4" height="30" rx="2"/><rect x="362" y="658" width="4" height="64" rx="2"/><rect x="376" y="676" width="4" height="28" rx="2"/></g>
+    </svg>
   </div>
   <div class="page-art" data-art="talk">
-    <span class="art-orb orb-talk"></span>
-    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="1.4" opacity=".17">
-        <path d="M240 116h110a20 20 0 0 1 20 20v52a20 20 0 0 1-20 20h-48l-18 18v-18h-44a20 20 0 0 1-20-20v-52a20 20 0 0 1 20-20Z"/>
-        <path d="M34 330h110a20 20 0 0 1 20 20v46a20 20 0 0 1-20 20H90l-20 18v-18H34a20 20 0 0 1-20-20v-46a20 20 0 0 1 20-20Z"/>
+    <svg viewBox="0 0 394 853" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="currentColor" opacity=".07">
+        <path d="M248 136h112a18 18 0 0 1 18 18v40a18 18 0 0 1-18 18h-46l-15 15v-15h-51a18 18 0 0 1-18-18v-40a18 18 0 0 1 18-18Z"/>
+        <path d="M36 300h116a18 18 0 0 1 18 18v40a18 18 0 0 1-18 18h-52l-16 15v-15H36a18 18 0 0 1-18-18v-40a18 18 0 0 1 18-18Z"/>
       </g>
-      <g fill="none" stroke="currentColor" opacity=".13">
-        <circle cx="286" cy="624" r="78" stroke-dasharray="3 8"/>
-        <circle cx="286" cy="624" r="116"/>
+      <g fill="none" stroke="currentColor" stroke-width="1.6" opacity=".30">
+        <path d="M248 136h112a18 18 0 0 1 18 18v40a18 18 0 0 1-18 18h-46l-15 15v-15h-51a18 18 0 0 1-18-18v-40a18 18 0 0 1 18-18Z"/>
+        <path d="M36 300h116a18 18 0 0 1 18 18v40a18 18 0 0 1-18 18h-52l-16 15v-15H36a18 18 0 0 1-18-18v-40a18 18 0 0 1 18-18Z"/>
+        <path d="M196 486h120a18 18 0 0 1 18 18v44a18 18 0 0 1-18 18h-46l-16 15v-15h-58a18 18 0 0 1-18-18v-44a18 18 0 0 1 18-18Z" opacity=".55"/>
       </g>
-      <g fill="currentColor" opacity=".35">
-        <circle cx="272" cy="162" r="3"/><circle cx="292" cy="162" r="3"/><circle cx="312" cy="162" r="3"/>
-        <circle cx="68" cy="373" r="3"/><circle cx="88" cy="373" r="3"/><circle cx="108" cy="373" r="3"/>
-      </g>
-    
-      <g class="art-pierce" transform="translate(306 446)" fill="none" stroke="currentColor" opacity=".22">
-        <circle r="82"/><circle r="124" stroke-dasharray="3 8"/><circle r="164" opacity=".65"/>
-      </g>
-</svg>
+      <path d="M252 242 C 200 270 196 330 138 376 S 170 470 220 494" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 9" opacity=".25"/>
+      <text x="284" y="224" font-family="Georgia, serif" font-size="86" fill="currentColor" opacity=".10">“</text>
+      <g fill="currentColor" opacity=".38"><circle cx="286" cy="174" r="3"/><circle cx="306" cy="174" r="3"/><circle cx="326" cy="174" r="3"/></g>
+      <path d="M30 664h334M30 690h286" stroke="currentColor" stroke-width="1.2" opacity=".16"/>
+    </svg>
   </div>
   <div class="page-art" data-art="exam">
-    <span class="art-orb orb-exam"></span>
-    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g transform="rotate(-7 110 540)" fill="none" stroke="currentColor" opacity=".16">
-        <rect x="20" y="430" width="180" height="240" rx="20"/>
-        <path d="M44 468h116M44 496h88M44 524h100" stroke-linecap="round" opacity=".7"/>
-        <circle cx="56" cy="572" r="12"/><path d="M51 572l4 4 8-10"/>
-        <path d="M88 572h70M88 600h52" stroke-linecap="round" opacity=".7"/>
-        <circle cx="56" cy="620" r="12"/>
-        <path d="M88 620h80" stroke-linecap="round" opacity=".7"/>
+    <svg viewBox="0 0 394 853" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g transform="rotate(-7 100 500)" fill="currentColor" opacity=".06"><rect x="20" y="430" width="180" height="240" rx="20"/></g>
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M-18 160 L88 226 L52 390 L168 432 L134 612 L258 668 L236 840" stroke-width="2" opacity=".28"/>
+        <path d="M82 264h126M74 296h90M62 334h102M56 414h100M64 446h70M46 476h82" stroke-width="1.2" opacity=".20"/>
+        <path d="M290 350v26M277 363h26" stroke-width="1.4" opacity=".22"/>
       </g>
-      <g fill="none" stroke="currentColor" opacity=".14">
-        <circle cx="330" cy="620" r="76"/><circle cx="330" cy="620" r="54" stroke-dasharray="2 7"/>
-        <path d="M330 544v30M330 666v30M254 620h30M376 620h30"/>
-      </g>
-      <path d="M240 740 C 280 660 330 690 410 640" fill="none" stroke="currentColor" stroke-dasharray="2 8" opacity=".18"/>
-    
-      <g class="art-pierce" transform="translate(286 438)" fill="none" stroke="currentColor" opacity=".20">
-        <circle r="94"/><circle r="70" stroke-dasharray="2 8"/><circle r="44" opacity=".7"/>
-        <path d="M0 -112V-86M0 112V86M-112 0H-86M112 0H86"/>
-      </g>
-</svg>
+      <g fill="currentColor" opacity=".38"><path d="M84 386l8 10 18-24 6 5-24 34-14-19z"/><path d="M148 606l8 10 18-24 6 5-24 34-14-19z"/><path d="M232 670l8 10 18-24 6 5-24 34-14-19z"/></g>
+    </svg>
   </div>
   <div class="page-art" data-art="tools">
-    <span class="art-orb orb-tools"></span>
-    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g class="art-pierce" transform="translate(276 430)" fill="none" stroke="currentColor" opacity=".18">
-        <circle r="78"/><circle r="56" stroke-dasharray="3 8"/><circle r="20"/>
-        <path d="M0 -96V-70M0 96V70M-96 0H-70M96 0H70M-68 -68L-50 -50M68 68L50 50M68 -68L50 -50M-68 68L-50 50"/>
+    <svg viewBox="0 0 394 853" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="currentColor" opacity=".07"><rect x="-20" y="574" width="430" height="18" rx="9" transform="rotate(-7 195 584)"/></g>
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M28 578l-2-16M58 574l-2-16M88 570l-2-16M118 566l-2-16M148 562l-2-16M178 558l-2-16M208 554l-2-16M238 550l-2-16M268 546l-2-16M298 542l-2-16M328 538l-2-16M358 534l-2-16" stroke-width="1.3" opacity=".24"/>
       </g>
-      <g fill="none" stroke="currentColor" opacity=".15">
-        <path d="M326 150v520" stroke-width="1.3"/>
-        <path d="M306 170h20M306 204h12M306 238h20M306 272h12M306 306h20M306 340h12M306 374h20M306 408h12M306 442h20M306 476h12M306 510h20M306 544h12M306 578h20M306 612h12M306 646h20"/>
-        <path d="M18 762A220 220 0 0 1 238 542" stroke-width="1.2"/>
+      <g fill="currentColor" opacity=".065"><circle cx="301" cy="650" r="64"/></g>
+      <g fill="none" stroke="currentColor" stroke-linecap="round" opacity=".30">
+        <path d="M301 570v22M301 708v22M221 650h22M359 650h22M244 593l15 15M343 692l15 15M343 608l-15 15M259 692l-15 15" stroke-width="1.7"/>
+        <circle cx="301" cy="650" r="40" stroke-width="1.5" opacity=".8"/>
+        <path d="M301 610v16M301 674v16M261 650h16M325 650h16" stroke-width="1.4" opacity=".75"/>
       </g>
     </svg>
   </div>
   <div class="page-art" data-art="ai">
-    <span class="art-orb orb-ai"></span>
-    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g class="art-pierce" fill="none" stroke="currentColor" opacity=".22">
-        <path d="M20 640L82 580L134 624L198 540L258 590L316 506L382 556"/>
-        <path d="M82 580L120 500L198 540M258 590L286 666L358 710M134 624L178 700L286 666"/>
+    <svg viewBox="0 0 394 853" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="currentColor" opacity=".10">
+        <path d="M316 486l10 22 24 3-18 15 6 24-22-12-22 12 6-24-18-15 24-3z"/>
+        <rect x="62" y="532" width="32" height="32" rx="10" transform="rotate(18 78 548)"/>
+        <rect x="230" y="526" width="26" height="26" rx="8" transform="rotate(-18 243 539)"/>
       </g>
-      <g fill="none" stroke="currentColor" opacity=".13">
-        <ellipse cx="70" cy="620" rx="220" ry="72" transform="rotate(-28 70 620)"/>
-        <ellipse cx="70" cy="620" rx="170" ry="100" transform="rotate(32 70 620)"/>
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M-12 634 L64 570 L132 622 L206 536 L280 590 L344 506 L410 548" stroke-width="1.9" opacity=".32"/>
+        <path d="M64 570 L100 492 L176 532 L206 536 M280 590 L314 662 L378 704 M132 622 L170 700 L286 668" stroke-width="1.6" opacity=".24"/>
+        <path d="M100 492 L150 388 L246 420" stroke-width="1.4" opacity=".18"/>
       </g>
-      <g fill="currentColor" opacity=".5">
-        <circle cx="20" cy="640" r="3"/><circle cx="82" cy="580" r="4"/><circle cx="134" cy="624" r="3"/><circle cx="198" cy="540" r="4"/>
-        <circle cx="258" cy="590" r="3"/><circle cx="316" cy="506" r="4"/><circle cx="382" cy="556" r="3"/>
-        <circle cx="120" cy="500" r="3"/><circle cx="286" cy="666" r="3"/><circle cx="358" cy="710" r="4"/>
-      </g>
+      <g fill="currentColor" opacity=".52"><circle cx="64" cy="570" r="3.4"/><circle cx="132" cy="622" r="3"/><circle cx="206" cy="536" r="4"/><circle cx="280" cy="590" r="3"/><circle cx="344" cy="506" r="4"/><circle cx="100" cy="492" r="3"/><circle cx="176" cy="532" r="3"/><circle cx="314" cy="662" r="3"/><circle cx="378" cy="704" r="3.5"/></g>
     </svg>
   </div>
   <div class="page-art" data-art="mine">
-    <span class="art-orb orb-mine"></span>
-    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g class="art-pierce" transform="translate(108 416)" fill="none" stroke="currentColor" opacity=".22">
-        <circle r="88"/><circle r="58"/><circle r="20"/>
-        <path d="M0 -104V-66M0 104V66M-104 0H-66M104 0H66M-74 -74L-48 -48M74 74L48 48M74 -74L48 -48M-74 74L-48 48"/>
+    <svg viewBox="0 0 394 853" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="currentColor" opacity=".07"><path d="M64 672l30 32-30 32-30-32z"/><path d="M336 612l18 18-18 18-18-18z"/></g>
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M-24 270 C 64 220 104 360 192 302 S 294 238 426 292" stroke-width="2" opacity=".30"/>
+        <path d="M-18 648 C 58 600 116 690 206 618 S 324 554 424 596" stroke-width="1.8" opacity=".28"/>
+        <path d="M-20 704 C 70 662 150 744 246 688 S 350 644 424 682" stroke-width="1.4" stroke-dasharray="3 10" opacity=".22"/>
+        <path d="M56 246v22M45 257h22M192 302v24M180 314h24M308 262v22M297 273h22" stroke-width="1.4" opacity=".22"/>
       </g>
-      <path d="M-20 756 C 80 716 120 758 200 700 S 312 638 410 688" fill="none" stroke="currentColor" stroke-dasharray="2 9" opacity=".2"/>
-      <g fill="currentColor" opacity=".38"><circle cx="201" cy="699" r="3"/><circle cx="292" cy="652" r="3"/></g>
+      <g fill="currentColor" opacity=".42"><circle cx="76" cy="258" r="3"/><circle cx="192" cy="302" r="3.4"/><circle cx="306" cy="272" r="3"/><circle cx="206" cy="618" r="3.2"/></g>
+      <text x="244" y="338" font-size="10" fill="currentColor" opacity=".42" letter-spacing="2">36°N · 140°E</text>
     </svg>
   </div>
-  <svg class="art-flow" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g fill="none" stroke="currentColor" stroke-linecap="round">
-      <path d="M-30 74 C 70 44 120 116 220 78 S 330 48 420 86" stroke-width="1.7" opacity=".34"/>
-      <path d="M-30 286 C 60 236 150 342 250 284 S 350 224 430 274" stroke-width="2.2" opacity=".38"/>
-      <path d="M-30 520 C 80 470 130 582 240 520 S 340 460 430 512" stroke-width="2.2" opacity=".36"/>
-      <path d="M-30 732 C 70 684 150 790 250 732 S 340 672 430 722" stroke-width="1.8" opacity=".30"/>
-      <path d="M-30 806 C 80 764 160 840 260 806 S 350 770 430 800" stroke-width="1.4" opacity=".24" stroke-dasharray="2 9"/>
+  <!-- 全局三片叶子：所有页面右上角共用，随页面主题色变化 -->
+  <svg class="art-leaves" viewBox="0 0 394 853" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="currentColor">
+      <path d="M330 112 C 312 100 300 82 296 60 C 317 69 331 86 337 106Z"/>
+      <path d="M337 106 C 339 82 348 65 364 52 C 367 76 356 95 337 106Z"/>
+      <path d="M310 128 C 290 120 278 108 270 90 C 291 93 306 106 314 124Z"/>
     </g>
   </svg>
 </div>
@@ -18565,8 +18528,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.81";         /* 外显版本 */
-  const APP_BUILD = "6.0.81";           /* 内部构建号 */
+  const APP_VERSION = "6.0.82";         /* 外显版本 */
+  const APP_BUILD = "6.0.82";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
