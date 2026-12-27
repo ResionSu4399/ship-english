@@ -600,7 +600,7 @@ window.TALK = {
      "n": 3,
      "q": "What is your marital status? How many departments are there on board?",
      "qZh": "你的婚姻状况如何？船上有几个部门？",
-     "a": "I am married/single. There are three departments on board, they are deck department, engine department and service department.)",
+     "a": "I am married/single. There are three departments on board, they are deck department, engine department and service department.",
      "aZh": "我已婚/单身。船上有三个部门，分别是甲板部、轮机部和事务部。"
     },
     {
@@ -687,7 +687,7 @@ window.TALK = {
      "n": 15,
      "q": "What is the purpose of Classification Society? Could you list some of them?",
      "qZh": "船级社的目的是什么？列举几个船级社。",
-     "a": "To ensure safety of ship and human life, and prevent pollution of the environment. CCS, ABS, NK, DNV and so on.)",
+     "a": "To ensure safety of ship and human life, and prevent pollution of the environment. CCS, ABS, NK, DNV and so on.",
      "aZh": "保障船舶和人命安全，防止环境污染。中国船级社、美国船级社、日本船级社、挪威船级社等。"
     },
     {
@@ -816,7 +816,7 @@ window.TALK = {
      "n": 11,
      "q": "What are the function and feature of the tie rods?",
      "qZh": "贯穿螺栓的作用和特点是什么？",
-     "a": "To hold the bedplate, frames and cylinder block together to form a rigid structure, reduce vibration and deformation.)",
+     "a": "To hold the bedplate, frames and cylinder block together to form a rigid structure, reduce vibration and deformation.",
      "aZh": "把机座、机架、气缸体紧固在一起形成刚性结构，减少振动与变形。"
     },
     {
@@ -985,7 +985,7 @@ window.TALK = {
      "n": 35,
      "q": "Why must the cylinder oil have alkalinity?",
      "qZh": "为什么气缸油必须具备碱值？",
-     "a": "To neutralize acidic conditions/ product of combustion.",
+     "a": "To neutralize the acidic products of combustion.",
      "aZh": "用来中和燃烧产生的酸性产物。"
     },
     {
@@ -1090,7 +1090,7 @@ window.TALK = {
      "n": 50,
      "q": "Do you know why the diesel engine exhausts black smoke?",
      "qZh": "柴油机冒黑烟的原因？",
-     "a": "Fuel injection valve damaged, overload operation of diesel engine, leakage of a nozzle, fuel content more than normal and so on.)",
+     "a": "Fuel injection valve damaged, overload operation of diesel engine, leakage of a nozzle, fuel content more than normal and so on.",
      "aZh": "喷油阀损坏、柴油机超负荷、喷嘴泄漏、燃油异常等等。"
     },
     {
@@ -1154,7 +1154,7 @@ window.TALK = {
      "n": 59,
      "q": "What’s the function of the fuel oil separator?",
      "qZh": "燃油分油机的作用？",
-     "a": "Remove water and impurities from oil (so as to ensure the safe operation of the machinery.",
+     "a": "To remove water and impurities from the fuel oil so as to ensure the safe operation of the machinery.",
      "aZh": "除去油中的水分和杂质，保证设备安全运行。"
     },
     {
@@ -1168,7 +1168,7 @@ window.TALK = {
      "n": 61,
      "q": "What’s the function of the oily water separator?",
      "qZh": "油水分离器的作用？",
-     "a": "Separate oil from bilge water so as) to prevent oil‑pollution to the sea.",
+     "a": "Separate oil from bilge water so as to prevent oil pollution to the sea.",
      "aZh": "把油从舱底水中分离出来，防止海洋油污染。"
     },
     {
@@ -1262,7 +1262,7 @@ window.TALK = {
      "n": 74,
      "q": "How do you fill Freon 22 into the refrigeration system?",
      "qZh": "如何向制冷系统加注R22 制冷剂？",
-     "a": "Through the special passage for Freon 22.) Through the charging valve or service valve.",
+     "a": "Through the special passage for Freon 22. Through the charging valve or service valve.",
      "aZh": "通过R22 专用通道，即充注阀或者检修阀。"
     },
     {
@@ -1424,7 +1424,7 @@ window.TALK = {
      "n": 15,
      "q": "What should you do when “Finished With Engine”?",
      "qZh": "完车后需要做什么？",
-     "a": "Ensure the telegraph is at “stop”, fuel control lever at zero, starting air lever at neutral position, turning gear engaged and so on.)",
+     "a": "Ensure the telegraph is at “stop”, fuel control lever at zero, starting air lever at neutral position, turning gear engaged and so on.",
      "aZh": "确认车钟置于停车位置，燃油操纵杆归零，启动空气手柄在中位，合上盘车机等等。"
     },
     {
@@ -1438,7 +1438,7 @@ window.TALK = {
      "n": 17,
      "q": "What are duty engineer going to do when “Full astern” is ringing up?",
      "qZh": "车钟发来全速倒车，值班轮机员怎么做？",
-     "a": "First slow down the main engine. when the engine is stopped, move the direction handle to the astern position. Admit compressed air to turn the engine astern and then supply fuel oil to speed up the engine till the full astern.)",
+     "a": "First slow down the main engine. When the engine is stopped, move the direction handle to the astern position. Admit compressed air to turn the engine astern and then supply fuel oil to speed up the engine till the full astern.",
      "aZh": "首先降主机转速；主机停转之后，换向手柄打到倒车；通入压缩空气倒车启动，供给燃油升速直到全速倒"
     },
     {
@@ -1465,7 +1465,7 @@ window.TALK = {
      "n": 2,
      "q": "The engine may loss power or slow down when running. What is the possible cause?",
      "qZh": "运行中主机失速降速，可能原因？",
-     "a": "Safety protection system functions due to low lube oil pressure and so on.) fuel oil break down, black out, overspeed",
+     "a": "Safety protection system functions due to low lube oil pressure and so on. Fuel oil breakdown, blackout, overspeed",
      "aZh": "滑油压力低等触发安全保护系统；燃油故障、全船失电、超速。"
     },
     {
@@ -1507,7 +1507,7 @@ window.TALK = {
      "n": 8,
      "q": "What kind of precaution will you take to avoid a scavenge fire?",
      "qZh": "如何预防扫气箱着火？",
-     "a": "Engine timing and equipment maintenance should be carried out correctly, scavenge trunking should be drained, checked and cleaned regularly.)",
+     "a": "Engine timing and equipment maintenance should be carried out correctly, scavenge trunking should be drained, checked and cleaned regularly.",
      "aZh": "正确做好设备保养与定时检查；定期放残、检查、清洁扫气箱通道。"
     },
     {
@@ -1689,7 +1689,7 @@ window.TALK = {
      "n": 34,
      "q": "What should be done before carbon dioxide is released to the engine room?",
      "qZh": "机舱释放二氧化碳之前做什么？",
-     "a": "All the engine room staff should leave engine room as soon as possible first. Then all the doors and ventilations closed and quick‑closing valve shut.)",
+     "a": "All the engine room staff should leave engine room as soon as possible first. Then all the doors and ventilations closed and quick‑closing valve shut.",
      "aZh": "机舱所有人员迅速撤离；关闭所有门、通风设备以及速闭阀。"
     },
     {
@@ -1717,7 +1717,7 @@ window.TALK = {
      "n": 38,
      "q": "In the event of collision, what should you do?",
      "qZh": "发生碰撞如何处置？",
-     "a": "Stand by engine, sound fuel levels for all the tanks near accident position, cut off the source of power, oil, water and air near accident position.)",
+     "a": "Stand by engine, sound fuel levels for all the tanks near accident position, cut off the source of power, oil, water and air near accident position.",
      "aZh": "主机备车；测量事故附近油舱液位；切断事故附近电源、油、水、气源。"
     },
     {
@@ -1886,7 +1886,7 @@ window.TALK = {
      "n": 62,
      "q": "Could you tell the main reason for scavenge fire?",
      "qZh": "扫气箱着火主要原因？",
-     "a": "Ignition of carbon / oil deposits by prolonged blow‑by, combustion gas blow‑back through scavenge air ports and so on.)",
+     "a": "Ignition of carbon / oil deposits by prolonged blow‑by, combustion gas blow‑back through scavenge air ports and so on.",
      "aZh": "长时间窜气使积碳积油被引燃，燃烧气体倒灌扫气口等。"
     },
     {
@@ -1934,7 +1934,7 @@ window.TALK = {
      "n": 3,
      "q": "Describe a procedure for the commencement of pumping oil.",
      "qZh": "描述开始泵油操作流程。",
-     "a": "Check the bunkering v/v and then confirm the contacting signals with the oil barge. At first fill in the oil slowly, and then speed up.)",
+     "a": "Check the bunkering v/v and then confirm the contacting signals with the oil barge. At first fill in the oil slowly, and then speed up.",
      "aZh": "检查加油阀门，和供油驳船确认联络信号；开始低速泵油，之后再提高泵速。"
     },
     {
@@ -1998,7 +1998,7 @@ window.TALK = {
      "n": 12,
      "q": "Describe how you would determine the volume of fuel loaded during the bunkering operation.",
      "qZh": "描述加油时如何确定加装燃油量。",
-     "a": "Sound the oil tanks, measure the oil temperature, and ship’s draft, and calculate the bunking quantity according to the tank table.)",
+     "a": "Sound the oil tanks, measure the oil temperature, and ship’s draft, and calculate the bunking quantity according to the tank table.",
      "aZh": "测量油舱液位、油温以及船舶吃水，对照舱容表计算加油量。"
     },
     {
@@ -2239,7 +2239,7 @@ window.TALK = {
      "n": 7,
      "q": "What kind of ships should be provided with Oil Record Book Part I?",
      "qZh": "哪些船舶必须配备油类记录簿第一部分？",
-     "a": "Every oil tanker of 150 tons gross tonnage and above and every ship of 400 tons gross tonnage and above, other than oil tankers.)",
+     "a": "Every oil tanker of 150 tons gross tonnage and above and every ship of 400 tons gross tonnage and above, other than oil tankers.",
      "aZh": "150 总吨及以上油船，以及400 总吨及以上非油船。"
     },
     {
@@ -2484,7 +2484,7 @@ window.TALK = {
      "n": 41,
      "q": "If you find your vessel leaks out oil, which measures will you take?",
      "qZh": "发现本船溢油，采取什么措施？",
-     "a": "Immediately report to the nearest port authority and take action to control the pollution and make an entry in the logbook.)",
+     "a": "Immediately report to the nearest port authority and take action to control the pollution and make an entry in the logbook.",
      "aZh": "立刻报告就近港口当局，采取措施控制污染，并且记入航海日志。"
     },
     {
@@ -2626,7 +2626,7 @@ window.TALK = {
      "n": 61,
      "q": "When will an engineer in charge of watch call the Chief Engineer?",
      "qZh": "值班轮机员什么情况呼叫轮机长？",
-     "a": "When engine damage of malfunction occurs or in any other emergence situations when he is unsure of the action to take.)",
+     "a": "When engine damage of malfunction occurs or in any other emergence situations when he is unsure of the action to take.",
      "aZh": "发生设备损坏故障，或者遇到自己拿不准处置方案的紧急情况。"
     },
     {
@@ -2640,49 +2640,49 @@ window.TALK = {
      "n": 63,
      "q": "What are the critical operations and conditions?",
      "qZh": "什么是关键操作与工况？",
-     "a": "Critical operations and conditions are very important operations and conditions, if they fail, serious accidents may happen, for example bunkering and ballasting.)",
+     "a": "Critical operations and conditions are very important operations and conditions, if they fail, serious accidents may happen, for example bunkering and ballasting.",
      "aZh": "关键操作和工况是非常重要的作业工况，一旦失误会引发严重事故；例如加油和压载水作业。"
     },
     {
      "n": 64,
      "q": "What is a near accident? Please give an example to show your understanding.",
      "qZh": "什么叫险情（未遂事故），举例说明。",
-     "a": "The near accident is a kind of potential danger. If it is worse, it will become an accident. For example, two ships are in close quarters situation.)",
+     "a": "The near accident is a kind of potential danger. If it is worse, it will become an accident. For example, two ships are in close quarters situation.",
      "aZh": "未遂事故是潜在危险，如果情况恶化就会变成事故。例如两船近距离紧迫局面。"
     },
     {
      "n": 65,
      "q": "What is the main duty of the 2/E?",
      "qZh": "大管轮主要职责？",
-     "a": "The second engineer stands watch from 0400 to 0800 and from 1600 to 2000 hours. He is in charge of the main engine, automatic, system steering gear and lubricating oil separator.)",
+     "a": "The second engineer stands watch from 0400 to 0800 and from 1600 to 2000 hours. He is in charge of the main engine, automatic, system steering gear and lubricating oil separator.",
      "aZh": "大管轮值班时间04‑08，16‑20；负责主机、自动化系统、舵机、滑油分油机。"
     },
     {
      "n": 66,
      "q": "What is the main duty of the 3/E?",
      "qZh": "二管轮主要职责？",
-     "a": "The third engineer stands watch from 0000 to 0400 and from 1200 to 1600 hours. He is responsible for generators and fuel oil separators, as well as bunkering and fuel transfer operation.)",
+     "a": "The third engineer stands watch from 0000 to 0400 and from 1200 to 1600 hours. He is responsible for generators and fuel oil separators, as well as bunkering and fuel transfer operation.",
      "aZh": "二管轮值班00‑04，12‑16；负责发电机、燃油分油机，以及加油和燃油驳运。"
     },
     {
      "n": 67,
      "q": "What is the main duty of the 4/E?",
      "qZh": "三管轮主要职责？",
-     "a": "The fourth engineer stands watch from 0800 to 1200 and from 2000 to 2400 hours. He is responsible for boilers, pumps, decks equipment and pollution prevention equipment.)",
+     "a": "The fourth engineer stands watch from 0800 to 1200 and from 2000 to 2400 hours. He is responsible for boilers, pumps, decks equipment and pollution prevention equipment.",
      "aZh": "三管轮值班08‑12，20‑24；负责锅炉、各类泵、甲板机械以及防污染设备。"
     },
     {
      "n": 68,
      "q": "What is the main duty of the C/E?",
      "qZh": "轮机长主要职责？",
-     "a": "The chief engineer is directly responsible to the master, and ultimately responsible for the safe and efficient running of machinery and equipment.)",
+     "a": "The chief engineer is directly responsible to the master, and ultimately responsible for the safe and efficient running of machinery and equipment.",
      "aZh": "轮机长直接对船长负责，对机械设备安全高效运转负最终责任。"
     },
     {
      "n": 69,
      "q": "What is the purpose of the ISM Code?",
      "qZh": "ISM 规则目的？",
-     "a": "To ensure safety at sea, prevention of human injury or loss of life, and avoidance of damage to the environment in particular to the marine environment and to property.)",
+     "a": "To ensure safety at sea, prevention of human injury or loss of life, and avoidance of damage to the environment in particular to the marine environment and to property.",
      "aZh": "保障海上安全，防止人员伤亡，避免对环境特别是海洋环境以及财产造成损害。"
     },
     {
@@ -2710,14 +2710,14 @@ window.TALK = {
      "n": 73,
      "q": "What key elements does a Safety Management System include?",
      "qZh": "安全管理体系包含哪些关键要素？",
-     "a": "Safety and environmental protection policy, levels of authority, procedures for reporting accidents and non‑conformities, emergency responses audits and reviews.)",
+     "a": "Safety and environmental protection policy, levels of authority, procedures for reporting accidents and non‑conformities, emergency responses audits and reviews.",
      "aZh": "安全环保方针、权责划分、事故与不符合报告程序、应急响应、内审与管理评审。"
     },
     {
      "n": 74,
      "q": "What does MARPOL 73/78 consist of?",
      "qZh": "MARPOL73/78 公约包含什么？",
-     "a": "MARPOL consist of regulation aimed at preventing and minimizing pollution from ships as well as six technical annexes.)",
+     "a": "MARPOL consist of regulation aimed at preventing and minimizing pollution from ships as well as six technical annexes.",
      "aZh": "MARPOL 包含防止、减少船舶污染的规则以及六个技术附则。"
     },
     {
@@ -2725,7 +2725,7 @@ window.TALK = {
      "q": "What shall SOPEP consist of?",
      "key": true,
      "qZh": "船上油污应急计划包含什么？",
-     "a": "Emergency contacts, anti‑pollution equipment, muster list for oil pollution, report procedure when accident occurs, and so on.)",
+     "a": "Emergency contacts, anti‑pollution equipment, muster list for oil pollution, report procedure when accident occurs, and so on.",
      "aZh": "应急联系清单、防污染设备、油污应变部署、事故报告程序等等。"
     }
    ]
