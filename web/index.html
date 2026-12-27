@@ -312,7 +312,6 @@
 
 
 <script src="words.js" defer></script>
-<script src="mne.js" defer></script>
 
 
 
@@ -321,7 +320,7 @@
 <script src="app.js" defer></script>
 <script>
 (function () {
-  var files = ["qr.js", "exam.js", "materials.js", "listening.js", "talk.js"];
+  var files = ["qr.js", "exam.js", "materials.js", "listening.js", "talk.js", "writing.js", "ipa.js"];
   function start() {
     files.forEach(function (f) {
       var s = document.createElement("script");
@@ -334,7 +333,7 @@
 <script>
 if ("serviceWorker" in navigator && !window.LJ_CHANNEL) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js?v=6.0.50").catch(function () { /* PWA 离线外壳注册失败不影响页面 */ });
+    navigator.serviceWorker.register("sw.js?v=6.1.0").catch(function () { /* PWA 离线外壳注册失败不影响页面 */ });
   });
 }
 </script>
