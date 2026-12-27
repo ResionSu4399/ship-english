@@ -26288,8 +26288,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.98";         /* 外显版本 */
-  const APP_BUILD = "6.0.98";           /* 内部构建号 */
+  const APP_VERSION = "6.0.99";         /* 外显版本 */
+  const APP_BUILD = "6.0.99";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -39518,10 +39518,16 @@ function fbOpenFeedback() {
             const secItem = E.sections[i];
             return n + ((examStats(secItem.id).total || 0) || (secItem.kind === "answers" ? examAnswerCount(secItem) : 0));
           }, 0);
-          const stat = total ? total + (g.name === "参考答案" ? " 个答案" : " 题") : "待录入";
+          const isReadingGroup = g.sections.length > 0 && g.sections.every(function (i) {
+            return E.sections[i] && E.sections[i].kind === "reading";
+          });
+          const chapterName = isReadingGroup ? g.name.replace("关联题", "阅读理解") : g.name;
+          const stat = total
+            ? (g.name === "参考答案" ? total + " 个答案" : (isReadingGroup ? g.sections.length + "篇" + total + "题" : total + " 题"))
+            : "待录入";
           return '<button class="chip' + (g.name === currentGroup.name ? " on" : "") + '" data-exchapter="' + g.first
-            + '" title="' + esc(g.name + " · " + stat) + '">'
-            + '<span class="exam-chip-name">' + esc(g.name) + '</span>'
+            + '" title="' + esc(chapterName + " · " + stat) + '">'
+            + '<span class="exam-chip-name">' + esc(chapterName) + '</span>'
             + '<span class="n">' + stat + "</span></button>";
         }).join("") + "</div>"
       : '<div class="exam-chapter-now"><span>章</span><b>' + esc(currentGroup.name) + "</b><em>"
