@@ -1,10 +1,10 @@
 {
-  "version": "6.0.79",
-  "apkVersion": "6.0.79",
+  "version": "6.1.1",
+  "apkVersion": "6.1.1",
   "channel": "preview",
   "html": "index.html",
   "apk": "lunji-words-preview.apk",
-  "size": 2823169,
-  "built": "2026-12-25 14:43:15",
-  "brief": "测试亮点：本版亮点文案现在只在新版本安装确认弹窗内显示，可在覆盖安装前查看更新内容。"
+  "size": 3662238,
+  "built": "2026-12-27 16:48:45",
+  "brief": "AI 升级、音标与自然拼读、写作上线、搜索重构，首页收口为背单词 + 会话·问答双核心"
 }
