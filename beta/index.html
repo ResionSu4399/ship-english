@@ -9324,6 +9324,93 @@ html[data-theme="light"] .app .rd-ai-tool::before{
   opacity: .58;
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.77 · 背景纠偏：不要大色斑/彩光带；改回克制的线稿 + 细网格层次
+   ══════════════════════════════════════════════════════════════════ */
+/* 清掉 6.0.76 的柔光团和斜向彩光带 */
+.bg-art .page-art .art-orb{ display: none !important; }
+.bg-art .page-art::after{ display: none !important; content: none !important; }
+
+/* 只用很淡的测绘细网格补纵深；上下自然淡出，不做色块 */
+.bg-art .page-art::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: 0;
+  top: 0;
+  width: auto;
+  height: auto;
+  transform: none;
+  filter: none;
+  opacity: 1;
+  border-radius: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(var(--acc-rgb), .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--acc-rgb), .055) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse 92% 78% at 50% 38%, #000 0%, rgba(0, 0, 0, .72) 42%, transparent 82%);
+  mask-image: radial-gradient(ellipse 92% 78% at 50% 38%, #000 0%, rgba(0, 0, 0, .72) 42%, transparent 82%);
+}
+html[data-theme="light"] .bg-art .page-art::before{
+  background-image:
+    linear-gradient(rgba(var(--acc-rgb), .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--acc-rgb), .07) 1px, transparent 1px);
+}
+
+/* 线稿只加很轻的发光边，不再铺颜色；保持清晰、低对比 */
+.bg-art .page-art svg{
+  opacity: .96;
+  filter: drop-shadow(0 0 8px rgba(var(--acc-rgb), .10));
+}
+html[data-theme="light"] .bg-art .page-art svg{
+  opacity: .86;
+  filter: drop-shadow(0 0 6px rgba(var(--acc-rgb), .08));
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   6.0.78 · 让背景线稿真正透过按钮：关键线稿移到按钮背后 + 降低按钮模糊
+   ══════════════════════════════════════════════════════════════════ */
+html body{
+  --glass-bg: linear-gradient(145deg, rgba(20, 52, 78, .25) 0%, rgba(9, 26, 44, .15) 55%, rgba(6, 18, 32, .09) 100%) !important;
+  --glass-bg-soft: linear-gradient(145deg, rgba(24, 58, 84, .18), rgba(8, 24, 40, .08)) !important;
+  --glass-bg-strong: linear-gradient(160deg, rgba(20, 50, 74, .34), rgba(5, 18, 32, .22)) !important;
+}
+html[data-theme="light"] body{
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, .24) 0%, rgba(255, 255, 255, .12) 55%, rgba(240, 250, 255, .08) 100%) !important;
+  --glass-bg-soft: linear-gradient(145deg, rgba(255, 255, 255, .19), rgba(236, 248, 255, .08)) !important;
+  --glass-bg-strong: linear-gradient(160deg, rgba(255, 255, 255, .39), rgba(228, 244, 255, .21)) !important;
+}
+/* 按钮/卡片只做轻模糊：保留线稿轮廓，不做成一片均匀雾气 */
+html body .app .my-tile,
+html body .app .fa-tool-tile,
+html body .app .fa-voice-card,
+html body .app .rd-talk-card,
+html body .app .rd-ai-tool,
+html body .app .ai-hub-compose,
+html body .app .rd-ai-recent,
+html body .app .fa-list,
+html body .app .fa-profile,
+html body .app .panel,
+html body .app .card .face,
+html body .app .rd-hear-page .ls-item.rd-hear-card,
+html body .app .rd-exam-page .ex-item,
+html body .app .rd-talk-view .talk-item{
+  -webkit-backdrop-filter: blur(8px) saturate(160%) brightness(1.03) !important;
+  backdrop-filter: blur(8px) saturate(160%) brightness(1.03) !important;
+}
+html body .app > .hd{
+  -webkit-backdrop-filter: blur(12px) saturate(170%) brightness(1.03) !important;
+  backdrop-filter: blur(12px) saturate(170%) brightness(1.03) !important;
+}
+html body .app .main-tabs{
+  -webkit-backdrop-filter: blur(16px) saturate(175%) brightness(1.03) !important;
+  backdrop-filter: blur(16px) saturate(175%) brightness(1.03) !important;
+}
+/* 线稿本身稍微提一点对比，放进浅色玻璃后还能读出来 */
+.bg-art .page-art svg{ opacity: 1; }
+html[data-theme="light"] .bg-art .page-art svg{ opacity: .92; }
+
   </style>
 </head>
 <body>
@@ -9460,7 +9547,13 @@ html[data-theme="light"] .app .rd-ai-tool::before{
         <circle cx="98" cy="646" r="2.6"/><circle cx="194" cy="654" r="2.6"/><circle cx="292" cy="614" r="2.6"/>
         <path d="M302 552l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" opacity=".55"/>
       </g>
-    </svg>
+    
+      <g transform="translate(322 378)" fill="none" stroke="currentColor" opacity=".20">
+        <circle r="112"/><circle r="86" stroke-dasharray="3 8"/><circle r="56" opacity=".7"/>
+        <path d="M0 -128V-98M0 128V98M-128 0H-98M128 0H98M-74 -74L-58 -58M74 74L58 58M74 -74L58 -58M-74 74L-58 58"/>
+        <path d="M0 -42L8 0 0 42-8 0Z" fill="currentColor" stroke="none" opacity=".5"/>
+      </g>
+</svg>
     <span class="art-glyph art-glyph-word">Aa</span>
   </div>
   <div class="page-art" data-art="audio">
@@ -9482,7 +9575,12 @@ html[data-theme="light"] .app .rd-ai-tool::before{
         <rect x="154" y="638" width="5" height="66" rx="2.5"/><rect x="167" y="646" width="5" height="50" rx="2.5"/>
         <rect x="180" y="652" width="5" height="38" rx="2.5"/>
       </g>
-    </svg>
+    
+      <g transform="translate(84 466)" fill="none" stroke="currentColor" opacity=".22">
+        <circle r="86"/><circle r="138" stroke-dasharray="2 8"/><circle r="194" opacity=".65"/>
+        <path d="M-232 0H-172M172 0H232M0 232V172M0 -232V-172"/>
+      </g>
+</svg>
   </div>
   <div class="page-art" data-art="talk">
     <span class="art-orb orb-talk"></span>
@@ -9499,7 +9597,11 @@ html[data-theme="light"] .app .rd-ai-tool::before{
         <circle cx="272" cy="162" r="3"/><circle cx="292" cy="162" r="3"/><circle cx="312" cy="162" r="3"/>
         <circle cx="68" cy="373" r="3"/><circle cx="88" cy="373" r="3"/><circle cx="108" cy="373" r="3"/>
       </g>
-    </svg>
+    
+      <g transform="translate(306 446)" fill="none" stroke="currentColor" opacity=".22">
+        <circle r="82"/><circle r="124" stroke-dasharray="3 8"/><circle r="164" opacity=".65"/>
+      </g>
+</svg>
   </div>
   <div class="page-art" data-art="exam">
     <span class="art-orb orb-exam"></span>
@@ -9517,12 +9619,17 @@ html[data-theme="light"] .app .rd-ai-tool::before{
         <path d="M330 544v30M330 666v30M254 620h30M376 620h30"/>
       </g>
       <path d="M240 740 C 280 660 330 690 410 640" fill="none" stroke="currentColor" stroke-dasharray="2 8" opacity=".18"/>
-    </svg>
+    
+      <g transform="translate(286 438)" fill="none" stroke="currentColor" opacity=".20">
+        <circle r="94"/><circle r="70" stroke-dasharray="2 8"/><circle r="44" opacity=".7"/>
+        <path d="M0 -112V-86M0 112V86M-112 0H-86M112 0H86"/>
+      </g>
+</svg>
   </div>
   <div class="page-art" data-art="tools">
     <span class="art-orb orb-tools"></span>
     <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g transform="translate(72 620)" fill="none" stroke="currentColor" opacity=".18">
+      <g transform="translate(276 430)" fill="none" stroke="currentColor" opacity=".18">
         <circle r="78"/><circle r="56" stroke-dasharray="3 8"/><circle r="20"/>
         <path d="M0 -96V-70M0 96V70M-96 0H-70M96 0H70M-68 -68L-50 -50M68 68L50 50M68 -68L50 -50M-68 68L-50 50"/>
       </g>
@@ -9554,7 +9661,7 @@ html[data-theme="light"] .app .rd-ai-tool::before{
   <div class="page-art" data-art="mine">
     <span class="art-orb orb-mine"></span>
     <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g transform="translate(74 612)" fill="none" stroke="currentColor" opacity=".19">
+      <g transform="translate(108 416)" fill="none" stroke="currentColor" opacity=".22">
         <circle r="88"/><circle r="58"/><circle r="20"/>
         <path d="M0 -104V-66M0 104V66M-104 0H-66M104 0H66M-74 -74L-48 -48M74 74L48 48M74 -74L48 -48M-74 74L-48 48"/>
       </g>
@@ -18314,8 +18421,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.76";         /* 外显版本 */
-  const APP_BUILD = "6.0.76";           /* 内部构建号 */
+  const APP_VERSION = "6.0.78";         /* 外显版本 */
+  const APP_BUILD = "6.0.78";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
