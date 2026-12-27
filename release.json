@@ -1,37 +1,37 @@
 {
-  "generated": "2026-12-23",
+  "generated": "2026-12-28",
   "stable": {
-    "version": "6.0.31",
-    "date": "2026-12-23",
+    "version": "6.1.1",
+    "date": "2026-12-28",
     "android": {
       "url": "lunji-words.apk",
-      "size": 1312403,
-      "sha256": "b67d51a8683c81f330e6d4b0ed3dfe84f0ff2616de6fa67c427c30049ed81b94",
+      "size": 1869459,
+      "sha256": "80b64527228d031cce9c1196f5f87aa2476092d719315fe2afb14e2e67cc347b",
       "signer_sha256": "44d9a28ce774843419adfc1fa3bbfaa1fb8d104b3558b239342c361415742f4e"
     },
     "windows": {
-      "version": "6.0.31",
-      "url": "FullAhead-6.0.31-Windows.exe",
-      "size": 10276352,
-      "sha256": "7222f355a5b4d847387631c238796726fcd2731bd57fa3d39ed9643559919d5b",
-      "date": "2026-12-22",
+      "version": "6.1.0",
+      "url": "FullAhead-6.1.0-Windows.exe",
+      "size": 10613760,
+      "sha256": "29e3aec310901e68ba9fb48db5aa6c1c3f93a7b67432273adca95fc039cc9198",
+      "date": "2026-12-28",
       "signed": false
     },
-    "build": "6.0.31.122309"
+    "build": "6.1.1"
   },
   "preview": {
-    "version": "6.0.38",
-    "date": "2026-12-23",
+    "version": "6.1.2",
+    "date": "2026-12-28",
     "android": {
       "url": "preview/lunji-words-preview.apk",
-      "size": 1283731,
-      "sha256": "cf2a0877035652f54277eb28d94e854d6f1abd733ce167023f5aa81f2c59b102",
+      "size": 1840787,
+      "sha256": "d48da1fde4122095b3ce744d79ce9fbdb75abf4c99a3e9eb0fed25f009a0d2aa",
       "signer_sha256": "44d9a28ce774843419adfc1fa3bbfaa1fb8d104b3558b239342c361415742f4e"
     }
   },
   "web": {
-    "version": "6.0.31",
+    "version": "6.1.1",
     "url": "/app/",
-    "build": "6.0.31.122309"
+    "build": "6.1.1"
   }
 }
