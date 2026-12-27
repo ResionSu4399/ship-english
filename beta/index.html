@@ -10025,6 +10025,51 @@ html body .stage > .card-wrap .face:has(.front-phrase){
   padding-top:26px !important;
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.89 · 本词拆音面板
+   ══════════════════════════════════════════════════════════════════ */
+html body .wsound-sheet{
+  max-width:560px !important;
+  padding:18px 18px calc(22px + max(var(--safe-bottom,0px), var(--corner-safe,0px))) !important;
+  overflow-y:auto !important;
+}
+html body .wsound-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+html body .wsound-title-wrap{min-width:0;}
+html body .wsound-kicker{font-size:10.5px;letter-spacing:.14em;color:var(--dim2);text-transform:uppercase;}
+html body .wsound-word{font-size:26px;font-weight:700;line-height:1.15;margin-top:4px;color:var(--txt);word-break:break-word;}
+html body .wsound-pos{font-size:13px;color:var(--dim2);margin-top:2px;}
+html body .wsound-ipa-line{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+html body .wsound-ipa{flex:1 1 160px;min-width:0;font-size:17px;line-height:1.4;color:var(--acc2);word-break:break-word;}
+html body .wsound-play{flex:0 0 auto;min-height:36px;padding:0 14px !important;border-radius:999px !important;}
+html body .wsound-hint{margin-top:7px;font-size:11px;line-height:1.5;color:var(--dim2);}
+html body .wsound-sec{margin-top:15px;}
+html body .wsound-sec-title{margin-bottom:8px;font-size:11px;letter-spacing:.08em;color:var(--dim2);}
+html body .wsound-syls{display:flex;flex-wrap:wrap;gap:8px;}
+html body .wsound-syl{
+  display:inline-flex;align-items:center;gap:4px;padding:6px 9px;min-height:46px;
+  border:1px solid var(--line);border-radius:16px;background:var(--glass-btn);
+  color:var(--txt);cursor:pointer;transition:transform .12s ease,border-color .12s ease;
+  corner-shape:squircle;
+}
+html body .wsound-syl:active{transform:scale(.97);}
+html body .wsound-syl.on{border-color:rgba(var(--acc-rgb),.55);background:rgba(var(--acc-rgb),.13);}
+html body .wsound-idx{align-self:flex-start;margin-top:2px;font-size:9.5px;color:var(--dim2);}
+html body .wsound-ph{
+  min-width:32px;height:34px;padding:0 8px;border-radius:11px;border:1px solid rgba(var(--acc-rgb),.18);
+  background:rgba(var(--acc-rgb),.08);color:var(--txt);font:inherit;font-size:17px;line-height:1;cursor:pointer;
+  transition:background .12s ease,border-color .12s ease,color .12s ease,transform .12s ease;
+}
+html body .wsound-ph:active{transform:scale(.94);}
+html body .wsound-ph.on{background:rgba(var(--acc-rgb),.25);border-color:rgba(var(--acc-rgb),.6);color:var(--acc);}
+html body .wsound-stress{font-size:12px;color:var(--dim2);margin-right:1px;}
+html body .wsound-txt{font-size:16px;color:var(--dim);}
+html body .wsound-empty{margin-top:12px;font-size:12px;color:var(--dim2);}
+html body .wsound-parts{display:flex;flex-wrap:wrap;gap:6px;}
+html body .wsound-part{display:inline-flex;align-items:center;gap:4px;padding:5px 7px;border:1px solid var(--line2);border-radius:12px;background:rgba(var(--acc-rgb),.04);}
+html body .wsound-g{font-size:15px;font-weight:700;color:var(--txt);}
+html body .wsound-arrow{font-size:10px;color:var(--dim2);}
+html body .wsound-part-ph{min-width:26px;height:28px;padding:0 6px;font-size:14px;border-radius:9px;}
+
   </style>
 </head>
 <body>
@@ -18996,8 +19041,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.88";         /* 外显版本 */
-  const APP_BUILD = "6.0.88";           /* 内部构建号 */
+  const APP_VERSION = "6.0.89";         /* 外显版本 */
+  const APP_BUILD = "6.0.89";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -38368,7 +38413,7 @@ function fbOpenFeedback() {
     const meta = (w.pos || w.ipa)
       ? '<div class="meta-line">'
         + (w.pos ? '<span class="pos">' + esc(w.pos) + "</span>" : "")
-        + (w.ipa ? '<span class="ipa">' + ipaHtml(w.ipa) + '</span><button class="mini ipa-open" data-act="ipa-table" title="打开音标表">音标表</button><button class="mini ipa-open" data-act="landing-phonics" title="自然拼读">拼读</button>' : "")
+        + (w.ipa ? '<span class="ipa">' + ipaHtml(w.ipa) + '</span><button class="mini ipa-open wsound-open" data-act="wsound-open" title="本词拆音">拆音</button>' : "")
         + (lessonAliasNote(w) ? ' <span class="also-note">也见 ' + esc(lessonAliasNote(w)) + "</span>" : "")
         + "</div>"
       : "";
@@ -40918,6 +40963,21 @@ function openSharePanel() {
       const im = document.getElementById("ipaMask");
       if (im) im.remove();
       stopIpaAudio();
+      return;
+    }
+    if (a === "wsound-open") {
+      openWordSound(cur());
+      return;
+    }
+    if (a === "wsound-close") {
+      closeWordSound();
+      return;
+    }
+    if (a === "wsound-word") {
+      stopIpaAudio();
+      try { stopSaying(); } catch (e) { /* ignore */ }
+      var wsq = String(act.dataset.w || "").trim();
+      if (wsq) sayWord(wsq);
       return;
     }
     if (a === "landing-card") {
@@ -44810,6 +44870,99 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
   window.addEventListener("pagehide", saveResumeNow);
   window.addEventListener("beforeunload", saveResumeNow);
   window.addEventListener("blur", saveResumeNow);
+  /* ══════════ 6.0.89 · 本词拆音（卡片上的逐词音素 / 音节面板） ══════════ */
+  function wordSoundGroups(ipa) {
+    var raw = String(ipa || "").trim();
+    if (!raw) return [];
+    var m = /^\/(.*)\/$/.exec(raw);
+    var body = m ? m[1] : raw;
+    var words = body.split(/\s+/).filter(Boolean);
+    var out = [];
+    words.forEach(function (wd) {
+      try { ipaSyllsOf(wd).forEach(function (g) { out.push(g); }); } catch (e) { /* ignore */ }
+    });
+    return out;
+  }
+  function wordSoundGroupHtml(g, idx) {
+    var phs = [], inner = "";
+    (g || []).forEach(function (t) {
+      if (t.t === "ph") {
+        phs.push(t.k);
+        inner += '<button type="button" class="wsound-ph" data-act="ipa-play" data-ph="' + esc(t.k) + '" aria-label="音标 ' + esc(t.k) + '">' + esc(t.text) + "</button>";
+      } else if (t.t === "mark" && (t.text === "ˈ" || t.text === "ˌ")) {
+        inner += '<span class="wsound-stress">' + esc(t.text) + "</span>";
+      } else if (t.t === "txt") {
+        inner += '<span class="wsound-txt">' + esc(t.text) + "</span>";
+      }
+    });
+    if (!inner) inner = '<span class="wsound-txt">—</span>';
+    var data = phs.length ? ' data-act="ipa-syl" data-phs="' + esc(phs.join(",")) + '"' : "";
+    return '<div class="wsound-syl"' + data + '><span class="wsound-idx">' + (idx + 1) + "</span>" + inner + "</div>";
+  }
+  function phonicsPartsFor(en) {
+    var key = String(en || "").toLowerCase().trim();
+    if (!key) return null;
+    var levels = window.PHONICS_LEVELS || [];
+    for (var i = 0; i < levels.length; i++) {
+      var items = levels[i].items || [];
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j] || {};
+        if (String(it.w || "").toLowerCase().trim() === key && it.parts && it.parts.length) return it;
+      }
+    }
+    return null;
+  }
+  function openWordSound(w) {
+    if (!w) return;
+    var ipa = String(w.ipa || "").trim();
+    if (!ipa) { toast("这个词还没有音标"); return; }
+    closeWordSound();
+    stopIpaAudio();
+    var groups = wordSoundGroups(ipa);
+    var parts = phonicsPartsFor(w.en);
+    var h = '<div class="sheet wsound-sheet" role="dialog" aria-modal="true" aria-label="本词拆音">'
+      + '<div class="wsound-head"><div class="wsound-title-wrap"><div class="wsound-kicker">本词拆音</div>'
+      + '<div class="wsound-word">' + esc(w.en) + "</div>"
+      + (w.pos ? '<div class="wsound-pos">' + esc(w.pos) + "</div>" : "")
+      + "</div>"
+      + '<button class="x" type="button" data-act="wsound-close" aria-label="关闭">✕</button></div>'
+      + '<div class="wsound-ipa-line"><span class="wsound-ipa">' + esc(ipa) + "</span>"
+      + '<button class="mini primary wsound-play" type="button" data-act="wsound-word" data-w="' + esc(w.en) + '">读整词</button></div>'
+      + '<div class="wsound-hint">点一个音素听单音；点一整块，按顺序听这个音节。</div>';
+    if (groups.length) {
+      h += '<div class="wsound-sec"><div class="wsound-sec-title">音素 · 音节</div><div class="wsound-syls">';
+      groups.forEach(function (g, i) { h += wordSoundGroupHtml(g, i); });
+      h += "</div></div>";
+    } else {
+      h += '<div class="wsound-empty">这个词的音标暂时拆不出可点的单音。</div>';
+    }
+    if (parts) {
+      h += '<div class="wsound-sec"><div class="wsound-sec-title">拼读 · 字母对应</div><div class="wsound-parts">';
+      parts.parts.forEach(function (p) {
+        h += '<span class="wsound-part"><b class="wsound-g">' + esc(p.g || "") + '</b><span class="wsound-arrow">→</span>';
+        (p.ph || []).forEach(function (k) {
+          h += '<button type="button" class="wsound-ph wsound-part-ph" data-act="ipa-play" data-ph="' + esc(k) + '">' + esc(k) + "</button>";
+        });
+        h += "</span>";
+      });
+      h += "</div></div>";
+    }
+    var d = document.createElement("div");
+    d.className = "mask show";
+    d.id = "wordSoundMask";
+    d.innerHTML = h;
+    document.body.appendChild(d);
+    d.addEventListener("click", function (e) { if (e.target === d) closeWordSound(); });
+  }
+  function closeWordSound() {
+    var d = document.getElementById("wordSoundMask");
+    if (!d) return;
+    stopIpaAudio();
+    try { stopSaying(); } catch (e) { /* ignore */ }
+    try { faGhostOut(d); } catch (e) { /* ignore */ }
+    d.remove();
+  }
+
 })();
 
 
@@ -44873,6 +45026,7 @@ notify: { send: ntSend, sync: ntSync, inject: ntInject, ack: ntAck, reply: ntRep
     if (cores <= 2 || mem <= 2) root.classList.add("fa-lite");
   } catch (e) { /* 读不到设备信息就按正常设备处理 */ }
   syncViewport();
+
 })();
 
   </script>
