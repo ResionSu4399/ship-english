@@ -47,17 +47,6 @@
       "at": 1798412758903
     },
     {
-      "version": "6.1.0",
-      "channel": "stable",
-      "html": "versions/6.1.0/stable/index.html",
-      "apk": "versions/6.1.0/stable/lunji-words.apk",
-      "apkVersion": "6.1.0",
-      "size": 3661983,
-      "built": "2026-12-27 16:57:57",
-      "note": "",
-      "at": 1798390687542
-    },
-    {
       "version": "6.0.107",
       "channel": "beta",
       "html": "versions/6.0.107/beta/index.html",
