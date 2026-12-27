@@ -312,7 +312,6 @@
 
 
 <script src="words.js" defer></script>
-<script src="mne.js" defer></script>
 
 
 
@@ -321,7 +320,7 @@
 <script src="app.js" defer></script>
 <script>
 (function () {
-  var files = ["qr.js", "exam.js", "materials.js", "listening.js", "talk.js"];
+  var files = ["qr.js", "exam.js", "materials.js", "listening.js", "talk.js", "writing.js", "ipa.js"];
   function start() {
     files.forEach(function (f) {
       var s = document.createElement("script");
@@ -367,7 +366,7 @@
     window.setInterval(checkSwUpdate, 15 * 60 * 1000);
   }
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js?v=6.0.50", { updateViaCache: "none" }).then(bindSw).catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=6.1.0", { updateViaCache: "none" }).then(bindSw).catch(function () {});
   });
   window.addEventListener("pageshow", function () { window.setTimeout(checkSwUpdate, 900); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) window.setTimeout(checkSwUpdate, 900); });
