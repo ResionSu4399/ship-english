@@ -10575,6 +10575,32 @@ html body *, html body *::before, html body *::after{
   .wr-course-list{grid-template-columns:1fr 1fr;}
 }
 
+/* 全局搜索稳定渲染：去掉多层毛玻璃 + 只保留结果区一个滚动容器，避免 Android WebView 白卡和错位 */
+.mask.search-mask{
+  background:rgba(4,12,20,.60)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.mask.search-mask .search-sheet{
+  display:flex!important;
+  flex-direction:column;
+  overflow:hidden!important;
+  background:#0f2233!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+html[data-theme="light"] .mask.search-mask .search-sheet{background:#f7fbff!important;}
+.mask.search-mask .s-results{
+  flex:1 1 auto;
+  min-height:0;
+  max-height:none!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.mask.search-mask .s-res{background:#162b3c!important;}
+html[data-theme="light"] .mask.search-mask .s-res{background:#ffffff!important;}
+
   </style>
 </head>
 <body>
@@ -26288,8 +26314,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.100";         /* 外显版本 */
-  const APP_BUILD = "6.0.100";           /* 内部构建号 */
+  const APP_VERSION = "6.0.101";         /* 外显版本 */
+  const APP_BUILD = "6.0.101";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
@@ -29793,6 +29819,14 @@ function clearPrivacyConsent() {
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const norm = (s) => String(s || "").toLowerCase().replace(/[()（）]/g, " ").replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
+  /* 搜索宽松匹配：原文带空格时，输入省略空格也能命中（300 tons / 300tons）。 */
+  function looseHas(text, q) {
+    const needle = String(q || "").toLowerCase().trim();
+    if (!needle) return true;
+    const hay = String(text || "").toLowerCase();
+    if (hay.indexOf(needle) >= 0) return true;
+    return hay.replace(/\s+/g, "").indexOf(needle.replace(/\s+/g, "")) >= 0;
+  }
 
   /* ══════════ 数据 ══════════ */
   const BASE = (window.WORDS || []).slice();
@@ -36206,9 +36240,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       else if (isGroup) { if (groupOf(w) !== libCat) return false; }
       else if (!bySrc && libCat !== "all" && (w.cat || "未分类") !== libCat) return false;
       if (!q) return true;
-      return String(w.en || "").toLowerCase().indexOf(q) >= 0
-        || String(w.zh || "").toLowerCase().indexOf(q) >= 0
-        || String(w.ipa || "").toLowerCase().indexOf(q) >= 0;
+      return looseHas(w.en, q) || looseHas(w.zh, q) || looseHas(w.ipa, q);
     });
   }
 
@@ -43898,12 +43930,12 @@ function fbOpenFeedback() {
   function wrList() {
     const all = wrAll();
     const W = wrEnsure();
-    const q = writeQ.trim().toLowerCase();
+    const q = writeQ.trim();
     return all.filter(function (it) {
       if (writeLesson !== "all" && String(it.l) !== String(writeLesson)) return false;
       if (writeOnlyFav && !W.fav[wrKey(it)]) return false;
       if (!q) return true;
-      return (it.en + "\n" + it.zh + "\n" + it.sec).toLowerCase().indexOf(q) >= 0;
+      return looseHas(it.en + "\n" + it.zh + "\n" + it.sec, q);
     });
   }
   function wrKindZh(k) {
@@ -45369,8 +45401,11 @@ function fbOpenFeedback() {
     const raw = String(q || "").trim().toLowerCase();
     if (!raw) return [];
     const terms = raw.split(/\s+/).filter(Boolean);
+    const flatRaw = raw.replace(/\s+/g, "");
     const hit = function () {
       const s = Array.prototype.slice.call(arguments).filter(Boolean).join(" ").toLowerCase();
+      if (s.indexOf(raw) >= 0) return true;
+      if (flatRaw && s.replace(/\s+/g, "").indexOf(flatRaw) >= 0) return true;
       return terms.every(function (t) { return s.indexOf(t) >= 0; });
     };
     const short = function (s, n) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n || 90); };
@@ -45522,6 +45557,7 @@ function fbOpenFeedback() {
     const res = document.getElementById("searchRes");
     const hint = document.getElementById("searchHint");
     if (!res) return;
+    res.scrollTop = 0;
     const raw = String(q || "").trim();
     SEARCH_HITS = raw ? globalSearch(raw) : [];
     if (!raw) { res.innerHTML = ""; if (hint) hint.textContent = "搜英文或中文：单词、练习题、朗读、听力、口述、问答、写作。"; return; }
@@ -46122,6 +46158,7 @@ function fbOpenFeedback() {
   function aiLocalLookup(text) {
     const raw = String(text || "").trim();
     const low = raw.toLowerCase();
+    const compactQuery = (low.match(/[a-z0-9]+/g) || []).join("");
     if (!raw) return { ctx: "", srcs: [], strong: false, direct: "" };
     const srcs = [], blocks = [];
     let strong = false, direct = "";
@@ -46258,6 +46295,10 @@ function fbOpenFeedback() {
         const scoreOf = function (t) {
           t = String(t || "").toLowerCase(); let sc = 0;
           terms.forEach(function (term) { if (t.indexOf(term) >= 0) sc += Math.min(5, term.length); });
+          if (compactQuery.length >= 3) {
+            const flat = t.replace(/[^a-z0-9]/g, "");
+            if (flat.indexOf(compactQuery) >= 0) sc += Math.min(8, compactQuery.length);
+          }
           return sc;
         };
         const pool = [];
@@ -47067,7 +47108,7 @@ function fbOpenFeedback() {
     const q = searchText.trim().toLowerCase();
     if (!q) return true;
     const hay = (w.en + " " + w.zh + " " + (w.ipa || "") + " " + (w.phrase || "") + " " + (w.hom || "") + " " + (w.cat || "")).toLowerCase();
-    return hay.indexOf(q) >= 0;
+    return looseHas(hay, q);
   }
 
   function renderRows() {
@@ -47082,8 +47123,8 @@ function fbOpenFeedback() {
     list.forEach((w, ri) => {
       const c = card(w.en);
       // 搜的是例句时，把例句也显示出来，不然看不出为什么命中
-      const hitPhrase = q && (w.phrase || "").toLowerCase().indexOf(q) >= 0
-        && (w.en + " " + w.zh + " " + (w.ipa || "")).toLowerCase().indexOf(q) < 0;
+      const hitPhrase = q && looseHas(w.phrase, q)
+        && !looseHas(w.en + " " + w.zh + " " + (w.ipa || ""), q);
       html += '<div class="row" data-en="' + esc(w.en) + '">'
         + '<span class="row-n">' + (ri + 1) + "</span>"     // v5.2.1：列表模式也带序号
         + levelBar(c.box)
@@ -51969,7 +52010,7 @@ function openSharePanel() {
     const q = String(text || "").trim().toLowerCase();
     if (q.length < 2) { box.innerHTML = ""; return; }
     const hits = WORDS.filter(function (w) {
-      return String(w.en || "").toLowerCase().indexOf(q) >= 0;
+      return looseHas(w.en, q);
     }).slice(0, 4);
     if (!hits.length) { box.innerHTML = ""; return; }
     box.innerHTML = '<div class="lh">词库里已经有了 —— 点一下填进第 ' + (idx + 1) + " 行：</div>"
