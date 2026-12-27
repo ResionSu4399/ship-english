@@ -9760,6 +9760,66 @@ html body .ai-page{ animation: none !important; }
 /* 导航切换时背景图形也直接切换，不与旧背景交叉淡入 */
 html body .bg-art .page-art{ transition: none !important; }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.85 · 全局圆角层级 + 设置页恢复全屏
+   - 贴屏幕/系统裁切：设置、通知中心、拍照/朗读、看图等，不再自画圆角
+   - 底部弹层：顶部 32px，底部直接跟屏幕物理圆角 R
+   - 悬浮 dock：32px + 16px 内缩 = 48px，与屏幕同心
+   - 主卡片 24px，次级磁贴 18px，按钮/输入框 12–14px，胶囊 999px
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --fa-r-lg: 24px;
+  --fa-r-md: 18px;
+  --fa-r-sheet: 32px;
+  --fa-sheet-bottom-r: max(var(--fa-r-sheet, 32px), var(--screen-corner-bottom, 0px));
+}
+/* 次级磁贴降一级，主卡片保持 24 */
+html body .app .fa-tool-tile{border-radius:18px !important;}
+html body #mineView .my-tile.my-tile-sm,
+html body #mineView .my-tile.my-tile-wide{border-radius:18px !important;}
+html body #mineView .my-tile{border-radius:24px !important;}
+/* 底部面板：顶部 32，底部继续用屏幕半径 R */
+html body .mask > .sheet,
+html body .mask.privacy-mask > .sheet{
+  border-radius: var(--fa-r-sheet, 32px) var(--fa-r-sheet, 32px) var(--fa-sheet-bottom-r) var(--fa-sheet-bottom-r) !important;
+}
+html body .unit-sheet .us-panel{
+  border-radius: var(--fa-r-sheet, 32px) var(--fa-r-sheet, 32px) var(--fa-sheet-bottom-r) var(--fa-sheet-bottom-r) !important;
+}
+/* 主设置页：恢复全屏，不再是底部悬浮框 */
+html body #mask{
+  align-items: stretch !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body #mask > .sheet.set-sheet{
+  width: 100% !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: calc(14px + var(--safe-top, 0px)) calc(16px + var(--safe-right, 0px)) calc(18px + var(--safe-bottom, 0px)) calc(16px + var(--safe-left, 0px)) !important;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%) !important;
+  overflow-y: auto !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.fa-kb-open body #mask > .sheet.set-sheet{
+  height: var(--fa-vvh, 100dvh) !important;
+}
+/* 全屏面板保持 0 圆角，系统负责屏幕物理圆角 */
+html body .fa-nc-panel,
+html body .add-sheet,
+html body .read-sheet{
+  border-radius: 0 !important;
+}
+
   </style>
 </head>
 <body>
@@ -18731,8 +18791,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.84";         /* 外显版本 */
-  const APP_BUILD = "6.0.84";           /* 内部构建号 */
+  const APP_VERSION = "6.0.85";         /* 外显版本 */
+  const APP_BUILD = "6.0.85";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
