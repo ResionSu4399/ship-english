@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T06:03:12.510Z",
+  "updated": "2026-12-27T06:34:58.855Z",
   "names": {
     "d82d4e3f895aa3ad": {
       "at": 1797992058488,
@@ -114,6 +114,12 @@
       "name": "admin的网页版",
       "tag": "",
       "note": ""
+    },
+    "b2f0f3aaf82208a2": {
+      "name": "vivo S20 Pro",
+      "tag": "",
+      "note": "",
+      "at": 1798353297228
     }
   },
   "marks": {
@@ -308,6 +314,12 @@
     "pin": ""
   },
   "oplog": [
+    {
+      "id": "my5h4cwgd159r",
+      "at": 1798353297232,
+      "action": "改设备",
+      "detail": "vivo S20 Pro"
+    },
     {
       "id": "my40jnwfqdbrt",
       "at": 1798264991679,
