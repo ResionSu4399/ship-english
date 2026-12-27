@@ -9991,6 +9991,30 @@ html body .splash .sp-upd .sp-go{border-radius:16px !important;}
   html body .app > .main-tabs button svg{width:21px !important; height:21px !important;}
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   6.0.87 · dock 协调版
+   - 屏幕 R=48；缝隙 8；r = R - 8 = 40；弧心与屏幕弧心重合
+   - 高度 2r = 80，比 96 矮一截；保留 8px 缝隙，不贴边
+   - 不硬追 r=48，避免高度 96、内部发空，也避免不同心
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 719px){
+  html body .app > .main-tabs{
+    --fa-dock-gap: clamp(8px, calc(var(--screen-corner-bottom, 0px) * .167), 10px) !important;
+    --fa-dock-r: clamp(36px, calc(var(--screen-corner-bottom, 0px) - var(--fa-dock-gap)), 40px) !important;
+    height: calc(var(--fa-dock-r) * 2) !important;
+    min-height: calc(var(--fa-dock-r) * 2) !important;
+    margin-left: calc(var(--fa-dock-gap) - 10px + var(--safe-left, 0px)) !important;
+    margin-right: calc(var(--fa-dock-gap) - 10px + var(--safe-right, 0px)) !important;
+    margin-bottom: calc(var(--fa-dock-gap) - 2px + var(--safe-bottom, 0px)) !important;
+    padding: 4px 10px !important;
+    border-radius: var(--fa-dock-r) !important;
+  }
+  html body .app > .main-tabs button{min-height:64px !important;}
+}
+@media (max-height: 500px){
+  html body .app > .main-tabs{height:auto !important; min-height:0 !important; border-radius:28px !important;}
+}
+
   </style>
 </head>
 <body>
@@ -18962,8 +18986,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.86";         /* 外显版本 */
-  const APP_BUILD = "6.0.86";           /* 内部构建号 */
+  const APP_VERSION = "6.0.87";         /* 外显版本 */
+  const APP_BUILD = "6.0.87";           /* 内部构建号 */
   const APP_DATE = "2026-12-25";
   const CHANGELOG = [
   {
