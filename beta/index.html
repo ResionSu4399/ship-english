@@ -4976,6 +4976,11 @@ body.wide .orderbar, body.wide .order-units { display: none; }
   background: var(--panel); color: var(--txt); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
 }
 .unit-sheet .us-all.on { background: var(--acc-soft); border-color: rgba(var(--acc-rgb), .4); color: var(--acc); }
+.unit-sheet .us-write-link {
+  margin: 8px 0 0; padding: 5px 8px; border: 0; background: transparent;
+  color: var(--dim); font: inherit; font-size: 11.5px; line-height: 1.5; cursor: pointer;
+}
+.unit-sheet .us-write-link:hover { color: var(--acc); }
 
 /* 启动选择：每次正常打开，选从哪个主模块开始 */
 .start-chooser {
@@ -7787,6 +7792,14 @@ html.asr-on body .app .ai-mic-btn { box-shadow: inset 0 0 0 2px rgba(var(--acc-r
 
 /* 版权声明弹层 */
 .copyright-sheet { padding: 16px 18px calc(20px + var(--safe-bottom, 0px)); }
+.contact-sheet { max-width: 460px; }
+.contact-body { display: flex; flex-direction: column; gap: 10px; }
+.contact-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.contact-row b { font-size: 14px; }
+.contact-group { color: var(--acc); font-weight: 650; font-variant-numeric: tabular-nums; }
+.contact-qr { display: flex; align-items: center; justify-content: center; min-height: 112px; padding: 12px; border: 1px dashed var(--line); border-radius: 14px; color: var(--dim); font-size: 12px; line-height: 1.6; text-align: center; }
+.contact-qr img { width: 100%; max-width: 180px; height: auto; border-radius: 12px; }
+.contact-note { margin: 0; color: var(--dim); font-size: 12px; line-height: 1.6; }
 .copyright-body { color: var(--dim); font-size: 12.5px; line-height: 1.75; }
 .copyright-body p { margin: 9px 0; }
 .copyright-body b { color: var(--txt); }
@@ -26408,10 +26421,15 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.0.107";         /* 外显版本 */
-  const APP_BUILD = "6.0.107";           /* 内部构建号 */
-  const APP_DATE = "2026-12-25";
+  const APP_VERSION = "6.1.0";         /* 外显版本 */
+  const APP_BUILD = "6.1.0";           /* 内部构建号 */
+  const APP_DATE = "2026-12-28";
   const CHANGELOG = [
+  {
+    "v": "6.1.0",
+    "d": "2026-12-28",
+    "brief": "AI 升级、音标与自然拼读、写作上线、搜索重构，首页收口为背单词 + 会话·问答双核心"
+  },
   {
     "v": "6.0.79",
     "d": "2026-12-25",
@@ -35628,18 +35646,16 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
      · 开屏页开着就先不弹（`maybeWhatsNew` 里看 `splashEl`），关掉开屏页后 closeSplash 那一头接上；
      · 点空白 / 右上 ✕ / 「知道了」/ 手机返回键，四种关法都行。 */
   const WHATS_NEW = {
-    v: "6.0.30",
-    title: "6.0 这次改了什么",
-    sub: "Full Ahead · 全新页面 · 液态玻璃 · AI 上线 —— 学习进度一点没动",
+    v: "6.1.0",
+    title: "6.1 这次改了什么",
+    sub: "Full Ahead · AI 升级 · 写作上线 · 搜索重构 —— 学习进度一点没动",
     items: [
-      { t: "软件名 · Full Ahead", d: "从「轮机背词」升级为 Full Ahead，换上新图标和品牌配色；原词库、学习记录和进度都保留。" },
-      { t: "全新页面", d: "开屏换成航海罗盘，主界面、题库目录和 AI 工作台重新排版；进入前先选入口，常用功能一屏可达。" },
-      { t: "优化交互", d: "朗读、听力、会话、题库支持左右滑切题；长卡片可滚动；底部翻页控件更轻；按钮加入按压反馈，顶部菜单上滑收起。" },
-      { t: "板块分类", d: "顶部固定为背单词、听力、会话、题库、AI；朗读题并入会话，对话入口先选口述 / 问答；题库改成章 → 节两级目录。" },
-      { t: "内容增删", d: "词库 846、练习题 583、朗读 59 段、听力 130 条、口述 89 条、问答 298 道；新增拍照加词、班级 / 好友榜、全局搜索；去掉自动环境音和 AI 复述入口。" },
-      { t: "UI 设计", d: "全站半透明液态玻璃、背景模糊和高光；浅色 / 深色双主题；六个板块各有主色和航海元素；整体动效更轻。" },
-      { t: "学习记录和目标", d: "学习看板、周报、错题曲线和每日目标；口述、问答的每日数量分开设置；进度自动留恢复副本，纠错反馈带页面位置。" },
-      { t: "AI 上线 · AI 助教全线服务", d: "AI 讲词、批改、模拟考官、自由对话、今日计划、学习周报、听力复盘、朗读点评、口试追问和拍照识图；AI 页可直接讲词、随机讲词、5 题闯关、改英文。" }
+      { t: "AI 助教", d: "新增联网搜索、识图答疑、讲词批改、模拟考官、多会话、收藏、语音输入和口语点评；回答前先检索软件内的词库、题库、听说和写作，带出处可直接跳转。" },
+      { t: "拼读与发音", d: "新增 44 个美式音素点读、自然拼读和听写；发音评测改为百分制，显示准确度、流利度、完整度，标出弱音并给出音标、口型、舌位和例词，错词收录错音本。" },
+      { t: "写作上线", d: "新增「轮机应用写作」：Unit 6 句型、短语、例句、练习与参考答案，支持点读、中英对照、收藏、已读和搜索；写作内容已接入全局搜索与 AI 引用。" },
+      { t: "搜索重构", d: "结果按标题匹配程度排序并统一高亮，支持用 300tons 匹配 300 tons；搜索改为整页单滚动，去掉毛玻璃，换关键词自动回顶，修复关闭后主页面变半宽的问题。" },
+      { t: "反馈与网页版", d: "后台回复的反馈可直接查看，新增未读提醒、已读回执和系统通知；网页版新增启动加载页、主屏幕自动更新，网页说明改为主页弹窗，并修复 Safari 音轨语速问题。" },
+      { t: "首页与修复", d: "「从哪里开始」主入口改为背单词 → 会话 → 听力 → 题库 → AI，写作放到页面底部的次级入口；开屏页改为背单词、会话·问答两张主入口。同时修复问答题排版、发音评测错误、听力工具条遮挡和安装包校验失败等问题，词库继续扩充。" }
     ]
   };
 
@@ -42479,7 +42495,7 @@ function fbOpenFeedback() {
   let unitSheetEl = null;
   let unitSheetUnit = 0;
 
-  /* 教材《轮机英语（二／三管轮）》目录：6 个单元 51 课，长英文课名用中文短名做主标题 */
+  /* 教材《轮机英语（二／三管轮）》词表目录：Unit 1–5 共 47 课；Unit 6 是写作，只在写作模块，不占背词单元 */
   const BOOK_TOC = [
     { u: 1, zh: "主推进装置", en: "Main Propulsion Plant", lessons: [
       [1, "船舶推进系统", "Marine Propulsion System"], [2, "柴油机工作原理", "Working Principle of Marine Diesel Engine"],
@@ -42510,10 +42526,6 @@ function fbOpenFeedback() {
       [42, "国际安全管理规则", "International Safety Management Code"], [43, "国际船舶和港口设施保安规则", "International Ship and Port Facility Security Code"],
       [44, "STCW 公约", "STCW Convention"], [45, "MARPOL 73/78 公约", "MARPOL 73/78 Convention"],
       [46, "2006 年海事劳工公约", "International Maritime Labor Convention 2006"], [47, "压载水管理公约", "Ballast Water Management Convention"]
-    ]},
-    { u: 6, zh: "写作", en: "Writing", lessons: [
-      [48, "机舱日志", "Engine Room Log Book"], [49, "修理单", "Repair List"],
-      [50, "主要设备操作规程", "Operating Instructions for Key Equipment"], [51, "信函与电报", "Letters and Telegrams"]
     ]}
   ];
   function tocUnits() {
@@ -42552,10 +42564,11 @@ function fbOpenFeedback() {
       + '<div class="us-panel" role="dialog" aria-modal="true" aria-labelledby="usTitle">'
       + '<div class="us-head"><div class="us-title" id="usTitle">选择教材单元</div>'
       + '<button type="button" class="us-x" data-unit-close="1" title="关掉">✕</button></div>'
-      + '<div class="us-sub">选一课只背这一课；选「全部单元」按整本 Unit → Lesson 顺序往下走（共 6 单元 51 课）</div>'
+      + '<div class="us-sub">选一课只背这一课；选「全部单元」按整本 Unit → Lesson 顺序往下走（共 5 单元 47 课）</div>'
       + '<div class="us-tabs" id="usTabs"></div>'
       + '<div class="us-grid" id="usGrid"></div>'
       + '<button type="button" class="us-all" id="usAll" data-wordunit="@book"></button>'
+      + '<button type="button" class="us-write-link" data-unit-writing="1">Unit 6 是写作单元，已放到「写作」入口 →</button>'
       + "</div>";
     unitSheetEl = el;
     document.body.appendChild(el);
@@ -47602,6 +47615,7 @@ function renderMineView() {
     + '<button class="my-tile my-tile-sm" data-act="mine-theme"><span class="my-ico">☾</span><span class="my-tx"><b>白天 / 夜间</b><small>跟着系统或手动</small></span><span class="my-arrow">›</span></button>'
     + '<button class="my-tile my-tile-sm" data-act="mine-league"><span class="my-ico">♧</span><span class="my-tx"><b>班级 / 好友榜</b><small>邀请码 · 无需登录</small></span><span class="my-arrow">›</span></button>'
     + '<button class="my-tile my-tile-sm" data-act="mine-feedback"><span class="my-ico">✎</span><span class="my-tx"><b>反馈与建议</b><small>问题反馈 · 后台回复</small></span><span class="my-arrow">›</span></button>'
+    + '<button class="my-tile my-tile-wide" data-act="mine-contact"><span class="my-ico">☏</span><span class="my-tx"><b>联系作者</b><small>加入交流群 · 问题反馈</small></span><span class="my-arrow">›</span></button>'
     + '<button class="my-tile my-tile-wide" data-act="mine-share"><span class="my-ico">↗</span><span class="my-tx"><b>分享给好友</b><small>把 Full Ahead 发给朋友</small></span><span class="my-arrow">›</span></button>'
     + '</div>'
     + '<div class="fa-footer">'
@@ -48094,6 +48108,51 @@ function render() {
   const el = document.getElementById("copyrightMask");
   if (el && el.parentNode) el.parentNode.removeChild(el);
 }
+  /* 联系作者：群号/二维码先留空，等实际信息到了只改这两个值；反馈入口始终可用。 */
+  const CONTACT_INFO = { qqGroup: "", qqQr: "" };
+  let contactEl = null;
+  function closeContactPanel() {
+    if (!contactEl) return;
+    if (contactEl._esc) document.removeEventListener("keydown", contactEl._esc);
+    if (contactEl.parentNode) contactEl.parentNode.removeChild(contactEl);
+    contactEl = null;
+  }
+  function openContactPanel() {
+    closeContactPanel();
+    const el = document.createElement("div");
+    el.className = "mask";
+    el.id = "contactMask";
+    const group = String(CONTACT_INFO.qqGroup || "").trim();
+    const qr = String(CONTACT_INFO.qqQr || "").trim();
+    el.innerHTML = '<div class="sheet wm-sheet contact-sheet" role="dialog" aria-modal="true" aria-labelledby="contactTitle">'
+      + '<h3 id="contactTitle">联系作者 <button class="x" id="contactClose" aria-label="关闭">✕</button></h3>'
+      + '<div class="contact-body">'
+      + '<div class="contact-row"><b>加入交流群</b><span class="contact-group">' + (group ? esc(group) : "群号待补充") + "</span></div>"
+      + '<div class="mini-btns">'
+      + '<button class="mini primary" id="contactCopy" type="button">复制群号</button>'
+      + '<button class="mini" id="contactFeedback" type="button">反馈与建议</button>'
+      + "</div>"
+      + '<div class="contact-qr">' + (qr ? '<img src="' + esc(qr) + '" alt="Full Ahead 交流群二维码">' : "<span>群二维码待补充<br>实际群号与二维码配置后显示在这里</span>") + "</div>"
+      + '<p class="contact-note">' + (group ? "群号或二维码会随版本更新；也可以在「反馈与建议」里直接留言。" : "群号和二维码还在准备中；可以先用「反馈与建议」联系作者。") + "</p>"
+      + "</div></div>";
+    document.body.appendChild(el);
+    window.setTimeout(function () { el.classList.add("show"); }, 10);
+    contactEl = el;
+    el._esc = function (e) { if (e.key === "Escape") closeContactPanel(); };
+    document.addEventListener("keydown", el._esc);
+    el.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (e.target === el || (e.target.closest && e.target.closest("#contactClose"))) { closeContactPanel(); return; }
+      if (e.target.closest && e.target.closest("#contactCopy")) {
+        const g = String(CONTACT_INFO.qqGroup || "").trim();
+        if (!g) { toast("群号待补充，请先用反馈与建议联系作者"); return; }
+        copyPlain(g, "群号复制好了");
+        return;
+      }
+      if (e.target.closest && e.target.closest("#contactFeedback")) { closeContactPanel(); fbOpenFeedback(); }
+    });
+  }
+
 function openCopyrightPanel() {
   closeCopyrightPanel();
   const el = document.createElement("div");
@@ -49314,6 +49373,8 @@ function openSharePanel() {
     }
     const wUnit = t.closest("[data-wordunit]");
     if (wUnit) { applyUnitPick(wUnit.dataset.wordunit || "@book"); return; }
+    const uWrite = t.closest("[data-unit-writing]");
+    if (uWrite) { closeUnitSheet(); switchArea("write", true); return; }
 
     const chip = t.closest(".chip");
     if (chip) {
@@ -49523,6 +49584,7 @@ function openSharePanel() {
     if (a === "mine-week") { openFeedback(); return; }
     if (a === "mine-league") { openLeague(); return; }
     if (a === "mine-feedback") { fbOpenFeedback(); return; }
+    if (a === "mine-contact") { openContactPanel(); buzz("tap"); return; }
     if (a === "mine-share") { openAppSharePanel(); return; }
     if (a === "mine-theme") { toggleTheme(); return; }
     if (a === "mine-donate") { openDonatePanel(); buzz("tap"); return; }
@@ -50428,6 +50490,36 @@ function openSharePanel() {
     ].join("\n");
   }
 
+  /* 正式版也给用户一份可复制的排查信息：只读，用户点复制才带走，不自动上传。 */
+  function issueDiagText() {
+    const d = deviceInfo();
+    let apk = "", cv = "";
+    try { apk = safeAppVersion(); } catch (e) { apk = ""; }
+    try { cv = safeContentVersion(); } catch (e) { cv = ""; }
+    let bytes = 0;
+    try { bytes = JSON.stringify(st).length; } catch (e) { bytes = 0; }
+    const vv = window.visualViewport;
+    const bodyCls = document.body ? document.body.className : "";
+    const devName = [d.brand, d.model].filter(Boolean).join(" ");
+    const sysName = devName ? "Android " + (d.rel || d.sdk || "?") : (apk ? "Android 设备" : "网页版");
+    return [
+      "页面版本：" + APP_VERSION + " / 构建 " + APP_BUILD,
+      "壳版本：" + (apk || "网页版"),
+      "热更页版本：" + (cv || "（没有）") + (hotUpdated() ? "（当前就是热更页）" : "（当前是内置页）"),
+      "通道：" + (LJ_CH_NAME || "正式版"),
+      "机型：" + (devName ? devName + " · " + sysName : sysName),
+      "屏幕：" + (window.screen ? window.screen.width + "×" + window.screen.height : "?") + " · DPR " + (window.devicePixelRatio || 1),
+      "视口：" + window.innerWidth + "×" + window.innerHeight + (vv ? " · 可视 " + Math.round(vv.width) + "×" + Math.round(vv.height) : ""),
+      "布局：" + (bodyCls || "—"),
+      "本地数据：" + bytes + " 字符",
+      "更新：" + (updPending && updPending.version ? updPending.version : "（没有）") + " · " + (pendingUpdate() ? "待处理" : "已是最新")
+    ].join("\n");
+  }
+
+  function issueErrText() {
+    return betaLog.length ? betaLog.slice(-20).join("\n") : "（没有）";
+  }
+
   function setBetaUpdBase(u) {
     if (!LJ_BETA) return false;
     st.updateUrl = String(u || "").trim().replace(/\/+$/, "") || UPD_DEFAULT;
@@ -50794,7 +50886,20 @@ function openSharePanel() {
       + '<div class="mini-btns"><button class="mini primary" id="fbSend">发出去</button>'
       + '<button class="mini" id="fbQueue">重试未发送</button></div>'
       + '<div class="hint" id="fbState" style="margin-top:6px"></div><div id="fbReplyBox" class="fb-replies"></div></div>'
-      + "</div></details>"
+      + "</div>"
+      + '<details class="set-fold set-fold-sub" id="issueFold">'
+      + '<summary><b>问题诊断</b><span class="set-fold-note">反馈时复制 · 只读</span></summary>'
+      + '<div class="set-card">'
+      + '<div class="set-row" style="display:block"><div class="lab">诊断信息<small>点「复制诊断」才会带走，不会自动上传；不包含账号和设备编号</small></div>'
+      + '<pre class="dev-box" id="issueDiagText">—</pre>'
+      + '<div class="mini-btns">'
+      + '<button class="mini" id="issueDiagRefresh">刷新</button>'
+      + '<button class="mini primary" id="issueDiagCopy">复制诊断</button>'
+      + '<button class="mini" id="issueLogCopy">复制错误日志</button>'
+      + '<button class="mini" id="issueScreenCopy">复制屏幕信息</button>'
+      + '<button class="mini" id="issueReload">刷新页面</button>'
+      + "</div></div></div></details>"
+      + "</details>"
 
       + '<div class="set-sec set-sec-mini">关于</div>'
       + '<div class="set-card">'
@@ -50823,6 +50928,21 @@ function openSharePanel() {
       if (diagRefresh) diagRefresh.addEventListener("click", paintDiag);
       if (diagCopy) diagCopy.addEventListener("click", function () { copyPlain(screenAdaptDiagText(), "诊断信息复制好了"); });
     } catch (e) { /* 诊断卡只给测试排查用 */ }
+    try {
+      const issueBox = mask.querySelector("#issueDiagText");
+      const paintIssue = function () { if (issueBox) issueBox.textContent = issueDiagText(); };
+      paintIssue();
+      const issueRefresh = mask.querySelector("#issueDiagRefresh");
+      if (issueRefresh) issueRefresh.addEventListener("click", paintIssue);
+      const issueCopy = mask.querySelector("#issueDiagCopy");
+      if (issueCopy) issueCopy.addEventListener("click", function () { copyPlain(issueDiagText(), "诊断信息复制好了"); });
+      const logCopy = mask.querySelector("#issueLogCopy");
+      if (logCopy) logCopy.addEventListener("click", function () { copyPlain(issueErrText(), "错误日志复制好了"); });
+      const screenCopy = mask.querySelector("#issueScreenCopy");
+      if (screenCopy) screenCopy.addEventListener("click", function () { copyPlain(screenAdaptDiagText(), "屏幕信息复制好了"); });
+      const reloadBtn = mask.querySelector("#issueReload");
+      if (reloadBtn) reloadBtn.addEventListener("click", function () { armConfirm(reloadBtn, "刷新页面", function () { location.reload(); }); });
+    } catch (e2) { /* 问题诊断失败不影响设置 */ }
 
     const pd = mask.querySelector("#setPerDay");
     const sd = mask.querySelector("#setSound");
@@ -53307,20 +53427,18 @@ armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会�
   window.addEventListener("orientationchange", function () { applyWide(); });
   applyWide();
 
-  /* 测试版：把页面里没接住的错误记进测试台的「错误日志」 */
-  if (LJ_BETA) {
-    try {
-      window.addEventListener("error", function (e) {
-        betaNote("JS 错误：" + (e && e.message ? e.message : e) + (e && e.filename ? " @ " + String(e.filename).split("/").pop() + ":" + (e.lineno || 0) : ""));
-      });
-    } catch (e) { /* ignore */ }
-    try {
-      window.addEventListener("unhandledrejection", function (e) {
-        const r = e && e.reason;
-        betaNote("Promise：" + (r && r.message ? r.message : r));
-      });
-    } catch (e) { /* ignore */ }
-  }
+  /* 所有通道都记最近错误，供设置里的「问题诊断」只读复制；测试版测试台继续沿用同一份日志 */
+  try {
+    window.addEventListener("error", function (e) {
+      betaNote("JS 错误：" + (e && e.message ? e.message : e) + (e && e.filename ? " @ " + String(e.filename).split("/").pop() + ":" + (e.lineno || 0) : ""));
+    });
+  } catch (e) { /* ignore */ }
+  try {
+    window.addEventListener("unhandledrejection", function (e) {
+      const r = e && e.reason;
+      betaNote("Promise：" + (r && r.message ? r.message : r));
+    });
+  } catch (e) { /* ignore */ }
 
   window.__se = {
     aiPrompt: aiPrompt,
