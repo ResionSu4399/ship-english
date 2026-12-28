@@ -1,7 +1,25 @@
 {
   "v": 1,
-  "updated": "2026-12-26T11:41:03.922Z",
+  "updated": "2026-12-28T09:19:17.861Z",
   "items": [
+    {
+      "to": [
+        "d82d4e3f895aa3ad"
+      ],
+      "source": "manual",
+      "title": "重要通知测试",
+      "body": "测试正文，请点已读以发送回执",
+      "urgency": "important",
+      "lifetime": "persistent",
+      "interaction": "confirm",
+      "placement": "global",
+      "confirmLabel": "",
+      "replyHint": "",
+      "id": "NT-20261228-171915",
+      "sourceName": "我",
+      "createdAt": "2026-12-28T09:19:15.776Z",
+      "active": true
+    },
     {
       "to": [
         "d82d4e3f895aa3ad@beta"
