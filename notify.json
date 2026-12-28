@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-28T11:10:02.574Z",
+  "updated": "2026-12-28T11:16:28.169Z",
   "items": [
     {
       "to": [
@@ -30,7 +30,7 @@
       "urgency": "urgent",
       "lifetime": "forced",
       "interaction": "push",
-      "placement": "exam-top",
+      "placement": "global",
       "confirmLabel": "",
       "replyHint": "",
       "id": "NT-20261228-190718",
@@ -66,7 +66,7 @@
       "urgency": "urgent",
       "lifetime": "forced",
       "interaction": "reply",
-      "placement": "exam-top",
+      "placement": "global",
       "confirmLabel": "",
       "replyHint": "",
       "id": "NT-20261226-165201",
