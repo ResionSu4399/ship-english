@@ -8210,7 +8210,7 @@ body:not(.wide) .app .stage:has(> .card-wrap) .card { min-height: clamp(260px, 3
 .fa-nt-pinned .fa-nt-card { pointer-events: auto; }
 .fa-nt-slot { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; }
 .fa-nt-slot .fa-nt-card { animation: faNtIn .2s linear; }
-body.wide .fa-nt-pinned { display: none; }
+/* 强制通知在所有布局都固定在顶部，宽屏也不隐藏。 */
 
 /* ══════════ 通知中心 6.0.57 ══════════ */
 .fa-nc{position:fixed;inset:0;z-index:160;display:none;background:var(--bg);justify-content:center}
@@ -26581,8 +26581,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.1.10";        /* 外显版本 */
-  const APP_BUILD = "6.1.10";          /* 内部构建号 */
+  const APP_VERSION = "6.1.11";        /* 外显版本 */
+  const APP_BUILD = "6.1.11";          /* 内部构建号 */
   const APP_DATE = "2026-12-28";
   const CHANGELOG = [
   {
@@ -32954,7 +32954,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     n.interaction = ["push", "confirm", "reply"].indexOf(n.interaction) >= 0 ? n.interaction : "push";
     if (n.interaction !== "push" && (n.lifetime === "danmu" || n.lifetime === "temporary")) n.lifetime = "persistent";
     if (n.urgency === "urgent" && (n.lifetime === "danmu" || n.lifetime === "temporary")) n.lifetime = "persistent";
-    n.placement = n.placement === "exam-top" ? "exam-top" : "global";
+    n.placement = "global";   /* 所有通知统一全局顶部固定；不再允许题目上方 */
     n.source = n.source || "auto";
     n.sourceName = n.sourceName || ntSourceLabel(n.source);
     return n;
@@ -33055,7 +33055,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   }
   function ntCardSig(items) { return items.map(function (n) { return [n.id, n.urgency, n.interaction, !!ntStore.acked[n.id], ntStore.replied[n.id] ? "r" : ""].join(":"); }).join("|"); }
   function ntPaintPinned() {
-    const list = ntMerged().filter(function (n) { return n.lifetime === "forced" && ntVisible(n) && n.placement !== "exam-top"; });
+    const list = ntMerged().filter(function (n) { return n.lifetime === "forced" && ntVisible(n); });
     let host = document.getElementById("faNotifyPinned");
     if (!list.length) { if (host) host.remove(); return; }
     if (!host) { host = document.createElement("div"); host.id = "faNotifyPinned"; host.className = "fa-nt-pinned"; document.body.appendChild(host); }
@@ -33065,21 +33065,9 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     host.innerHTML = list.map(function (n) { return ntCardHtml(n, true); }).join("");
   }
   function ntPaintInline() {
-    let items = [];
-    try {
-      if (privacyConsentOk() && mainTab === "learn" && area === "exam") {
-        items = ntMerged().filter(function (n) { return n.lifetime === "forced" && n.placement === "exam-top" && ntVisible(n); });
-      }
-    } catch (e) { items = []; }
-    let slot = document.getElementById("faNotifyExamSlot");
-    if (!items.length) { if (slot && slot.parentNode) slot.parentNode.removeChild(slot); return; }
-    const stage = document.getElementById("stage");
-    if (!stage) return;
-    if (!slot) { slot = document.createElement("div"); slot.id = "faNotifyExamSlot"; slot.className = "fa-nt-slot"; stage.insertBefore(slot, stage.firstChild); }
-    const sig = ntCardSig(items);
-    if (slot.dataset.sig === sig) return;
-    slot.dataset.sig = sig;
-    slot.innerHTML = items.map(function (n) { return ntCardHtml(n, true); }).join("");
+    /* 兼容旧缓存：清掉历史上挂在题目上方的内嵌插槽；强制通知统一走全局固定层。 */
+    const slot = document.getElementById("faNotifyExamSlot");
+    if (slot && slot.parentNode) slot.parentNode.removeChild(slot);
   }
   function ntRefreshAll() { ntPaintPinned(); ntPaintInline(); if (ntCurrent) { const still = ntFind(ntCurrent.id); if (!still || !ntVisible(still)) ntCloseCurrent({ auto: true }); } }
   function ntReceipt(id, kind, text) {
@@ -33299,7 +33287,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     return '<div class="fa-nc-detail">'
       + '<div class="fa-nc-detail-tags"><span class="fa-nc-tag ' + esc(n.urgency) + '">' + esc(ntUrgencyLabel(n.urgency)) + '</span><span class="fa-nc-tag">' + esc(ntLifetimeLabel(n.lifetime)) + '</span><span class="fa-nc-tag">' + esc(n.sourceName || ntSourceLabel(n.source)) + '</span></div>'
       + '<h3 class="fa-nc-detail-title">' + esc(n.title || "通知") + '</h3>'
-      + '<div class="fa-nc-detail-time">' + esc(ncTime(n.createdAt)) + (n.placement === "exam-top" ? " · 题目上方" : " · 全局") + '</div>'
+      + '<div class="fa-nc-detail-time">' + esc(ncTime(n.createdAt)) + " · 全局固定" + '</div>'
       + '<div class="fa-nc-detail-body">' + esc(n.body || "") + '</div>'
       + '<div class="fa-nc-detail-state">当前状态：' + esc(ncStatus(n)) + '</div>' + acts + '</div>';
   }
