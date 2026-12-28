@@ -1537,6 +1537,12 @@ body.wide .sp-hero { display: none; }
 .shot.done i { background: rgba(56, 214, 127, .9); color: #04240f; }
 .shot-empty { color: var(--dim2); font-size: 12px; line-height: 1.7; padding: 10px 2px; }
 .add-preview { flex: 0 0 auto; display: flex; gap: 10px; align-items: flex-start; max-height: 30vh; }
+/* 已经有识别结果时，把大图折成一条缩略预览，把高度让给结果行 */
+.add-sheet.has-rows .add-tip { display: none; }
+.add-sheet.has-rows .add-preview { max-height: 68px; align-items: center; gap: 8px; }
+.add-sheet.has-rows .add-preview img { width: 62px; height: 62px; max-height: 62px; max-width: 62px; object-fit: cover; border-radius: 10px; }
+.add-sheet.has-rows .prev-btns { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+.add-sheet.has-rows .add-shots { min-height: 70px; }
 .add-preview img {
   max-height: 30vh; max-width: 100%; border-radius: 12px; border: 1px solid var(--line);
   object-fit: contain; background: #ffffff;
@@ -1571,14 +1577,15 @@ body.wide .sp-hero { display: none; }
   font-size: 12.5px; color: var(--dim); font-variant-numeric: tabular-nums; min-width: 48px; text-align: center;
 }
 .add-list {
-  flex: 1 1 auto; min-height: 90px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+  flex: 1 1 auto; min-height: 90px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
   padding-right: 2px;
 }
-.add-row { display: grid; grid-template-columns: 20px 1fr 1fr 28px; gap: 6px; align-items: center; }
+.add-sheet.has-rows .add-list { min-height: 34vh; }
+.add-row { display: grid; grid-template-columns: 20px 1fr 1fr 28px; gap: 8px; align-items: center; }
 .add-row .rn { font-size: 10.5px; color: var(--dim2); text-align: right; }
 .add-row input {
-  width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line);
-  background: var(--input-bg); color: var(--txt); font-size: 13.5px; font-family: inherit; outline: none;
+  width: 100%; min-height: 42px; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--input-bg); color: var(--txt); font-size: 14px; font-family: inherit; outline: none;
 }
 .add-row input:focus { border-color: rgba(var(--acc-rgb), .55); box-shadow: 0 0 0 2px rgba(var(--acc-rgb), .09); }
 .add-row .del { border: 0; background: none; color: var(--dim2); font-size: 13px; cursor: pointer; padding: 4px; }
@@ -1614,11 +1621,48 @@ body.wide .sp-hero { display: none; }
 .bank-foot .primary { flex: 1; }
 
 /* 拍照加词：导入到哪儿 */
-.add-target-row { display: flex; gap: 8px; align-items: center; }
+.add-target-row { display: flex; gap: 8px; align-items: center; flex: 0 0 auto; }
+.add-target-row + .add-newbank-row, .add-newbank-row, .add-foot { flex: 0 0 auto; }
 .add-target {
   flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
   background: var(--input-bg); color: var(--txt); font-size: 12.5px; font-family: inherit; outline: none;
 }
+/* 导入目标：不用安卓原生 select，换成跟页面一致的自定义下拉 */
+.add-target-row > .hint { flex: 0 0 auto; }
+.add-target-wrap { position: relative; flex: 1; min-width: 0; }
+.add-target-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--input-bg); color: var(--txt); font: inherit; font-size: 12.5px;
+  text-align: left; cursor: pointer; outline: none;
+}
+.add-target-btn .caret { flex: 0 0 auto; color: var(--dim2); font-size: 12px; transition: transform .16s; }
+.add-target-btn[aria-expanded="true"] .caret { transform: rotate(180deg); }
+.add-target-menu {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 80;
+  padding: 5px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel); box-shadow: 0 10px 28px rgba(0, 0, 0, .18);
+  max-height: 240px; overflow-y: auto;
+}
+.add-target-menu[hidden] { display: none; }
+.add-target-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; padding: 9px 10px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--txt); font: inherit; font-size: 12.5px;
+  text-align: left; cursor: pointer;
+}
+.add-target-opt + .add-target-opt { margin-top: 2px; }
+.add-target-opt:active { background: var(--acc-soft); }
+.add-target-opt.on { background: var(--acc-soft); color: var(--acc); font-weight: 650; }
+.add-target-opt .tick { opacity: 0; font-style: normal; color: var(--acc); }
+.add-target-opt.on .tick { opacity: 1; }
+.add-newbank-row { margin-top: 6px; }
+.add-newbank-row[hidden] { display: none; }
+.add-newbank-input {
+  width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--input-bg); color: var(--txt); font: inherit; font-size: 12.5px; outline: none;
+}
+.add-newbank-input:focus { border-color: rgba(var(--acc-rgb), .5); box-shadow: 0 0 0 3px rgba(var(--acc-rgb), .08); }
 
 /* ── 跟读 ── */
 .read-sheet {
@@ -1710,6 +1754,28 @@ body.wide .sp-hero { display: none; }
 .lib-stat b { color: var(--txt); font-variant-numeric: tabular-nums; }
 .lib-osus { color: var(--acc); }
 .lib-rows { display: flex; flex-direction: column; gap: 6px; max-height: none; overflow: visible; overflow-anchor: none; padding-right: 2px; }
+/* 词库搜索框跟着 tab 一起吸顶；顶部说明区正常滚走 */
+#toolsView .lib-wrap .search-box,
+#stage > .lib-wrap .search-box {
+  position: sticky;
+  top: calc(var(--bank-tabs-top, 0px) + var(--bank-tabs-h, 0px) + 6px);
+  z-index: 1;
+  background: var(--bg);
+  padding: 4px 0;
+  margin: -4px 0 6px;
+}
+/* 深滚后出现的回顶部按钮：右下角，悬在底部导航上方 */
+.bank-topbtn {
+  position: fixed; right: 16px; bottom: calc(72px + var(--safe-bottom, 0px));
+  z-index: 20; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid rgba(var(--acc-rgb), .38); background: var(--panel);
+  color: var(--acc); font-family: inherit; font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .16);
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(8px);
+  transition: opacity .18s ease, transform .18s ease, visibility .18s;
+}
+.bank-topbtn.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+.bank-topbtn:active { transform: scale(.94); }
 .lib-row {
   display: flex; align-items: center; gap: 8px; padding: 8px 10px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
@@ -10713,6 +10779,7 @@ html[data-theme="light"] .s-res .s-hl{
 /* 自加词导入确认、撤销与冲突提示 */
 .add-row-hint { grid-column: 1 / -1; margin: -2px 0 4px 26px; padding: 5px 8px; border-radius: 8px; background: var(--acc-soft); color: var(--dim); font-size: 11px; line-height: 1.45; }
 .add-row-hint.warn { background: #fff0cf; color: #8a5315; }
+.add-row-hint.ai { background: rgba(var(--acc-rgb), .08); color: var(--acc2); border-left: 2px solid rgba(var(--acc-rgb), .45); border-radius: 6px; }
 html[data-theme="dark"] .add-row-hint.warn { background: rgba(245, 174, 77, .16); color: #f0c27a; }
 .add-result { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 6px; padding: 8px 10px; border: 1px solid rgba(var(--acc-rgb), .25); border-radius: 12px; background: var(--acc-soft); color: var(--txt); font-size: 12px; }
 .add-result .mini { flex: 0 0 auto; }
@@ -26450,8 +26517,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.1.4";         /* 外显版本 */
-  const APP_BUILD = "6.1.4";           /* 内部构建号 */
+  const APP_VERSION = "6.1.5";         /* 外显版本 */
+  const APP_BUILD = "6.1.5";           /* 内部构建号 */
   const APP_DATE = "2026-12-28";
   const CHANGELOG = [
   {
@@ -34219,18 +34286,79 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     out.sort(function (a, b) { return (b.level - a.level) || (a.dist - b.dist); });
     return out;
   }
+  /* 词性：系统词条优先；拍照 / 手输行没有 pos 时，只做高置信后缀推断。 */
+  function guessPos(en) {
+    const s = String(en || "").trim().toLowerCase();
+    if (!s) return "";
+    if (/\s/.test(s)) return "phr.";
+    if (/(?:ed)$/.test(s)) return "adj.";
+    if (/(?:tion|sion|ment|ness|ity|ance|ence|er|or|ist|ship|hood|dom)$/.test(s)) return "n.";
+    if (/(?:ize|ise|ify)$/.test(s)) return "v.";
+    if (/(?:ate)$/.test(s)) return "v.";
+    if (/(?:ous|ful|ive|al|ic|able|ible|ant|ent|ary|ory)$/.test(s)) return "adj.";
+    if (/ly$/.test(s)) return "adv.";
+    return "";
+  }
+  function wordPos(w) {
+    const en = String((w && w.en) || "").trim();
+    if (/\s/.test(en)) return "phr.";
+    const p = String((w && w.pos) || "").trim();
+    return p || guessPos(en);
+  }
+  function peerRelation(w, cand) {
+    const other = cand && cand.word ? cand.word : cand;
+    const enA = String((w && w.en) || "").trim();
+    const enB = String((other && other.en) || (cand && cand.en) || "").trim();
+    if (!enA || !enB) return { kind: "none", note: "" };
+    const zhA = String((w && w.zh) || "");
+    const zhB = String((other && other.zh) || (cand && cand.zh) || "");
+    const phraseA = /\s/.test(enA), phraseB = /\s/.test(enB);
+    const posA = wordPos(w), posB = wordPos(other && other.en ? other : { en: enB, pos: (cand && cand.pos) || "" });
+    if (phraseA !== phraseB) {
+      return {
+        kind: "phrase",
+        note: "系统已有" + (phraseB ? "词组" : "单词") + "：" + enB + "（" + (posB || "?") + "）· " + zhB
+      };
+    }
+    if (posA && posB && posA !== posB) {
+      return {
+        kind: "pos",
+        note: "系统已有另一词性：" + enB + "（" + posB + "）· " + zhB
+      };
+    }
+    const level = cand && cand.level ? cand.level : zhOverlapLevel(zhA, zhB);
+    let dist = 99;
+    if (cand && typeof cand.dist === "number") dist = cand.dist;
+    else {
+      try { dist = searchEditDistance(enA.toLowerCase(), enB.toLowerCase()); } catch (e) { dist = 99; }
+    }
+    if (dist <= 2 && level >= 2) {
+      return { kind: "typo", note: "疑似拼写错误：系统已有 " + enB + "（" + (posB || "?") + "）· " + zhB };
+    }
+    if (level === 1) {
+      return { kind: "related", note: "系统已有相关词：" + enB + "（" + (posB || "?") + "）· " + zhB };
+    }
+    return { kind: "synonym", note: "同译异拼：" + enB + "（" + (posB || "?") + "）· " + zhB };
+  }
   function conflictFor(en, zh) {
     const k = String(en || "").toLowerCase();
     const base = baseWordOf(en);
-    const out = { sameEnDiffZh: null, systemSame: null, sameZhDiffEn: [], nearTypo: false };
+    const out = { sameEnDiffZh: null, systemSame: null, sameZhDiffEn: [], softSameZh: [], nearTypo: false };
     if (base) {
       const lv = zhOverlapLevel(zh, base.zh);
       if (lv === 2) out.systemSame = base;
       else if (normZh(zh) && normZh(base.zh)) out.sameEnDiffZh = base;
     }
     if (!out.sameEnDiffZh) {
-      out.sameZhDiffEn = systemSameZhCandidates(k, zh);
-      out.nearTypo = out.sameZhDiffEn.some(function (x) { return x.dist <= 2; });
+      const all = systemSameZhCandidates(k, zh).map(function (c) {
+        const rel = peerRelation({ en: k, zh: zh, pos: "" }, c);
+        c.kind = rel.kind;
+        c.note = rel.note;
+        return c;
+      });
+      out.sameZhDiffEn = all.filter(function (x) { return x.kind === "typo"; });
+      out.softSameZh = all.filter(function (x) { return x.kind !== "typo"; });
+      out.nearTypo = out.sameZhDiffEn.length > 0;
     }
     return out;
   }
@@ -34277,7 +34405,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       const unique = enKey + "|" + full;
       if (seen[unique]) return;
       seen[unique] = 1;
-      const rec = { en: w.en, norm: full };
+      const rec = { en: w.en, zh: String(w.zh || ""), pos: String(w.pos || "") || guessPos(w.en), norm: full };
       (idx.exact[full] || (idx.exact[full] = [])).push(rec);
       zhSegments(w.zh).forEach(function (s) {
         (idx.seg[s] || (idx.seg[s] = [])).push(rec);
@@ -34306,7 +34434,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
         const ek = String(it.en || "").toLowerCase();
         if (!ek || ek === k) continue;
         const key = ek + "|" + it.norm;
-        if (!found[key] || found[key].level < level) found[key] = { en: it.en, level: level };
+        if (!found[key] || found[key].level < level) found[key] = { en: it.en, zh: it.zh || "", pos: it.pos || "", norm: it.norm, level: level };
       }
     }
     add(idx.exact[q], 2);
@@ -34351,9 +34479,17 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     if (!w || !w.en) return "";
     const peers = zhPeerLookup(w);
     if (!peers.length) return "";
-    peers.sort(function (a, b) { return (b.level - a.level) || (a.en.length - b.en.length); });
-    return "同译异拼：" + peers.slice(0, 2).map(function (x) { return x.en; }).join(" / ")
-      + (peers.length > 2 ? " 等" : "");
+    const ranked = peers.map(function (p) {
+      const rel = peerRelation(w, p);
+      return { peer: p, kind: rel.kind, note: rel.note };
+    }).sort(function (a, b) {
+      const rank = { typo: 0, pos: 1, phrase: 2, related: 3, synonym: 4, none: 9 };
+      return ((rank[a.kind] || 9) - (rank[b.kind] || 9)) || (a.peer.en.length - b.peer.en.length);
+    });
+    const first = ranked[0];
+    if (!first || !first.note) return "";
+    if (ranked.length > 1) return first.note + " 等";
+    return first.note;
   }
 
   function saveMineRows(text, alsoFilter) {
@@ -36797,7 +36933,8 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       + '<button class="' + (bankTab === "self" ? "on" : "") + '" data-act="lib-tab" data-tab="self">全部自加词</button>'
       + '<button class="' + (bankTab === "draft" ? "on" : "") + '" data-act="lib-tab" data-tab="draft">我的词库</button>'
       + "</div>"
-      + (bankTab === "self" ? renderAllSelf() : bankTab === "draft" ? renderBanks() : renderLib());
+      + (bankTab === "self" ? renderAllSelf() : bankTab === "draft" ? renderBanks() : renderLib())
+      + '<button type="button" class="bank-topbtn" id="bankTopBtn" data-act="bank-top" aria-label="回到顶部" title="回到顶部">↑</button>';
   }
 
   /* 从词库挑一批直接背：设个临时筛选 @lib */
@@ -37011,6 +37148,14 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
     if (a === "bank-open") { bankOpen = btn.dataset.id; render(); return; }
     if (a === "bank-back") { bankOpen = null; render(); return; }
     if (a === "bank-view-self") { bankOpen = null; bankTab = "self"; libCat = "all"; render(); return; }
+    if (a === "bank-top") {
+      const sc = mainTab === "tools" ? document.getElementById("toolsView") : document.getElementById("stage");
+      if (sc) {
+        if (typeof faLinearScroll === "function") faLinearScroll(sc, 0, 0, 220);
+        else sc.scrollTop = 0;
+      }
+      return;
+    }
     if (a === "bank-self-del") { deleteSelfFromOverview(btn.dataset.en || ""); return; }
     if (a === "bank-addrow") { if (b) { b.words.push({ en: "", zh: "" }); save(); render(); } return; }
     if (a === "bank-delrow") {
@@ -40264,13 +40409,52 @@ function fbOpenFeedback() {
 
   /* 词库顶部不再用 JS 逐帧改 height 做“线性折叠”：
      高度变化会让列表在滚动时多走一倍距离，手指跟内容永远对不上。
-     改成正常页面滚动，只把 tab 条 sticky 在工具子页标题下面。 */
+     改成正常页面滚动：tab 和搜索框 sticky，列表深滚后出现回顶部按钮。 */
+  let bankTopScroll = null;
+  function bankTopScroller() {
+    if (mainTab === "tools") return document.getElementById("toolsView");
+    if (area === "bank") return document.getElementById("stage");
+    return null;
+  }
   function bindBankFold() {
+    if (bankTopScroll && bankTopScroll.el) {
+      bankTopScroll.el.removeEventListener("scroll", bankTopScroll.kick);
+    }
+    bankTopScroll = null;
     const tv = document.getElementById("toolsView");
-    if (!tv) return;
-    const head = tv.querySelector(".tools-sub-head");
-    const top = head ? Math.round(head.getBoundingClientRect().height) : 0;
-    tv.style.setProperty("--bank-tabs-top", top + "px");
+    const stage = document.getElementById("stage");
+    const scroller = bankTopScroller();
+    const tabs = scroller ? scroller.querySelector(".lib-tabs") : document.querySelector(".lib-tabs");
+    const tabH = tabs ? Math.round(tabs.getBoundingClientRect().height) : 0;
+    if (tv) {
+      const head = tv.querySelector(".tools-sub-head");
+      const top = head ? Math.round(head.getBoundingClientRect().height) : 0;
+      tv.style.setProperty("--bank-tabs-top", top + "px");
+      tv.style.setProperty("--bank-tabs-h", tabH + "px");
+    }
+    if (stage) stage.style.setProperty("--bank-tabs-h", tabH + "px");
+    const btn = scroller ? scroller.querySelector("#bankTopBtn") : null;
+    if (!scroller || !btn) return;
+    const sync = function () {
+      const h = scroller.clientHeight || 600;
+      const y = scroller.scrollTop || 0;
+      const showLine = Math.max(320, h * 0.7);
+      const hideLine = Math.max(220, showLine * 0.6);
+      const on = btn.classList.contains("show");
+      if (on) {
+        if (y < hideLine) btn.classList.remove("show");
+      } else if (y > showLine) {
+        btn.classList.add("show");
+      }
+    };
+    let raf = 0;
+    const kick = function () {
+      if (raf) return;
+      raf = window.requestAnimationFrame(function () { raf = 0; sync(); });
+    };
+    scroller.addEventListener("scroll", kick, { passive: true });
+    bankTopScroll = { el: scroller, kick: kick };
+    sync();
   }
 
   /* ══════════ 听力 ══════════
@@ -45693,16 +45877,19 @@ function fbOpenFeedback() {
     String(txt || "").split(/\r?\n/).forEach(function (line) {
       let s = line.replace(/^\s*[-*•\d]+[.、)．]?\s*/, "").replace(/[`*]/g, "").trim();
       if (!s) return;
-      let en = "", zh = "";
+      let en = "", zh = "", note = "";
       const parts = s.split(/\s*[|｜\t]\s*/);
-      if (parts.length >= 2) { en = parts[0]; zh = parts.slice(1).join(" "); }
+      if (parts.length >= 3) { en = parts[0]; zh = parts[1]; note = parts.slice(2).join(" | "); }
+      else if (parts.length >= 2) { en = parts[0]; zh = parts[1]; }
       else {
         const m = s.match(/^([A-Za-z][A-Za-z'’\-\/ ]{1,60})[\s：:—-]+(.+)$/);
         if (m) { en = m[1]; zh = m[2]; }
       }
       en = String(en || "").replace(/[^A-Za-z'’\-\/ ]+/g, " ").replace(/\s+/g, " ").trim();
       zh = String(zh || "").trim();
-      if (en.length >= 2 && /[A-Za-z]/.test(en)) rows.push({ en: en, zh: zh });
+      note = String(note || "").replace(/^(?:校对建议|建议|提示)[:：]\s*/, "").trim();
+      if (/^(?:无|没有|正常|none|ok)[。.]?$/i.test(note)) note = "";
+      if (en.length >= 2 && /[A-Za-z]/.test(en)) rows.push({ en: en, zh: zh, aiNote: note });
     });
     return rows;
   }
@@ -45713,20 +45900,24 @@ function fbOpenFeedback() {
     if (!list.length) { toast("先识别出几行，再让 AI 整理"); return; }
     const lines = list.slice(0, 80).map(function (r) { return String(r.en || "").trim() + " | " + String(r.zh || "").trim(); }).join("\n");
     aiBeginTask({
-      head: "AI 整理识别行", word: "拍照加词",
-      meta: "只改拼写和中文，不改原意",
-      system: "你是轮机英语词库编辑，只整理印刷体 OCR 识别出来的英文词条和中文释义。",
+      head: "AI 整理 · 校对识别行", word: "拍照加词",
+      meta: "整理拼写和中文，并给逐行校对建议",
+      system: "你是轮机英语词库编辑，只整理印刷体 OCR 识别出来的英文词条和中文释义，并做校对建议。",
       prompt: "下面是手机上识别出来的词条，格式是「英文 | 中文」，可能有拼写错、漏字母、中文为空或串到下一行。\n\n" + lines
-        + "\n\n请逐行整理：修正明显的 OCR 拼写错误；保留轮机英语专业词；补最短的中文释义；不改词义、不要添加原文没有的词。"
-        + "\n只输出整理后的词条，一行一条，严格用「英文 | 中文」格式，不要编号、标题、解释或空行。",
-      maxTokens: 1500, again: "重新整理",
+        + "\n\n请逐行输出三列：英文 | 中文 | 校对建议。"
+        + "\n第一列：只修正明显的 OCR 拼写错误，保留轮机英语专业词；不要为了凑同义或近义把英文改成另一个词。"
+        + "\n第二列：补最短的中文释义；只修正明显抄错 / 漏字，不要改词义。"
+        + "\n第三列：如果有疑似拼写、词性不同、单词/词组、同译异拼或中文可能抄错，用一句简短中文写建议；没有就写“无”。"
+        + "\n严格用「英文 | 中文 | 校对建议」格式，一行一条，不要编号、标题、解释或空行。",
+      maxTokens: 1800, again: "重新整理",
       applyLabel: "替换识别行",
       onApply: function (txt) {
         const rows = aiParseCleanRows(txt);
         if (!rows.length) { toast("这份结果里没有可用的词条"); return false; }
+        const noted = rows.filter(function (r) { return r.aiNote; }).length;
         addRows = rows; addCur = 0;
         renderAdd();
-        addStatus("AI 整理好了 " + rows.length + " 行 —— 核对一下再导入");
+        addStatus("AI 整理好了 " + rows.length + " 行" + (noted ? "，带 " + noted + " 条校对建议" : "") + " —— 核对一下再导入");
         toast("识别行已替换");
         return true;
       }
@@ -52072,7 +52263,8 @@ function openSharePanel() {
   let addBusy = false;
   let addMsg = "";
   let addWarn = false;         // 识别结果太离谱，提示清空
-  let addTarget = "custom";    // 导入到哪儿：custom = 单词表，其它是词库 id，__new = 新建词库
+  let addTarget = "custom";    // 导入到哪儿：custom = 自加词，其它是词库 id，__new = 新建词库
+  let addNewBankName = "";     // 选“新建词库”时给新词库起的名字
   let viewerZoom = 1;
   let tessLibP = null;
   let ocrWorkerP = null;
@@ -52734,10 +52926,49 @@ function openSharePanel() {
   let undoConfirmEl = null;
 
   function addTargetTitle(t) {
-    if (t === "__new") return "新建词库";
+    if (t === "__new") {
+      const n = String(addNewBankName || "").trim();
+      return n ? "新建词库：" + n : "新建词库";
+    }
     if (t === "custom") return "自加词（不分组）";
     const b = bankById(t);
     return b ? "词库：" + b.name : "自加词（不分组）";
+  }
+  function addTargetCurrentLabel(t) {
+    if (t === "__new") {
+      const n = String(addNewBankName || "").trim();
+      return n ? "新建词库：" + n : "+ 新建词库";
+    }
+    if (t === "custom") return "自加词（不分组）";
+    const b = bankById(t);
+    return b ? "词库：" + b.name : "自加词（不分组）";
+  }
+  function renderAddTargetMenu() {
+    const menu = document.getElementById("addTargetMenu");
+    if (!menu) return;
+    const wasOpen = !menu.hidden;
+    const valid = addTarget === "custom" || addTarget === "__new" || !!bankById(addTarget);
+    if (!valid) addTarget = "custom";
+    const opts = [{ v: "custom", label: "自加词（不分组）" }];
+    (st.banks || []).forEach(function (b) {
+      opts.push({ v: b.id, label: "词库：" + b.name });
+    });
+    opts.push({ v: "__new", label: "+ 新建词库" });
+    menu.innerHTML = opts.map(function (o) {
+      return '<button type="button" class="add-target-opt' + (o.v === addTarget ? " on" : "")
+        + '" data-add="target" data-v="' + esc(o.v) + '" role="option" aria-selected="'
+        + (o.v === addTarget ? "true" : "false") + '">'
+        + '<span>' + esc(o.label) + '</span><i class="tick">✓</i></button>';
+    }).join("");
+    const label = document.getElementById("addTargetLabel");
+    if (label) label.textContent = addTargetCurrentLabel(addTarget);
+    const hidden = document.getElementById("addTarget");
+    if (hidden) hidden.value = addTarget;
+    const btn = document.getElementById("addTargetBtn");
+    if (btn) btn.setAttribute("aria-expanded", wasOpen ? "true" : "false");
+    const row = document.getElementById("addNewBankRow");
+    if (row) row.hidden = addTarget !== "__new";
+    menu.hidden = !wasOpen;
   }
 
   function planAddImport() {
@@ -52865,8 +53096,10 @@ function openSharePanel() {
 
   function applyImportPlan(plan) {
     const target = plan.target;
+    const newName = String(addNewBankName || "").trim();
+    const targetLabel = addTargetTitle(target);
     let bank = null;
-    if (target === "__new") bank = newBank();
+    if (target === "__new") bank = newBank(newName || undefined);
     else if (bankById(target)) bank = bankById(target);
     const createdBank = target === "__new";
     const batch = "imp" + now() + "_" + Math.floor(Math.random() * 100000);
@@ -52910,12 +53143,14 @@ function openSharePanel() {
       return;
     }
     lastImport = {
-      id: batch, added: added, target: target, targetLabel: addTargetTitle(target),
-      bankId: bank ? bank.id : "", createdBank: createdBank,
+      id: batch, added: added, target: target, targetLabel: targetLabel,
+      bankId: bank ? bank.id : "", createdBank: createdBank, newBankName: newName,
       rows: addRows.map(function (r) { return { en: r.en || "", zh: r.zh || "" }; }),
       shots: addShots.map(function (s) { return { url: s.url, done: !!s.done }; })
     };
     addShots = []; addRows = []; addCur = 0; addWarn = false; addBusy = false;
+    addNewBankName = "";
+    if (bank) addTarget = bank.id;
     if (bank) { area = "bank"; bankOpen = bank.id; }
     save(); rebuildWordlist(); buildQueue(); render(); renderAdd(); renderAddResult();
     toast("已导入 " + added.length + " 个到 " + (lastImport.targetLabel || "自加词")
@@ -52975,7 +53210,7 @@ function openSharePanel() {
     }
     addRows = (rec.rows || []).map(function (r) { return { en: r.en || "", zh: r.zh || "" }; });
     addShots = (rec.shots || []).map(function (s) { return { url: s.url, done: !!s.done }; });
-    addCur = 0; addTarget = rec.target || "custom"; addWarn = false;
+    addCur = 0; addTarget = rec.target || "custom"; addNewBankName = rec.newBankName || ""; addWarn = false;
     lastImport = null;
     save(); rebuildWordlist(); buildQueue(); render(); renderAdd(); renderAddResult();
     toast("撤销了刚才导入的 " + removed + " 个词");
@@ -53009,6 +53244,8 @@ function openSharePanel() {
   function renderAdd() {
     const p = document.getElementById("addPanel");
     if (!p) return;
+    const sheet = p.querySelector(".add-sheet");
+    if (sheet) sheet.classList.toggle("has-rows", addRows.length > 0);
     const cnt = document.getElementById("addCount");
     if (cnt) cnt.textContent = addShots.length + " 张图 · " + addRows.length + " 行";
 
@@ -53057,10 +53294,16 @@ function openSharePanel() {
               } else if (cf.sameZhDiffEn && cf.sameZhDiffEn.length) {
                 const c = cf.sameZhDiffEn[0].word;
                 hint = '<div class="add-row-hint warn">' + (cf.nearTypo ? "疑似拼写错误" : "同译异拼") + "：系统已有 " + esc(c.en) + " · " + esc(c.zh || "") + "</div>";
+              } else if (cf.softSameZh && cf.softSameZh.length) {
+                hint = '<div class="add-row-hint">' + esc(cf.softSameZh[0].note || "") + "</div>";
               } else if (cf.systemSame) {
                 hint = '<div class="add-row-hint">' + (base && base.src === "book" ? "教材内已有该词" : "系统内已有该词") + "，仍可加入自加词</div>";
               }
             }
+          }
+          const aiNote = String(r.aiNote || "").trim();
+          if (aiNote && aiNote !== "无") {
+            hint += '<div class="add-row-hint ai">AI 校对：' + esc(aiNote) + "</div>";
           }
           return '<div class="add-row"><span class="rn">' + (i + 1) + "</span>"
             + '<input data-r="' + i + '" data-k="en" value="' + esc(r.en) + '" placeholder="english" autocapitalize="off" autocorrect="off" spellcheck="false">'
@@ -53074,14 +53317,7 @@ function openSharePanel() {
     const imp = document.getElementById("addImport");
     if (imp) imp.textContent = addRows.length ? "全部导入（" + addRows.length + " 行）" : "全部导入";
 
-    const tg = document.getElementById("addTarget");
-    if (tg) {
-      let html = '<option value="custom">自加词（不分组）</option>';
-      st.banks.forEach(function (b) { html += '<option value="' + b.id + '">词库：' + esc(b.name) + "</option>"; });
-      html += '<option value="__new">+ 新建词库</option>';
-      tg.innerHTML = html;
-      tg.value = (addTarget === "custom" || addTarget === "__new" || bankById(addTarget)) ? addTarget : "custom";
-    }
+    renderAddTargetMenu();
     const ocr = document.getElementById("ocrAll");
     if (ocr) {
       const left = addShots.filter(function (s) { return !s.done; }).length;
@@ -53131,10 +53367,19 @@ function openSharePanel() {
       + '<div class="add-preview" id="addPreview"></div>'
       + '<div class="add-list" id="addRowList"></div>'
       + '<div class="add-libhint" id="addLibHint"></div>'
-      + '<div class="add-target-row"><span class="hint">导入到</span><select id="addTarget" class="add-target"></select></div>'
+      + '<div class="add-target-row"><span class="hint">导入到</span>'
+      + '<div class="add-target-wrap" id="addTargetWrap">'
+      + '<button type="button" class="add-target-btn" id="addTargetBtn" aria-haspopup="listbox" aria-expanded="false">'
+      + '<span id="addTargetLabel">自加词（不分组）</span><span class="caret">⌄</span></button>'
+      + '<div class="add-target-menu" id="addTargetMenu" role="listbox" hidden></div>'
+      + '<input type="hidden" id="addTarget" value="custom">'
+      + "</div></div>"
+      + '<div class="add-newbank-row" id="addNewBankRow" hidden>'
+      + '<input type="text" id="addNewBankName" class="add-newbank-input" maxlength="20" placeholder="给新词库起个名字（可不填）" autocomplete="off" spellcheck="false">'
+      + "</div>"
       + '<div class="add-result" id="addResult" style="display:none"></div>'
       + '<div class="add-foot">'
-      + '<button class="mini" id="addAiClean">✨ AI 整理</button>'
+      + '<button class="mini" id="addAiClean">✨ AI 整理 · 校对</button>'
       + '<button class="mini" id="addRowBtn">+ 加一行</button>'
       + '<button class="mini primary" id="addImport">全部导入</button>'
       + "</div>"
@@ -53159,6 +53404,15 @@ function openSharePanel() {
       const t = e.target;
       if (t === el) { closeAddPanel(); return; }
       if (t.closest("#addClose")) { closeAddPanel(); return; }
+      if (t.closest("#addTargetBtn")) {
+        const menu = el.querySelector("#addTargetMenu");
+        const btn = el.querySelector("#addTargetBtn");
+        if (!menu) return;
+        menu.hidden = !menu.hidden;
+        if (btn) btn.setAttribute("aria-expanded", menu.hidden ? "false" : "true");
+        return;
+      }
+      if (!t.closest("#addTargetWrap")) closeAddTargetMenu();
 
       const shot = t.closest("[data-shot]");
       if (shot) { addCur = Number(shot.dataset.shot) || 0; renderAdd(); return; }
@@ -53205,6 +53459,14 @@ function openSharePanel() {
             renderAdd();
             addStatus("第 " + (i + 1) + " 行填好了 —— 系统已有也可以加入自加词，导入时会再检查一次");
           }
+        } else if (k === "target") {
+          addTarget = add.dataset.v || "custom";
+          closeAddTargetMenu();
+          renderAddTargetMenu();
+          if (addTarget === "__new") {
+            const inp = el.querySelector("#addNewBankName");
+            if (inp) window.setTimeout(function () { inp.focus(); }, 20);
+          }
         }
         return;
       }
@@ -53244,10 +53506,16 @@ function openSharePanel() {
 
     el.addEventListener("input", function (e) {
       const t = e.target;
+      if (t && t.id === "addNewBankName") {
+        addNewBankName = t.value;
+        renderAddTargetMenu();
+        return;
+      }
       if (!t || !t.dataset || t.dataset.r === undefined) return;
       const i = Number(t.dataset.r);
       if (!addRows[i]) return;
       addRows[i][t.dataset.k] = t.value;
+      if (t.dataset.k === "en" || t.dataset.k === "zh") delete addRows[i].aiNote;
       // 打英文的时候顺手看看词库里有没有同一个词
       if (t.dataset.k === "en") renderLibHint(i, t.value);
     });
@@ -53285,8 +53553,12 @@ function openSharePanel() {
     }
     if (camIn) camIn.addEventListener("change", function () { takePicked(camIn); });
     if (galIn) galIn.addEventListener("change", function () { takePicked(galIn); });
-    const tg = el.querySelector("#addTarget");
-    if (tg) tg.addEventListener("change", function () { addTarget = tg.value; });
+    const closeAddTargetMenu = function () {
+      const menu = el.querySelector("#addTargetMenu");
+      const btn = el.querySelector("#addTargetBtn");
+      if (menu) menu.hidden = true;
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    };
     el.addEventListener("click", function (e) {
       if (e.target.closest && e.target.closest("#addUndo")) { openUndoConfirm(); }
     });
@@ -53307,7 +53579,13 @@ function openSharePanel() {
 
   function closeAddPanel() {
     const el = document.getElementById("addPanel");
-    if (el) el.classList.remove("show");
+    if (el) {
+      const menu = el.querySelector("#addTargetMenu");
+      const btn = el.querySelector("#addTargetBtn");
+      if (menu) menu.hidden = true;
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      el.classList.remove("show");
+    }
   }
 
   /* ══════════ 跟读 ══════════
@@ -54224,6 +54502,11 @@ armUpdWatch();               // 回前台 / 每 30 分钟 / 网络恢复都会�
       has: isMine,
       all: function () { return allSelfEntries().map(function (e) { return selfDisplayWord(e.word); }); },
       remove: removeSelfWord
+    },
+    conflict: {
+      of: conflictFor,
+      note: sameZhPeerNote,
+      pos: wordPos
     },
     libSrc: {
       of: srcOf,
