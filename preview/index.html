@@ -10803,6 +10803,22 @@ html[data-theme="dark"] .card-alt, html[data-theme="dark"] .lib-alt { color: #f0
 html[data-theme="dark"] .add-cam-fallback { background: rgba(245, 174, 77, .10); color: #f0c27a; }
 .conflict-sheet .mini-btns { flex-wrap: wrap; }
 .lh-tag { font-style: normal; font-size: 10px; color: var(--acc); margin-left: 4px; }
+/* 识别包下载进度卡 */
+.pack-progress { flex: 0 0 auto; margin: 2px 0 4px; padding: 12px 13px; border: 1px solid rgba(var(--acc-rgb), .28); border-radius: 14px; background: var(--panel); box-shadow: 0 4px 14px var(--shadowed); }
+.pack-progress[hidden] { display: none; }
+.pp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.pp-top b { font-size: 14px; color: var(--txt); }
+.pp-top span { flex: 0 0 auto; color: var(--acc); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pp-sub { margin-top: 3px; color: var(--dim); font-size: 11.5px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.pp-bar { height: 8px; margin-top: 9px; overflow: hidden; border-radius: 999px; background: var(--acc-soft); }
+.pp-bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--acc2), var(--acc)); transition: width .18s linear; }
+.pp-detail { margin-top: 7px; color: var(--dim); font-size: 11.5px; line-height: 1.5; }
+.pp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.pp-actions[hidden] { display: none; }
+.ocr-fallback { flex: 0 0 auto; margin: 2px 0 4px; padding: 10px 12px; border: 1px dashed rgba(var(--acc-rgb), .4); border-radius: 12px; background: var(--acc-soft); }
+.ocr-fallback[hidden] { display: none; }
+.of-msg { color: var(--dim); font-size: 12px; line-height: 1.55; margin-bottom: 7px; }
+.ocr-fallback .mini-btns { flex-wrap: wrap; }
 
   </style>
 </head>
@@ -26517,8 +26533,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.1.5";         /* 外显版本 */
-  const APP_BUILD = "6.1.5";           /* 内部构建号 */
+  const APP_VERSION = "6.1.6";         /* 外显版本 */
+  const APP_BUILD = "6.1.6";           /* 内部构建号 */
   const APP_DATE = "2026-12-28";
   const CHANGELOG = [
   {
@@ -52405,7 +52421,7 @@ function openSharePanel() {
         if (settled) return;
         settled = true;
         rej(new Error("NO_PACK"));
-      }, 12000);
+      }, 5000);
       const done = function (fn, v) {
         if (settled) return;
         settled = true;
@@ -52425,6 +52441,110 @@ function openSharePanel() {
     });
   }
 
+  const PACK_FILE_SIZES = [66695, 123724, 3938656, 4113088];
+  const PACK_TOTAL_BYTES = PACK_FILE_SIZES.reduce(function (a, b) { return a + b; }, 0);
+  const PACK_FILE_LABELS = {
+    "tesseract.min.js": "识别引擎脚本",
+    "worker.min.js": "识别工作线程",
+    "tesseract-core-simd-lstm.wasm.js": "核心识别文件",
+    "eng.traineddata": "英文识别模型"
+  };
+  let packUiLast = { at: 0, bytes: 0, speed: 0 };
+  function packMb(n) { return (Number(n) / 1048576).toFixed(1) + " MB"; }
+  function packName(name) { return PACK_FILE_LABELS[name] || "识别文件"; }
+  function packUiSetState(text) {
+    const state = document.getElementById("packState");
+    if (state) state.textContent = text || "";
+  }
+  function packUiPrepare() {
+    const card = document.getElementById("packProgressCard");
+    if (!card) return;
+    card.hidden = false;
+    const title = document.getElementById("ppTitle");
+    const pct = document.getElementById("ppPct");
+    const sub = document.getElementById("ppSub");
+    const fill = document.getElementById("ppFill");
+    const detail = document.getElementById("ppDetail");
+    const acts = document.getElementById("ppActions");
+    if (title) title.textContent = "正在下载识别包";
+    if (pct) pct.textContent = "0%";
+    if (sub) sub.textContent = "首次使用约 8 MB，只下载一次";
+    if (fill) fill.style.width = "0%";
+    if (detail) detail.textContent = "正在准备下载…";
+    if (acts) acts.hidden = true;
+    packUiLast = { at: 0, bytes: 0, speed: 0 };
+    addStatus("");
+    packUiSetState("正在准备下载识别包…");
+  }
+  function packUiProgress(i, n, name, down, total, retry) {
+    const card = document.getElementById("packProgressCard");
+    if (!card) return;
+    card.hidden = false;
+    const idx = Math.max(1, Number(i) || 1);
+    const count = Math.max(idx, Number(n) || 4);
+    const have = Math.max(0, Number(down) || 0);
+    const curTotal = Math.max(have, Number(total) || PACK_FILE_SIZES[idx - 1] || 0);
+    let doneBytes = have;
+    for (let k = 0; k < idx - 1; k++) doneBytes += PACK_FILE_SIZES[k] || 0;
+    if (curTotal > 0 && have > curTotal) doneBytes = doneBytes - have + curTotal;
+    const pctN = PACK_TOTAL_BYTES ? Math.min(100, Math.round(doneBytes / PACK_TOTAL_BYTES * 100)) : 0;
+    const now = Date.now();
+    if (packUiLast.at && now - packUiLast.at >= 300) {
+      const db = doneBytes - packUiLast.bytes;
+      const dt = now - packUiLast.at;
+      if (db >= 0 && dt > 0) packUiLast.speed = db * 1000 / dt;
+      packUiLast.at = now;
+      packUiLast.bytes = doneBytes;
+    } else if (!packUiLast.at) {
+      packUiLast.at = now;
+      packUiLast.bytes = doneBytes;
+    }
+    const speedTxt = packUiLast.speed > 0
+      ? (packUiLast.speed >= 1048576 ? (packUiLast.speed / 1048576).toFixed(1) + " MB/s" : Math.round(packUiLast.speed / 1024) + " KB/s")
+      : "";
+    const title = document.getElementById("ppTitle");
+    const pct = document.getElementById("ppPct");
+    const sub = document.getElementById("ppSub");
+    const fill = document.getElementById("ppFill");
+    const detail = document.getElementById("ppDetail");
+    const acts = document.getElementById("ppActions");
+    if (title) title.textContent = "正在下载识别包";
+    if (pct) pct.textContent = pctN + "%";
+    if (sub) sub.textContent = "已下载 " + packMb(doneBytes) + " / " + packMb(PACK_TOTAL_BYTES) + (speedTxt ? " · 约 " + speedTxt : "");
+    if (fill) fill.style.width = pctN + "%";
+    if (detail) {
+      let t = "正在下载" + packName(name) + "（" + idx + "/" + count + "）";
+      if (Number(retry) > 1) t += " · 第 " + retry + "/3 次重试";
+      t += " · 本文件 " + (curTotal ? Math.min(100, Math.round(have / curTotal * 100)) + "%" : "…");
+      detail.textContent = t;
+    }
+    if (acts) acts.hidden = true;
+    packUiSetState("正在下载识别包 " + pctN + "%");
+  }
+  function packUiDone() {
+    const card = document.getElementById("packProgressCard");
+    if (card) card.hidden = true;
+    packUiSetState("识别包已经装好了，以后点「识别」直接用");
+  }
+  function packUiFail(msg) {
+    const card = document.getElementById("packProgressCard");
+    if (!card) return;
+    card.hidden = false;
+    const title = document.getElementById("ppTitle");
+    const pct = document.getElementById("ppPct");
+    const sub = document.getElementById("ppSub");
+    const fill = document.getElementById("ppFill");
+    const detail = document.getElementById("ppDetail");
+    const acts = document.getElementById("ppActions");
+    if (title) title.textContent = "识别包没下成";
+    if (pct) pct.textContent = "";
+    if (sub) sub.textContent = String(msg || "网络中断了");
+    if (fill) fill.style.width = "0%";
+    if (detail) detail.textContent = "检查网络后重试，已经下载的部分会保留";
+    if (acts) acts.hidden = false;
+    packUiSetState("识别包没下成");
+  }
+
   /* 识别包（约 8 MB）不在安装包里：第一次点「识别」才下，壳子下到 filesDir/ocr，下完就不用再下。
      单独下是为了让安装包只有 170 KB —— 3.4 MB 的包在手机上老是被半路掐断。 */
   function fetchOcrPack() {
@@ -52436,28 +52556,39 @@ function openSharePanel() {
         if (ticks > 900 && !done) {
           done = true;
           window.clearInterval(timer);
+          packUiFail("等太久了，先关掉面板再点一次");
           rej(new Error("等太久了，先关掉面板再点一次"));
         }
       }, 1000);
-      window.__packProgress = function (i, n, name) {
-        addStatus("正在下识别包 " + i + "/" + n + " · " + name);
+      window.__packProgress = function (i, n, name, down, total, retry) {
+        packUiProgress(i, n, name, down, total, retry);
       };
       window.__packDone = function (ok, msg) {
         if (done) return;
         done = true;
         window.clearInterval(timer);
-        if (ok) res();
-        else rej(new Error(msg || "识别包没下成"));
+        if (ok) {
+          packUiDone();
+          res();
+        } else {
+          packUiFail(msg || "识别包没下成");
+          rej(new Error(msg || "识别包没下成"));
+        }
       };
       if (!(window.AndroidUpdate && typeof window.AndroidUpdate.fetchPack === "function")) {
         done = true;
         window.clearInterval(timer);
+        packUiFail("这个安装包还不带识别包下载，装一次新版 App");
         rej(new Error("这个安装包还不带识别包下载，装一次新版 App"));
         return;
       }
-      try { window.AndroidUpdate.fetchPack(assetBase()); } catch (e) {
+      try {
+        packUiPrepare();
+        window.AndroidUpdate.fetchPack(assetBase());
+      } catch (e) {
         done = true;
         window.clearInterval(timer);
+        packUiFail("叫不动下载");
         rej(new Error("叫不动下载"));
       }
     });
@@ -52468,6 +52599,7 @@ function openSharePanel() {
     tessLibP = loadTessLibOnce(false).catch(function (e) {
       if (String(e && e.message) !== "NO_PACK") throw e;
       addStatus("第一次要下识别包（约 8 MB，只下一次）…");
+      packUiPrepare();
       return fetchOcrPack().then(function () {
         return loadTessLibOnce(true);
       }).then(function (T) {
@@ -52558,7 +52690,8 @@ function openSharePanel() {
     });
     // 给了照片就顺手开一行空的，照着打不用再点「+ 加一行」
     if (!addRows.length) addRows.push({ en: "", zh: "" });
-    addStatus("加了 " + arr.length + " 张 —— 正在识别…（AI 失败会自动改用本地识别）");
+    hideOcrFallback();
+    addStatus("加了 " + arr.length + " 张 —— 正在识别…（AI 识图优先；本地识别只适合印刷体）");
     renderAdd();
     scheduleAutoRecognize(600);
   }
@@ -52596,11 +52729,23 @@ function openSharePanel() {
     const list = rows.filter(function (r) { return r && r.en && r.en.length >= 2; });
     if (list.length < 3) return false;
     let bad = 0;
+    let known = 0;
     list.forEach(function (r) {
-      const w = String(r.en).toLowerCase().replace(/[^a-z]/g, "");
-      if (w.length < 4 || !/[aeiouy]/.test(w)) bad++;
+      const toks = String(r.en).toLowerCase().match(/[a-z]+/g) || [];
+      const good = toks.filter(function (w) { return w.length >= 3 && /[aeiouy]/.test(w); });
+      if (!toks.length || good.length / toks.length < 0.5) bad++;
+      if (toks.some(function (w) { return !!baseWordOf(w) || !!selfEntryOf(w); })) known++;
     });
-    return bad / list.length > 0.6;
+    if (bad / list.length > 0.5) return true;
+    if (known / list.length < 0.15) return true;
+    return false;
+  }
+  function ocrLooksBad(r, rows) {
+    const list = rows.filter(function (x) { return x && x.en && x.en.length >= 2; });
+    if (!list.length) return true;
+    const conf = Number(r && r.data && r.data.confidence);
+    if (isFinite(conf) && conf > 0 && conf < 55) return true;
+    return looksLikeGarbage(rows);
   }
 
   function parseOcrToRows(text) {
@@ -52783,17 +52928,28 @@ function openSharePanel() {
     return next(0);
   }
 
+  function showOcrFallback(msg) {
+    const card = document.getElementById("ocrFallbackCard");
+    const m = document.getElementById("ocrFallbackMsg");
+    if (m) m.textContent = msg || "AI 识图没成，可重试。";
+    if (card) card.hidden = false;
+  }
+  function hideOcrFallback() {
+    const card = document.getElementById("ocrFallbackCard");
+    if (card) card.hidden = true;
+  }
   function aiPhotoAll() {
     if (addBusy) { toast("识别还在跑，等它完"); return; }
     if (!aiBridgeReady()) {
       if (addShots.some(function (s) { return !s.done; })) {
-        addStatus("没有 AI 桥，改用本地识别…");
+        addStatus("没有 AI 桥，本地识别只适合印刷体…");
         ocrAll();
       } else {
         toast(addShots.length ? "这些图都识别过了" : "先拍一张，或者从相册选几张");
       }
       return;
     }
+    hideOcrFallback();
     const todo = [];
     addShots.forEach(function (s, i) { if (!s.done) todo.push({ shot: s, idx: i }); });
     if (!todo.length) {
@@ -52808,9 +52964,10 @@ function openSharePanel() {
 
     function fallback(msg) {
       addBusy = false;
-      addStatus(msg || "AI 识图没成，改用本地识别…");
+      const text = msg || "AI 识图没成，可重试。";
+      addStatus(text);
       renderAdd();
-      window.setTimeout(function () { ocrAll(); }, 30);
+      showOcrFallback(text + " 本地识别只适合印刷体。");
     }
 
     function step() {
@@ -52880,15 +53037,17 @@ function openSharePanel() {
     addBusy = true;
     renderAdd();
     let n = 0;
+    let badShots = 0;
 
     function step() {
       if (n >= todo.length) {
         addBusy = false;
         renderAdd();
-        if (looksLikeGarbage(addRows)) {
+        if (badShots) {
           addWarn = true;
           renderAdd();
-          addStatus("认出来的不像单词 —— 手写别指望识别，清空照着照片打吧");
+          addStatus("有 " + badShots + " 张本地识别不可靠 —— 照片保留，可重试 AI 识图或照着打");
+          showOcrFallback("本地识别结果不可靠：手写请重试 AI 识图，印刷体可再试一次。");
         } else {
           addWarn = false;
           renderAdd();
@@ -52905,17 +53064,29 @@ function openSharePanel() {
         return w.recognize(item.shot.url);
       }).then(function (r) {
         const text = (r && r.data && r.data.text) || "";
-        item.shot.done = true;
+        const before = addRows.length;
         const got = parseOcrToRows(text);
+        const staged = addRows.slice(before);
+        const bad = !got || ocrLooksBad(r, staged);
+        if (bad) {
+          addRows.splice(before);
+          item.shot.done = false;
+          badShots++;
+          addStatus("第 " + (n + 1) + " 张本地识别不可靠，照片保留，建议重试 AI 识图");
+        } else {
+          item.shot.done = true;
+        }
         n++;
         renderAdd();
-        if (!got) addStatus("第 " + n + " 张没认出词，照着照片手打吧");
+        if (!got && !bad) addStatus("第 " + n + " 张没认出词，照着照片手打吧");
         window.setTimeout(step, 60);
       }).catch(function (e) {
         addBusy = false;
         renderAdd();
         addStatus("");
-        toast("识别没起来：" + ((e && e.message) || e) + " —— 照片还在，照着打就行");
+        const em = String((e && e.message) || e || "识别没起来");
+        if (/识别包|下载|NO_PACK|安装包|等太久/.test(em)) packUiFail(em);
+        toast("识别没起来：" + em + " —— 照片还在，照着打就行");
       });
     }
     step();
@@ -53352,6 +53523,22 @@ function openSharePanel() {
       + '<button class="mini" id="ocrAll" hidden>识别印刷体</button>'
       + "</div>"
       + '<div class="add-status hint" id="addStatus"></div>'
+      + '<div class="ocr-fallback" id="ocrFallbackCard" hidden>'
+      + '<div class="of-msg" id="ocrFallbackMsg">AI 识图没成，可重试。</div>'
+      + '<div class="mini-btns">'
+      + '<button type="button" class="mini primary" id="ocrRetryAi">重试 AI 识图</button>'
+      + '<button type="button" class="mini" id="ocrLocal">继续本地识别（仅印刷体）</button>'
+      + "</div></div>"
+      + '<div class="pack-progress" id="packProgressCard" hidden>'
+      + '<div class="pp-top"><b id="ppTitle">正在下载识别包</b><span id="ppPct">0%</span></div>'
+      + '<div class="pp-sub" id="ppSub">首次使用约 8 MB，只下载一次</div>'
+      + '<div class="pp-bar"><i id="ppFill"></i></div>'
+      + '<div class="pp-detail" id="ppDetail">准备中…</div>'
+      + '<div class="pp-actions" id="ppActions" hidden>'
+      + '<button type="button" class="mini primary" id="ppRetry">重新下载</button>'
+      + '<button type="button" class="mini" id="ppAi">先用 AI 识图</button>'
+      + '<button type="button" class="mini" id="ppCancel">稍后再试</button>'
+      + "</div></div>"
       + '<div class="add-cam-fallback" id="addCamFallback" hidden>'
       + '<span>这张没返回照片，可重新拍或从相册选</span>'
       + '<button type="button" class="mini" id="addRetryCam">重新拍</button>'
@@ -53413,6 +53600,38 @@ function openSharePanel() {
         return;
       }
       if (!t.closest("#addTargetWrap")) closeAddTargetMenu();
+      if (t.closest("#ocrRetryAi")) {
+        hideOcrFallback();
+        aiPhotoAll();
+        return;
+      }
+      if (t.closest("#ocrLocal")) {
+        hideOcrFallback();
+        ocrAll();
+        return;
+      }
+      if (t.closest("#ppRetry")) {
+        const card = el.querySelector("#packProgressCard");
+        if (card) card.hidden = true;
+        if (addShots.length) ocrAll();
+        else {
+          packUiPrepare();
+          loadTessLib().then(function () { packUiDone(); }).catch(function (e) { packUiFail((e && e.message) || "识别包没下成"); });
+        }
+        return;
+      }
+      if (t.closest("#ppAi")) {
+        const card = el.querySelector("#packProgressCard");
+        if (card) card.hidden = true;
+        if (typeof aiPhotoAll === "function") aiPhotoAll();
+        return;
+      }
+      if (t.closest("#ppCancel")) {
+        const card = el.querySelector("#packProgressCard");
+        if (card) card.hidden = true;
+        addStatus("下载先停在这里，稍后再点识别");
+        return;
+      }
 
       const shot = t.closest("[data-shot]");
       if (shot) { addCur = Number(shot.dataset.shot) || 0; renderAdd(); return; }
