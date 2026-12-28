@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-28T11:16:28.169Z",
+  "updated": "2026-12-28T23:18:39.312Z",
   "items": [
     {
       "to": [
@@ -18,7 +18,8 @@
       "id": "NT-20261228-191000",
       "sourceName": "我",
       "createdAt": "2026-12-28T11:10:00.429Z",
-      "active": true
+      "active": false,
+      "withdrawnAt": "2026-12-28T23:18:39.312Z"
     },
     {
       "to": [
