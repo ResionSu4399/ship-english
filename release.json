@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-28",
   "stable": {
-    "version": "6.1.1",
+    "version": "6.1.2",
     "date": "2026-12-28",
     "android": {
       "url": "lunji-words.apk",
-      "size": 1869459,
-      "sha256": "80b64527228d031cce9c1196f5f87aa2476092d719315fe2afb14e2e67cc347b",
+      "size": 1885843,
+      "sha256": "643905a53fd9f49fc8ca0e348c478feb33ec4bc48839dd7c527733d33ecdb53d",
       "signer_sha256": "44d9a28ce774843419adfc1fa3bbfaa1fb8d104b3558b239342c361415742f4e"
     },
     "windows": {
@@ -17,15 +17,15 @@
       "date": "2026-12-28",
       "signed": false
     },
-    "build": "6.1.1"
+    "build": "6.1.2"
   },
   "preview": {
-    "version": "6.1.7",
+    "version": "6.1.8",
     "date": "2026-12-28",
     "android": {
       "url": "preview/lunji-words-preview.apk",
       "size": 1857171,
-      "sha256": "cb92cf7ee592f97959b9ce88fdd8571fd2f8a2c4eaf577688e84001fb9b35c0f",
+      "sha256": "ffdb83cb518bbee9748054689332f8039b01a361d82a8b0437ada3f3d988e742",
       "signer_sha256": "44d9a28ce774843419adfc1fa3bbfaa1fb8d104b3558b239342c361415742f4e"
     }
   },
