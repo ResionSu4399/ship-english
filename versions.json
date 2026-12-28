@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "at": 1798429778048,
+  "at": 1798432280491,
   "list": [
     {
       "version": "6.1.7",
@@ -69,6 +69,17 @@
       "at": 1798413008528
     },
     {
+      "version": "6.1.2",
+      "channel": "stable",
+      "html": "versions/6.1.2/stable/index.html",
+      "apk": "versions/6.1.2/stable/lunji-words.apk",
+      "apkVersion": "6.1.2",
+      "size": 3724466,
+      "built": "2026-12-28 04:16:56",
+      "note": "整合发布：源码 v6.1.7 打正式号 v6.1.2",
+      "at": 1798431416706
+    },
+    {
       "version": "6.1.1",
       "channel": "preview",
       "html": "versions/6.1.1/preview/index.html",
@@ -78,6 +89,17 @@
       "built": "2026-12-27 16:48:45",
       "note": "",
       "at": 1798390125850
+    },
+    {
+      "version": "6.1.1",
+      "channel": "beta",
+      "html": "versions/6.1.1/beta/index.html",
+      "apk": "versions/6.1.1/beta/lunji-words-beta.apk",
+      "apkVersion": "6.1.1",
+      "size": 3725063,
+      "built": "2026-12-28 04:31:19",
+      "note": "",
+      "at": 1798432280490
     },
     {
       "version": "6.1.1",
