@@ -26533,8 +26533,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.1.7";         /* 外显版本 */
-  const APP_BUILD = "6.1.7";           /* 内部构建号 */
+  const APP_VERSION = "6.1.8";         /* 外显版本 */
+  const APP_BUILD = "6.1.8";           /* 内部构建号 */
   const APP_DATE = "2026-12-28";
   const CHANGELOG = [
   {
@@ -30870,6 +30870,7 @@ function clearPrivacyConsent() {
     if (!mine.phrase && base.phrase) out.phrase = base.phrase;
     if (!mine.ipa && base.ipa) out.ipa = base.ipa;
     if (!mine.hom && base.hom) out.hom = base.hom;
+    if (base.pos && (!mine.pos || (mine.pos === "n." && base.pos !== "n." && !/\s/.test(String(mine.en || base.en || ""))))) out.pos = base.pos;
     return out;
   }
 
@@ -30902,16 +30903,20 @@ function clearPrivacyConsent() {
   }
   function selfDisplayWord(w) {
     const it = w && typeof w === "object" ? w : {};
-    return {
-      en: String(it.en || ""),
-      pos: it.pos || "n.",
-      zh: String(it.zh || ""),
-      phrase: it.phrase || "",
-      cat: it.cat || "自加",
-      ipa: it.ipa || "",
-      hom: it.hom || "",
-      note: it.note || ""
-    };
+    const base = baseWordOf(it.en);
+    const out = {};
+    Object.keys(it).forEach(function (k) { out[k] = it[k]; });
+    out.en = String(it.en || "");
+    let pos = String(it.pos || (base && base.pos) || guessPos(out.en) || "");
+    if (/\s/.test(out.en)) pos = "phr.";
+    out.pos = pos;
+    out.zh = String(it.zh || (base && base.zh) || "");
+    out.phrase = it.phrase || (base && base.phrase) || "";
+    out.cat = it.cat || "自加";
+    out.ipa = it.ipa || (base && base.ipa) || "";
+    out.hom = it.hom || (base && base.hom) || "";
+    out.note = it.note || (base && base.note) || "";
+    return out;
   }
   function allSelfEntries() {
     const map = selfEntryMap();
@@ -30938,7 +30943,7 @@ function clearPrivacyConsent() {
       const e = own[k];
       if (seen.has(k) || gone[k]) return;
       seen.add(k);
-      out.push(own[k].direct ? e.word : selfDisplayWord(e.word));
+      out.push(selfDisplayWord(e.word));
     });
     WORDS = out;
     scheduleIpaFill();   // 自加词没音标就顺手补一下（v2.30.0，异步，不挡渲染）
@@ -39170,7 +39175,9 @@ function fbOpenFeedback() {
     window.setTimeout(function () { ipaFillScheduled = false; autoFillCustomIpa(); }, 500);
   }
   function autoFillCustomIpa(done) {
-    return fillIpa((st.custom || []).filter(function (w) { return w && w.en && !w.ipa; }), done);
+    return fillIpa(allSelfEntries().map(function (e) { return e.word; }).filter(function (w) {
+      return w && w.en && !w.ipa;
+    }), done);
   }
 
   function wordPlaceInfo(hit, local, pending) {
