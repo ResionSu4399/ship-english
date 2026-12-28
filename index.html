@@ -21,19 +21,19 @@
 <link rel="icon" href="icon.png">
 <style>
 :root{
-  --paper:#f4f1e7; --paper2:#ebe6d8; --paper3:#e0dac9;
-  --ink:#102e2d; --ink2:#2d4d4a; --muted:#627b76; --faint:#8fa09b;
-  --sea:#0c5c53; --sea2:#073c37; --teal:#168b7f; --mint:#a7dfd2;
-  --gold:#b48948; --gold2:#85642e; --line:rgba(16,46,45,.14);
-  --white:#fffdf7; --shadow:0 22px 60px rgba(7,44,40,.13);
+  --paper:#eef8f6; --paper2:#e2f2ef; --paper3:#d2e8e3;
+  --ink:#103b39; --ink2:#2b5551; --muted:#607d78; --faint:#8da5a0;
+  --sea:#0d756d; --sea2:#074b46; --teal:#0f9c8d; --mint:#a9e3d8;
+  --gold:#b48948; --gold2:#85642e; --line:rgba(16,59,57,.14);
+  --white:#f9fefe; --shadow:0 22px 60px rgba(7,44,40,.13);
   --maxw:1140px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
   margin:0; color:var(--ink); background:
-    radial-gradient(1100px 600px at 88% -8%, rgba(167,223,210,.42), transparent 62%),
-    radial-gradient(800px 500px at -5% 35%, rgba(180,137,72,.10), transparent 60%),
+    radial-gradient(1100px 600px at 88% -8%, rgba(169,227,216,.58), transparent 62%),
+    radial-gradient(800px 500px at -5% 35%, rgba(180,137,72,.09), transparent 60%),
     var(--paper);
   font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
   line-height:1.65; -webkit-font-smoothing:antialiased;
@@ -84,8 +84,29 @@ h3{font-size:20px; line-height:1.3; margin-bottom:8px}
 .hero-actions{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
 .hero-meta{display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:17px; color:var(--muted); font-size:12px}
 .hero-art{position:relative; display:flex; justify-content:center; min-height:590px; align-items:center}
-.phone{width:min(285px,78vw); aspect-ratio:9/19.2; border:7px solid #ded8c9; border-radius:34px; padding:5px; background:#d8d1c1; box-shadow:0 30px 70px rgba(7,44,40,.23), inset 0 0 0 1px rgba(255,255,255,.5); transform:rotate(2deg); position:relative; z-index:2}
-.phone img{width:100%;height:100%; display:block; object-fit:cover; object-position:top center; border-radius:25px; background:var(--paper2)}
+.phone{width:min(285px,78vw); aspect-ratio:9/19.2; border:7px solid #d7ece8; border-radius:34px; padding:5px; background:#d7ece8; box-shadow:0 30px 70px rgba(7,44,40,.20), inset 0 0 0 1px rgba(255,255,255,.65); transform:rotate(2deg); position:relative; z-index:2; overflow:hidden}
+.app-snap{width:100%;height:100%; border-radius:25px; background:linear-gradient(160deg,#dff6f3 0%,#f8fdfc 54%,#e3f3ef 100%); padding:14px 12px 13px; display:flex; flex-direction:column; gap:8px; overflow:hidden; color:var(--ink); font-size:10.5px}
+.snap-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px;white-space:nowrap}
+.snap-bar small{font-weight:600;color:var(--teal);font-size:9.5px}
+.snap-tabs{display:flex;gap:5px;font-size:9.5px}
+.snap-tabs b{background:rgba(255,255,255,.75);border-radius:999px;padding:4px 8px;color:var(--teal)}
+.snap-tabs span{padding:4px 6px;color:var(--muted)}
+.snap-title{font-family:Georgia,"Songti SC",serif;font-size:18px;line-height:1.2;margin-top:4px;font-weight:600;letter-spacing:-.02em}
+.snap-card{background:rgba(255,255,255,.82);border:1px solid rgba(16,59,57,.10);border-radius:17px;padding:13px 12px;box-shadow:0 8px 22px rgba(7,44,40,.06);display:flex;flex-direction:column;gap:7px;flex:1;justify-content:center}
+.snap-kicker{font-size:9px;color:var(--teal);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.snap-word{font-family:Georgia,"Songti SC",serif;font-size:25px;font-weight:600;line-height:1.1;letter-spacing:-.03em}
+.snap-ipa{color:var(--teal);font-size:11px}
+.snap-zh{font-size:13px;color:var(--ink2)}
+.snap-btns{display:flex;gap:6px;margin-top:3px}
+.snap-btn{flex:1;text-align:center;padding:8px 6px;border-radius:10px;font-size:10px;font-weight:700;background:var(--paper2);color:var(--ink2)}
+.snap-btn.main{background:var(--sea);color:#fff}
+.snap-rows{display:flex;flex-direction:column;gap:6px}
+.snap-row{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.75);border:1px solid rgba(16,59,57,.09);border-radius:11px;padding:8px}
+.snap-row b{font-size:11px}.snap-row small{margin-left:auto;color:var(--muted);font-size:9px}
+.snap-syl{display:flex;gap:4px;flex-wrap:wrap}
+.snap-syl span{border-radius:8px;padding:4px 6px;font-size:11px;font-weight:700}
+.snap-syl .s1{background:rgba(15,156,141,.14);color:#0b766c}.snap-syl .s2{background:rgba(180,137,72,.14);color:#8a642f}.snap-syl .s3{background:rgba(93,98,200,.13);color:#5358b5}
+.snap-note{font-size:9.5px;line-height:1.45;color:var(--muted);border-left:2px solid var(--teal);padding-left:7px}
 .hero-badge{position:absolute; z-index:3; background:rgba(255,253,247,.93); border:1px solid rgba(16,46,45,.12); border-radius:14px; padding:10px 12px; box-shadow:0 12px 28px rgba(7,44,40,.12); font-size:12px; line-height:1.35; animation:float 7s ease-in-out infinite}
 .hero-badge b{display:block; font-size:13px; margin-bottom:2px}
 .hero-badge span{color:var(--muted)}
@@ -123,12 +144,27 @@ h3{font-size:20px; line-height:1.3; margin-bottom:8px}
 .module{border:1px solid var(--line); border-radius:16px; padding:18px; background:rgba(255,253,247,.58)}
 .module b{display:block; margin-bottom:5px}
 .module span{font-size:13px; color:var(--muted); line-height:1.6}
-.shot-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
-.shot-card{margin:0; padding:12px; border:1px solid var(--line); border-radius:20px; background:var(--white); box-shadow:0 10px 30px rgba(7,44,40,.05)}
-.shot-card img{display:block; width:100%; height:340px; object-fit:cover; object-position:top center; border-radius:13px; background:var(--paper2)}
-.shot-card figcaption{padding:13px 4px 3px}
-.shot-card b{display:block; font-size:14px}
-.shot-card span{font-size:12px; color:var(--muted)}
+.story-wrap{display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,.78fr); gap:42px; align-items:start}
+.story-steps{display:flex; flex-direction:column; gap:12px}
+.story-step{text-align:left; border:1px solid var(--line); border-radius:18px; padding:18px 19px; background:rgba(255,253,247,.74); color:var(--ink); cursor:pointer; font:inherit; display:flex; gap:14px; align-items:flex-start; transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.story-step:hover{transform:translateX(3px)}
+.story-step.on{border-color:rgba(15,156,141,.55); box-shadow:0 12px 28px rgba(7,44,40,.08); background:var(--white)}
+.story-no{flex:0 0 auto; width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(15,156,141,.10);color:var(--teal);font-size:12px;font-weight:800}
+.story-step b{display:block;font-size:16px;margin-bottom:3px}
+.story-step span{display:block;color:var(--muted);font-size:13px;line-height:1.55}
+.story-phone-wrap{position:sticky; top:94px; display:flex; justify-content:center}
+.story-phone{width:min(285px,78vw); aspect-ratio:9/19.2; border:7px solid #d7ece8; border-radius:34px; padding:5px; background:#d7ece8; box-shadow:0 30px 70px rgba(7,44,40,.18); overflow:hidden}
+.story-screen{display:none; width:100%;height:100%; border-radius:25px}
+.story-screen.on{display:block}
+.story-screen .app-snap{height:100%}
+.story-screen .snap-card{gap:8px}
+.story-screen .snap-row b{font-size:11px}
+.story-screen .snap-zh{font-size:12px}
+@media(max-width:900px){
+  .story-wrap{display:flex; flex-direction:column-reverse}
+  .story-phone-wrap{position:static; width:100%}
+  .story-phone{width:min(250px,68vw)}
+}
 .download{background:var(--sea2); color:#f8f3e8; position:relative; overflow:hidden}
 .download::after{content:""; position:absolute; right:-100px; bottom:-160px; width:480px;height:480px;border:1px solid rgba(255,255,255,.10);border-radius:50%;box-shadow:0 0 0 60px rgba(255,255,255,.03),0 0 0 120px rgba(255,255,255,.02)}
 .download .section-head p{color:rgba(248,243,232,.68)}
@@ -179,7 +215,7 @@ h3{font-size:20px; line-height:1.3; margin-bottom:8px}
   .download-grid{grid-template-columns:1fr}
 }
 @media(max-width:760px){
-  .wrap,.narrow{width:min(100% - 30px,680px)}
+  .wrap,.narrow{width:min(calc(100% - 30px),680px)}
   .nav-in{height:62px; gap:12px}
   .nav-links{display:none; position:absolute; left:15px; right:15px; top:68px; padding:14px; border:1px solid var(--line); border-radius:15px; background:var(--white); box-shadow:var(--shadow); flex-direction:column; align-items:stretch; gap:2px}
   .nav-links.open{display:flex}
@@ -266,7 +302,22 @@ h3{font-size:20px; line-height:1.3; margin-bottom:8px}
         </div>
       </div>
       <div class="hero-art" aria-label="Full Ahead 背词界面预览">
-        <div class="phone"><img src="shot-word.webp" alt="Full Ahead 背词卡片界面" width="540" height="1170"></div>
+        <div class="phone">
+          <div class="app-snap">
+            <div class="snap-bar">Full Ahead <small>6.1 预览中</small></div>
+            <div class="snap-tabs"><b>背单词</b><span>听力</span><span>会话</span><span>题库</span></div>
+            <div class="snap-title">学新词 · 卡片</div>
+            <div class="snap-card">
+              <span class="snap-kicker">自加词 · 与系统词同卡</span>
+              <div class="snap-word">misalignment</div>
+              <div class="snap-ipa">/ˌmɪsəˈlaɪnmənt/ · n.</div>
+              <div class="snap-zh">不对中；偏差</div>
+              <div class="snap-syl"><span class="s1">mi</span><span class="s2">sa</span><span class="s3">lign</span><span class="s1">ment</span></div>
+              <div class="snap-note">音节读整块，音素读单音，自然拼读读字母组合。</div>
+              <div class="snap-btns"><span class="snap-btn">看中文</span><span class="snap-btn main">认识</span></div>
+            </div>
+          </div>
+        </div>
         <div class="hero-badge b1"><b>📷 拍照加词</b><span>识别、整理、校对一次完成</span></div>
         <div class="hero-badge b2"><b>✨ AI 整理 · 校对</b><span>带上系统候选一起判断</span></div>
         <div class="hero-badge b3"><b>📚 自加词同卡</b><span>音标、谐音、搭配一起补齐</span></div>
@@ -362,24 +413,95 @@ h3{font-size:20px; line-height:1.3; margin-bottom:8px}
     <div class="wrap">
       <div class="section-head">
         <div>
-          <span class="eyebrow">Inside Full Ahead · 界面</span>
-          <h2>安静，但每一步都清楚。</h2>
+          <span class="eyebrow">Inside Full Ahead · 点一下体验</span>
+          <h2>顺着一条航线，看它怎么工作。</h2>
         </div>
-        <p>卡片、听力和题库保持低干扰布局，把注意力留给单词本身。新版把加词和词库整理也放进了同一套视觉语言。</p>
+        <p>点左边任意一步，右边的手机界面跟着切换。新版界面使用更轻的薄荷色、圆角卡片和清晰的分层按钮。</p>
       </div>
-      <div class="shot-grid">
-        <figure class="shot-card">
-          <img src="shot-word.webp" alt="Full Ahead 背词卡片界面" loading="lazy">
-          <figcaption><b>背词卡片</b><span>单词、音标、谐音、搭配和熟练度，翻面看中文。</span></figcaption>
-        </figure>
-        <figure class="shot-card">
-          <img src="shot-audio.webp" alt="Full Ahead 听力界面" loading="lazy">
-          <figcaption><b>听力 · 会话</b><span>整段听、逐句听，原文和中文按需展开。</span></figcaption>
-        </figure>
-        <figure class="shot-card">
-          <img src="shot-exam.webp" alt="Full Ahead 题库界面" loading="lazy">
-          <figcaption><b>章节题库</b><span>做题、判题、回看错题，英文单词可以点查。</span></figcaption>
-        </figure>
+      <div class="story-wrap">
+        <div class="story-steps" role="tablist" aria-label="功能体验">
+          <button type="button" class="story-step on" role="tab" aria-selected="true" data-story-step="word">
+            <span class="story-no">01</span><span><b>背单词</b><span>单词、音标和分层拆音。点音节、音素或自然拼读，顶部单词同步高亮。</span></span>
+          </button>
+          <button type="button" class="story-step" role="tab" aria-selected="false" data-story-step="photo">
+            <span class="story-no">02</span><span><b>拍照加词</b><span>AI 识图优先，印刷体可本地兜底；识别后 AI 整理并带上系统候选校对。</span></span>
+          </button>
+          <button type="button" class="story-step" role="tab" aria-selected="false" data-story-step="sound">
+            <span class="story-no">03</span><span><b>音节整读</b><span>音节读整块，音素读单音，自然拼读读字母组合；三层用不同颜色区分。</span></span>
+          </button>
+          <button type="button" class="story-step" role="tab" aria-selected="false" data-story-step="library">
+            <span class="story-no">04</span><span><b>词库与自加词</b><span>全部自加词 9 = 学新词 8 + 复习 1；搜索吸顶、自建词库可命名。</span></span>
+          </button>
+        </div>
+        <div class="story-phone-wrap">
+          <div class="story-phone" id="storyPhone" role="tabpanel" aria-live="polite">
+            <div class="story-screen on" data-story-screen="word">
+              <div class="app-snap">
+                <div class="snap-bar">Full Ahead <small>学新词</small></div>
+                <div class="snap-tabs"><b>背单词</b><span>听力</span><span>会话</span><span>题库</span></div>
+                <div class="snap-title">第 1 / 8 个 · 自加词</div>
+                <div class="snap-card">
+                  <span class="snap-kicker">自加词 · 与系统词同卡</span>
+                  <div class="snap-word">misalignment</div>
+                  <div class="snap-ipa">/ˌmɪsəˈlaɪnmənt/ · n.</div>
+                  <div class="snap-zh">不对中；偏差</div>
+                  <div class="snap-syl"><span class="s1">mi</span><span class="s2">sa</span><span class="s3">lign</span><span class="s1">ment</span></div>
+                  <div class="snap-note">音节、音素、自然拼读分别高亮，不再像三个重复按钮。</div>
+                  <div class="snap-btns"><span class="snap-btn">看中文</span><span class="snap-btn main">认识</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="story-screen" data-story-screen="photo">
+              <div class="app-snap">
+                <div class="snap-bar">拍照加词 <small>1 张图 · 9 行</small></div>
+                <div class="snap-tabs"><b>AI 识图</b><span>识别印刷体</span></div>
+                <div class="snap-title">识别完成 · 先校对再导入</div>
+                <div class="snap-card">
+                  <div class="snap-rows">
+                    <div class="snap-row"><b>Saturated</b><small>饱和的 · 无</small></div>
+                    <div class="snap-row"><b>short of</b><small>缺少 · 无</small></div>
+                    <div class="snap-row"><b>separation</b><small>分离 · 词性不同</small></div>
+                  </div>
+                  <div class="snap-note">系统已有另一词性：segregate（v.）· 分离。不是错词，不会强制替换。</div>
+                  <div class="snap-btns"><span class="snap-btn">AI 整理 · 校对</span><span class="snap-btn main">全部导入</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="story-screen" data-story-screen="sound">
+              <div class="app-snap">
+                <div class="snap-bar">本词拆音 <small>六种颜色，三层含义</small></div>
+                <div class="snap-title">misalignment</div>
+                <div class="snap-ipa">/ˌmɪsəˈlaɪnmənt/</div>
+                <div class="snap-card">
+                  <span class="snap-kicker">音节发音 · 整块连读</span>
+                  <div class="snap-syl"><span class="s1">mi</span><span class="s1">sa</span><span class="s1">lign</span><span class="s1">ment</span></div>
+                  <span class="snap-kicker" style="color:#b17a2e">音素拆分 · 单个音</span>
+                  <div class="snap-syl"><span class="s2">m</span><span class="s2">ɪ</span><span class="s2">s</span><span class="s2">ə</span></div>
+                  <span class="snap-kicker" style="color:#5d62c8">自然拼读 · 字母组合</span>
+                  <div class="snap-syl"><span class="s3">m</span><span class="s3">i</span><span class="s3">s</span><span class="s3">al</span><span class="s3">gn</span><span class="s3">ment</span></div>
+                  <div class="snap-note">点哪一层，顶部对应字母就用哪一层的颜色高亮。</div>
+                </div>
+              </div>
+            </div>
+            <div class="story-screen" data-story-screen="library">
+              <div class="app-snap">
+                <div class="snap-bar">词库 <small>全部自加词</small></div>
+                <div class="snap-tabs"><b>总词库</b><span>全部自加词 9</span><span>我的词库</span></div>
+                <div class="snap-card">
+                  <div class="snap-kicker">本层筛选</div>
+                  <div class="snap-title" style="font-size:17px">学新词 · 自加词（8）</div>
+                  <div class="snap-note">全部自加词 9 = 学新词 8 + 复习 1。差的 1 个在复习里，不是丢了。</div>
+                  <div class="snap-rows">
+                    <div class="snap-row"><b>misalignment</b><small>不对中</small></div>
+                    <div class="snap-row"><b>coalescence</b><small>聚结</small></div>
+                    <div class="snap-row"><b>sewage water</b><small>生活污水</small></div>
+                  </div>
+                  <div class="snap-note">搜索吸顶 · 回到顶部 · 自建词库可命名</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -536,6 +658,21 @@ h3{font-size:20px; line-height:1.3; margin-bottom:8px}
       }
     });
   }
+  var storySteps = document.querySelectorAll("[data-story-step]");
+  var storyScreens = document.querySelectorAll("[data-story-screen]");
+  function setStory(name) {
+    storySteps.forEach(function (btn) {
+      var on = btn.dataset.storyStep === name;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    storyScreens.forEach(function (screen) {
+      screen.classList.toggle("on", screen.dataset.storyScreen === name);
+    });
+  }
+  storySteps.forEach(function (btn) {
+    btn.addEventListener("click", function () { setStory(btn.dataset.storyStep); });
+  });
   var toast = document.getElementById("toast");
   function showToast(text) {
     if (!toast) return;
