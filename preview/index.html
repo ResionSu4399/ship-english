@@ -1693,6 +1693,7 @@ body.wide .sp-hero { display: none; }
 .lib-tabs {
   display: flex; gap: 4px; padding: 4px; background: var(--panel);
   border: 1px solid var(--line); border-radius: 12px;
+  position: sticky; top: var(--bank-tabs-top, 0px); z-index: 2;
 }
 .lib-tabs button {
   flex: 1; padding: 7px 8px; border: 0; border-radius: 9px; background: transparent;
@@ -1708,11 +1709,12 @@ body.wide .sp-hero { display: none; }
 .lib-stat { display: flex; gap: 14px; font-size: 12px; color: var(--dim); flex-wrap: wrap; }
 .lib-stat b { color: var(--txt); font-variant-numeric: tabular-nums; }
 .lib-osus { color: var(--acc); }
-.lib-rows { display: flex; flex-direction: column; gap: 6px; max-height: 54vh; overflow-y: auto; overflow-anchor: none; padding-right: 2px; }
+.lib-rows { display: flex; flex-direction: column; gap: 6px; max-height: none; overflow: visible; overflow-anchor: none; padding-right: 2px; }
 .lib-row {
   display: flex; align-items: center; gap: 8px; padding: 8px 10px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
   flex: 0 0 auto;
+  content-visibility: auto; contain-intrinsic-size: auto 76px;
 }
 .lib-row .grow { flex: 1; min-width: 0; }
 .lib-row .en { font-weight: 620; font-size: 13.5px; color: var(--txt); }
@@ -26448,8 +26450,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.1.3";         /* 外显版本 */
-  const APP_BUILD = "6.1.3";           /* 内部构建号 */
+  const APP_VERSION = "6.1.4";         /* 外显版本 */
+  const APP_BUILD = "6.1.4";           /* 内部构建号 */
   const APP_DATE = "2026-12-28";
   const CHANGELOG = [
   {
@@ -29969,6 +29971,12 @@ function clearPrivacyConsent() {
 
   /* ══════════ 数据 ══════════ */
   const BASE = (window.WORDS || []).slice();
+  const BASE_BY_EN = Object.create(null);
+  BASE.forEach(function (w) {
+    if (!w || !w.en) return;
+    const k = String(w.en).toLowerCase();
+    if (!BASE_BY_EN[k]) BASE_BY_EN[k] = w;
+  });
   let WORDS = [];
 
   const fresh = () => ({
@@ -30336,11 +30344,13 @@ function clearPrivacyConsent() {
   let learnSetCache = null;      // 「复习」筛选用：历史里出现过的词（save() 之后失效重算）
   let lastSeenCache = null;      // 每个词最近一次露面是哪天（回收一周没碰的词用）
   let selfMapCache = null;       // 自加词（直接加 + 所有词库）的统一索引
+  let zhPeerIndexCache = null;   // 中文释义索引：同译异拼提示不再逐行扫全库
   function save() {
     usageSettingsDiff();
     learnSetCache = null;
     lastSeenCache = null;
     selfMapCache = null;
+    zhPeerIndexCache = null;
     let ok = true;
     try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { ok = false; }
     if (ok) {
@@ -30824,7 +30834,7 @@ function clearPrivacyConsent() {
     const map = selfEntryMap();
     return Object.keys(map).map(function (k) { return map[k]; });
   }
-  function invalidateSelfMap() { selfMapCache = null; }
+  function invalidateSelfMap() { selfMapCache = null; zhPeerIndexCache = null; }
 
   function rebuildWordlist() {
     /* 自加词（直接加入 + 所有词库）可以跟教材里同名的词条并存：显示用自加版，
@@ -34174,10 +34184,7 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
   function baseWordOf(en) {
     const k = String(en || "").toLowerCase().trim();
     if (!k) return null;
-    for (let i = 0; i < BASE.length; i++) {
-      if (String(BASE[i].en).toLowerCase() === k) return BASE[i];
-    }
-    return null;
+    return BASE_BY_EN[k] || null;
   }
 
   /* ── 自加词与系统词的关系检测（拍照导入 / 词库 / 卡片提示共用） ── */
@@ -34258,31 +34265,95 @@ let apkStageQueue = [], apkStageVer = "";  // 预下载缓存的多源接力队�
       ? "自加另一个意思：" + oz
       : "系统另一个意思：" + bz;
   }
+  function zhPeerIndexData() {
+    if (zhPeerIndexCache) return zhPeerIndexCache;
+    const idx = { exact: Object.create(null), seg: Object.create(null), bigram: Object.create(null) };
+    const seen = Object.create(null);
+    function addWord(w) {
+      if (!w || !w.en || !w.zh) return;
+      const full = normZh(w.zh);
+      if (!full) return;
+      const enKey = String(w.en).toLowerCase();
+      const unique = enKey + "|" + full;
+      if (seen[unique]) return;
+      seen[unique] = 1;
+      const rec = { en: w.en, norm: full };
+      (idx.exact[full] || (idx.exact[full] = [])).push(rec);
+      zhSegments(w.zh).forEach(function (s) {
+        (idx.seg[s] || (idx.seg[s] = [])).push(rec);
+      });
+      for (let i = 0; i < full.length - 1; i++) {
+        const bg = full.slice(i, i + 2);
+        (idx.bigram[bg] || (idx.bigram[bg] = [])).push(rec);
+      }
+    }
+    BASE.forEach(addWord);
+    allSelfEntries().forEach(function (e) { addWord(selfDisplayWord(e.word)); });
+    zhPeerIndexCache = idx;
+    return idx;
+  }
+  function zhPeerLookup(w) {
+    if (!w || !w.en) return [];
+    const q = normZh(w.zh);
+    if (!q || q.length < 2) return [];
+    const idx = zhPeerIndexData();
+    const k = String(w.en).toLowerCase();
+    const found = Object.create(null);
+    function add(list, level) {
+      if (!list) return;
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i];
+        const ek = String(it.en || "").toLowerCase();
+        if (!ek || ek === k) continue;
+        const key = ek + "|" + it.norm;
+        if (!found[key] || found[key].level < level) found[key] = { en: it.en, level: level };
+      }
+    }
+    add(idx.exact[q], 2);
+    zhSegments(w.zh).forEach(function (s) { add(idx.seg[s], 1); });
+    /* 当前释义包含更短的释义：查短串的 exact 条目，限定长度，避免长释义做平方级扫描。 */
+    const maxSub = Math.min(q.length, 12);
+    for (let len = 2; len <= maxSub; len++) {
+      for (let i = 0; i + len <= q.length; i++) {
+        const sub = q.slice(i, i + len);
+        if (sub !== q) add(idx.exact[sub], 1);
+      }
+    }
+    /* 更长的释义包含当前释义：用双字索引做候选交集。 */
+    if (q.length >= 2) {
+      const lists = [];
+      let ok = true;
+      for (let i = 0; i < q.length - 1; i++) {
+        const arr = idx.bigram[q.slice(i, i + 2)];
+        if (!arr || !arr.length) { ok = false; break; }
+        lists.push(arr);
+      }
+      if (ok) {
+        lists.sort(function (a, b) { return a.length - b.length; });
+        let hits = Object.create(null);
+        lists[0].forEach(function (it) {
+          if (it.norm.indexOf(q) >= 0) hits[it.en.toLowerCase() + "|" + it.norm] = it;
+        });
+        for (let li = 1; li < lists.length && Object.keys(hits).length; li++) {
+          const next = Object.create(null);
+          lists[li].forEach(function (it) {
+            const key = it.en.toLowerCase() + "|" + it.norm;
+            if (hits[key]) next[key] = it;
+          });
+          hits = next;
+        }
+        Object.keys(hits).forEach(function (key) { add([hits[key]], 1); });
+      }
+    }
+    return Object.keys(found).map(function (key) { return found[key]; });
+  }
   function sameZhPeerNote(w) {
     if (!w || !w.en) return "";
-    const k = String(w.en).toLowerCase();
-    const zh = String(w.zh || "");
-    if (!normZh(zh)) return "";
-    const peers = [];
-    const seen = {};
-    function push(en, cz) {
-      const key = String(en || "").toLowerCase();
-      if (!key || key === k || seen[key]) return;
-      if (!zhOverlapLevel(zh, cz)) return;
-      seen[key] = 1;
-      peers.push(en);
-    }
-    BASE.forEach(function (x) {
-      if (!x || !x.en) return;
-      const lv = zhOverlapLevel(zh, x.zh);
-      if (lv) push(x.en, x.zh);
-    });
-    allSelfEntries().forEach(function (e) {
-      const x = selfDisplayWord(e.word);
-      push(x.en, x.zh);
-    });
+    const peers = zhPeerLookup(w);
     if (!peers.length) return "";
-    return "同译异拼：" + peers.slice(0, 2).join(" / ") + (peers.length > 2 ? " 等" : "");
+    peers.sort(function (a, b) { return (b.level - a.level) || (a.en.length - b.en.length); });
+    return "同译异拼：" + peers.slice(0, 2).map(function (x) { return x.en; }).join(" / ")
+      + (peers.length > 2 ? " 等" : "");
   }
 
   function saveMineRows(text, alsoFilter) {
@@ -40191,76 +40262,15 @@ function fbOpenFeedback() {
     }
   }
 
-  let bankFoldState = null;
-  function clearBankFoldStyles() {
-    const old = bankFoldState && bankFoldState.items;
-    if (!old) return;
-    old.forEach(function (it) {
-      it.el.style.height = "";
-      it.el.style.overflow = "";
-      it.el.style.opacity = "";
-      it.el.style.pointerEvents = "";
-    });
-  }
-  function applyBankFold() {
-    const rows = document.getElementById("libRows");
-    const state = bankFoldState;
-    if (!rows || !state) return;
-    const stage = document.getElementById("stage");
-    const y = Math.max(rows.scrollTop || 0, stage ? (stage.scrollTop || 0) : 0);
-    const p = state.available ? Math.max(0, Math.min(1, y / 140)) : 0;
-    state.items.forEach(function (it) {
-      const h = it.h * (1 - p);
-      it.el.style.height = h + "px";
-      it.el.style.overflow = "hidden";
-      it.el.style.opacity = p ? String(1 - p * 0.85) : "";
-      it.el.style.pointerEvents = p > 0.97 ? "none" : "";
-    });
-  }
+  /* 词库顶部不再用 JS 逐帧改 height 做“线性折叠”：
+     高度变化会让列表在滚动时多走一倍距离，手指跟内容永远对不上。
+     改成正常页面滚动，只把 tab 条 sticky 在工具子页标题下面。 */
   function bindBankFold() {
-    clearBankFoldStyles();
-    bankFoldState = null;
-    const rows = document.getElementById("libRows");
-    const stage = document.getElementById("stage");
-    if (area !== "bank" || bankTab !== "lib" || !rows || !stage) return;
-    const items = Array.prototype.slice.call(document.querySelectorAll(
-      ".bank-top.bank-fold-item, .lib-intro.bank-fold-item, .lib-stat.bank-fold-item, .lib-src-line.bank-fold-item, #libCats.bank-fold-item"
-    ));
-    const all = Array.prototype.slice.call(document.querySelectorAll(
-      ".bank-top, .lib-tabs, .lib-intro, .lib-stat, .lib-src-line, .search-box, #libCats"
-    ));
-    if (!items.length) return;
-    /* 只在功能区占屏幕较大比例时折叠；小功能区保持原样 */
-    let total = 0;
-    all.forEach(function (el) { total += el.getBoundingClientRect().height; });
-    const available = total > (window.innerHeight || 800) * 0.3;
-    items.forEach(function (el) {
-      el.style.height = "";
-      el.style.overflow = "";
-      el.style.opacity = "";
-      el.style.pointerEvents = "";
-    });
-    bankFoldState = {
-      available: available,
-      items: items.map(function (el) {
-        return { el: el, h: el.getBoundingClientRect().height };
-      })
-    };
-    if (rows.dataset.bankFoldBound !== "1") {
-      let raf = 0;
-      const tick = function () {
-        raf = 0;
-        applyBankFold();
-      };
-      const kick = function () {
-        if (raf) return;
-        raf = window.requestAnimationFrame(tick);
-      };
-      rows.addEventListener("scroll", kick, { passive: true });
-      stage.addEventListener("scroll", kick, { passive: true });
-      rows.dataset.bankFoldBound = "1";
-    }
-    applyBankFold();
+    const tv = document.getElementById("toolsView");
+    if (!tv) return;
+    const head = tv.querySelector(".tools-sub-head");
+    const top = head ? Math.round(head.getBoundingClientRect().height) : 0;
+    tv.style.setProperty("--bank-tabs-top", top + "px");
   }
 
   /* ══════════ 听力 ══════════
