@@ -26533,8 +26533,8 @@ window.IPA_WORD_AUDIO = {"bed": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     }).filter(Boolean);
   }
 
-  const APP_VERSION = "6.1.6";         /* 外显版本 */
-  const APP_BUILD = "6.1.6";           /* 内部构建号 */
+  const APP_VERSION = "6.1.7";         /* 外显版本 */
+  const APP_BUILD = "6.1.7";           /* 内部构建号 */
   const APP_DATE = "2026-12-28";
   const CHANGELOG = [
   {
@@ -45904,28 +45904,76 @@ function fbOpenFeedback() {
       en = String(en || "").replace(/[^A-Za-z'’\-\/ ]+/g, " ").replace(/\s+/g, " ").trim();
       zh = String(zh || "").trim();
       note = String(note || "").replace(/^(?:校对建议|建议|提示)[:：]\s*/, "").trim();
-      if (/^(?:无|没有|正常|none|ok)[。.]?$/i.test(note)) note = "";
+      if (/^(?:无|没有|正常|未发现明显问题|未见明显问题|无明显问题|none|ok)[。.]?$/i.test(note)) note = "";
       if (en.length >= 2 && /[A-Za-z]/.test(en)) rows.push({ en: en, zh: zh, aiNote: note });
     });
     return rows;
+  }
+
+  function aiReviewCandidates(en, zh) {
+    const k = String(en || "").trim().toLowerCase();
+    if (!k) return "无系统候选";
+    const list = [];
+    const seen = Object.create(null);
+    function add(w, why) {
+      if (!w || !w.en) return;
+      const ek = String(w.en).toLowerCase();
+      if (!ek || seen[ek]) return;
+      seen[ek] = 1;
+      const pos = wordPos(w) || "?";
+      list.push(w.en + "(" + pos + ") " + String(w.zh || "") + (why ? " [" + why + "]" : ""));
+    }
+    const base = baseWordOf(en);
+    if (base) add(base, "同拼写");
+    const cf = conflictFor(en, zh);
+    if (cf.sameEnDiffZh) add(cf.sameEnDiffZh, "同拼写异译");
+    (cf.sameZhDiffEn || []).concat(cf.softSameZh || []).slice(0, 4).forEach(function (c) {
+      add(c.word, c.kind || "相关");
+    });
+    /* 拼写接近的系统词也带给模型，别只靠模型空想。 */
+    if (k.length >= 3) {
+      const near = [];
+      BASE.forEach(function (w) {
+        if (!w || !w.en) return;
+        const wk = String(w.en).toLowerCase();
+        if (wk === k || Math.abs(wk.length - k.length) > 2) return;
+        let d = 99;
+        try { d = searchEditDistance(k, wk); } catch (e) { d = 99; }
+        if (d <= 2) near.push({ w: w, d: d });
+      });
+      near.sort(function (a, b) { return a.d - b.d; });
+      near.slice(0, 2).forEach(function (x) { add(x.w, "拼写接近"); });
+    }
+    return list.length ? list.slice(0, 6).join("；") : "无系统候选";
   }
 
   function aiAddCleanup() {
     if (addBusy) { toast("识别还在跑，等它完"); return; }
     const list = addRows.filter(function (r) { return r && String(r.en || "").trim(); });
     if (!list.length) { toast("先识别出几行，再让 AI 整理"); return; }
-    const lines = list.slice(0, 80).map(function (r) { return String(r.en || "").trim() + " | " + String(r.zh || "").trim(); }).join("\n");
+    const lines = list.slice(0, 80).map(function (r) {
+      const en = String(r.en || "").trim();
+      const zh = String(r.zh || "").trim();
+      return en + " | " + zh + " | 系统候选：" + aiReviewCandidates(en, zh);
+    }).join("\n");
     aiBeginTask({
       head: "AI 整理 · 校对识别行", word: "拍照加词",
-      meta: "整理拼写和中文，并给逐行校对建议",
-      system: "你是轮机英语词库编辑，只整理印刷体 OCR 识别出来的英文词条和中文释义，并做校对建议。",
-      prompt: "下面是手机上识别出来的词条，格式是「英文 | 中文」，可能有拼写错、漏字母、中文为空或串到下一行。\n\n" + lines
+      meta: "整理拼写和中文；逐行对照系统候选校对",
+      system: "你是轮机英语词库编辑，只整理识别出来的英文词条和中文释义，并做逐行校对建议。",
+      prompt: "下面是手机上识别出来的词条，每行格式是「英文 | 中文 | 系统候选」。系统候选来自本地词库，可能相关但不一定该替换。\n\n" + lines
         + "\n\n请逐行输出三列：英文 | 中文 | 校对建议。"
-        + "\n第一列：只修正明显的 OCR 拼写错误，保留轮机英语专业词；不要为了凑同义或近义把英文改成另一个词。"
+        + "\n第一列：只修正明显的 OCR 拼写错误，保留轮机英语专业词；不要为了凑同义或近义把英文改成候选词。"
         + "\n第二列：补最短的中文释义；只修正明显抄错 / 漏字，不要改词义。"
-        + "\n第三列：如果有疑似拼写、词性不同、单词/词组、同译异拼或中文可能抄错，用一句简短中文写建议；没有就写“无”。"
+        + "\n第三列：全面检查并给一句具体建议："
+        + "1) 英文是否可能拼错；2) 中英文是否对应、中文是否可能抄错；3) 词性是否不同；4) 单词和词组关系；"
+        + "5) 同译异拼 / 近义词；6) 是否和系统候选冲突或只是另一词性。"
+        + "\n如果确实没有明显问题，第三列必须写「未发现明显问题」，不要只写「无」。"
+        + "\n只有确实发现问题才写建议；不要为了凑字数硬挑错。"
         + "\n严格用「英文 | 中文 | 校对建议」格式，一行一条，不要编号、标题、解释或空行。",
-      maxTokens: 1800, again: "重新整理",
+      maxTokens: 2400, again: "重新整理",
+      clean: function (txt) {
+        return String(txt || "").replace(/\|\s*(?:无|没有)\s*(?=\n|$)/g, "| 未发现明显问题");
+      },
       applyLabel: "替换识别行",
       onApply: function (txt) {
         const rows = aiParseCleanRows(txt);
