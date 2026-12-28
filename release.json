@@ -20,12 +20,12 @@
     "build": "6.1.1"
   },
   "preview": {
-    "version": "6.1.3",
+    "version": "6.1.4",
     "date": "2026-12-28",
     "android": {
       "url": "preview/lunji-words-preview.apk",
       "size": 1848979,
-      "sha256": "1b1bbe9becc4ba8a4abdc4dd6dec753aee94f66bf6d5f69a1e1943615c08f83b",
+      "sha256": "ecf0f4da4adbe209085ee5967eb1ddb8d4fe4a6c646eb56f79ca410126c21e88",
       "signer_sha256": "44d9a28ce774843419adfc1fa3bbfaa1fb8d104b3558b239342c361415742f4e"
     }
   },
